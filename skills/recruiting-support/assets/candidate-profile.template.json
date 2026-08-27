@@ -1,0 +1,20 @@
+{
+  "id": "<candidate-slug>",
+  "narrative": "<Flowing prose you write: their history as it bears on what they want next, the mandate they want in their own framing, and the soft signals from elicitation. This is the embedding's query side — write it like the mandate/context fields of a JD, not like a resume.>",
+  "preferences": [
+    {
+      "dimension": "company_type",
+      "value": "pe_vc_portfolio",
+      "weight": "want",
+      "answer_literal": "<what the candidate actually said>"
+    },
+    {
+      "dimension": "remote_posture",
+      "value": "remote_friendly",
+      "weight": "must",
+      "answer_literal": "<what the candidate actually said>"
+    }
+  ],
+  "elicited": "<ISO date of the elicitation conversation>",
+  "resume_source": "<path or note on where the resume lives>"
+}

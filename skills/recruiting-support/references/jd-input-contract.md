@@ -1,0 +1,52 @@
+# The JD input contract
+
+One role, one JSON file, in the pool directory. File name: `<company-slug>--<role-slug>.json`.
+`scripts/match.py validate <file>` is the authority on conformance; this document is the authority
+on what each field means and how to fill it honestly.
+
+Two families of fields, and the split is the design:
+
+- **Narrative fields** feed the embedding. Write them as prose faithful to the source material —
+  they are what similarity ranks.
+- **Structured fields** feed preference annotation. They are compared against the candidate's
+  stated preferences — a missing one turns that comparison into "cannot be checked," which the
+  agent is told to treat as a reason to enrich the file.
+
+## Required
+
+| Field | Type | What it holds |
+|---|---|---|
+| `id` | string | Stable slug, same as the file name without `.json`. |
+| `title` | string | The role title as the company states it. |
+| `company` | string | Company name. |
+| `mandate` | string | Narrative: what this executive is actually being hired to do — the first-year mission in the company's own framing. The single most important embedding field; 2–6 sentences. |
+| `context` | string | Narrative: the situation around the role — why open, what precedes it, reporting line, team shape. 2–6 sentences. |
+| `source_url` | string | Where the JD came from. |
+| `retrieved` | string | ISO date the JD was captured. Staleness is real in executive search. |
+
+## Structured (fill what the source supports; null what it does not)
+
+| Field | Values | Notes |
+|---|---|---|
+| `company_type` | `pe_vc_portfolio` \| `corporate` \| `consulting` \| `other` | The ownership/operating shape, not the industry. |
+| `company_stage` | `hypergrowth` \| `growth` \| `established` \| `turnaround` \| null | For portfolio companies especially — back it with evidence (funding round, PE press release), not vibes. |
+| `sector` | string \| null | Broad domain, e.g. `life_sciences`, `healthcare`, `industrial`. Use snake_case; keep the vocabulary consistent across the pool (`stats` shows what is in use). |
+| `functional_focus` | string \| null | The functional territory, e.g. `enterprise_systems`, `data_platform`, `commercial_technology`. |
+| `seniority` | `c_suite` \| `evp_svp` \| `vp` \| null | As the role reports, not as the title flatters. |
+| `remote_posture` | `remote_friendly` \| `hybrid` \| `onsite` \| null | |
+| `location` | string \| null | City/region if stated. |
+| `comp_notes` | string \| null | Whatever the source states — never inferred. |
+| `evidence` | array of `{url, note}` | Research trail: the PE press release, the funding announcement, the acquisition article that supports `company_type`/`company_stage`. See the research-moves reference. |
+
+## What honest filling looks like
+
+- A field the source does not support is `null`, and if it matters to the candidate's stated
+  preferences, that is a research task (see `company-research-moves.md`), not a guess.
+- `mandate` and `context` are rewritten prose, not pasted bullet salad — the embedding matches
+  meaning, and a pasted list of 40 requirements buries the mission it needs.
+- One file per role even when one company has several roles; the `company` field ties them.
+
+## Worked examples
+
+Three conforming files live in `assets/example-jds/` — one PE-portfolio hypergrowth role, one
+corporate post-acquisition role, one consulting variant. Copy their shape, not their content.

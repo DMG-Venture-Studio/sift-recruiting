@@ -1,0 +1,69 @@
+---
+name: recruiting-support
+description: Support a niche-executive recruiting practice — elicit a candidate's real preferences, hunt job descriptions and format them to the pool's input contract, validate and add them, and match a candidate profile against the pool. Use when the user mentions a candidate search, a resume to place, job descriptions to gather or score, executive placement, or asks "which of these roles fit this person".
+---
+
+# Recruiting support — niche-executive matching, in process
+
+This practice places senior, niche executives — the CIO who ran enterprise systems in life
+sciences, not one of a thousand interchangeable senior engineers. At this end of the market the
+pool is hundreds of roles, not thousands, and a candidate's preferences carry as much weight as
+their history. The scoping interview for this domain concluded (see `no-infra.md` at the plugin
+root) that a pool this size needs no service and no vector store: embeddings still do the
+matching, but they live in a script you run, not behind a network call.
+
+**The division of labor is the whole design.** You — the agent — do everything that takes
+judgment: reading a resume, eliciting what the candidate actually wants, hunting job descriptions,
+deciding whether a company is really "PE-backed in hypergrowth," and interpreting match results
+for a recruiter. The bundled scripts do exactly one thing judgment cannot: compute embeddings and
+similarity, where a plausible-looking guess would be silently wrong. Never estimate a similarity
+yourself; never let a script decide what a candidate wants.
+
+## What to do, by situation
+
+| The user wants | Do |
+|---|---|
+| To place a candidate / "here's a resume" | Build the candidate profile: read the resume yourself, then **elicit preferences** — read `references/elicitation-playbook.md` first, every time. Fill `assets/candidate-profile.template.json`. |
+| Job descriptions gathered or added | Read `references/jd-input-contract.md`, format each JD to it (one JSON file per role), validate with `scripts/match.py validate <file>`, then place it in the pool directory. |
+| "Which roles fit this candidate?" | `scripts/match.py match --profile <profile.json> [--k 10]` against the pool. Then interpret: see "Reading a match result" below. |
+| To know what's in the pool | `scripts/match.py stats` — counts, sectors, staleness. |
+| A JD's company vetted | Read `references/company-research-moves.md` and do the research yourself — the contract has fields for what you find. |
+
+Run scripts with `uv run --script` from the plugin root. The pool directory is `pool/` at the
+plugin root unless `RECRUITING_POOL_DIR` says otherwise. The first run downloads the local
+embedding model (~100 MB, once).
+
+## The input contract is load-bearing
+
+Every JD enters the pool as one JSON file conforming to `references/jd-input-contract.md`. The
+contract exists because the *narrative* fields (title, mandate, context) feed the embedding while
+the *structured* fields (company type, stage, sector, remote posture) feed preference annotation —
+a JD with a rich narrative and empty structured fields will rank on similarity but can never be
+checked against what the candidate asked for. `validate` refuses a nonconforming file by name;
+never add a file that failed validation, and never invent field values the source material does
+not support — leave them null and say so.
+
+## Reading a match result
+
+`match` returns roles ranked by embedding similarity of the narrative fields, and for each role an
+**annotation of which of the candidate's stated preferences it satisfies, misses, or cannot be
+checked against** (missing data). Three rules:
+
+1. **Similarity ranks the story, not the deal.** A high score means the mandate reads like the
+   candidate's history. It knows nothing about money, title inflation, or whether the CEO is a
+   nightmare — that stays recruiter judgment.
+2. **Preferences annotate; they never silently filter.** A role that misses a stated preference
+   still appears, marked. The recruiter decides what is disqualifying — often "misses one
+   preference" is exactly the conversation worth having with the candidate.
+3. **"Cannot be checked" is a finding, not a blank.** It means the JD file lacks that structured
+   field — go enrich the file (see the research moves reference) rather than guessing.
+
+Present results to the user as a short ranked list in plain language: role, company, score, which
+preferences hold, which miss, which are unknown — and your own one-line read of why each is or is
+not worth floating. Never paste raw JSON at a recruiter.
+
+## When this stops being the right shape
+
+The scoping verdict expires past roughly 10,000 roles, sustained queries above ~10/second, or
+when more than one application needs the same index. If the practice grows into that, re-run the
+sift scoping interview — the same machinery that produced this plugin provisions the full service.

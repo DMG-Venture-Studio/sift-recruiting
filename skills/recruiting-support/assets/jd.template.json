@@ -1,0 +1,18 @@
+{
+  "id": "<company-slug>--<role-slug>",
+  "title": "<role title as the company states it>",
+  "company": "<company name>",
+  "mandate": "<2-6 sentences of prose: what this executive is being hired to do — the first-year mission in the company's own framing>",
+  "context": "<2-6 sentences of prose: why the role is open, what precedes it, reporting line, team shape>",
+  "source_url": "<where the JD came from>",
+  "retrieved": "<ISO date captured>",
+  "company_type": null,
+  "company_stage": null,
+  "sector": null,
+  "functional_focus": null,
+  "seniority": null,
+  "remote_posture": null,
+  "location": null,
+  "comp_notes": null,
+  "evidence": []
+}

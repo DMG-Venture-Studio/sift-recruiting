@@ -1,0 +1,23 @@
+{
+  "id": "meridian-bio--cio",
+  "title": "Chief Information Officer",
+  "company": "Meridian Bio (example)",
+  "mandate": "Build the technology function of a commercial-stage life-sciences platform coming off its Series D. The first year is standing up enterprise systems that can survive a doubling of headcount — ERP and quality systems first — while keeping the science teams unblocked. The sponsor expects a technology organization that supports two acquisitions in the next eighteen months.",
+  "context": "Newly created role. The company has grown from 200 to 700 people in two years under a growth-equity sponsor and has outrun its founder-era IT. Reports to the CEO with a standing seat at the sponsor's quarterly reviews. Inherits a 12-person team split between infrastructure and business systems.",
+  "source_url": "https://example.com/careers/meridian-cio",
+  "retrieved": "2026-08-27",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "hypergrowth",
+  "sector": "life_sciences",
+  "functional_focus": "enterprise_systems",
+  "seniority": "c_suite",
+  "remote_posture": "remote_friendly",
+  "location": "Boston, MA (flexible)",
+  "comp_notes": null,
+  "evidence": [
+    {
+      "url": "https://example.com/press/meridian-series-d",
+      "note": "Series D announcement stating headcount doubling and M&A intent — supports hypergrowth."
+    }
+  ]
+}

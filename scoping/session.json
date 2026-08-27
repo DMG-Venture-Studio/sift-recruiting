@@ -1,0 +1,30 @@
+{
+  "phases": {
+    "exit_ramp": {
+      "complete": true,
+      "probes": {
+        "probe0": {
+          "answer_literal": "Given your resume, surface the job descriptions worth pursuing from a pool. Not fixed-label routing \u2014 matching. Niche/executive-level recruiting (CIO-level, life sciences, enterprise systems side, PE/VC-backed portfolio companies in hypergrowth, or corporates seeking fresh technology leadership post-acquisition, or consulting with those features). Pool is hundreds, not thousands; queried a few times a day at most.",
+          "inference": "tiny_corpus",
+          "confidence": 0.9
+        }
+      }
+    }
+  },
+  "complete": false,
+  "interview": {
+    "reask_attempts": {
+      "probe0": 0
+    }
+  },
+  "exit_ramp": {
+    "fired": true,
+    "disqualifier": "tiny_corpus",
+    "outcome": "success",
+    "exit_code": 0,
+    "recommendation": "in_process_cosine",
+    "artifact": "no-infra.md",
+    "target": null,
+    "baseline": null
+  }
+}

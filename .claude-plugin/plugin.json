@@ -1,0 +1,16 @@
+{
+  "name": "sift-recruiting-support-edition",
+  "version": "0.1.0",
+  "description": "Niche-executive recruiting support: elicit candidate preferences, hunt and format job descriptions to a strict input contract, and match them against a candidate profile with in-process embeddings — no service required at this corpus size.",
+  "keywords": ["recruiting", "executive-search", "matching", "embeddings", "sift"],
+  "skills": ["./skills/recruiting-support"],
+  "mcpServers": {
+    "recruiting-match": {
+      "command": "uv",
+      "args": ["run", "--script", "${CLAUDE_PLUGIN_ROOT}/mcp/server.py"],
+      "env": {
+        "RECRUITING_POOL_DIR": "${CLAUDE_PLUGIN_ROOT}/pool"
+      }
+    }
+  }
+}
