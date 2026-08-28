@@ -2,11 +2,12 @@
 # requires-python = ">=3.11"
 # dependencies = ["fastmcp>=2", "fastembed>=0.4", "numpy>=1.26"]
 # ///
-"""The recruiting pool as MCP tools, for an agent that speaks protocol rather than shell.
+"""The recruiting pool and bench as MCP tools, for an agent that speaks protocol.
 
-Same three capabilities as scripts/match.py — match, stats, validate — over stdio, wrapping the
-script's own functions so the two surfaces cannot disagree. The pool directory comes from
-$RECRUITING_POOL_DIR (the plugin manifest sets it to the plugin's own pool/).
+Wraps the same functions as scripts/match.py so the two surfaces cannot disagree: both match
+directions (candidate→roles and role→bench), validation for either contract, stats, and judgment
+recording. Directories come from $RECRUITING_POOL_DIR / $RECRUITING_BENCH_DIR /
+$RECRUITING_JUDGMENTS (the plugin manifest sets the pool to the plugin's own pool/).
 
 This is the tiny-corpus shape of the sift served protocol: the scoping verdict (no-infra.md) said
 no service and no store, and this server honors it — everything runs in-process on request.
@@ -17,10 +18,11 @@ from __future__ import annotations
 import json
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 # The script beside this server is the single implementation; import it by path so the plugin
-# needs no package install. Both surfaces share contract, cache, and annotation logic.
+# needs no package install. Both surfaces share contracts, cache, ranking, and annotation.
 _SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "recruiting-support" / "scripts"
 sys.path.insert(0, str(_SCRIPTS))
 import match as core  # noqa: E402
@@ -31,75 +33,143 @@ mcp = FastMCP("recruiting-match")
 
 
 def _pool_dir() -> Path:
-    """The pool directory this server reads — one source of truth with the CLI script."""
+    """The JD pool this server reads — one source of truth with the CLI script."""
     return Path(os.environ.get("RECRUITING_POOL_DIR", "pool"))
+
+
+def _bench_dir() -> Path:
+    """The candidate bench this server reads."""
+    return Path(os.environ.get("RECRUITING_BENCH_DIR", "profiles"))
+
+
+def _match(query: dict, target_dir: Path, kind: str, k: int) -> dict:
+    """Both directions share this: rank, annotate, and always report size and provenance."""
+    errors = core.contract_errors(query)
+    if errors:
+        return {"refused": f"the query record fails its contract: {'; '.join(errors)}"}
+    records, rejected = core.load_records(target_dir, kind)
+    if not records:
+        return {
+            "refused": f"no conforming {kind} files in {target_dir}",
+            "rejected_files": [{"file": n, "errors": e} for n, e in rejected],
+        }
+    ranked = core._rank(core.narrative(query), records, target_dir, k)
+    results = []
+    for record, score in ranked:
+        jd, prefs = (
+            (record, query.get("preferences", []))
+            if kind == "jd"
+            else (query, record.get("preferences", []))
+        )
+        results.append(
+            {
+                "id": record["id"],
+                "label": record.get("title") or record["id"],
+                "company": record.get("company"),
+                "score": round(score, 4),
+                "preferences": core.annotate(jd, prefs),
+            }
+        )
+    return {
+        "direction": "candidate_to_roles" if kind == "jd" else "role_to_bench",
+        "results": results,
+        "ranked_from": len(records),
+        "rejected_files": [{"file": n, "errors": e} for n, e in rejected],
+        "provenance_note": (
+            f"rank 1 of {len(records)} means closest of the {len(records)} on file, "
+            f"not best in the market"
+        ),
+    }
 
 
 @mcp.tool()
 def match_roles(profile_json: str, k: int = 10) -> dict:
-    """Rank the JD pool against a candidate profile (the full profile JSON as a string).
+    """Candidate → roles: rank the JD pool against a candidate profile (full JSON as a string).
 
-    Returns ranked results with per-preference annotations (satisfied / missed / cannot_check),
-    the pool size, and every rejected file with its named reasons — nothing filtered silently.
+    Results carry per-preference marks (satisfied / missed / cannot_check) for STATED preferences
+    only — an unstated preference produces no mark, and absence means "never asked". The response
+    always states how many roles were ranked and that rank 1 is relative to what is on file.
     """
-    profile = json.loads(profile_json)
-    if not profile.get("narrative"):
-        return {"refused": "the profile has no narrative — the embedding has nothing to match on"}
-    records, rejected = core.load_pool(_pool_dir())
-    if not records:
-        return {
-            "refused": f"no conforming JD files in {_pool_dir()}",
-            "rejected_files": [{"file": n, "errors": e} for n, e in rejected],
-        }
-    import numpy as np
+    return _match(json.loads(profile_json), _pool_dir(), "jd", k)
 
-    matrix = core.embed_pool(records, _pool_dir())
-    query = core._embed([profile["narrative"]])[0]
-    query = query / np.linalg.norm(query)
-    scores = matrix @ query
-    order = np.argsort(-scores)[:k]
-    return {
-        "results": [
-            {
-                "id": records[i]["id"],
-                "title": records[i]["title"],
-                "company": records[i]["company"],
-                "score": round(float(scores[i]), 4),
-                "preferences": core.annotate(records[i], profile.get("preferences", [])),
-                "source_url": records[i]["source_url"],
-            }
-            for i in order
-        ],
-        "pool_size": len(records),
-        "rejected_files": [{"file": n, "errors": e} for n, e in rejected],
+
+@mcp.tool()
+def match_bench(jd_json: str, k: int = 10) -> dict:
+    """Role → bench: rank the candidate profiles against one JD (full JSON as a string).
+
+    The recruiter's primary motion: a role opens, who is worth floating. Marks still read each
+    candidate's stated preferences against this role's fields, so a strong-fit candidate whose
+    "must" the role misses is visible immediately.
+    """
+    return _match(json.loads(jd_json), _bench_dir(), "profile", k)
+
+
+@mcp.tool()
+def record_judgment(candidate_id: str, role_id: str, judgment: str, note: str = "") -> dict:
+    """Append one human judgment (floated | passed | placed | declined) on a candidate-role pair.
+
+    Every judgment is ground truth that outlives every model choice — record it the day it
+    happens. Appends to the judgments file; nothing is ever overwritten.
+    """
+    if judgment not in core.JUDGMENTS:
+        return {"refused": f"judgment must be one of {list(core.JUDGMENTS)}"}
+    path = Path(os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
+    entry = {
+        "candidate": candidate_id,
+        "role": role_id,
+        "judgment": judgment,
+        "note": note or None,
+        "recorded": datetime.now(timezone.utc).date().isoformat(),
     }
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(entry) + "\n")
+    return {"recorded": entry, "file": str(path)}
 
 
 @mcp.tool()
 def pool_stats() -> dict:
-    """What the pool holds: conforming count, vocabulary in use, staleness, rejected files."""
-    from datetime import date, datetime, timezone
+    """What is on file: pool and bench counts, staleness, judgment tallies, rejected files."""
+    from datetime import date
 
-    records, rejected = core.load_pool(_pool_dir())
+    jds, jd_rejected = core.load_records(_pool_dir(), "jd")
+    profiles, p_rejected = (
+        core.load_records(_bench_dir(), "profile") if _bench_dir().exists() else ([], [])
+    )
     today = datetime.now(timezone.utc).date()
+    judgments_path = Path(os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
+    counts: dict[str, int] = {}
+    if judgments_path.exists():
+        for line in judgments_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                j = json.loads(line)["judgment"]
+                counts[j] = counts.get(j, 0) + 1
     return {
-        "pool_dir": str(_pool_dir()),
-        "conforming": len(records),
-        "rejected": [{"file": n, "errors": e} for n, e in rejected],
-        "sectors_in_use": sorted({r["sector"] for r in records if r.get("sector")}),
-        "stale_over_60_days": [
-            r["_file"]
-            for r in records
-            if (today - date.fromisoformat(str(r["retrieved"]))).days > core.STALE_DAYS
-        ],
+        "pool": {
+            "dir": str(_pool_dir()),
+            "conforming": len(jds),
+            "rejected": [{"file": n, "errors": e} for n, e in jd_rejected],
+            "sectors_in_use": sorted({r["sector"] for r in jds if r.get("sector")}),
+            "stale_over_60_days": [
+                r["_file"]
+                for r in jds
+                if (today - date.fromisoformat(str(r["retrieved"]))).days > core.STALE_DAYS
+            ],
+        },
+        "bench": {
+            "dir": str(_bench_dir()),
+            "conforming": len(profiles),
+            "rejected": [{"file": n, "errors": e} for n, e in p_rejected],
+        },
+        "judgments": {"file": str(judgments_path), "counts": counts},
     }
 
 
 @mcp.tool()
-def validate_jd(jd_json: str) -> dict:
-    """Check one JD document (as a JSON string) against the input contract before pooling it."""
-    errors = core.contract_errors(json.loads(jd_json))
-    return {"conforms": not errors, "errors": errors}
+def validate_record(record_json: str) -> dict:
+    """Check one document (JD or candidate profile, as a JSON string) against its contract."""
+    record = json.loads(record_json)
+    errors = core.contract_errors(record)
+    return {"kind": core.record_kind(record), "conforms": not errors, "errors": errors}
 
 
 if __name__ == "__main__":
