@@ -27,7 +27,7 @@ yourself; never let a script decide what a candidate wants.
 | Job descriptions gathered or added | Read `references/jd-input-contract.md`, format each JD to it (one JSON file per role), validate with `scripts/match.py validate <file>`, then place it in the pool directory. |
 | "Which roles fit this candidate?" | `scripts/match.py match --profile <profile.json> [--k 10]` against the pool. Then interpret: see "Reading a match result" below. |
 | A role opened — "who's worth floating?" | `scripts/match.py match --jd <jd.json>` against the bench (`profiles/`). The recruiter's primary motion; same reading rules apply. |
-| A float, pass, placement, or decline happened | `scripts/match.py record --candidate <id> --role <id> --judgment floated\|passed\|placed\|declined [--note …]` — **the day it happens.** Every judgment is ground truth that outlives every model choice; it only accumulates if recorded. |
+| A float, pass, placement, or decline happened | `scripts/match.py record --candidate <id> --role <id> --judgment floated\|passed\|placed\|declined [--note …]` — **the day it happens**; see "The judgment ledger" below. |
 | To know what's on file | `scripts/match.py stats` — pool, bench, staleness, judgment tallies. |
 | "Can I trust this ranking?" — or the pool changed materially | `scripts/match.py calibrate --profile <p.json> --ablate <domain terms>` — **you choose the domain terms** (that is judgment); the script measures spread, ties, the off-domain floor, and whether the ranking survives losing the domain vocabulary. Run it before presenting a ranking from a new or grown pool. |
 | A JD's company vetted | Read `references/company-research-moves.md` and do the research yourself — the contract has fields for what you find. |
@@ -53,9 +53,12 @@ result an **annotation of which of the candidate's stated preferences it satisfi
 cannot be checked against** (missing data) — the marks read the same direction whichever side
 queried. Five rules:
 
-0. **Ties are ties.** Adjacent scores closer than 0.01 are one tier, not an order — present them
-   as such. `calibrate` counts them for you; a ranking whose top ranks are ties and whose order
-   barely survives domain ablation is shrinking the pool, not choosing, and you say that plainly.
+0. **Ties are ties, and the output already says so.** Every ranking carries tier integers; a
+   tier is one bucket, presented as one. `calibrate` also reports the pool's own self-similarity,
+   and when the best match scores below the pool's nearest-neighbor mean it states the verdict in
+   words — repeat that verdict to the user; never soften it. A **[GATED OUT]** row stays in the
+   list: "ranked but not viable" is exactly the information a recruiter needs, and a gate marked
+   `cannot_check` means "could not verify," never "cleared."
 1. **Always state the denominator.** The output says how many records were ranked and that rank 1
    means "closest of what is on file, not best in the market" — repeat that to the user in your
    own words every time. A self-assembled pool is self-selected; the ranking cannot see what
@@ -75,6 +78,17 @@ queried. Five rules:
 Present results to the user as a short ranked list in plain language: role, company, score, which
 preferences hold, which miss, which are unknown — and your own one-line read of why each is or is
 not worth floating. Never paste raw JSON at a recruiter.
+
+## The judgment ledger
+
+Every float, pass, placement, or decline is one row of ground truth, recorded **the day it
+happens** — it outlives every model choice, and it only accumulates if captured. The entry is
+two-sided by construction: `record` snapshots the machine's opinion of the pair (score, rank,
+pool size, model, marks) beside the human's verdict, because roles close, files get enriched,
+and models change — without the snapshot the machine's side of every past judgment is
+unreconstructable. Ids must exist in the bench and pool; a typo is refused by name, and
+`--unlisted` is the explicit escape for a pair outside the corpora (its entry says the machine
+has no opinion). Never backfill a judgment from memory without saying so in the note.
 
 ## When this stops being the right shape
 

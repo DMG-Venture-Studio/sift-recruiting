@@ -11,13 +11,26 @@
   "sector": "industrial",
   "functional_focus": "enterprise_systems",
   "seniority": "evp_svp",
-  "remote_posture": "hybrid",
+  "remote_posture": {
+    "default": "hybrid",
+    "query_relative": [
+      {
+        "query_field": "location_state",
+        "membership_field": "remote_from_states",
+        "value": "remote_friendly"
+      }
+    ]
+  },
   "location": "Chicago, IL",
   "comp_notes": null,
   "evidence": [
     {
       "url": "https://example.com/news/hartwell-acquires-digitalco",
-      "note": "Acquisition announcement — supports corporate post-acquisition context."
+      "note": "Acquisition announcement \u2014 supports corporate post-acquisition context."
     }
+  ],
+  "remote_from_states": [
+    "TN",
+    "GA"
   ]
 }

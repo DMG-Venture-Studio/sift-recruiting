@@ -30,6 +30,13 @@ Work through these conversationally, in the candidate's language — never as a 
    would need to hear in a first call to lean in. These go in the profile narrative — they do not
    filter anything, but they shape how you present matches.
 
+**Two shapes worth listening for.** A disjunction — "X or X-adjacent", "either of these
+sectors" — is recorded as a `membership` preference with the full set, never flattened to one
+term (the contract supports it; the candidate's words are the set). And credentials — licenses,
+designations, certifications they hold — go in the profile's `credentials` list even when no
+current role demands them: requirement gates check against it, and an absent list turns every
+gate into "could not verify."
+
 ## Recording it
 
 Fill `assets/candidate-profile.template.json`:

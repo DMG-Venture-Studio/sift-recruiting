@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["fastembed>=0.4", "numpy>=1.26"]
 # ///
-"""Embed, match, and record — the jobs judgment cannot do, in both directions.
+"""Embed, match, calibrate, and record — the jobs judgment cannot do, in both directions.
 
 Subcommands:
 
@@ -10,19 +10,23 @@ Subcommands:
                                                           auto-detected and named), refusals by name
     match.py match --profile <p.json> [--pool DIR]      — candidate → roles: rank the JD pool
     match.py match --jd <jd.json> [--bench DIR]         — role → bench: rank the candidate profiles
-    match.py record --candidate ID --role ID --judgment floated|passed|placed|declined [--note ...]
+    match.py calibrate --profile <p.json> [--ablate t1,t2]  — does this ranking mean anything?
+    match.py record --candidate ID --role ID --judgment floated|passed|placed|declined
+                    [--note ...] [--unlisted]           — one human judgment, two-sided
     match.py stats [--pool DIR] [--bench DIR]
 
-Directions are symmetric on purpose — cosine does not care which side queries — and both use the
-same cache, the same annotation, and the same contracts. The pool is a directory of JD files
-(default ./pool, or $RECRUITING_POOL_DIR); the bench is a directory of candidate profiles
-(default ./profiles, or $RECRUITING_BENCH_DIR). Judgments append to ./judgments.jsonl
-(or $RECRUITING_JUDGMENTS) — every floated/passed/placed/declined pair is ground truth, and it
-only accumulates if it is recorded the day it happens.
+The annotation vocabulary is hand-adopted from `sift.matching` (dmg-sift #394), ahead of the
+generator rendering it (#389): four marks — satisfied / missed / gated_out / cannot_check — over
+equality, membership, and ordinal-within preference kinds, JD-side requirement gates, and
+query-relative field values. A record is never written to; only its evaluation differs per query.
 
-Nothing filters silently: nonconforming files are reported and counted, a stated preference that
-cannot be checked is annotated as exactly that, and an unstated preference produces no mark at
-all — absence of a mark means "never asked", not "checked and fine".
+Ties are structural, not prose: every ranking carries tier integers computed from TIE_GAP, so a
+consumer that never reads the skill still cannot mistake a 0.0002 gap for an order (field report
+2, Finding 7). Judgments are two-sided: each entry snapshots the machine's opinion — score, rank,
+pool size, model, marks — on the day the human decided, because roles close, files get enriched,
+and models change (Finding 5). Nothing filters silently: nonconforming files are reported and
+counted, a gated-out row is shown as gated, and an unstated preference produces no mark at all —
+absence means "never asked", not "checked and fine".
 """
 
 from __future__ import annotations
@@ -39,10 +43,16 @@ import numpy as np
 
 MODEL = "BAAI/bge-base-en-v1.5"  # the sift local default family; changing it invalidates the cache
 # A domain judgment, not a constant: 60 days suits executive JDs and nothing else. Belongs in the
-# config a scoping interview writes; overridable here until the generator renders one (Finding 4,
-# field report 2026-08-28).
+# config a scoping interview writes; overridable here until the generator renders one (#395).
 STALE_DAYS = int(os.environ.get("RECRUITING_STALE_DAYS", "60"))
 JUDGMENTS = ("floated", "passed", "placed", "declined")
+
+# Adjacent scores closer than this are a tie, presented as one tier — shared by match, calibrate,
+# and the MCP server, so the rule is what the output does, not what the skill hopes (Finding 7).
+TIE_GAP = 0.01
+# Ablation rank-correlation above this reads as "similarity is ranking register, not domain" —
+# named beside TIE_GAP rather than living as a bare 0.7 in two places (Finding 8).
+REGISTER_RHO = 0.7
 
 JD_REQUIRED = ("id", "title", "company", "mandate", "context", "source_url", "retrieved")
 PROFILE_REQUIRED = ("id", "narrative")
@@ -52,8 +62,15 @@ ENUMS = {
     "seniority": {"c_suite", "evp_svp", "vp"},
     "remote_posture": {"remote_friendly", "hybrid", "onsite"},
 }
+# The one ordered scale a preference can band over today (ordinal_within). Ordered low → high,
+# mirroring sift.evals.permutation.Axis's index-addressed levels shape via sift.matching.
+ORDINAL_LEVELS = {"seniority": ("vp", "evp_svp", "c_suite")}
 # Dimensions a preference may name: the enum fields plus the free-string structured fields.
 CHECKABLE = set(ENUMS) | {"sector", "functional_focus", "location"}
+PREFERENCE_KINDS = ("equality", "membership", "ordinal_within")
+
+
+# --- contracts -----------------------------------------------------------------------------------
 
 
 def record_kind(record: dict) -> str:
@@ -68,18 +85,60 @@ def contract_errors(record: dict) -> list[str]:
     return _jd_errors(record)
 
 
+def _field_value_errors(field: str, value: object, allowed: set[str] | None) -> list[str]:
+    """Errors for one structured JD field, scalar or query-relative object form.
+
+    The object form mirrors `sift.matching.QueryConditionedValue`: `{"default": ...,
+    "query_relative": [{"query_field", "membership_field", "value"}, ...]}` — a record's
+    effective value can depend on the query, computed per query and never written back.
+    """
+    if value is None:
+        return []
+    if isinstance(value, dict):
+        errors = []
+        default = value.get("default")
+        if default is None:
+            errors.append(f"{field} object form needs a 'default'")
+        elif allowed and default not in allowed:
+            errors.append(f"{field}.default={default!r} is not one of {sorted(allowed)}")
+        for i, override in enumerate(value.get("query_relative", [])):
+            where = f"{field}.query_relative[{i}]"
+            if not isinstance(override, dict):
+                errors.append(f"{where} is not an object")
+                continue
+            for key in ("query_field", "membership_field", "value"):
+                if not override.get(key):
+                    errors.append(f"{where} is missing {key!r}")
+            if allowed and override.get("value") not in allowed:
+                errors.append(
+                    f"{where}.value={override.get('value')!r} is not one of {sorted(allowed)}"
+                )
+        return errors
+    if allowed and value not in allowed:
+        return [f"{field}={value!r} is not one of {sorted(allowed)} or null"]
+    return []
+
+
 def _jd_errors(record: dict) -> list[str]:
     """The JD contract: see references/jd-input-contract.md."""
     errors = [f"missing required field {name!r}" for name in JD_REQUIRED if not record.get(name)]
     for field, allowed in ENUMS.items():
-        value = record.get(field)
-        if value is not None and value not in allowed:
-            errors.append(f"{field}={value!r} is not one of {sorted(allowed)} or null")
+        errors += _field_value_errors(field, record.get(field), allowed)
     evidence = record.get("evidence", [])
     if not isinstance(evidence, list) or any(
         not isinstance(e, dict) or "url" not in e for e in evidence
     ):
         errors.append("evidence must be a list of {url, note} objects")
+    for i, req in enumerate(record.get("requirements", [])):
+        where = f"requirements[{i}]"
+        if not isinstance(req, dict):
+            errors.append(f"{where} is not an object")
+            continue
+        for key in ("name", "field", "requires"):
+            if not req.get(key):
+                errors.append(f"{where} is missing {key!r}")
+        if req.get("requires") is not None and not isinstance(req.get("requires"), list):
+            errors.append(f"{where}.requires must be a list")
     retrieved = record.get("retrieved")
     if retrieved:
         try:
@@ -99,9 +158,32 @@ def _profile_errors(record: dict) -> list[str]:
         if not isinstance(pref, dict):
             errors.append(f"{where} is not an object")
             continue
-        for key in ("dimension", "value"):
-            if not pref.get(key):
-                errors.append(f"{where} is missing {key!r}")
+        kind = pref.get("kind", "equality")
+        if kind not in PREFERENCE_KINDS:
+            errors.append(f"{where}.kind={kind!r} is not one of {list(PREFERENCE_KINDS)}")
+        if not pref.get("dimension"):
+            errors.append(f"{where} is missing 'dimension'")
+        value = pref.get("value")
+        if value in (None, "", []):
+            errors.append(f"{where} is missing 'value'")
+        if kind == "membership" and not isinstance(value, list):
+            errors.append(f"{where}.value must be a list for kind=membership")
+        if kind == "ordinal_within":
+            dim = pref.get("dimension")
+            if dim not in ORDINAL_LEVELS:
+                errors.append(
+                    f"{where}: kind=ordinal_within needs an ordered scale, and only "
+                    f"{sorted(ORDINAL_LEVELS)} declare one"
+                )
+            elif not (
+                isinstance(value, list)
+                and len(value) == 2
+                and all(v in ORDINAL_LEVELS[dim] for v in value)
+            ):
+                errors.append(
+                    f"{where}.value must be a [low, high] band from "
+                    f"{list(ORDINAL_LEVELS.get(dim, ()))}"
+                )
         if pref.get("weight") not in ("must", "want"):
             errors.append(f"{where}.weight={pref.get('weight')!r} is not 'must' or 'want'")
         if pref.get("dimension") and pref["dimension"] not in CHECKABLE:
@@ -118,8 +200,7 @@ def load_records(directory: Path, kind: str) -> tuple[list[dict], list[tuple[str
     A file of the *other* kind is a rejection too ("a profile in the JD pool"), not a silent skip.
     Dotfiles are excluded by contract, not rejected: `Path.glob` matches them (unlike a shell),
     and a tool's own state showing up as a permanent phantom rejection teaches the operator to
-    ignore the one channel whose meaning is "go fix this file" (Finding 4, field report
-    2026-08-28 — the embedding cache used to live inside the pool and did exactly that).
+    ignore the one channel whose meaning is "go fix this file" (field report 1, Finding 4).
     """
     records, rejected = [], []
     for path in sorted(directory.glob("*.json")):
@@ -142,6 +223,9 @@ def load_records(directory: Path, kind: str) -> tuple[list[dict], list[tuple[str
     return records, rejected
 
 
+# --- embedding -----------------------------------------------------------------------------------
+
+
 def narrative(record: dict) -> str:
     """The text the embedding ranks — a profile's narrative, or a JD's title plus prose fields."""
     if record_kind(record) == "profile":
@@ -158,7 +242,7 @@ def cache_path_for(directory: Path) -> Path:
     """The embedding cache for a corpus directory: a SIBLING file, never inside it.
 
     Derived state written into a directory the loader globs becomes a phantom rejection on every
-    later run (Finding 4, field report 2026-08-28). `pool/` caches to `pool.embeddings.json`.
+    later run (field report 1, Finding 4). `pool/` caches to `pool.embeddings.json`.
     """
     return directory.parent / f"{directory.name}.embeddings.json"
 
@@ -192,51 +276,185 @@ def _embed(texts: list[str]) -> list[np.ndarray]:
     return [np.array(v, dtype=np.float32) for v in TextEmbedding(MODEL).embed(texts)]
 
 
-def annotate(jd: dict, preferences: list[dict]) -> list[dict]:
-    """Each stated candidate preference against one JD: satisfied, missed, or cannot_check.
+# --- annotation: the sift.matching vocabulary, hand-adopted (#394 → here, ahead of #389) ---------
 
-    Direction-independent on purpose: whichever side queried, the marks always read "the
-    candidate's stated preference vs. what this role's file says". A preference the candidate
-    never stated produces no mark at all — absence means "never asked", not "fine".
+
+def _norm(value: object) -> str:
+    """Case/space-insensitive comparison form."""
+    return str(value).strip().lower()
+
+
+def effective_value(jd: dict, field: str, profile: dict) -> object:
+    """The JD's value for `field` as seen by THIS query — never written back to the record.
+
+    Mirrors `sift.matching.evaluate._effective_record_value`: an override applies when the
+    profile's `query_field` value is a member of the JD's `membership_field` list. Field report
+    1's example: a role hybrid-as-posted but remote-eligible from a list of states — remote for a
+    candidate in one of them, hybrid for everyone else.
+    """
+    raw = jd.get(field)
+    if not isinstance(raw, dict):
+        return raw
+    for override in raw.get("query_relative", []):
+        query_value = profile.get(override.get("query_field"))
+        members = jd.get(override.get("membership_field")) or []
+        if query_value is not None and _norm(query_value) in {_norm(m) for m in members}:
+            return override["value"]
+    return raw.get("default")
+
+
+def _preference_mark(pref: dict, jd_value: object) -> tuple[str, str]:
+    """(mark, detail) for one stated preference against one effective JD value."""
+    kind = pref.get("kind", "equality")
+    wanted = pref["value"]
+    if jd_value is None:
+        return "cannot_check", (
+            f"the JD file has no {pref['dimension']} — enrich it (company-research-moves.md)"
+        )
+    if kind == "membership":
+        if _norm(jd_value) in {_norm(v) for v in wanted}:
+            return "satisfied", f"{jd_value!r} is within the stated set"
+        return "missed", f"JD says {jd_value!r}, outside the stated set"
+    if kind == "ordinal_within":
+        levels = [_norm(lv) for lv in ORDINAL_LEVELS[pref["dimension"]]]
+        if _norm(jd_value) not in levels:
+            return "cannot_check", f"JD value {jd_value!r} is not on the {pref['dimension']} scale"
+        idx = levels.index(_norm(jd_value))
+        bounds = sorted(levels.index(_norm(v)) for v in wanted)
+        if bounds[0] <= idx <= bounds[1]:
+            return "satisfied", f"{jd_value!r} is inside the stated band"
+        distance = bounds[0] - idx if idx < bounds[0] else idx - bounds[1]
+        return "missed", f"JD says {jd_value!r}, {distance} level(s) outside the stated band"
+    if _norm(jd_value) == _norm(wanted):
+        return "satisfied", str(jd_value)
+    return "missed", f"JD says {jd_value!r}"
+
+
+def annotate(jd: dict, profile: dict) -> list[dict]:
+    """Every mark for one JD × one profile: stated preferences, then the JD's requirement gates.
+
+    Marks read the same direction whichever side queried — the candidate's stated preferences and
+    the role's stated requirements against what the other side's file says. A preference the
+    candidate never stated produces no mark at all — absence means "never asked". A gate whose
+    profile-side field is null is `cannot_check`, never `satisfied` — "we could not verify" and
+    "this cleared" are different claims (field report 1, Finding 3's sharpest failure: the most
+    confident row was the one role the candidate could not hold).
     """
     notes = []
-    for pref in preferences:
-        dimension, value = pref.get("dimension"), pref.get("value")
-        if dimension not in CHECKABLE:
-            status = "cannot_check"
-            detail = f"{dimension!r} is not a structured field the contract carries"
-        elif jd.get(dimension) is None:
-            status = "cannot_check"
-            detail = f"the JD file has no {dimension} — enrich it (company-research-moves.md)"
-        elif str(jd[dimension]).lower() == str(value).lower():
-            status, detail = "satisfied", str(jd[dimension])
+    for pref in profile.get("preferences", []):
+        value = effective_value(jd, pref["dimension"], profile)
+        if pref["dimension"] not in CHECKABLE:
+            mark, detail = (
+                "cannot_check",
+                f"{pref['dimension']!r} is not a structured field the contract carries",
+            )
         else:
-            status, detail = "missed", f"JD says {jd[dimension]!r}"
+            mark, detail = _preference_mark(pref, value)
         notes.append(
             {
-                "dimension": dimension,
-                "wanted": value,
+                "dimension": pref["dimension"],
+                "kind": pref.get("kind", "equality"),
+                "wanted": pref["value"],
                 "weight": pref.get("weight", "want"),
-                "status": status,
+                "status": mark,
+                "detail": detail,
+            }
+        )
+    for req in jd.get("requirements", []):
+        held = profile.get(req["field"])
+        held_list = held if isinstance(held, list) else [held]
+        if held is None:
+            mark, detail = "cannot_check", (
+                f"the profile has no {req['field']} — a gate that cannot be checked is never "
+                f"presented as clean"
+            )
+        elif {_norm(r) for r in req["requires"]} & {_norm(h) for h in held_list}:
+            mark, detail = "satisfied", f"holds one of {req['requires']}"
+        else:
+            mark, detail = "gated_out", f"requires {req['requires']}; profile holds {held!r}"
+        notes.append(
+            {
+                "dimension": req["name"],
+                "kind": "gate",
+                "wanted": req["requires"],
+                "weight": "gate",
+                "status": mark,
                 "detail": detail,
             }
         )
     return notes
 
 
-def _rank(query_text: str, records: list[dict], cache_dir: Path, k: int) -> list[tuple[dict, float]]:
-    """The one similarity computation both directions share."""
-    matrix = embed_records(records, cache_dir)
-    query = _embed([query_text])[0]
-    query = query / np.linalg.norm(query)
-    scores = matrix @ query
-    return [(records[i], float(scores[i])) for i in np.argsort(-scores)[:k]]
+# --- ranking, shared by CLI and MCP so the two surfaces cannot disagree --------------------------
+
+
+def _tiers(scores: list[float]) -> list[int]:
+    """Tier integer per (descending-sorted) score: a gap under TIE_GAP joins the previous tier."""
+    tiers, tier = [], 1
+    for i, score in enumerate(scores):
+        if i and (scores[i - 1] - score) >= TIE_GAP:
+            tier += 1
+        tiers.append(tier)
+    return tiers
+
+
+def rank_with_annotations(query: dict, target_dir: Path, kind: str, k: int) -> dict:
+    """The one match payload both surfaces serve: ranked, tiered, annotated, denominated.
+
+    Refusals come back as {"refused": ...} rather than raising, so the MCP tool and the CLI wrap
+    the same outcomes their own way.
+    """
+    errors = contract_errors(query)
+    if errors:
+        return {"refused": f"the query record fails its contract: {'; '.join(errors)}"}
+    records, rejected = load_records(target_dir, kind)
+    if not records:
+        return {
+            "refused": f"no conforming {kind} files in {target_dir}",
+            "rejected_files": [{"file": n, "errors": e} for n, e in rejected],
+        }
+    matrix = embed_records(records, target_dir)
+    vector = _embed([narrative(query)])[0]
+    vector = vector / np.linalg.norm(vector)
+    scores = matrix @ vector
+    order = np.argsort(-scores)[:k]
+    top = [float(scores[i]) for i in order]
+    tiers = _tiers(top)
+    results = []
+    for pos, i in enumerate(order):
+        jd, profile = (records[i], query) if kind == "jd" else (query, records[i])
+        marks = annotate(jd, profile)
+        results.append(
+            {
+                "id": records[i]["id"],
+                "label": records[i].get("title") or records[i]["id"],
+                "company": records[i].get("company"),
+                "score": round(top[pos], 4),
+                "tier": tiers[pos],
+                "gated_out": any(m["status"] == "gated_out" for m in marks),
+                "preferences": marks,
+            }
+        )
+    return {
+        "direction": "candidate_to_roles" if kind == "jd" else "role_to_bench",
+        "results": results,
+        "ranked_from": len(records),
+        "tie_gap": TIE_GAP,
+        "rejected_files": [{"file": n, "errors": e} for n, e in rejected],
+        "provenance_note": (
+            f"rank 1 of {len(records)} means closest of the {len(records)} on file, "
+            f"not best in the market; results in the same tier are a tie, not an order"
+        ),
+    }
 
 
 def cmd_match(args: argparse.Namespace) -> int:
-    """Rank one side against the other; annotate; report pool size — never a bare rank."""
+    """Rank one side against the other; tiers and gates are in the output, not just the skill."""
     if bool(args.profile) == bool(args.jd):
-        print("refused: give exactly one of --profile (candidate→roles) or --jd (role→bench)", file=sys.stderr)
+        print(
+            "refused: give exactly one of --profile (candidate→roles) or --jd (role→bench)",
+            file=sys.stderr,
+        )
         return 2
     if args.profile:
         query = json.loads(Path(args.profile).read_text(encoding="utf-8"))
@@ -244,52 +462,32 @@ def cmd_match(args: argparse.Namespace) -> int:
     else:
         query = json.loads(Path(args.jd).read_text(encoding="utf-8"))
         target_dir, kind = Path(args.bench), "profile"
-    query_errors = contract_errors(query)
-    if query_errors:
-        print(f"refused: the query record fails its contract — {'; '.join(query_errors)}", file=sys.stderr)
+    payload = rank_with_annotations(query, target_dir, kind, args.k)
+    if "refused" in payload:
+        print(f"refused: {payload['refused']}", file=sys.stderr)
+        for entry in payload.get("rejected_files", []):
+            print(f"  {entry['file']}: {'; '.join(entry['errors'])}", file=sys.stderr)
         return 2
-    records, rejected = load_records(target_dir, kind)
-    if not records:
-        print(f"refused: no conforming {kind} files in {target_dir} ({len(rejected)} rejected)", file=sys.stderr)
-        for name, errors in rejected:
-            print(f"  {name}: {'; '.join(errors)}", file=sys.stderr)
-        return 2
-    ranked = _rank(narrative(query), records, target_dir, args.k)
-    results = []
-    for record, score in ranked:
-        # marks always read candidate-preferences vs JD-fields, whichever side queried
-        jd, prefs = (record, query.get("preferences", [])) if kind == "jd" else (query, record.get("preferences", []))
-        results.append(
-            {
-                "id": record["id"],
-                "label": record.get("title") or record["id"],
-                "company": record.get("company"),
-                "score": round(score, 4),
-                "preferences": annotate(jd, prefs),
-            }
-        )
-    payload = {
-        "direction": "candidate_to_roles" if kind == "jd" else "role_to_bench",
-        "results": results,
-        "ranked_from": len(records),
-        "rejected_files": [{"file": n, "errors": e} for n, e in rejected],
-        "provenance_note": (
-            f"rank 1 of {len(records)} means closest of the {len(records)} on file, "
-            f"not best in the market"
-        ),
-    }
     if args.json:
         print(json.dumps(payload, indent=2))
-    else:
-        print(f"ranking {len(records)} {kind}(s) — {payload['provenance_note']}")
-        for r in results:
-            marks = ", ".join(f"{p['dimension']}:{p['status']}" for p in r["preferences"]) or "no stated preferences to check"
-            who = f"{r['label']}" + (f" — {r['company']}" if r["company"] else "")
-            print(f"{r['score']:.3f}  {who}  [{marks}]")
-        if rejected:
-            print(f"\n{len(rejected)} file(s) rejected, not ranked:", file=sys.stderr)
-            for name, errors in rejected:
-                print(f"  {name}: {'; '.join(errors)}", file=sys.stderr)
+        return 0
+    print(f"ranking {payload['ranked_from']} {kind}(s) — {payload['provenance_note']}")
+    current_tier = None
+    for r in payload["results"]:
+        if r["tier"] != current_tier:
+            current_tier = r["tier"]
+            print(f"— tier {current_tier} —")
+        marks = (
+            ", ".join(f"{m['dimension']}:{m['status']}" for m in r["preferences"])
+            or "no stated preferences to check"
+        )
+        who = f"{r['label']}" + (f" — {r['company']}" if r["company"] else "")
+        gate = "  [GATED OUT] " if r["gated_out"] else "  "
+        print(f"{r['score']:.3f}{gate}{who}  [{marks}]")
+    if payload["rejected_files"]:
+        print(f"\n{len(payload['rejected_files'])} file(s) rejected, not ranked:", file=sys.stderr)
+        for entry in payload["rejected_files"]:
+            print(f"  {entry['file']}: {'; '.join(entry['errors'])}", file=sys.stderr)
     return 0
 
 
@@ -308,64 +506,80 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 2 if failed else 0
 
 
+# --- the judgment ledger: two-sided, id-validated (field report 2, Finding 5) --------------------
+
+
+def machine_snapshot(candidate: dict, role_id: str, pool_dir: Path) -> dict | None:
+    """The machine's opinion of (candidate, role) right now — recorded beside the human's verdict.
+
+    Roles close, files get enriched, models change; without this snapshot the machine's side of
+    every past judgment is unreconstructable and the ledger cannot measure anything later.
+    """
+    payload = rank_with_annotations(candidate, pool_dir, "jd", k=10_000)
+    if "refused" in payload:
+        return None
+    for rank, result in enumerate(payload["results"], start=1):
+        if result["id"] == role_id:
+            return {
+                "score": result["score"],
+                "rank": rank,
+                "tier": result["tier"],
+                "ranked_from": payload["ranked_from"],
+                "model": MODEL,
+                "preferences": result["preferences"],
+            }
+    return None
+
+
 def cmd_record(args: argparse.Namespace) -> int:
-    """Append one ground-truth judgment: candidate X, role Y, what the human decided."""
-    path = Path(args.file)
+    """Append one ground-truth judgment: the human's verdict plus the machine's state today.
+
+    Both ids resolve against the bench and pool, refused by name on a miss — an orphaned row
+    (a typo'd slug, an id spelled two ways) never joins to anything, silently, and at small N
+    every judgment matters. `--unlisted` is the explicit escape for a pair outside the corpora;
+    its entries carry no machine side, and say so.
+    """
+    bench, _ = load_records(Path(args.bench), "profile") if Path(args.bench).exists() else ([], [])
+    pool, _ = load_records(Path(args.pool), "jd") if Path(args.pool).exists() else ([], [])
+    candidate = next((p for p in bench if p["id"] == args.candidate), None)
+    role = next((r for r in pool if r["id"] == args.role), None)
+    if not args.unlisted:
+        missing = []
+        if candidate is None:
+            missing.append(f"candidate {args.candidate!r} is not in the bench ({args.bench})")
+        if role is None:
+            missing.append(f"role {args.role!r} is not in the pool ({args.pool})")
+        if missing:
+            print(
+                "refused: " + "; ".join(missing) + " — fix the id, or pass --unlisted to record "
+                "a pair outside the corpora (its entry will carry no machine side)",
+                file=sys.stderr,
+            )
+            return 2
+    machine = None
+    if candidate is not None and role is not None:
+        machine = machine_snapshot(candidate, args.role, Path(args.pool))
     entry = {
         "candidate": args.candidate,
         "role": args.role,
         "judgment": args.judgment,
         "note": args.note,
         "recorded": datetime.now(timezone.utc).date().isoformat(),
+        "machine": machine,
     }
+    path = Path(args.file)
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
-    print(f"recorded: {args.candidate} × {args.role} → {args.judgment} ({path})")
+    side = "two-sided" if machine else "human side only (unlisted pair — machine has no opinion)"
+    print(f"recorded ({side}): {args.candidate} × {args.role} → {args.judgment} ({path})")
     return 0
 
 
-def cmd_stats(args: argparse.Namespace) -> int:
-    """What is on file: pool, bench, staleness, judgments — and everything rejected, named."""
-    pool_dir, bench_dir = Path(args.pool), Path(args.bench)
-    jds, jd_rejected = load_records(pool_dir, "jd")
-    profiles, profile_rejected = (
-        load_records(bench_dir, "profile") if bench_dir.exists() else ([], [])
-    )
-    today = datetime.now(timezone.utc).date()
-    judgments_path = Path(os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
-    counts: dict[str, int] = {}
-    if judgments_path.exists():
-        for line in judgments_path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                counts[json.loads(line)["judgment"]] = counts.get(json.loads(line)["judgment"], 0) + 1
-    payload = {
-        "pool": {
-            "dir": str(pool_dir),
-            "conforming": len(jds),
-            "rejected": [{"file": n, "errors": e} for n, e in jd_rejected],
-            "sectors_in_use": sorted({r["sector"] for r in jds if r.get("sector")}),
-            "stale_over_60_days": [
-                r["_file"]
-                for r in jds
-                if (today - date.fromisoformat(str(r["retrieved"]))).days > STALE_DAYS
-            ],
-        },
-        "bench": {
-            "dir": str(bench_dir),
-            "conforming": len(profiles),
-            "rejected": [{"file": n, "errors": e} for n, e in profile_rejected],
-        },
-        "judgments": {"file": str(judgments_path), "counts": counts},
-    }
-    print(json.dumps(payload, indent=2))
-    return 0
-
-
+# --- calibration (field report 1 Finding 1; report 2 Finding 6) ----------------------------------
 
 
 # An off-domain floor for calibration: deliberately senior-leadership-register prose from a
-# different world, so it measures what register alone buys. The 2026-08-28 field report showed
-# register carrying most of a ranking; this probe is how the artifact says so itself.
+# different world, so it measures what register alone buys.
 NULL_PROBE = (
     "An executive pastry chef and culinary director who builds high-performing kitchen brigades "
     "from scratch. Fifteen years leading pastry programs for luxury hotel groups, scaling a "
@@ -374,8 +588,6 @@ NULL_PROBE = (
     "again: a growing hospitality group where craft standards and commercial results rise "
     "together, with a seat at the leadership table."
 )
-
-TIE_GAP = 0.01  # adjacent scores closer than this are a tie, presented as one
 
 
 def _spearman(a: np.ndarray, b: np.ndarray) -> float:
@@ -397,17 +609,39 @@ def _ablate(text: str, terms: list[str]) -> str:
     return re.sub(r"\s+", " ", out).strip()
 
 
+def pool_self_similarity(matrix: np.ndarray) -> dict:
+    """The query-free corpus diagnosis: does this pool have internal structure at all?
+
+    One matrix multiply over vectors already cached (field report 2, Finding 6). The
+    nearest-neighbor mean is the honest bar for any query's best match: a best match below it
+    means the pool's items resemble each other more than the query resembles any of them.
+    """
+    sims = matrix @ matrix.T
+    n = sims.shape[0]
+    off = sims[~np.eye(n, dtype=bool)]
+    np.fill_diagonal(sims, -np.inf)
+    nearest = sims.max(axis=1)
+    return {
+        "off_diagonal": {
+            "mean": round(float(off.mean()), 4),
+            "std": round(float(off.std()), 4),
+            "max": round(float(off.max()), 4),
+        },
+        "nearest_neighbor": {
+            "mean": round(float(nearest.mean()), 4),
+            "min": round(float(nearest.min()), 4),
+            "max": round(float(nearest.max()), 4),
+        },
+    }
+
+
 def cmd_calibrate(args: argparse.Namespace) -> int:
     """Measure whether this ranking means anything, before anyone acts on it.
 
-    Three label-free probes (field report 2026-08-28, Finding 1): score spread and tie structure
-    over the real corpus; an off-domain null probe (the floor a ranking must clear); and, when
-    the caller supplies the domain vocabulary, an ablation — if removing the domain terms barely
-    reorders the ranking, similarity is ranking prose register, and the honest read is
-    "similarity shrinks the pool; the structured-field marks do the discriminating."
-
-    The domain terms are the caller's judgment, never guessed here: -\-ablate takes a
-    comma-separated list chosen by whoever knows the domain.
+    Query-side probes (spread, ties, the off-domain floor, caller-supplied domain ablation) plus
+    the query-free pool self-similarity — and the comparison between them is a stated verdict,
+    not something an agent must infer: a best match below the pool's own nearest-neighbor mean
+    means the ranking is register, and the report says so in words.
     """
     profile = json.loads(Path(args.profile).read_text(encoding="utf-8"))
     errors = contract_errors(profile)
@@ -434,12 +668,15 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
     ordered = np.sort(real)[::-1]
     gaps = ordered[:-1] - ordered[1:]
     ties = int((gaps[: min(9, len(gaps))] < TIE_GAP).sum())
+    self_sim = pool_self_similarity(matrix.copy())
+    best = float(real.max())
+    nn_mean = self_sim["nearest_neighbor"]["mean"]
     report = {
         "pool_size": len(records),
         "rejected_files": len(rejected),
         "real": {
             "min": round(float(real.min()), 4),
-            "max": round(float(real.max()), 4),
+            "max": round(best, 4),
             "std": round(float(real.std()), 4),
             "top_gaps": [round(float(g), 4) for g in gaps[:3]],
             "ties_in_top_10": ties,
@@ -448,46 +685,116 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
             "min": round(float(null.min()), 4),
             "max": round(float(null.max()), 4),
         },
-        "separation_above_floor": round(float(real.max() - null.max()), 4),
+        "separation_above_floor": round(best - float(null.max()), 4),
+        "pool_self_similarity": self_sim,
+        "internal_band_note": (
+            f"separation is measured against a pool whose internal similarity band is "
+            f"{self_sim['off_diagonal']['std']} wide"
+        ),
     }
+    verdict = None
+    if best < nn_mean:
+        verdict = (
+            f"the pool's items resemble each other (nearest-neighbor mean {nn_mean}) more than "
+            f"this profile resembles any of them (best match {round(best, 4)}) — the ranking is "
+            f"register, not fit; treat it as pool-shrinking and lean on the structured marks"
+        )
+        report["verdict"] = verdict
     lines = [
         f"pool: {len(records)} records ({len(rejected)} rejected, not measured)",
-        f"real profile: {report['real']['min']}\u2013{report['real']['max']} "
+        f"real profile: {report['real']['min']}–{report['real']['max']} "
         f"(std {report['real']['std']}); top gaps {report['real']['top_gaps']}; "
         f"{ties} tie(s) inside the top 10 (gap < {TIE_GAP})",
-        f"off-domain floor: {report['null_probe']['min']}\u2013{report['null_probe']['max']}; "
-        f"separation above it: {report['separation_above_floor']}",
+        f"off-domain floor: {report['null_probe']['min']}–{report['null_probe']['max']}; "
+        f"separation above it: {report['separation_above_floor']} "
+        f"({report['internal_band_note']})",
+        f"pool self-similarity: off-diagonal mean {self_sim['off_diagonal']['mean']} "
+        f"(std {self_sim['off_diagonal']['std']}, max {self_sim['off_diagonal']['max']}); "
+        f"nearest-neighbor mean {nn_mean}",
     ]
+    if verdict:
+        lines.append(f"VERDICT: {verdict}")
     if terms:
         ablated = matrix @ vectors[2]
         rho = _spearman(real, ablated)
-        top_delta = round(float(ablated.max() - real.max()), 4)
+        top_delta = round(float(ablated.max() - best), 4)
+        read = (
+            "similarity is ranking register, not domain: treat ranking as pool-shrinking and "
+            "lean on the structured-field marks"
+            if rho > REGISTER_RHO
+            else "the supplied domain terms carry real ranking weight"
+        )
         report["ablation"] = {
             "terms": terms,
             "spearman_vs_real": round(rho, 3),
             "top_score_delta": top_delta,
+            "read": read,
         }
-        verdict = (
-            "similarity is ranking register, not domain: treat ranking as pool-shrinking and "
-            "lean on the structured-field marks"
-            if rho > 0.7
-            else "the supplied domain terms carry real ranking weight"
-        )
-        report["ablation"]["read"] = verdict
         lines.append(
             f"ablation (removed: {', '.join(terms)}): rank correlation {round(rho, 3)} vs the "
-            f"real ranking; top score moved {top_delta:+}. {verdict}."
+            f"real ranking; top score moved {top_delta:+}. {read}."
         )
-    if args.json:
-        print(json.dumps(report, indent=2))
-    else:
-        print("\n".join(lines))
+    print(json.dumps(report, indent=2) if args.json else "\n".join(lines))
+    return 0
+
+
+# --- stats ---------------------------------------------------------------------------------------
+
+
+def cmd_stats(args: argparse.Namespace) -> int:
+    """What is on file: pool, bench, staleness (threshold named), judgments — rejections named."""
+    pool_dir, bench_dir = Path(args.pool), Path(args.bench)
+    jds, jd_rejected = load_records(pool_dir, "jd")
+    profiles, profile_rejected = (
+        load_records(bench_dir, "profile") if bench_dir.exists() else ([], [])
+    )
+    today = datetime.now(timezone.utc).date()
+    judgments_path = Path(os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
+    counts: dict[str, int] = {}
+    two_sided = 0
+    if judgments_path.exists():
+        for line in judgments_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                entry = json.loads(line)
+                counts[entry["judgment"]] = counts.get(entry["judgment"], 0) + 1
+                two_sided += 1 if entry.get("machine") else 0
+    payload = {
+        "pool": {
+            "dir": str(pool_dir),
+            "conforming": len(jds),
+            "rejected": [{"file": n, "errors": e} for n, e in jd_rejected],
+            "sectors_in_use": sorted(
+                {r["sector"] for r in jds if isinstance(r.get("sector"), str)}
+            ),
+            # The key carries its threshold: a configurable window under a key that says "60"
+            # reports the wrong claim the moment the env override differs (report 2, Finding 8).
+            "stale_over_days": {
+                "threshold": STALE_DAYS,
+                "files": [
+                    r["_file"]
+                    for r in jds
+                    if (today - date.fromisoformat(str(r["retrieved"]))).days > STALE_DAYS
+                ],
+            },
+        },
+        "bench": {
+            "dir": str(bench_dir),
+            "conforming": len(profiles),
+            "rejected": [{"file": n, "errors": e} for n, e in profile_rejected],
+        },
+        "judgments": {
+            "file": str(judgments_path),
+            "counts": counts,
+            "two_sided": two_sided,
+        },
+    }
+    print(json.dumps(payload, indent=2))
     return 0
 
 
 def main() -> int:
     """Dispatch. Directory defaults honor the env vars so the MCP server and CLI agree."""
-    default_pool = os.environ.get("RECRUITING_POOL_DIR", "pool")  # noqa: E501 — kept beside bench default
+    default_pool = os.environ.get("RECRUITING_POOL_DIR", "pool")
     default_bench = os.environ.get("RECRUITING_BENCH_DIR", "profiles")
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -502,19 +809,26 @@ def main() -> int:
     m.add_argument("--k", type=int, default=10)
     m.add_argument("--json", action="store_true")
     m.set_defaults(fn=cmd_match)
-    r = sub.add_parser("record", help="append one human judgment on a candidate-role pair")
+    c = sub.add_parser("calibrate", help="measure whether the ranking means anything")
+    c.add_argument("--profile", required=True)
+    c.add_argument("--pool", default=default_pool)
+    c.add_argument(
+        "--ablate", default=None, help="comma-separated domain terms to remove (caller's judgment)"
+    )
+    c.add_argument("--json", action="store_true")
+    c.set_defaults(fn=cmd_calibrate)
+    r = sub.add_parser("record", help="append one human judgment, two-sided and id-validated")
     r.add_argument("--candidate", required=True)
     r.add_argument("--role", required=True)
     r.add_argument("--judgment", required=True, choices=JUDGMENTS)
     r.add_argument("--note", default=None)
+    r.add_argument(
+        "--unlisted", action="store_true", help="explicitly record a pair outside the corpora"
+    )
+    r.add_argument("--pool", default=default_pool)
+    r.add_argument("--bench", default=default_bench)
     r.add_argument("--file", default=os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
     r.set_defaults(fn=cmd_record)
-    c = sub.add_parser("calibrate", help="measure whether the ranking means anything")
-    c.add_argument("--profile", required=True)
-    c.add_argument("--pool", default=default_pool)
-    c.add_argument("--ablate", default=None, help="comma-separated domain terms to remove (caller's judgment)")
-    c.add_argument("--json", action="store_true")
-    c.set_defaults(fn=cmd_calibrate)
     s = sub.add_parser("stats", help="what is on file: pool, bench, judgments")
     s.add_argument("--pool", default=default_pool)
     s.add_argument("--bench", default=default_bench)

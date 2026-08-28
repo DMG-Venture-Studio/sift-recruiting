@@ -5,9 +5,11 @@
 """The recruiting pool and bench as MCP tools, for an agent that speaks protocol.
 
 Wraps the same functions as scripts/match.py so the two surfaces cannot disagree: both match
-directions (candidate→roles and role→bench), validation for either contract, stats, and judgment
-recording. Directories come from $RECRUITING_POOL_DIR / $RECRUITING_BENCH_DIR /
-$RECRUITING_JUDGMENTS (the plugin manifest sets the pool to the plugin's own pool/).
+directions serve `core.rank_with_annotations` verbatim (tiers, gates, denominator and all),
+judgments go through the same two-sided, id-validated capture, and calibration returns the same
+report — including the query-free pool self-similarity block and its named verdict. Directories
+come from $RECRUITING_POOL_DIR / $RECRUITING_BENCH_DIR / $RECRUITING_JUDGMENTS (the plugin
+manifest sets the pool to the plugin's own pool/).
 
 This is the tiny-corpus shape of the sift served protocol: the scoping verdict (no-infra.md) said
 no service and no store, and this server honors it — everything runs in-process on request.
@@ -42,77 +44,60 @@ def _bench_dir() -> Path:
     return Path(os.environ.get("RECRUITING_BENCH_DIR", "profiles"))
 
 
-def _match(query: dict, target_dir: Path, kind: str, k: int) -> dict:
-    """Both directions share this: rank, annotate, and always report size and provenance."""
-    errors = core.contract_errors(query)
-    if errors:
-        return {"refused": f"the query record fails its contract: {'; '.join(errors)}"}
-    records, rejected = core.load_records(target_dir, kind)
-    if not records:
-        return {
-            "refused": f"no conforming {kind} files in {target_dir}",
-            "rejected_files": [{"file": n, "errors": e} for n, e in rejected],
-        }
-    ranked = core._rank(core.narrative(query), records, target_dir, k)
-    results = []
-    for record, score in ranked:
-        jd, prefs = (
-            (record, query.get("preferences", []))
-            if kind == "jd"
-            else (query, record.get("preferences", []))
-        )
-        results.append(
-            {
-                "id": record["id"],
-                "label": record.get("title") or record["id"],
-                "company": record.get("company"),
-                "score": round(score, 4),
-                "preferences": core.annotate(jd, prefs),
-            }
-        )
-    return {
-        "direction": "candidate_to_roles" if kind == "jd" else "role_to_bench",
-        "results": results,
-        "ranked_from": len(records),
-        "rejected_files": [{"file": n, "errors": e} for n, e in rejected],
-        "provenance_note": (
-            f"rank 1 of {len(records)} means closest of the {len(records)} on file, "
-            f"not best in the market"
-        ),
-    }
-
-
 @mcp.tool()
 def match_roles(profile_json: str, k: int = 10) -> dict:
     """Candidate → roles: rank the JD pool against a candidate profile (full JSON as a string).
 
-    Results carry per-preference marks (satisfied / missed / cannot_check) for STATED preferences
-    only — an unstated preference produces no mark, and absence means "never asked". The response
-    always states how many roles were ranked and that rank 1 is relative to what is on file.
+    The payload is `core.rank_with_annotations` verbatim — tier integers from the shared TIE_GAP
+    (a machine caller cannot mistake a 0.0002 gap for an order), gate marks, and the denominator
+    note. Marks cover stated preferences and the roles' requirement gates; an unstated preference
+    produces no mark, and absence means "never asked".
     """
-    return _match(json.loads(profile_json), _pool_dir(), "jd", k)
+    return core.rank_with_annotations(json.loads(profile_json), _pool_dir(), "jd", k)
 
 
 @mcp.tool()
 def match_bench(jd_json: str, k: int = 10) -> dict:
     """Role → bench: rank the candidate profiles against one JD (full JSON as a string).
 
-    The recruiter's primary motion: a role opens, who is worth floating. Marks still read each
-    candidate's stated preferences against this role's fields, so a strong-fit candidate whose
-    "must" the role misses is visible immediately.
+    The recruiter's primary motion: a role opens, who is worth floating. Same shared payload,
+    same tiers, same marks — a gated candidate is shown as gated, never dropped.
     """
-    return _match(json.loads(jd_json), _bench_dir(), "profile", k)
+    return core.rank_with_annotations(json.loads(jd_json), _bench_dir(), "profile", k)
 
 
 @mcp.tool()
-def record_judgment(candidate_id: str, role_id: str, judgment: str, note: str = "") -> dict:
-    """Append one human judgment (floated | passed | placed | declined) on a candidate-role pair.
+def record_judgment(
+    candidate_id: str, role_id: str, judgment: str, note: str = "", unlisted: bool = False
+) -> dict:
+    """Append one human judgment, two-sided and id-validated (field report 2, Finding 5).
 
-    Every judgment is ground truth that outlives every model choice — record it the day it
-    happens. Appends to the judgments file; nothing is ever overwritten.
+    Both ids must resolve against the bench and pool (refused by name on a miss; `unlisted=True`
+    is the explicit escape for a pair outside the corpora — its entry carries no machine side).
+    On success the entry snapshots the machine's opinion of the pair — score, rank, pool size,
+    model, marks — because roles close, files get enriched, and models change: without the
+    snapshot, the machine's side of every past judgment is unreconstructable.
     """
     if judgment not in core.JUDGMENTS:
         return {"refused": f"judgment must be one of {list(core.JUDGMENTS)}"}
+    bench, _ = core.load_records(_bench_dir(), "profile") if _bench_dir().exists() else ([], [])
+    pool, _ = core.load_records(_pool_dir(), "jd") if _pool_dir().exists() else ([], [])
+    candidate = next((p for p in bench if p["id"] == candidate_id), None)
+    role = next((r for r in pool if r["id"] == role_id), None)
+    if not unlisted:
+        missing = []
+        if candidate is None:
+            missing.append(f"candidate {candidate_id!r} is not in the bench")
+        if role is None:
+            missing.append(f"role {role_id!r} is not in the pool")
+        if missing:
+            return {
+                "refused": "; ".join(missing)
+                + " — fix the id, or pass unlisted=True to record a pair outside the corpora"
+            }
+    machine = None
+    if candidate is not None and role is not None:
+        machine = core.machine_snapshot(candidate, role_id, _pool_dir())
     path = Path(os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
     entry = {
         "candidate": candidate_id,
@@ -120,15 +105,16 @@ def record_judgment(candidate_id: str, role_id: str, judgment: str, note: str = 
         "judgment": judgment,
         "note": note or None,
         "recorded": datetime.now(timezone.utc).date().isoformat(),
+        "machine": machine,
     }
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
-    return {"recorded": entry, "file": str(path)}
+    return {"recorded": entry, "file": str(path), "two_sided": machine is not None}
 
 
 @mcp.tool()
 def pool_stats() -> dict:
-    """What is on file: pool and bench counts, staleness, judgment tallies, rejected files."""
+    """What is on file: pool, bench, staleness (threshold named), judgment tallies, rejections."""
     from datetime import date
 
     jds, jd_rejected = core.load_records(_pool_dir(), "jd")
@@ -138,54 +124,63 @@ def pool_stats() -> dict:
     today = datetime.now(timezone.utc).date()
     judgments_path = Path(os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
     counts: dict[str, int] = {}
+    two_sided = 0
     if judgments_path.exists():
         for line in judgments_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                j = json.loads(line)["judgment"]
-                counts[j] = counts.get(j, 0) + 1
+                entry = json.loads(line)
+                counts[entry["judgment"]] = counts.get(entry["judgment"], 0) + 1
+                two_sided += 1 if entry.get("machine") else 0
     return {
         "pool": {
             "dir": str(_pool_dir()),
             "conforming": len(jds),
             "rejected": [{"file": n, "errors": e} for n, e in jd_rejected],
-            "sectors_in_use": sorted({r["sector"] for r in jds if r.get("sector")}),
-            "stale_over_60_days": [
-                r["_file"]
-                for r in jds
-                if (today - date.fromisoformat(str(r["retrieved"]))).days > core.STALE_DAYS
-            ],
+            "sectors_in_use": sorted(
+                {r["sector"] for r in jds if isinstance(r.get("sector"), str)}
+            ),
+            # The key carries its threshold — a configurable window under a key naming "60"
+            # reports the wrong claim the moment the override differs (report 2, Finding 8).
+            "stale_over_days": {
+                "threshold": core.STALE_DAYS,
+                "files": [
+                    r["_file"]
+                    for r in jds
+                    if (today - date.fromisoformat(str(r["retrieved"]))).days > core.STALE_DAYS
+                ],
+            },
         },
         "bench": {
             "dir": str(_bench_dir()),
             "conforming": len(profiles),
             "rejected": [{"file": n, "errors": e} for n, e in p_rejected],
         },
-        "judgments": {"file": str(judgments_path), "counts": counts},
+        "judgments": {"file": str(judgments_path), "counts": counts, "two_sided": two_sided},
     }
 
 
 @mcp.tool()
 def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
-    """Measure whether the pool ranking means anything for this profile (Finding 1's probes).
+    """Measure whether the pool ranking means anything for this profile.
 
     `ablate_terms` is a comma-separated domain vocabulary chosen by the caller — supplying it is
-    judgment, measuring it is not. Returns spread, tie structure, the off-domain floor, and (with
-    terms) the ablation read: whether similarity is ranking domain or mere prose register.
+    judgment, measuring it is not. Returns spread, tie structure, the off-domain floor, the
+    query-free pool self-similarity block with its named verdict when it fires, and (with terms)
+    the ablation read — the same report the CLI's calibrate prints.
     """
     import argparse as _argparse
     import contextlib
     import io
 
-    args = _argparse.Namespace(
-        profile=None, pool=str(_pool_dir()), ablate=ablate_terms or None, json=True
-    )
     profile = json.loads(profile_json)
     errors = core.contract_errors(profile)
     if errors:
         return {"refused": f"the profile fails its contract: {'; '.join(errors)}"}
     tmp = Path(os.environ.get("TMPDIR", "/tmp")) / "recruiting-calibrate-profile.json"
     tmp.write_text(json.dumps(profile), encoding="utf-8")
-    args.profile = str(tmp)
+    args = _argparse.Namespace(
+        profile=str(tmp), pool=str(_pool_dir()), ablate=ablate_terms or None, json=True
+    )
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         code = core.cmd_calibrate(args)

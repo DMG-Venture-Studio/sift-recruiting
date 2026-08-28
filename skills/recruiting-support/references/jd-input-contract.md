@@ -38,6 +38,26 @@ Two families of fields, and the split is the design:
 | `comp_notes` | string \| null | Whatever the source states — never inferred. |
 | `evidence` | array of `{url, note}` | Research trail: the PE press release, the funding announcement, the acquisition article that supports `company_type`/`company_stage`. See the research-moves reference. |
 
+## Requirements — the gates a role states
+
+`requirements` (optional list) carries what the role *demands* of a candidate, as distinct from
+what a candidate prefers: `{"name": "<slug>", "field": "<profile field it checks, usually
+credentials>", "requires": ["ASA", "MAAA"]}`. A candidate holding any listed value satisfies the
+gate; one holding none is **gated_out** — still shown, marked "ranked but not viable"; a profile
+with no such field marks **cannot_check**, never clean. This is the fix for the sharpest failure
+in the 2026-08-28 field run: a role whose two satisfied preferences made it the most confident
+row in the output, while an unrepresentable credential gate made it the one role the candidate
+could not have.
+
+## Query-relative values — when a field's truth depends on who is asking
+
+Any structured field may be an object instead of a scalar:
+`{"default": "hybrid", "query_relative": [{"query_field": "location_state", "membership_field":
+"remote_from_states", "value": "remote_friendly"}]}` — with `remote_from_states` a sibling list
+field on the JD. The effective value is computed per candidate at match time and the record is
+never edited: hybrid for everyone, remote for a candidate whose state is listed. Never encode a
+fact about one candidate into the pool — that corrupts the record for every other query.
+
 ## What honest filling looks like
 
 - A field the source does not support is `null`, and if it matters to the candidate's stated
