@@ -165,6 +165,36 @@ def pool_stats() -> dict:
 
 
 @mcp.tool()
+def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
+    """Measure whether the pool ranking means anything for this profile (Finding 1's probes).
+
+    `ablate_terms` is a comma-separated domain vocabulary chosen by the caller — supplying it is
+    judgment, measuring it is not. Returns spread, tie structure, the off-domain floor, and (with
+    terms) the ablation read: whether similarity is ranking domain or mere prose register.
+    """
+    import argparse as _argparse
+    import contextlib
+    import io
+
+    args = _argparse.Namespace(
+        profile=None, pool=str(_pool_dir()), ablate=ablate_terms or None, json=True
+    )
+    profile = json.loads(profile_json)
+    errors = core.contract_errors(profile)
+    if errors:
+        return {"refused": f"the profile fails its contract: {'; '.join(errors)}"}
+    tmp = Path(os.environ.get("TMPDIR", "/tmp")) / "recruiting-calibrate-profile.json"
+    tmp.write_text(json.dumps(profile), encoding="utf-8")
+    args.profile = str(tmp)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = core.cmd_calibrate(args)
+    if code != 0:
+        return {"refused": "calibration refused — see the pool (too few records?)"}
+    return json.loads(out.getvalue())
+
+
+@mcp.tool()
 def validate_record(record_json: str) -> dict:
     """Check one document (JD or candidate profile, as a JSON string) against its contract."""
     record = json.loads(record_json)

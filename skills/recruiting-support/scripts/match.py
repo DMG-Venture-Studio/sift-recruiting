@@ -38,8 +38,10 @@ from pathlib import Path
 import numpy as np
 
 MODEL = "BAAI/bge-base-en-v1.5"  # the sift local default family; changing it invalidates the cache
-CACHE_NAME = ".embeddings.json"
-STALE_DAYS = 60
+# A domain judgment, not a constant: 60 days suits executive JDs and nothing else. Belongs in the
+# config a scoping interview writes; overridable here until the generator renders one (Finding 4,
+# field report 2026-08-28).
+STALE_DAYS = int(os.environ.get("RECRUITING_STALE_DAYS", "60"))
 JUDGMENTS = ("floated", "passed", "placed", "declined")
 
 JD_REQUIRED = ("id", "title", "company", "mandate", "context", "source_url", "retrieved")
@@ -114,9 +116,15 @@ def load_records(directory: Path, kind: str) -> tuple[list[dict], list[tuple[str
     """Every conforming record of `kind` in `directory`, plus every rejection with named reasons.
 
     A file of the *other* kind is a rejection too ("a profile in the JD pool"), not a silent skip.
+    Dotfiles are excluded by contract, not rejected: `Path.glob` matches them (unlike a shell),
+    and a tool's own state showing up as a permanent phantom rejection teaches the operator to
+    ignore the one channel whose meaning is "go fix this file" (Finding 4, field report
+    2026-08-28 — the embedding cache used to live inside the pool and did exactly that).
     """
     records, rejected = [], []
     for path in sorted(directory.glob("*.json")):
+        if path.name.startswith("."):
+            continue  # never a record; see docstring
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
@@ -146,9 +154,18 @@ def _hash(text: str) -> str:
     return hashlib.sha256(f"{MODEL}\n{text}".encode()).hexdigest()
 
 
+def cache_path_for(directory: Path) -> Path:
+    """The embedding cache for a corpus directory: a SIBLING file, never inside it.
+
+    Derived state written into a directory the loader globs becomes a phantom rejection on every
+    later run (Finding 4, field report 2026-08-28). `pool/` caches to `pool.embeddings.json`.
+    """
+    return directory.parent / f"{directory.name}.embeddings.json"
+
+
 def embed_records(records: list[dict], cache_dir: Path) -> np.ndarray:
     """One normalized vector per record, from cache where the narrative is unchanged."""
-    cache_path = cache_dir / CACHE_NAME
+    cache_path = cache_path_for(cache_dir)
     cache: dict[str, list[float]] = {}
     if cache_path.exists():
         cache = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -344,9 +361,133 @@ def cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+
+
+# An off-domain floor for calibration: deliberately senior-leadership-register prose from a
+# different world, so it measures what register alone buys. The 2026-08-28 field report showed
+# register carrying most of a ranking; this probe is how the artifact says so itself.
+NULL_PROBE = (
+    "An executive pastry chef and culinary director who builds high-performing kitchen brigades "
+    "from scratch. Fifteen years leading pastry programs for luxury hotel groups, scaling a "
+    "three-outlet dessert operation to eleven, mentoring sous chefs into leadership, and owning "
+    "P&L for a category the business had never measured. Wants the next role to be building "
+    "again: a growing hospitality group where craft standards and commercial results rise "
+    "together, with a seat at the leadership table."
+)
+
+TIE_GAP = 0.01  # adjacent scores closer than this are a tie, presented as one
+
+
+def _spearman(a: np.ndarray, b: np.ndarray) -> float:
+    """Rank correlation between two score vectors over the same records."""
+    ra = np.argsort(np.argsort(-a)).astype(np.float64)
+    rb = np.argsort(np.argsort(-b)).astype(np.float64)
+    ra -= ra.mean()
+    rb -= rb.mean()
+    return float((ra @ rb) / (np.linalg.norm(ra) * np.linalg.norm(rb)))
+
+
+def _ablate(text: str, terms: list[str]) -> str:
+    """The narrative with the supplied domain terms removed, whole-word, case-insensitive."""
+    import re
+
+    out = text
+    for term in terms:
+        out = re.sub(rf"(?i)\b{re.escape(term.strip())}\b", " ", out)
+    return re.sub(r"\s+", " ", out).strip()
+
+
+def cmd_calibrate(args: argparse.Namespace) -> int:
+    """Measure whether this ranking means anything, before anyone acts on it.
+
+    Three label-free probes (field report 2026-08-28, Finding 1): score spread and tie structure
+    over the real corpus; an off-domain null probe (the floor a ranking must clear); and, when
+    the caller supplies the domain vocabulary, an ablation — if removing the domain terms barely
+    reorders the ranking, similarity is ranking prose register, and the honest read is
+    "similarity shrinks the pool; the structured-field marks do the discriminating."
+
+    The domain terms are the caller's judgment, never guessed here: -\-ablate takes a
+    comma-separated list chosen by whoever knows the domain.
+    """
+    profile = json.loads(Path(args.profile).read_text(encoding="utf-8"))
+    errors = contract_errors(profile)
+    if errors:
+        print(f"refused: the profile fails its contract — {'; '.join(errors)}", file=sys.stderr)
+        return 2
+    records, rejected = load_records(Path(args.pool), "jd")
+    if len(records) < 3:
+        print(
+            f"refused: {len(records)} conforming record(s) in {args.pool} — calibration over "
+            f"fewer than 3 measures nothing",
+            file=sys.stderr,
+        )
+        return 2
+    matrix = embed_records(records, Path(args.pool))
+    queries = [narrative(profile), NULL_PROBE]
+    terms = [t for t in (args.ablate or "").split(",") if t.strip()]
+    if terms:
+        queries.append(_ablate(narrative(profile), terms))
+    vectors = _embed(queries)
+    vectors = [v / np.linalg.norm(v) for v in vectors]
+    real = matrix @ vectors[0]
+    null = matrix @ vectors[1]
+    ordered = np.sort(real)[::-1]
+    gaps = ordered[:-1] - ordered[1:]
+    ties = int((gaps[: min(9, len(gaps))] < TIE_GAP).sum())
+    report = {
+        "pool_size": len(records),
+        "rejected_files": len(rejected),
+        "real": {
+            "min": round(float(real.min()), 4),
+            "max": round(float(real.max()), 4),
+            "std": round(float(real.std()), 4),
+            "top_gaps": [round(float(g), 4) for g in gaps[:3]],
+            "ties_in_top_10": ties,
+        },
+        "null_probe": {
+            "min": round(float(null.min()), 4),
+            "max": round(float(null.max()), 4),
+        },
+        "separation_above_floor": round(float(real.max() - null.max()), 4),
+    }
+    lines = [
+        f"pool: {len(records)} records ({len(rejected)} rejected, not measured)",
+        f"real profile: {report['real']['min']}\u2013{report['real']['max']} "
+        f"(std {report['real']['std']}); top gaps {report['real']['top_gaps']}; "
+        f"{ties} tie(s) inside the top 10 (gap < {TIE_GAP})",
+        f"off-domain floor: {report['null_probe']['min']}\u2013{report['null_probe']['max']}; "
+        f"separation above it: {report['separation_above_floor']}",
+    ]
+    if terms:
+        ablated = matrix @ vectors[2]
+        rho = _spearman(real, ablated)
+        top_delta = round(float(ablated.max() - real.max()), 4)
+        report["ablation"] = {
+            "terms": terms,
+            "spearman_vs_real": round(rho, 3),
+            "top_score_delta": top_delta,
+        }
+        verdict = (
+            "similarity is ranking register, not domain: treat ranking as pool-shrinking and "
+            "lean on the structured-field marks"
+            if rho > 0.7
+            else "the supplied domain terms carry real ranking weight"
+        )
+        report["ablation"]["read"] = verdict
+        lines.append(
+            f"ablation (removed: {', '.join(terms)}): rank correlation {round(rho, 3)} vs the "
+            f"real ranking; top score moved {top_delta:+}. {verdict}."
+        )
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print("\n".join(lines))
+    return 0
+
+
 def main() -> int:
     """Dispatch. Directory defaults honor the env vars so the MCP server and CLI agree."""
-    default_pool = os.environ.get("RECRUITING_POOL_DIR", "pool")
+    default_pool = os.environ.get("RECRUITING_POOL_DIR", "pool")  # noqa: E501 — kept beside bench default
     default_bench = os.environ.get("RECRUITING_BENCH_DIR", "profiles")
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -368,6 +509,12 @@ def main() -> int:
     r.add_argument("--note", default=None)
     r.add_argument("--file", default=os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
     r.set_defaults(fn=cmd_record)
+    c = sub.add_parser("calibrate", help="measure whether the ranking means anything")
+    c.add_argument("--profile", required=True)
+    c.add_argument("--pool", default=default_pool)
+    c.add_argument("--ablate", default=None, help="comma-separated domain terms to remove (caller's judgment)")
+    c.add_argument("--json", action="store_true")
+    c.set_defaults(fn=cmd_calibrate)
     s = sub.add_parser("stats", help="what is on file: pool, bench, judgments")
     s.add_argument("--pool", default=default_pool)
     s.add_argument("--bench", default=default_bench)

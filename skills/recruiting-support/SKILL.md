@@ -29,6 +29,7 @@ yourself; never let a script decide what a candidate wants.
 | A role opened — "who's worth floating?" | `scripts/match.py match --jd <jd.json>` against the bench (`profiles/`). The recruiter's primary motion; same reading rules apply. |
 | A float, pass, placement, or decline happened | `scripts/match.py record --candidate <id> --role <id> --judgment floated\|passed\|placed\|declined [--note …]` — **the day it happens.** Every judgment is ground truth that outlives every model choice; it only accumulates if recorded. |
 | To know what's on file | `scripts/match.py stats` — pool, bench, staleness, judgment tallies. |
+| "Can I trust this ranking?" — or the pool changed materially | `scripts/match.py calibrate --profile <p.json> --ablate <domain terms>` — **you choose the domain terms** (that is judgment); the script measures spread, ties, the off-domain floor, and whether the ranking survives losing the domain vocabulary. Run it before presenting a ranking from a new or grown pool. |
 | A JD's company vetted | Read `references/company-research-moves.md` and do the research yourself — the contract has fields for what you find. |
 
 Run scripts with `uv run --script` from the plugin root. The pool directory is `pool/` at the
@@ -50,22 +51,25 @@ not support — leave them null and say so.
 `match` returns one side ranked by embedding similarity of the narrative fields, and for each
 result an **annotation of which of the candidate's stated preferences it satisfies, misses, or
 cannot be checked against** (missing data) — the marks read the same direction whichever side
-queried. Four rules:
+queried. Five rules:
 
-0. **Always state the denominator.** The output says how many records were ranked and that rank 1
+0. **Ties are ties.** Adjacent scores closer than 0.01 are one tier, not an order — present them
+   as such. `calibrate` counts them for you; a ranking whose top ranks are ties and whose order
+   barely survives domain ablation is shrinking the pool, not choosing, and you say that plainly.
+1. **Always state the denominator.** The output says how many records were ranked and that rank 1
    means "closest of what is on file, not best in the market" — repeat that to the user in your
    own words every time. A self-assembled pool is self-selected; the ranking cannot see what
    nobody found. And an **unstated** preference produces **no mark at all** — absence means
    "never asked," so a two-preference profile is ranked almost purely on narrative similarity,
    and you say so.
 
-1. **Similarity ranks the story, not the deal.** A high score means the mandate reads like the
+2. **Similarity ranks the story, not the deal.** A high score means the mandate reads like the
    candidate's history. It knows nothing about money, title inflation, or whether the CEO is a
    nightmare — that stays recruiter judgment.
-2. **Preferences annotate; they never silently filter.** A role that misses a stated preference
+3. **Preferences annotate; they never silently filter.** A role that misses a stated preference
    still appears, marked. The recruiter decides what is disqualifying — often "misses one
    preference" is exactly the conversation worth having with the candidate.
-3. **"Cannot be checked" is a finding, not a blank.** It means the JD file lacks that structured
+4. **"Cannot be checked" is a finding, not a blank.** It means the JD file lacks that structured
    field — go enrich the file (see the research moves reference) rather than guessing.
 
 Present results to the user as a short ranked list in plain language: role, company, score, which

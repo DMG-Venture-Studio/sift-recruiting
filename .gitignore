@@ -1,3 +1,4 @@
 pool/
 __pycache__/
 .venv/
+*.embeddings.json
