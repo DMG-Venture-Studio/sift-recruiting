@@ -41,7 +41,28 @@ from pathlib import Path
 
 import numpy as np
 
-MODEL = "BAAI/bge-base-en-v1.5"  # the sift local default family; changing it invalidates the cache
+def _embedding_config() -> dict:
+    """Model id and query-instruction policy, from the config the bakeoff decision writes.
+
+    `embedding.json` beside the repo root is written by the operator after `calibrate.py bakeoff`
+    (the #408 decision record names the winner); absent, the long-standing defaults hold. Reading
+    it here is what makes the bakeoff's outcome the thing this script actually runs.
+    """
+    path = Path(os.environ.get("RECRUITING_EMBEDDING_CONFIG", "embedding.json"))
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {}
+
+
+_EMBEDDING = _embedding_config()
+MODEL = _EMBEDDING.get("model", "BAAI/bge-base-en-v1.5")  # changing it invalidates the cache by key
+# Prepended to the QUERY side only when the bakeoff decided an instruction policy — never to the
+# corpus side (the BGE family's own usage).
+QUERY_PREFIX = _EMBEDDING.get("query_prefix", "")
+# The tier-1 reranker (#409): a cross-encoder reads both texts together and can break the ties the
+# bi-encoder structurally cannot. A module constant, not config — nothing decides it from scoping
+# yet, and an unread config field is the defect class this repo's generator names.
+RERANKER_MODEL = "BAAI/bge-reranker-base"
 # A domain judgment, not a constant: 60 days suits executive JDs and nothing else. Belongs in the
 # config a scoping interview writes; overridable here until the generator renders one (#395).
 STALE_DAYS = int(os.environ.get("RECRUITING_STALE_DAYS", "60"))
@@ -414,7 +435,7 @@ def rank_with_annotations(query: dict, target_dir: Path, kind: str, k: int) -> d
             "rejected_files": [{"file": n, "errors": e} for n, e in rejected],
         }
     matrix = embed_records(records, target_dir)
-    vector = _embed([narrative(query)])[0]
+    vector = _embed([QUERY_PREFIX + narrative(query)])[0]
     vector = vector / np.linalg.norm(vector)
     scores = matrix @ vector
     order = np.argsort(-scores)[:k]
@@ -448,6 +469,37 @@ def rank_with_annotations(query: dict, target_dir: Path, kind: str, k: int) -> d
     }
 
 
+def rerank_top_tier(query_text: str, tier1_texts: list[str]) -> list[float]:
+    """Cross-encoder scores for tier-1 pairs only, in input order — the generator's rerank shape.
+
+    First use downloads the reranker (~1 GB class), announced on stderr like the embedder. A model
+    that cannot load refuses by name — never a silent fallback presented as reranked.
+    """
+    try:
+        from fastembed.rerank.cross_encoder import TextCrossEncoder
+    except Exception as exc:  # noqa: BLE001 -- the refusal names whatever import failure occurred
+        raise RuntimeError(
+            f"the reranker could not load ({exc}) — rerun without --rerank-top-tier"
+        ) from exc
+    print(f"reranking tier 1 ({len(tier1_texts)} pair(s)) with {RERANKER_MODEL}…", file=sys.stderr)
+    encoder = TextCrossEncoder(RERANKER_MODEL)
+    return [float(s) for s in encoder.rerank(query_text, tier1_texts)]
+
+
+def apply_rerank(payload: dict, query: dict, records_by_id: dict) -> dict:
+    """Reorder tier 1 by reranker score; both scores shown; lower tiers untouched (#409 AC-1)."""
+    tier1 = [r for r in payload["results"] if r["tier"] == 1]
+    rest = [r for r in payload["results"] if r["tier"] != 1]
+    texts = [narrative(records_by_id[r["id"]]) for r in tier1]
+    scores = rerank_top_tier(QUERY_PREFIX + narrative(query), texts)
+    for row, s in zip(tier1, scores):
+        row["reranker_score"] = round(s, 4)
+    tier1.sort(key=lambda r: -r["reranker_score"])
+    payload["results"] = tier1 + rest
+    payload["tier1_ordering"] = "reranker (cross-encoder); cosine shrank the pool, the reranker ordered the finalists, the marks still gate"
+    return payload
+
+
 def cmd_match(args: argparse.Namespace) -> int:
     """Rank one side against the other; tiers and gates are in the output, not just the skill."""
     if bool(args.profile) == bool(args.jd):
@@ -463,6 +515,9 @@ def cmd_match(args: argparse.Namespace) -> int:
         query = json.loads(Path(args.jd).read_text(encoding="utf-8"))
         target_dir, kind = Path(args.bench), "profile"
     payload = rank_with_annotations(query, target_dir, kind, args.k)
+    if args.rerank_top_tier and "refused" not in payload:
+        records, _ = load_records(target_dir, kind)
+        payload = apply_rerank(payload, query, {r["id"]: r for r in records})
     if "refused" in payload:
         print(f"refused: {payload['refused']}", file=sys.stderr)
         for entry in payload.get("rejected_files", []):
@@ -483,7 +538,8 @@ def cmd_match(args: argparse.Namespace) -> int:
         )
         who = f"{r['label']}" + (f" — {r['company']}" if r["company"] else "")
         gate = "  [GATED OUT] " if r["gated_out"] else "  "
-        print(f"{r['score']:.3f}{gate}{who}  [{marks}]")
+        rr = f" (reranker {r['reranker_score']:+.3f})" if "reranker_score" in r else ""
+        print(f"{r['score']:.3f}{rr}{gate}{who}  [{marks}]")
     if payload["rejected_files"]:
         print(f"\n{len(payload['rejected_files'])} file(s) rejected, not ranked:", file=sys.stderr)
         for entry in payload["rejected_files"]:
@@ -808,6 +864,11 @@ def main() -> int:
     m.add_argument("--bench", default=default_bench)
     m.add_argument("--k", type=int, default=10)
     m.add_argument("--json", action="store_true")
+    m.add_argument(
+        "--rerank-top-tier",
+        action="store_true",
+        help="cross-encoder reorders tier 1 only; both scores shown, marks still gate",
+    )
     m.set_defaults(fn=cmd_match)
     c = sub.add_parser("calibrate", help="measure whether the ranking means anything")
     c.add_argument("--profile", required=True)

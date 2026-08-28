@@ -29,6 +29,9 @@ yourself; never let a script decide what a candidate wants.
 | A role opened — "who's worth floating?" | `scripts/match.py match --jd <jd.json>` against the bench (`profiles/`). The recruiter's primary motion; same reading rules apply. |
 | A float, pass, placement, or decline happened | `scripts/match.py record --candidate <id> --role <id> --judgment floated\|passed\|placed\|declined [--note …]` — **the day it happens**; see "The judgment ledger" below. |
 | To know what's on file | `scripts/match.py stats` — pool, bench, staleness, judgment tallies. |
+| The top tier is a tie and an order is needed | `scripts/match.py match … --rerank-top-tier` — a cross-encoder reorders tier 1 only, both scores shown. **Cosine shrank the pool, the reranker ordered the finalists, the marks still gate** — present all three layers as themselves. |
+| "Which embedding setup should this pool use?" | `scripts/calibrate.py bakeoff` (rendered by the generator) — compares model and query-instruction configurations label-free over the real pool; the winner is written to `embedding.json`, which match.py reads, and the comparison table is committed as a decision record. `calibrate.py --hybrid` measures the lexical channel the same way. |
+| A judgment disagrees with the marks | **Run `scripts/gaps.py gaps` before overriding either.** The report joins every judgment against its machine snapshot and proposes exactly one route per disagreement — re-elicit, add a dimension, or a finer annotation kind. It proposes; the human disposes. |
 | "Can I trust this ranking?" — or the pool changed materially | `scripts/match.py calibrate --profile <p.json> --ablate <domain terms>` — **you choose the domain terms** (that is judgment); the script measures spread, ties, the off-domain floor, and whether the ranking survives losing the domain vocabulary. Run it before presenting a ranking from a new or grown pool. |
 | A JD's company vetted | Read `references/company-research-moves.md` and do the research yourself — the contract has fields for what you find. |
 
@@ -89,6 +92,12 @@ and models change — without the snapshot the machine's side of every past judg
 unreconstructable. Ids must exist in the bench and pool; a typo is refused by name, and
 `--unlisted` is the explicit escape for a pair outside the corpora (its entry says the machine
 has no opinion). Never backfill a judgment from memory without saying so in the note.
+
+**At 30 two-sided judgments with at least 5 in each outcome class, this practice's own data
+starts outranking the defaults**: `scripts/train.py train` fits a ranker over the snapshots and
+prints its ordering beside the heuristic one — adoption is an explicit choice, never a silent
+replacement, and below the threshold it refuses naming exactly how many more of which class are
+needed.
 
 ## When this stops being the right shape
 

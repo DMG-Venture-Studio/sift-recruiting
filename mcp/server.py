@@ -189,6 +189,89 @@ def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
     return json.loads(out.getvalue())
 
 
+# --- board tools: hand-wired per the #406 owner ruling, tagged for slot resolution -------------
+# The sourcing-sweep skill's step (c) finds these by tag, never by name. Field-proven endpoints
+# (the 2026-08-28 runs: board APIs beat stale HTML — Ashby's HTML said open, its API said closed).
+
+_BOARD_ENDPOINTS = {
+    "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
+    "ashby": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
+    "lever": "https://api.lever.co/v0/postings/{slug}?mode=json",
+}
+
+
+def _board_get(url: str) -> dict:
+    """One JSON GET against a board API, refusing by name on any non-200 — never a guessed body."""
+    import urllib.error
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(url, timeout=30) as resp:  # noqa: S310 -- https endpoints only
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"board API answered {exc.code} for {url}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"board API unreachable: {url} ({exc.reason})") from exc
+
+
+@mcp.tool(tags={"capability:record-source"})
+def list_board_openings(board: str, slug: str) -> dict:
+    """List a company board's open postings from the board's own API (greenhouse|ashby|lever).
+
+    The record-source floor for sourcing sweeps: only postings the API itself returned, so a
+    short honest list — never a padded one. Provenance is the caller's duty: whatever enters the
+    pool carries this API's URL in source_url.
+    """
+    if board not in _BOARD_ENDPOINTS:
+        return {"refused": f"board must be one of {sorted(_BOARD_ENDPOINTS)}"}
+    url = _BOARD_ENDPOINTS[board].format(slug=slug)
+    try:
+        return {"board": board, "slug": slug, "source_url": url, "payload": _board_get(url)}
+    except RuntimeError as exc:
+        return {"refused": str(exc)}
+
+
+@mcp.tool(tags={"capability:record-verifier"})
+def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
+    """Confirm one posting is still live against the board's own API — the 21%-one-day-mortality
+    lesson mechanized. OPEN / CLOSED / UNVERIFIABLE with evidence, never a guess from a fetch
+    failure."""
+    if board not in _BOARD_ENDPOINTS:
+        return {"refused": f"board must be one of {sorted(_BOARD_ENDPOINTS)}"}
+    url = _BOARD_ENDPOINTS[board].format(slug=slug)
+    try:
+        payload = _board_get(url)
+    except RuntimeError as exc:
+        return {"status": "UNVERIFIABLE", "evidence": str(exc), "checked_url": url}
+    text = json.dumps(payload)
+    status = "OPEN" if posting_id in text else "CLOSED"
+    return {
+        "status": status,
+        "evidence": f"board API listing at {url} {'contains' if status == 'OPEN' else 'no longer contains'} id {posting_id}",
+        "checked_url": url,
+    }
+
+
+@mcp.tool()
+def gaps_report() -> dict:
+    """Judgments that disagree with the marks, routed to proposed edits — the rendered gaps verb.
+
+    Run it before overriding either side of a disagreement; the report proposes, the human
+    disposes.
+    """
+    import subprocess
+
+    script = _SCRIPTS / "gaps.py"
+    run = subprocess.run(  # noqa: S603 -- our own rendered sibling script, fixed argv
+        ["uv", "run", "--script", str(script), "gaps", "--ledger",
+         os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"), "--json"],
+        capture_output=True, text=True, timeout=120, check=False,
+    )
+    if run.returncode != 0:
+        return {"refused": (run.stderr or run.stdout).strip()[:2000]}
+    return json.loads(run.stdout)
+
+
 @mcp.tool()
 def validate_record(record_json: str) -> dict:
     """Check one document (JD or candidate profile, as a JSON string) against its contract."""
