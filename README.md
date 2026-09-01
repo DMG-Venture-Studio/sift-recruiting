@@ -1,5 +1,7 @@
 # sift-recruiting-support-edition
 
+> **Proprietary — all rights reserved.** See `LICENSE`. Access — including to the served MCP endpoint — conveys no rights beyond limited evaluation; outputs (rankings, marks, briefs) are for internal evaluation only.
+
 Niche-executive recruiting support, built to the sift scoping interview's own verdict
 (`no-infra.md`): at hundreds of roles and a few queries a day, embeddings match in-process —
 no store, no service, no bill.
