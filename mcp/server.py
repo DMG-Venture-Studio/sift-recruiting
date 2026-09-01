@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["fastmcp>=2,<4", "fastembed>=0.4,<1", "numpy>=1.26,<3"]
+# dependencies = ["fastmcp>=2,<4", "fastembed>=0.4,<1", "numpy>=1.26,<3", "starlette>=0.40,<2"]
 # ///
 """The recruiting pool and bench as MCP tools, for an agent that speaks protocol.
 
@@ -14,7 +14,9 @@ Directories come from $RECRUITING_POOL_DIR / $RECRUITING_BENCH_DIR / $RECRUITING
 matching contract from $RECRUITING_CONTRACT (the plugin manifest sets the pool to the plugin's own
 pool/). The dependency ranges above carry upper bounds on purpose: the generator's own 2026-08-31
 incident was an unbounded dependency publishing a new major that broke every fresh install while
-the lockfile kept the tests green.
+the lockfile kept the tests green. `starlette` is declared because the HTTP transport below imports
+it directly, and its range spans 0.x and 1.x on purpose: a tighter `<1` was measured, on 2026-09-01,
+to drag fastmcp itself from 3.4.7 down to 3.4.0 — the same failure mode from the other end.
 
 This is the tiny-corpus shape of the sift served protocol: the scoping verdict (no-infra.md) said
 no service and no store, and this server honors it — everything runs in-process on request.
@@ -32,6 +34,7 @@ rather than letting a caller read a narrower check as the old one. See
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import subprocess
@@ -40,6 +43,7 @@ import tempfile
 from pathlib import Path
 
 from fastmcp import FastMCP
+from starlette.middleware import Middleware
 
 mcp = FastMCP("recruiting-match")
 
@@ -440,5 +444,95 @@ def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
     }
 
 
+# --- transport: stdio unless asked otherwise (the Fly deployment, 2026-09-01) ------------------
+# Unset $MCP_TRANSPORT is the plugin manifest's path and every local use: `mcp.run()`, stdio, the
+# same bytes on the wire as before this block existed. $MCP_TRANSPORT=http is the served shape —
+# streamable HTTP rather than SSE, because plain request/response survives Fly's proxy — bound to
+# $MCP_HOST:$MCP_PORT and gated on a shared bearer token. Nothing else in this file knows which
+# one is running, which is the point: the tools are the same tools either way.
+
+HTTP_PATH = "/mcp"  # FastMCP's own streamable-HTTP default, written down here so it cannot drift
+TOKEN_VAR = "SIFT_RECRUITING_MCP_TOKEN"  # the key name the fleet is handed; a secret, never baked
+
+
+class BearerGate:
+    """Every HTTP request carries the shared bearer token, or is refused before it reaches a tool.
+
+    Pure ASGI, mounted outside the MCP app, so an unauthenticated caller never reaches a session,
+    a tool, or the volume — the refusal happens before any of this server's own code runs. The
+    401 body says only that a bearer token is required: it names no tool, no path, no corpus and
+    no count, because that body is the one thing an unauthenticated caller is guaranteed to see.
+
+    This is a shared-secret gate and nothing more — no scopes, no expiry, no issuer, no OAuth
+    discovery. It is exactly the "a URL and a key name" contract the fleet is built against. A
+    caller who holds the token is fully trusted by everything downstream of here.
+    """
+
+    def __init__(self, app, token: str) -> None:
+        """Wrap `app`, admitting only requests bearing `token`."""
+        self.app = app
+        self.token = token
+
+    async def __call__(self, scope, receive, send) -> None:
+        """Admit or refuse one ASGI event stream; non-HTTP scopes pass straight through."""
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        headers = {name: value for name, value in scope.get("headers") or ()}
+        offered = headers.get(b"authorization", b"").decode("latin-1")
+        prefix, _, presented = offered.partition(" ")
+        # compare_digest, not ==, so a wrong token cannot be recovered a character at a time.
+        if prefix.lower() == "bearer" and hmac.compare_digest(presented, self.token):
+            await self.app(scope, receive, send)
+            return
+        body = b'{"error": "a bearer token is required"}'
+        await send({
+            "type": "http.response.start",
+            "status": 401,
+            "headers": [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(body)).encode()),
+                (b"www-authenticate", b"Bearer"),
+            ],
+        })
+        await send({"type": "http.response.body", "body": body})
+
+
+def _serve_http() -> None:
+    """Serve the same tools over streamable HTTP, behind the shared bearer token."""
+    token = os.environ.get(TOKEN_VAR, "")
+    if not token:
+        # Fail closed and say why. This process serves a résumé corpus and the gate below is the
+        # only thing in front of it; starting without a token would be a silent open door.
+        sys.exit(
+            f"MCP_TRANSPORT=http refuses to start without ${TOKEN_VAR}. That token is the only "
+            "gate in front of this corpus; set it as a deployment secret, never in the image."
+        )
+    mcp.run(
+        transport="http",
+        host=os.environ.get("MCP_HOST", "0.0.0.0"),  # noqa: S104 -- the platform proxy is the only route in
+        port=int(os.environ.get("MCP_PORT", "8080")),
+        path=HTTP_PATH,
+        middleware=[Middleware(BearerGate, token=token)],
+        # Stateless because the deployment stops the machine when idle. A stateful session lives
+        # in this process's memory, so the stop destroys it and the caller's next request gets
+        # `404 Session not found` — measured on 2026-09-01, not assumed. Every tool here is pure
+        # request/response (no sampling, no subscriptions, no progress stream), so there is no
+        # session worth keeping, and a woken machine answers the first request it is handed.
+        stateless_http=True,
+    )
+
+
 if __name__ == "__main__":
-    mcp.run()
+    transport = os.environ.get("MCP_TRANSPORT", "stdio")
+    if transport == "http":
+        _serve_http()
+    elif transport == "stdio":
+        mcp.run()
+    else:
+        # Never fall back to stdio on a typo: a misspelled transport that quietly served stdio
+        # would look like a working deployment right up until the first HTTP request.
+        sys.exit(
+            f"MCP_TRANSPORT={transport!r} is not a transport this server serves — "
+            "use 'http', or leave it unset for stdio"
+        )
