@@ -24,11 +24,15 @@ so the next reader can see why `company_type` says what it says.
 
 When the match annotation says a preference could not be checked, that names the exact missing
 field on the exact file. Do the smallest research that settles it, add the evidence, update the
-field, re-validate. Do not re-run research on the whole pool because one file was thin.
+field, re-read the file against the input contract, and rewrite its `narrative` if you touched
+the title, mandate or context. Do not re-run research on the whole pool because one file was
+thin.
 
 ## Staleness
 
-`retrieved` is required for a reason: executive searches close. On `stats` output, treat anything
-past ~60 days as suspect — verify the posting still exists before floating it, and delete the
-file (it is one file) when the search is dead. A pool of dead roles ranks beautifully and wastes
-everyone's week.
+`retrieved` is required for a reason: executive searches close. `verify.py verify` reads that key
+by name and reports anything past 60 days as stale, alongside a liveness call on every record and
+a suggested re-check cadence — run it rather than eyeballing dates. Archive a dead search through
+it (a closed record moves to the archive with its closure evidence attached, and the archive is
+what makes churn measurable) rather than deleting the file. A pool of dead roles ranks beautifully
+and wastes everyone's week.
