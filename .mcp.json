@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "sift-recruiting-live": {
+      "type": "http",
+      "url": "https://sift-recruiting.fly.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${SIFT_RECRUITING_MCP_TOKEN}"
+      }
+    }
+  }
+}
