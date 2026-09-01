@@ -11,7 +11,8 @@
   ],
   "skills": [
     "./skills/recruiting-support",
-    "./skills/sourcing-sweep"
+    "./skills/sourcing-sweep",
+    "./skills/role-brief"
   ],
   "mcpServers": {
     "recruiting-match": {

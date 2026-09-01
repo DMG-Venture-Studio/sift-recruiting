@@ -26,7 +26,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = ROOT / "skills-lock.json"
 # Per-skill staleness windows, in days — domain judgments, stated here where they are argued.
-SKILLS = {"skills/recruiting-support": 180, "skills/sourcing-sweep": 30}
+SKILLS = {
+    "skills/recruiting-support": 180,  # elicitation and the input contract; judgment that holds for months
+    "skills/sourcing-sweep": 30,  # board endpoints and live segments; sourcing content rots in days
+    "skills/role-brief": 180,  # framing rules pinned to one worked example; re-read the example to re-verify
+}
 
 
 def directory_hash(path: Path) -> str:
