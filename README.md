@@ -34,6 +34,11 @@ the operator's own tools fill which capability slot — delete it and every skil
 `relationships.jsonl` (stated relationship warmth; empty means nobody has said, which reads
 `cannot_check` and never `cold`).
 
+To serve this to an agent that is not on this machine, `deploy.md` is the runbook: one Fly
+machine that sleeps until asked, waking on request, with `Dockerfile` and `fly.toml` beside it.
+Read its egress section before deploying — the machine that holds the résumés is also the one
+that talks to the internet, and that restriction is policy, not enforcement.
+
 Built as the worked example for sift's exit-ramp deliverable (DMG-Venture-Studio/dmg-sift#389);
 when the pool outgrows ~10k items or gains multiple consumers, re-run the scoping interview and
 the full service path takes over.

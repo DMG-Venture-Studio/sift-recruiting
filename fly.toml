@@ -1,0 +1,97 @@
+# sift-recruiting as a wake-on-request MCP service.
+# The topology is field-reports/2026-09-01-fly-deploy-plan.md, which is the owner's spec.
+# The runbook — first deploy, seeding, snapshots, key rotation — is deploy.md.
+#
+# ---------------------------------------------------------------------------------------------
+# THE EGRESS COMPROMISE, SAID OUT LOUD
+#
+# This is one machine, and it is the machine that holds the résumés. It also talks to the
+# internet. Intended egress is three board hosts and nothing else:
+#
+#     boards-api.greenhouse.io      api.ashbyhq.com      api.lever.co
+#
+# The model host is not on that list because the embedding model is baked into the image at
+# build time, and PyPI is not on it because every uv environment is warmed at build time and
+# UV_OFFLINE is set for the run stage. Apollo is not on it at all: enrichment lives with
+# whatever agent drives the practice, never on this machine.
+#
+# Fly has no built-in egress firewall. So for this round that list is POLICY, NOT ENFORCEMENT.
+# Nothing in this file blocks a single outbound packet, and nothing below should be read as if
+# it does. A process on this machine that wanted to reach some other host could. What buys real
+# enforcement is the two-machine split this round deliberately defers — a zero-egress matcher
+# holding the volume with the résumés, a boards-only sourcer holding nothing, a private network
+# between them — or an egress proxy in front of this one. Until one of those exists, the
+# restriction is a documented intention that the operator upholds, and that is all it is.
+# ---------------------------------------------------------------------------------------------
+
+app = "sift-recruiting"
+
+# Change this before the first deploy: it must be the region the volume is created in, and the
+# app name above must be free across Fly. Everything else in this file is the spec's topology.
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+# The three living state trees point into the volume. RECRUITING_CONTRACT is deliberately absent:
+# contract.json is authored practice knowledge that ships with the code, not living state — the
+# same reason the skills are not on the volume — so the server's own in-image default finds it.
+# The transport variables are already set in the image; they are repeated here as the deployed
+# shape, in the one file an operator reads to see what this machine is.
+[env]
+  RECRUITING_POOL_DIR = "/data/pool"
+  RECRUITING_BENCH_DIR = "/data/profiles"
+  RECRUITING_JUDGMENTS = "/data/judgments.jsonl"
+  MCP_TRANSPORT = "http"
+  MCP_HOST = "0.0.0.0"
+  MCP_PORT = "8080"
+
+# The bearer key is NOT here and must never be. It is $SIFT_RECRUITING_MCP_TOKEN, set as a Fly
+# secret (`fly secrets set`), and the server refuses to start without it rather than serving the
+# corpus through an open door. See deploy.md for issuing and rotating it.
+
+# One volume, mounted where the state trees above point. Fly snapshots volumes daily on its own
+# and keeps them for `snapshot_retention` days; 7 is a week of daily restore points.
+[[mounts]]
+  source = "sift_recruiting_data"
+  destination = "/data"
+  initial_size = "1gb"
+  snapshot_retention = 7
+
+# Wake on request, sleep when idle: the whole point of this shape. min_machines_running = 0 means
+# nothing runs — and nothing is billed for compute — between the practice's queries.
+#
+# The service is served STATELESSLY on purpose (mcp/server.py passes stateless_http=True). A
+# stateful MCP session lives in the machine's memory, so the stop below would destroy it and the
+# fleet's next call would come back `404 Session not found` — measured on 2026-09-01, not
+# assumed. Stateless costs nothing here because every tool is pure request/response.
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  # The tools are CPU-bound bursts (an embed-and-rank over the whole pool, in-process), so the
+  # useful limit is small. Above the soft limit Fly prefers another machine; there is only one
+  # this round, so past it requests queue rather than spill.
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 5
+    hard_limit = 10
+
+# Deliberately no health check. The only served path is /mcp, and an unauthenticated probe of it
+# gets a 401 by design — a check would have to carry the bearer key to pass. A passing check that
+# polled on a timer would also fight the topology above by waking the machine forever. The
+# liveness signal for this service is a real request from the fleet.
+
+# Crashes only. Nothing here restarts a machine that stopped because it was idle — that stop is
+# the design, and auto_start_machines brings it back on the next request.
+[[restart]]
+  policy = "on-failure"
+  retries = 10
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "2gb"
