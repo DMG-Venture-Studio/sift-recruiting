@@ -4,12 +4,13 @@ Niche-executive recruiting support, built to the sift scoping interview's own ve
 (`no-infra.md`): at hundreds of roles and a few queries a day, embeddings match in-process —
 no store, no service, no bill.
 
-A Claude plugin. The `recruiting-support` and `sourcing-sweep` skills carry the domain judgment
-(preference elicitation, the JD input contract, company research moves, how to read a ranking, how
-to hunt and verify postings). Nine scripts under `skills/recruiting-support/scripts/` compute what
-judgment cannot — embeddings, similarity, marks that never filter silently, and one validated path
-into the judgment ledger. `mcp/server.py` exposes the same work as MCP tools for an agent that
-speaks protocol, by driving those same scripts.
+A Claude plugin. The `recruiting-support`, `sourcing-sweep` and `role-brief` skills carry the
+domain judgment (preference elicitation, the JD input contract, company research moves, how to read
+a ranking, how to hunt and verify postings, and how to turn the result into a brief prepared for
+one named reader making one decision). Nine scripts under `skills/recruiting-support/scripts/`
+compute what judgment cannot — embeddings, similarity, marks that never filter silently, and one
+validated path into the judgment ledger. `mcp/server.py` exposes the same work as MCP tools for
+an agent that speaks protocol, by driving those same scripts.
 
 **The scripts are generated, not authored.** They are rendered from the sift generator's own
 tested modules; `tools/render_scripts.py` holds this repository's parameterization and is the only
