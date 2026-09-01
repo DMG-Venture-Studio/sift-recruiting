@@ -1,0 +1,8 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "query_prefix": "",
+  "decided": "2026-08-28",
+  "decided_by": "field-reports/2026-08-28-cowork-field-run-4.md",
+  "provenance": "The bake-off that chose this ran on the operator's connected copy, not in this checkout: a stratified 15-of-35 subset of the operator's own pool, because the full grid could not finish inside that machine's 180s shell ceiling (field report 4, Finding 13). On that subset all-MiniLM-L6-v2 with no query instruction cleared every pathology the calibration machinery exists to catch, and the ablation, tie and tier numbers in the report are its evidence. This repository has run no bake-off of its own; the full-pool re-run under the resumable mode (#426) is field test 5's first item, and its decision record supersedes this file when it lands.",
+  "query_prefix_note": "Empty means the query side is embedded bare. The BGE family wants an instruction prefix and this model does not; the field is present and empty rather than absent so the policy is stated rather than defaulted."
+}
