@@ -3,7 +3,8 @@
 One role, one JSON file, in the pool directory. File name: `<company-slug>--<role-slug>.json`.
 This document is the authority on what each field means and how to fill it honestly — and, since
 the round-5 promotion retired the hand-built `validate` verb, it is also the only authority on the
-structured vocabulary. **Read a record against this file before it enters the pool.** The MCP
+structured vocabulary (dmg-sift #465). **Read a record against this file before it enters the
+pool.** The MCP
 server's `validate_record` checks what the rendered scripts require (a `narrative` to rank on that
 matches its own three sources; the living-pool contract's `id`/`source_url`/`retrieved`/`verifier`/
 `closes` shapes) and names what it did not check.
@@ -58,7 +59,7 @@ credentials>", "requires": ["ASA", "MAAA"]}`. A candidate holding any listed val
 gate; one holding none is **gated_out** — still shown, marked "ranked but not viable"; a profile
 with no such field marks **cannot_check**, never clean.
 
-**As of the round-5 promotion, `rank` does not mark these.** The matching contract
+**As of the round-5 promotion, `rank` does not mark these (dmg-sift #464).** The matching contract
 (`contract.json`) declares dimensions for the whole corpus, and a requirement belongs to one
 record, so a credential gate only one role states has nowhere to live as a dimension. Keep filling
 this field — it is the record of what the role demands — and **read it off the record yourself for

@@ -43,7 +43,7 @@ that drifted). Nine verbs, three groups:
 | To place a candidate / "here's a resume" | Build the candidate profile: read the resume yourself, then **elicit preferences** — read `references/elicitation-playbook.md` first, every time. Shape per `references/candidate-profile-contract.md`. |
 | Job descriptions gathered or added | Read `references/jd-input-contract.md`, format each JD to it (one JSON file per role), check it against the contract **by reading it** — see "What nothing checks for you" below — then place it in the pool directory. |
 | "Which roles fit this candidate?" | `scripts/match.py rank --query profiles/<id>.json --pool pool/ --contract contract.json` — add `--json > rankings/<id>.json` when a float or a board will consume it. Then interpret: see "Reading a ranking" below. |
-| A role opened — "who's worth floating?" | `scripts/match.py rank --query pool/<role>.json --pool profiles/ --contract contract.json`. Same reading rules, **plus one caveat**: marks are computed record-against-query, so a role's query-relative remote eligibility (the remote-from-states override) cannot fire in this direction. Read remote posture off the candidate direction, or off the record. |
+| A role opened — "who's worth floating?" | `scripts/match.py rank --query pool/<role>.json --pool profiles/ --contract contract.json`. Same reading rules, **plus one caveat**: marks are computed record-against-query, so a role's query-relative remote eligibility (the remote-from-states override) cannot fire in this direction (dmg-sift #466). Read remote posture off the candidate direction, or off the record. |
 | To act on one pair | `scripts/float.py float --ledger judgments.jsonl --candidates profiles/ --roles pool/ --ranking rankings/<id>.json --candidate <id> --role <id> [--dry-run]` — one reviewable package (the role's record, the fit as the ranking read it, contact, warmth) and then the judgment, recorded. `--dry-run` writes nothing. |
 | The whole bench at a glance | `scripts/board.py build --candidates profiles/ --roles pool/ --rankings rankings/ --ledger judgments.jsonl --json` — per person, the roles nobody has judged them on in best-fit order beside the pairs already settled. It emits data; you draw the page. Actions a surface captured go back through `scripts/board.py sync --actions <file>`. |
 | A float, pass, placement, or decline happened outside a float or board | `scripts/record.py record --ledger judgments.jsonl --candidates profiles/ --roles pool/ --candidate <id> --role <id> --judgment floated\|passed\|placed\|declined --machine <snapshot>` — **the day it happens**; see "The judgment ledger". |
@@ -77,19 +77,19 @@ every ranked row — the field, the kind (`equality`, `membership`, `gate`, `ord
 weight the mark carries into the ledger, and any query-relative override. A candidate states the
 same values flat on their own profile (`sector`, `remote_posture`), because a ranking reads the
 wanted value at `query[field]`; `preferences[]` stays the elicitation record — the candidate's own
-words, weight and kind — and the two must agree.
+words, weight and kind — and the two must agree (dmg-sift #472).
 
 ## What nothing checks for you
 
 The retired hand-built script validated a JD against this practice's field vocabulary. Nothing
-rendered does. Until that comes back, these are yours to check by reading, and to say out loud
-when you have not:
+rendered does (dmg-sift #465). Until that comes back, these are yours to check by reading, and to
+say out loud when you have not:
 
 - **The structured enums** (`company_type`, `company_stage`, `seniority`, `remote_posture`) and the
   required narrative fields — against `references/jd-input-contract.md`.
 - **A role's `requirements`** — the gates a role states about a candidate. `rank` does not mark
   them: the matching contract is per-corpus and a requirement is per-record, so a credential gate
-  only one role states cannot be expressed as a dimension. **Read every top row's `requirements`
+  only one role states cannot be expressed as a dimension (dmg-sift #464). **Read every top row's `requirements`
   off the record and say what they demand and whether this candidate can answer.** The sharpest
   failure the 2026-08-28 field run found was a role that looked like the best fit and was the one
   role the candidate could not hold.
@@ -101,7 +101,7 @@ an **annotation of which of the candidate's stated preferences it satisfies, mis
 checked against** (missing data). Six rules:
 
 0. **Ties are ties, and tier 1 is the only tie group the output names.** A tier integer here is
-   two-valued: tier 1 is the top group whose adjacent gaps are under `TIE_GAP`, and tier 2 is
+   two-valued (dmg-sift #468): tier 1 is the top group whose adjacent gaps are under `TIE_GAP`, and tier 2 is
    everything else. Tier 2 means "not in the top tied group" — **never "second"**, and never a
    statement that two tier-2 rows are close to each other. Read the scores for that.
    `calibrate` also reports the pool's own self-similarity, and when the best match scores below

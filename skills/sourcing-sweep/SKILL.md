@@ -108,7 +108,8 @@ posting. Nothing downstream can recover any of them:
 
 Check every file against the input contract **by reading it** before it touches `pool/`. The
 enum vocabulary, the required narrative fields and the requirements shape are no longer machine
-checked (the hand-built `validate` verb retired with the promotion); the MCP server's
+checked (the hand-built `validate` verb retired with the promotion; dmg-sift #465); the MCP
+server's
 `validate_record` checks what the rendered scripts require and names what it did not check. The
 pool never receives a record nobody read.
 

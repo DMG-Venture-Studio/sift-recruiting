@@ -26,7 +26,8 @@ reported staleness. Neither has a rendered counterpart. `validate_record` below 
 what the rendered scripts themselves require, `pool_stats` no longer reports staleness (that moved
 to `verify.py`, which is where the rendered surface puts it), and both say so in their own output
 rather than letting a caller read a narrower check as the old one. See
-`field-reports/2026-09-01-round5-promotion.md`, findings 3 and 6.
+`field-reports/2026-09-01-round5-promotion.md`: the record-contract check is finding 3 (dmg-sift
+#465) and `stats` is already owned by dmg-sift #389.
 """
 
 from __future__ import annotations
@@ -135,8 +136,8 @@ def match_roles(profile_json: str, k: int = 10) -> dict:
     The payload is `match.py rank --json` verbatim — every row's score, tier, marks and gated_out
     flag, plus the model that produced them. Marks cover the dimensions `contract.json` declares;
     a dimension neither side states reads `cannot_check`, and absence means "never asked". A role's
-    own `requirements` are NOT marked here — read them off the record yourself and say so (finding
-    2 in the promotion field report).
+    own `requirements` are NOT marked here — read them off the record yourself and say so
+    (promotion field report, finding 2; dmg-sift #464).
     """
     try:
         return _rank(profile_json, _pool_dir(), k)
@@ -152,7 +153,8 @@ def match_bench(jd_json: str, k: int = 10) -> dict:
     same funnel. One caveat this direction now carries: marks are computed record-against-query, so
     a dimension whose `query_relative` override reads a field on the *candidate* (this repository's
     remote-from-states override) cannot fire here — it fires in `match_roles`, where the candidate
-    is the query. A remote-posture mark in this direction is the role's posted default. Finding 4.
+    is the query. A remote-posture mark in this direction is the role's posted default
+    (promotion field report, finding 4; dmg-sift #466).
     """
     try:
         return _rank(jd_json, _bench_dir(), k)

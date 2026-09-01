@@ -1,11 +1,11 @@
 {
   "skills/recruiting-support": {
-    "sha256": "9871d37d3b8263b180c9b79ba4f8040741bf3adfeaece966f5a1ce7926b758e0",
+    "sha256": "1d31f61c654ccc034492a6e1fcda6e0dc42a8822fb16c76d0a5d61b873b1819a",
     "verified": "2026-09-01",
     "stale_after_days": 180
   },
   "skills/sourcing-sweep": {
-    "sha256": "922da60113e63610a5d74edad33d5d51c01c685fd15a61e85970a94ecbbae2db",
+    "sha256": "5a6d68633ce8fbf3a6a415bf078aa31dadaf257a3f4d139e23ce3315399e63dc",
     "verified": "2026-09-01",
     "stale_after_days": 30
   }

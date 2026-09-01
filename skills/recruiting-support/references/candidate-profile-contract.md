@@ -39,8 +39,8 @@ record: the candidate's own words, the weight, the kind) and once as a flat top-
 (`"sector": ["healthcare", "healthcare_adjacent", "life_sciences"]`, `"remote_posture":
 "remote_friendly"`). `contract.json` names which fields are compared and how.
 
-The duplication is a promotion cost, not a design: the two must not drift, and nothing checks that
-they agree. When you edit an elicited preference, edit both, and check the flat value against
+The duplication is a promotion cost, not a design (dmg-sift #472): the two must not drift, and
+nothing checks that they agree. When you edit an elicited preference, edit both, and check the flat value against
 `preferences[]` before you rank.
 
 ## Context fields the annotation reads
@@ -63,7 +63,8 @@ every gate marks `cannot_check`, shown as unverified rather than clean.
   query-relative override (`location_state` against a role's `remote_from_states`) can fire.
   Ranking the bench for a role compares each candidate's stated value against the role's field,
   and that override cannot fire — the state it reads is on the candidate, who is now the record.
-  Read remote eligibility from the candidate direction, or off the role's own file.
+  Read remote eligibility from the candidate direction, or off the role's own file
+  (dmg-sift #466).
 
 ## Advisory
 
