@@ -1,0 +1,21 @@
+# What must never reach an image registry. The volume carries the corpus; the image never does.
+#
+# This matters more than .gitignore does: a Docker build context is read off the filesystem, not
+# off git, so `pool/` and the `*.embeddings.json` files — already gitignored, and present in any
+# working copy that has been used — would otherwise be baked into a published layer. Résumés and
+# job descriptions do not belong in a registry, and neither do vectors computed from them.
+pool/
+profiles/
+judgments.jsonl
+*.embeddings.json
+rankings/
+
+# Local state, caches, and history that would only bloat the image.
+.git/
+.gitignore
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+Dockerfile
+.dockerignore
