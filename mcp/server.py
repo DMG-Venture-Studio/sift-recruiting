@@ -455,6 +455,21 @@ HTTP_PATH = "/mcp"  # FastMCP's own streamable-HTTP default, written down here s
 TOKEN_VAR = "SIFT_RECRUITING_MCP_TOKEN"  # the key name the fleet is handed; a secret, never baked
 
 
+@mcp.custom_route("/health", methods=["GET"])
+async def _health(request):  # noqa: ARG001 -- Starlette's route shape
+    """A GET a credentialed prober can 200 on — the MCP path itself only speaks POST.
+
+    Exists for the sprites gateway's connector form, whose tester sends one authenticated GET
+    and refuses to save the connector on anything but 2xx. Sits behind BearerGate like every
+    other route (the gate wraps the whole app), so this is not an open surface and fly.toml's
+    no-platform-healthcheck ruling still holds: an unauthenticated probe still gets a 401.
+    Content-free on purpose — it must never say anything about the corpus.
+    """
+    from starlette.responses import JSONResponse
+
+    return JSONResponse({"status": "ok"})
+
+
 class BearerGate:
     """Every HTTP request carries the shared bearer token, or is refused before it reaches a tool.
 
