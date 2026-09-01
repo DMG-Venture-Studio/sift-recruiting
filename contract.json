@@ -1,0 +1,23 @@
+{
+  "dimensions": [
+    {
+      "name": "sector",
+      "field": "sector",
+      "kind": "membership",
+      "weight": "want"
+    },
+    {
+      "name": "remote_posture",
+      "field": "remote_posture",
+      "kind": "equality",
+      "weight": "must",
+      "query_relative": [
+        {
+          "query_field": "location_state",
+          "membership_field": "remote_from_states",
+          "value": "remote_friendly"
+        }
+      ]
+    }
+  ]
+}

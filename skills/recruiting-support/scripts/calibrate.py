@@ -15,24 +15,33 @@ reciprocal rank fusion (#410) — still no store, still one process, still pure 
 Usage:
     calibrate.py --query query.txt --pool DIR [--ablate term1,term2] [--hybrid]
                  [--rerank-top-tier] [--json]
-    calibrate.py --query query.txt --pool DIR --bakeoff --decision-date YYYY-MM-DD [--json]
+    calibrate.py --query query.txt --pool DIR --bakeoff --decision-date YYYY-MM-DD
+                 [--state FILE] [--restart] [--json]
 
 The pool is every plain-text file directly under DIR; the query is one file's contents. --bakeoff
 compares the built-in model/query-instruction grid instead of running the one active config, and
-prints (or, with --json, serializes) the decision record an operator commits. --hybrid defaults to
-whatever this repo's scoping conversation recommended for this corpus (--no-hybrid always turns it
-off for one run). --rerank-top-tier (opt-in, off unless given) reruns a local cross-encoder over the
-top TIE_GAP-tied group only — the dense embedding's own near-ties — and reports its scores beside
-cosine, never overwriting cosine or re-tiering the rest of the pool (#409).
+prints (or, with --json, serializes) the decision record an operator commits. Each candidate in
+that grid is checkpointed to --state (default: a sibling of --pool) as it completes, so a --bakeoff
+run killed mid-grid can be re-run with the same command and pick up after the last completed
+candidate rather than restarting (#426) — --restart discards an existing checkpoint and starts
+over instead. --hybrid defaults to whatever this repo's scoping conversation recommended for this
+corpus (--no-hybrid always turns it off for one run). --rerank-top-tier (opt-in, off unless given)
+reruns a local cross-encoder over the top TIE_GAP-tied group only — the dense embedding's own
+near-ties — and reports its scores beside cosine, never overwriting cosine or re-tiering the rest
+of the pool (#409).
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
+import hashlib
 import json
 import math
+import os
 import re
 import sys
+import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,8 +50,9 @@ import numpy as np
 
 TIE_GAP = 0.01  # sift.scoping.exit_ramp.TIE_GAP's own cut, spliced in
 REGISTER_RHO = 0.7  # the rho cut the ablation verdict reads, spliced in
-MODEL = 'BAAI/bge-base-en-v1.5'  # this repo's declared embedding model, spliced in (#408)
-QUERY_INSTRUCTION = None  # spliced in; None means bare (#408)
+MODEL = 'sentence-transformers/all-MiniLM-L6-v2'  # this repo's declared embedding model, spliced in (#408)
+QUERY_INSTRUCTION = ''  # spliced in; None means bare (#408)
+NULL_PROBE = 'Grounds Supervisor, Parks and Recreation. The department is hiring a grounds supervisor to run day-to-day turf and tree care across eleven municipal parks: schedule the seasonal crews, keep the mowing and irrigation equipment serviced, and coordinate field closures with the youth leagues that book them. The post is on site year-round, reports to the parks superintendent, and carries a weekend rotation through the growing season.'  # the generator carries no domain knowledge by default; #389's own sweep picks a passage in the corpus's own register (#426)
 DEFAULT_BAKEOFF_MODEL = 'BAAI/bge-base-en-v1.5'  # bake-off's fixed baseline
 BGE_QUERY_INSTRUCTION = 'Represent this sentence for searching relevant passages: '  # the BGE family's own prefix
 ALTERNATIVE_BAKEOFF_MODEL = 'sentence-transformers/all-MiniLM-L6-v2'  # bake-off's alt family
@@ -331,6 +341,168 @@ def run_bakeoff(
             }
         )
     return rows
+
+
+class BakeoffStateUnreadable(ValueError):
+    """A bake-off state file exists but cannot be read as one (#426).
+
+    Never treated as "no state" — a resumable run that silently restarted from scratch on a
+    corrupt checkpoint would be indistinguishable, until the numbers came back different, from one
+    that actually resumed. `run_bakeoff_resumable` raises this instead, naming the path, so an
+    operator sees the refusal rather than a quiet re-run of work already paid for.
+    """
+
+
+class StaleBakeoffState(ValueError):
+    """A bake-off state file's own fingerprint does not match this run's inputs (#426).
+
+    The pool, the query, the candidate grid, or the ablation terms changed since the checkpoint
+    was written — resuming anyway would blend rows computed against one input set with rows about
+    to be computed against another, silently. Named so the fix (remove the state file, or pass
+    `restart=True`) is a deliberate choice rather than a guess this function makes for the caller.
+    """
+
+    def __init__(self, path: Path) -> None:
+        """Name the state file whose fingerprint no longer matches this run."""
+        self.path = path
+        super().__init__(
+            f"{path} was checkpointed against a different pool/query/candidate-grid/ablation — "
+            "remove it (or pass --restart) to start over, since its rows cannot be trusted for "
+            "this run"
+        )
+
+
+def _bakeoff_fingerprint(
+    query_text: str,
+    pool_texts: Sequence[str],
+    candidates: Sequence[BakeoffCandidate],
+    ablate_terms: Sequence[str],
+) -> str:
+    """A stable hash over exactly the inputs that determine a bake-off row's own numbers (#426).
+
+    Not the decision date or `--json`/`--pool` path strings — only what the embeddings themselves
+    depend on. A resumed run checks this before trusting anything already on its state file.
+    """
+    payload = {
+        "query_text": query_text,
+        "pool_texts": list(pool_texts),
+        "ablate_terms": list(ablate_terms),
+        "candidates": [
+            {"id": c.id, "model": c.model, "query_instruction": c.query_instruction}
+            for c in candidates
+        ],
+    }
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+@dataclass(frozen=True)
+class BakeoffState:
+    """One bake-off run's checkpoint.
+
+    The fingerprint it was computed against, and every candidate row completed so far, by
+    candidate id.
+    """
+
+    fingerprint: str
+    rows: dict[str, dict[str, object]]
+
+
+def load_bakeoff_state(path: Path) -> BakeoffState | None:
+    """The bake-off checkpoint at `path`, or `None` when nothing is there yet — a fresh run.
+
+    Raises:
+        BakeoffStateUnreadable: `path` exists but is not readable as bake-off state — never
+            silently treated as "no state" (see that class's own docstring).
+    """
+    if not path.is_file():
+        return None
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise BakeoffStateUnreadable(f"{path} is not readable as bake-off state: {exc}") from exc
+    if (
+        not isinstance(raw, dict)
+        or not isinstance(raw.get("fingerprint"), str)
+        or not isinstance(raw.get("rows"), dict)
+    ):
+        raise BakeoffStateUnreadable(
+            f"{path} does not read as bake-off state — expected an object with 'fingerprint' and "
+            f"'rows', got {raw!r}"
+        )
+    return BakeoffState(fingerprint=raw["fingerprint"], rows=raw["rows"])
+
+
+def save_bakeoff_state(state: BakeoffState, path: Path) -> None:
+    """Write `state` to `path` atomically: a sibling temp file, then an atomic rename (#426).
+
+    Mirrors `sift.scoping.session.save_session`'s own AC-1 discipline — a reader (including a run
+    killed mid-write and immediately re-invoked) always sees the previous complete checkpoint or
+    the new one, never a half-written file that would make the next resume refuse as unreadable.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps({"fingerprint": state.fingerprint, "rows": state.rows}))
+        tmp_path.replace(path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            tmp_path.unlink()
+        raise
+
+
+def run_bakeoff_resumable(
+    *,
+    query_text: str,
+    pool_texts: Sequence[str],
+    null_text: str,
+    candidates: Sequence[BakeoffCandidate],
+    embed: Callable[[str, Sequence[str]], Sequence[Sequence[float]]],
+    ablate_terms: Sequence[str] = (),
+    state_path: Path,
+    restart: bool = False,
+) -> list[dict[str, object]]:
+    """`run_bakeoff`'s own per-candidate metric set, checkpointed to `state_path` (#426).
+
+    One candidate is one chunk: `run_bakeoff` is called with exactly that one candidate, its row
+    is added to `state_path`, and only then does the next candidate start — so a shell killed
+    mid-run loses at most the candidate that was in flight when it died, never a candidate already
+    checkpointed (AC-2). Re-invoking this with the same `state_path` and the same inputs picks up
+    after the last completed candidate rather than re-embedding it; every candidate already on
+    disk short-circuits before `embed` is ever called for it.
+
+    `restart=True` discards whatever is on `state_path` and starts over — an explicit, named
+    choice this function never infers on its own from a fingerprint mismatch (that raises instead,
+    see `StaleBakeoffState`).
+
+    Raises:
+        PoolTooSmall: fewer than 3 `pool_texts` — the same floor `run_bakeoff` refuses under.
+        BakeoffStateUnreadable: `state_path` exists but cannot be read as bake-off state.
+        StaleBakeoffState: `state_path` was checkpointed against different inputs.
+    """
+    if len(pool_texts) < 3:
+        raise PoolTooSmall(len(pool_texts))
+    fingerprint = _bakeoff_fingerprint(query_text, pool_texts, candidates, ablate_terms)
+    state = None if restart else load_bakeoff_state(state_path)
+    if state is not None and state.fingerprint != fingerprint:
+        raise StaleBakeoffState(state_path)
+    rows_by_id: dict[str, dict[str, object]] = dict(state.rows) if state is not None else {}
+    for candidate in candidates:
+        if candidate.id in rows_by_id:
+            continue
+        [row] = run_bakeoff(
+            query_text=query_text,
+            pool_texts=pool_texts,
+            null_text=null_text,
+            candidates=[candidate],
+            embed=embed,
+            ablate_terms=ablate_terms,
+        )
+        rows_by_id[candidate.id] = row
+        save_bakeoff_state(BakeoffState(fingerprint=fingerprint, rows=rows_by_id), state_path)
+    return [rows_by_id[c.id] for c in candidates]
 
 
 def _bakeoff_winner(rows: Sequence[Mapping[str, object]]) -> str:
@@ -744,15 +916,6 @@ def _embed(model: str, texts: list[str]) -> list[np.ndarray]:
     return [np.asarray(v, dtype=np.float64) for v in TextEmbedding(model).embed(texts)]
 
 
-# A domain-neutral placeholder (the generator carries no domain knowledge — see this file's own
-# module docstring). #389 renders this as a short, clearly off-domain passage in the corpus's own
-# register instead, the way the sift-recruiting worked example's NULL_PROBE is off from recruiting.
-NULL_PROBE = (
-    "A neighborhood cooking class meets every Thursday evening to practice basic knife skills, "
-    "simple sauces, and how to season a dish as it cooks."
-)
-
-
 def _read_pool(pool_dir: Path) -> list[Path]:
     """Every plain-text file directly under `pool_dir`, hidden files excluded, sorted for order."""
     return sorted(p for p in pool_dir.iterdir() if p.is_file() and not p.name.startswith("."))
@@ -899,18 +1062,35 @@ def _print_calibrate_report(report: dict, as_json: bool) -> None:
 
 
 def _run_bakeoff_mode(
-    query_text: str, pool_texts: list[str], terms: list[str], decision_date: str, as_json: bool
-) -> None:
-    """Compare the built-in candidate grid and print (or serialize) the decision record (#408)."""
+    query_text: str,
+    pool_texts: list[str],
+    terms: list[str],
+    decision_date: str,
+    as_json: bool,
+    state_path: Path,
+    restart: bool,
+) -> int:
+    """Compare the built-in candidate grid and print (or serialize) the decision record (#408).
+
+    Chunked and resumable (#426): each candidate is checkpointed to `state_path` as it completes,
+    so a shell that dies mid-grid can re-run this exact command and pick up after the last
+    completed candidate instead of restarting the whole grid.
+    """
     candidates = default_bakeoff_candidates()
-    rows = run_bakeoff(
-        query_text=query_text,
-        pool_texts=pool_texts,
-        null_text=NULL_PROBE,
-        candidates=candidates,
-        embed=_embed,
-        ablate_terms=terms,
-    )
+    try:
+        rows = run_bakeoff_resumable(
+            query_text=query_text,
+            pool_texts=pool_texts,
+            null_text=NULL_PROBE,
+            candidates=candidates,
+            embed=_embed,
+            ablate_terms=terms,
+            state_path=state_path,
+            restart=restart,
+        )
+    except (BakeoffStateUnreadable, StaleBakeoffState) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
     winner_id = _bakeoff_winner(rows)
     if as_json:
         print(
@@ -931,6 +1111,7 @@ def _run_bakeoff_mode(
                 date=decision_date, pool_size=len(pool_texts), rows=rows, winner_id=winner_id
             )
         )
+    return 0
 
 
 def main() -> int:
@@ -960,6 +1141,22 @@ def main() -> int:
         help="YYYY-MM-DD; required with --bakeoff, recorded verbatim in the decision document",
     )
     parser.add_argument(
+        "--state",
+        default=None,
+        help=(
+            "the checkpoint file a chunked --bakeoff run resumes from; default: a sibling of "
+            "--pool named <pool>-bakeoff-state.json (#426)"
+        ),
+    )
+    parser.add_argument(
+        "--restart",
+        action="store_true",
+        help=(
+            "discard an existing --state checkpoint and start --bakeoff over, rather than "
+            "resuming from it"
+        ),
+    )
+    parser.add_argument(
         "--rerank-top-tier",
         action="store_true",
         help=(
@@ -987,8 +1184,20 @@ def main() -> int:
     terms = [t for t in (args.ablate or "").split(",") if t.strip()]
 
     if args.bakeoff:
-        _run_bakeoff_mode(query_text_raw, pool_texts, terms, args.decision_date, args.json)
-        return 0
+        state_path = (
+            Path(args.state)
+            if args.state
+            else pool_dir.parent / f"{pool_dir.name}-bakeoff-state.json"
+        )
+        return _run_bakeoff_mode(
+            query_text_raw,
+            pool_texts,
+            terms,
+            args.decision_date,
+            args.json,
+            state_path,
+            args.restart,
+        )
 
     try:
         report = _run_calibrate(

@@ -196,6 +196,23 @@ def require_two_sided(entries: Sequence[LedgerEntry]) -> tuple[LedgerEntry, ...]
     return tuple(entries)
 
 
+def mark_dict(mark: Mark) -> dict[str, object]:
+    """`mark`, field for field, as the plain dict a JSON report or a ledger row carries.
+
+    Lives beside the dataclass rather than in whichever module first needed it (it was `gaps.py`'s
+    until #448): `match.py` writes marks and `gaps.py` reports them, and one serializer for one
+    shape is what keeps a written row and a read row the same six keys.
+    """
+    return {
+        "dimension": mark.dimension,
+        "kind": mark.kind,
+        "wanted": mark.wanted,
+        "weight": mark.weight,
+        "status": mark.status,
+        "detail": mark.detail,
+    }
+
+
 def _route_for_mark(mark: Mark) -> str:
     """One conflicting mark's own route, by the rule this module's docstring states."""
     if mark.kind in ("equality", "gate"):
@@ -206,18 +223,6 @@ def _route_for_mark(mark: Mark) -> str:
 def _sharpest(marks: tuple[Mark, ...]) -> Mark:
     """The mark to route a disagreement from: `gated_out` before `missed`, else declared order."""
     return min(marks, key=lambda m: 0 if m.status == "gated_out" else 1)
-
-
-def _mark_dict(mark: Mark) -> dict[str, object]:
-    """`mark`, field for field, as the plain dict a JSON report can carry."""
-    return {
-        "dimension": mark.dimension,
-        "kind": mark.kind,
-        "wanted": mark.wanted,
-        "weight": mark.weight,
-        "status": mark.status,
-        "detail": mark.detail,
-    }
 
 
 @dataclass(frozen=True)
@@ -296,7 +301,7 @@ def _judge(
         "candidate": entry.candidate,
         "role": entry.role,
         "judgment": entry.judgment,
-        "conflicting_marks": [_mark_dict(m) for m in conflicting],
+        "conflicting_marks": [mark_dict(m) for m in conflicting],
         "route": route,
         "stale": _stale(entry, current_candidate_ids, current_role_ids),
     }
@@ -352,7 +357,15 @@ def compute_gaps(
 
 def cmd_gaps(args: argparse.Namespace) -> int:
     """Read the ledger, join it against the marks, print or serialize the disagreement report."""
-    entries = parse_ledger_jsonl(Path(args.ledger).read_text(encoding="utf-8"))
+    ledger_path = Path(args.ledger)
+    if not ledger_path.exists():
+        print(
+            f"refused: no ledger at {ledger_path} — record a judgment first, or point "
+            "--ledger at one that exists",
+            file=sys.stderr,
+        )
+        return 2
+    entries = parse_ledger_jsonl(ledger_path.read_text(encoding="utf-8"))
     current_candidate_ids = (
         corpus_ids(Path(args.current_candidates)).ids if args.current_candidates else None
     )
