@@ -1,192 +1,375 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["fastmcp>=2", "fastembed>=0.4", "numpy>=1.26"]
+# dependencies = ["fastmcp>=2,<4", "fastembed>=0.4,<1", "numpy>=1.26,<3"]
 # ///
 """The recruiting pool and bench as MCP tools, for an agent that speaks protocol.
 
-Wraps the same functions as scripts/match.py so the two surfaces cannot disagree: both match
-directions serve `core.rank_with_annotations` verbatim (tiers, gates, denominator and all),
-judgments go through the same two-sided, id-validated capture, and calibration returns the same
-report — including the query-free pool self-similarity block and its named verdict. Directories
-come from $RECRUITING_POOL_DIR / $RECRUITING_BENCH_DIR / $RECRUITING_JUDGMENTS (the plugin
-manifest sets the pool to the plugin's own pool/).
+Every tool here drives one of the nine rendered scripts beside it, as a subprocess, with the same
+arguments the skill tells a person to type. That is the whole design: the two surfaces cannot
+disagree about ranking, marks, tiers or the ledger, because there is only one implementation and
+neither surface is it. A judgment reaches judgments.jsonl through `record.py` and nowhere else —
+including from here, including through `board.py sync`, which writes through that same path.
+
+Directories come from $RECRUITING_POOL_DIR / $RECRUITING_BENCH_DIR / $RECRUITING_JUDGMENTS and the
+matching contract from $RECRUITING_CONTRACT (the plugin manifest sets the pool to the plugin's own
+pool/). The dependency ranges above carry upper bounds on purpose: the generator's own 2026-08-31
+incident was an unbounded dependency publishing a new major that broke every fresh install while
+the lockfile kept the tests green.
 
 This is the tiny-corpus shape of the sift served protocol: the scoping verdict (no-infra.md) said
 no service and no store, and this server honors it — everything runs in-process on request.
+
+**What this server no longer does, said out loud.** The retired hand-built `match.py` carried a
+`validate` verb that checked a JD against this practice's field vocabulary (the enums, the required
+narrative fields, the query-relative object form, the requirements shape) and a `stats` verb that
+reported staleness. Neither has a rendered counterpart. `validate_record` below now checks only
+what the rendered scripts themselves require, `pool_stats` no longer reports staleness (that moved
+to `verify.py`, which is where the rendered surface puts it), and both say so in their own output
+rather than letting a caller read a narrower check as the old one. See
+`field-reports/2026-09-01-round5-promotion.md`: the record-contract check is finding 3 (dmg-sift
+#465) and `stats` is already owned by dmg-sift #389.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
-from datetime import datetime, timezone
+import tempfile
 from pathlib import Path
 
-# The script beside this server is the single implementation; import it by path so the plugin
-# needs no package install. Both surfaces share contracts, cache, ranking, and annotation.
-_SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "recruiting-support" / "scripts"
-sys.path.insert(0, str(_SCRIPTS))
-import match as core  # noqa: E402
-
-from fastmcp import FastMCP  # noqa: E402
+from fastmcp import FastMCP
 
 mcp = FastMCP("recruiting-match")
 
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = ROOT / "skills" / "recruiting-support" / "scripts"
+# Long enough for a first run to download the embedding model (~100 MB, once) and still bounded:
+# a hung subprocess must surface as a refusal, never as a tool that never answers.
+TIMEOUT = 600
+
 
 def _pool_dir() -> Path:
-    """The JD pool this server reads — one source of truth with the CLI script."""
-    return Path(os.environ.get("RECRUITING_POOL_DIR", "pool"))
+    """The JD pool every tool reads — one source of truth with the CLI scripts."""
+    return Path(os.environ.get("RECRUITING_POOL_DIR", ROOT / "pool"))
 
 
 def _bench_dir() -> Path:
-    """The candidate bench this server reads."""
-    return Path(os.environ.get("RECRUITING_BENCH_DIR", "profiles"))
+    """The candidate bench every tool reads."""
+    return Path(os.environ.get("RECRUITING_BENCH_DIR", ROOT / "profiles"))
+
+
+def _ledger() -> Path:
+    """The judgments ledger. Every write to it goes through record.py, from every surface."""
+    return Path(os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
+
+
+def _contract() -> Path:
+    """The matching contract whose dimensions become the marks on every ranked row."""
+    return Path(os.environ.get("RECRUITING_CONTRACT", ROOT / "contract.json"))
+
+
+class Refused(Exception):
+    """A script refused by name. Carried as a value to the caller, never as a traceback."""
+
+
+def _run(script: str, *args: str, stdin: str | None = None) -> str:
+    """One rendered script, run the way the skill documents it. Its refusal becomes ours."""
+    run = subprocess.run(  # noqa: S603 -- our own rendered sibling scripts, fixed argv
+        ["uv", "run", "--script", str(SCRIPTS / script), *args],
+        capture_output=True,
+        text=True,
+        input=stdin,
+        timeout=TIMEOUT,
+        check=False,
+    )
+    if run.returncode != 0:
+        raise Refused((run.stderr or run.stdout).strip()[:2000] or f"{script} exited {run.returncode}")
+    return run.stdout
+
+
+def _query_file(record_json: str, tmp: Path) -> Path:
+    """One record handed over as a JSON string, on disk where a script can read it."""
+    path = tmp / "query.json"
+    path.write_text(record_json, encoding="utf-8")
+    return path
+
+
+def _record_path(directory: Path, record_id: str) -> Path | None:
+    """The file in `directory` whose record carries `record_id` — id first, filename as fallback."""
+    for path in sorted(directory.glob("*.json")):
+        if path.name.startswith("."):
+            continue
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(raw, dict) and str(raw.get("id", path.stem)) == record_id:
+            return path
+    return None
+
+
+def _rank(query_json: str, pool: Path, k: int) -> dict:
+    """`match.py rank`, verbatim, with the rows cut to `k` and the denominator left alone."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        query = _query_file(query_json, Path(tmpdir))
+        args = ["rank", "--query", str(query), "--pool", str(pool), "--json"]
+        if _contract().exists():
+            args += ["--contract", str(_contract())]
+        report = json.loads(_run("match.py", *args))
+    shown = report["rows"][:k]
+    report["rows"] = shown
+    report["rows_shown"] = len(shown)
+    report["provenance_note"] = (
+        f"rank 1 of {report['ranked_from']} means closest of the {report['ranked_from']} on file, "
+        f"not best in the market; scores and tiers compare only within the {report['model']} "
+        "configuration that produced them, and tier 2 is 'not the top tied group', not 'second'"
+    )
+    return report
 
 
 @mcp.tool()
 def match_roles(profile_json: str, k: int = 10) -> dict:
     """Candidate → roles: rank the JD pool against a candidate profile (full JSON as a string).
 
-    The payload is `core.rank_with_annotations` verbatim — tier integers from the shared TIE_GAP
-    (a machine caller cannot mistake a 0.0002 gap for an order), gate marks, and the denominator
-    note. Marks cover stated preferences and the roles' requirement gates; an unstated preference
-    produces no mark, and absence means "never asked".
+    The payload is `match.py rank --json` verbatim — every row's score, tier, marks and gated_out
+    flag, plus the model that produced them. Marks cover the dimensions `contract.json` declares;
+    a dimension neither side states reads `cannot_check`, and absence means "never asked". A role's
+    own `requirements` are NOT marked here — read them off the record yourself and say so
+    (promotion field report, finding 2; dmg-sift #464).
     """
-    return core.rank_with_annotations(json.loads(profile_json), _pool_dir(), "jd", k)
+    try:
+        return _rank(profile_json, _pool_dir(), k)
+    except Refused as exc:
+        return {"refused": str(exc)}
 
 
 @mcp.tool()
 def match_bench(jd_json: str, k: int = 10) -> dict:
     """Role → bench: rank the candidate profiles against one JD (full JSON as a string).
 
-    The recruiter's primary motion: a role opens, who is worth floating. Same shared payload,
-    same tiers, same marks — a gated candidate is shown as gated, never dropped.
+    The recruiter's primary motion: a role opens, who is worth floating. Same script, same payload,
+    same funnel. One caveat this direction now carries: marks are computed record-against-query, so
+    a dimension whose `query_relative` override reads a field on the *candidate* (this repository's
+    remote-from-states override) cannot fire here — it fires in `match_roles`, where the candidate
+    is the query. A remote-posture mark in this direction is the role's posted default
+    (promotion field report, finding 4; dmg-sift #466).
     """
-    return core.rank_with_annotations(json.loads(jd_json), _bench_dir(), "profile", k)
+    try:
+        return _rank(jd_json, _bench_dir(), k)
+    except Refused as exc:
+        return {"refused": str(exc)}
 
 
 @mcp.tool()
 def record_judgment(
     candidate_id: str, role_id: str, judgment: str, note: str = "", unlisted: bool = False
 ) -> dict:
-    """Append one human judgment, two-sided and id-validated (field report 2, Finding 5).
+    """Append one human judgment through `record.py` — the one validated write path (#400).
 
-    Both ids must resolve against the bench and pool (refused by name on a miss; `unlisted=True`
-    is the explicit escape for a pair outside the corpora — its entry carries no machine side).
-    On success the entry snapshots the machine's opinion of the pair — score, rank, pool size,
-    model, marks — because roles close, files get enriched, and models change: without the
-    snapshot, the machine's side of every past judgment is unreconstructable.
+    Both ids are checked against the bench and the pool before anything is written; a typo refuses
+    by name, naming the side, the id, the directory searched and how many records were in it.
+    `unlisted=True` is the explicit escape for a pair outside the corpora, and its row records that
+    the machine has no opinion. On a listed pair the machine's side is a fresh
+    `match.py rank --snapshot` for exactly this pair, so the row carries the score, rank, tier,
+    pool size, model and marks as of the day the human decided.
     """
-    if judgment not in core.JUDGMENTS:
-        return {"refused": f"judgment must be one of {list(core.JUDGMENTS)}"}
-    bench, _ = core.load_records(_bench_dir(), "profile") if _bench_dir().exists() else ([], [])
-    pool, _ = core.load_records(_pool_dir(), "jd") if _pool_dir().exists() else ([], [])
-    candidate = next((p for p in bench if p["id"] == candidate_id), None)
-    role = next((r for r in pool if r["id"] == role_id), None)
-    if not unlisted:
-        missing = []
-        if candidate is None:
-            missing.append(f"candidate {candidate_id!r} is not in the bench")
-        if role is None:
-            missing.append(f"role {role_id!r} is not in the pool")
-        if missing:
-            return {
-                "refused": "; ".join(missing)
-                + " — fix the id, or pass unlisted=True to record a pair outside the corpora"
-            }
-    machine = None
-    if candidate is not None and role is not None:
-        machine = core.machine_snapshot(candidate, role_id, _pool_dir())
-    path = Path(os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
-    entry = {
-        "candidate": candidate_id,
-        "role": role_id,
-        "judgment": judgment,
-        "note": note or None,
-        "recorded": datetime.now(timezone.utc).date().isoformat(),
-        "machine": machine,
-    }
-    with path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(entry) + "\n")
-    return {"recorded": entry, "file": str(path), "two_sided": machine is not None}
+    args = [
+        "record", "--ledger", str(_ledger()),
+        "--candidate", candidate_id, "--role", role_id, "--judgment", judgment, "--json",
+    ]
+    if note:
+        args += ["--note", note]
+    if unlisted:
+        try:
+            return json.loads(_run("record.py", *args, "--unlisted"))
+        except Refused as exc:
+            return {"refused": str(exc)}
+
+    candidate = _record_path(_bench_dir(), candidate_id)
+    if candidate is None:
+        return {
+            "refused": f"candidate {candidate_id!r} is not in {_bench_dir()} — fix the id, or pass "
+            "unlisted=True to record a pair outside the corpora"
+        }
+    try:
+        snapshot = _run(
+            "match.py", "rank", "--query", str(candidate), "--pool", str(_pool_dir()),
+            "--contract", str(_contract()), "--snapshot", role_id,
+        )
+        return json.loads(_run(
+            "record.py", *args,
+            "--candidates", str(_bench_dir()), "--roles", str(_pool_dir()), "--machine", "-",
+            stdin=snapshot,
+        ))
+    except Refused as exc:
+        return {"refused": str(exc)}
 
 
 @mcp.tool()
 def pool_stats() -> dict:
-    """What is on file: pool, bench, staleness (threshold named), judgment tallies, rejections."""
-    from datetime import date
+    """What is on file: pool and bench counts, the sector vocabulary in use, ledger tallies.
 
-    jds, jd_rejected = core.load_records(_pool_dir(), "jd")
-    profiles, p_rejected = (
-        core.load_records(_bench_dir(), "profile") if _bench_dir().exists() else ([], [])
-    )
-    today = datetime.now(timezone.utc).date()
-    judgments_path = Path(os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
+    Staleness is deliberately absent and was not dropped quietly: it lives in `verify.py`, which
+    reads this corpus's own `retrieved` key and reports both stale records and a suggested
+    re-check cadence. Run that for it. Files that do not parse are named, never skipped.
+    """
+    def _side(directory: Path) -> dict:
+        records, unreadable = [], []
+        if directory.exists():
+            for path in sorted(directory.glob("*.json")):
+                if path.name.startswith("."):
+                    continue
+                try:
+                    raw = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError) as exc:
+                    unreadable.append({"file": path.name, "error": str(exc)})
+                    continue
+                records.append(raw if isinstance(raw, dict) else {})
+        return {"dir": str(directory), "records": records, "unreadable": unreadable}
+
+    pool, bench = _side(_pool_dir()), _side(_bench_dir())
     counts: dict[str, int] = {}
     two_sided = 0
-    if judgments_path.exists():
-        for line in judgments_path.read_text(encoding="utf-8").splitlines():
+    ledger = _ledger()
+    if ledger.exists():
+        for line in ledger.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 entry = json.loads(line)
                 counts[entry["judgment"]] = counts.get(entry["judgment"], 0) + 1
                 two_sided += 1 if entry.get("machine") else 0
     return {
         "pool": {
-            "dir": str(_pool_dir()),
-            "conforming": len(jds),
-            "rejected": [{"file": n, "errors": e} for n, e in jd_rejected],
+            "dir": pool["dir"],
+            "readable": len(pool["records"]),
+            "unreadable": pool["unreadable"],
             "sectors_in_use": sorted(
-                {r["sector"] for r in jds if isinstance(r.get("sector"), str)}
+                {r["sector"] for r in pool["records"] if isinstance(r.get("sector"), str)}
             ),
-            # The key carries its threshold — a configurable window under a key naming "60"
-            # reports the wrong claim the moment the override differs (report 2, Finding 8).
-            "stale_over_days": {
-                "threshold": core.STALE_DAYS,
-                "files": [
-                    r["_file"]
-                    for r in jds
-                    if (today - date.fromisoformat(str(r["retrieved"]))).days > core.STALE_DAYS
-                ],
-            },
         },
         "bench": {
-            "dir": str(_bench_dir()),
-            "conforming": len(profiles),
-            "rejected": [{"file": n, "errors": e} for n, e in p_rejected],
+            "dir": bench["dir"],
+            "readable": len(bench["records"]),
+            "unreadable": bench["unreadable"],
+            "unelicited": sorted(
+                str(r.get("id"))
+                for r in bench["records"]
+                if r.get("elicitation_status") != "elicited"
+            ),
         },
-        "judgments": {"file": str(judgments_path), "counts": counts, "two_sided": two_sided},
+        "judgments": {"file": str(ledger), "counts": counts, "two_sided": two_sided},
+        "staleness": "not reported here — run verify.py, which reads this corpus's `retrieved` key",
     }
 
 
 @mcp.tool()
 def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
-    """Measure whether the pool ranking means anything for this profile.
+    """Measure whether the pool ranking means anything for this profile — `calibrate.py`.
 
-    `ablate_terms` is a comma-separated domain vocabulary chosen by the caller — supplying it is
+    `ablate_terms` is a comma-separated domain vocabulary chosen by the caller: supplying it is
     judgment, measuring it is not. Returns spread, tie structure, the off-domain floor, the
-    query-free pool self-similarity block with its named verdict when it fires, and (with terms)
-    the ablation read — the same report the CLI's calibrate prints.
-    """
-    import argparse as _argparse
-    import contextlib
-    import io
+    query-free pool self-similarity block with its named verdict, and (with terms) the ablation.
 
-    profile = json.loads(profile_json)
-    errors = core.contract_errors(profile)
-    if errors:
-        return {"refused": f"the profile fails its contract: {'; '.join(errors)}"}
-    tmp = Path(os.environ.get("TMPDIR", "/tmp")) / "recruiting-calibrate-profile.json"
-    tmp.write_text(json.dumps(profile), encoding="utf-8")
-    args = _argparse.Namespace(
-        profile=str(tmp), pool=str(_pool_dir()), ablate=ablate_terms or None, json=True
-    )
-    out = io.StringIO()
-    with contextlib.redirect_stdout(out):
-        code = core.cmd_calibrate(args)
-    if code != 0:
-        return {"refused": "calibration refused — see the pool (too few records?)"}
-    return json.loads(out.getvalue())
+    The rendered calibrate reads plain text, not records, so this projects both sides onto the
+    exact prose the ranking embeds — each record's `narrative` — and measures that. Same text,
+    same model, same null probe as `match_roles`: one floor, three verbs.
+    """
+    try:
+        profile = json.loads(profile_json)
+    except ValueError as exc:
+        return {"refused": f"the profile is not readable JSON: {exc}"}
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        texts = tmp / "pool"
+        texts.mkdir()
+        for path in sorted(_pool_dir().glob("*.json")):
+            if path.name.startswith("."):
+                continue
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and isinstance(raw.get("narrative"), str):
+                (texts / f"{path.stem}.txt").write_text(raw["narrative"], encoding="utf-8")
+        query = tmp / "query.txt"
+        if not isinstance(profile.get("narrative"), str) or not profile["narrative"].strip():
+            return {"refused": "the profile carries no `narrative` to rank on"}
+        query.write_text(profile["narrative"], encoding="utf-8")
+        args = ["--query", str(query), "--pool", str(texts), "--json"]
+        if ablate_terms:
+            args += ["--ablate", ablate_terms]
+        try:
+            return json.loads(_run("calibrate.py", *args))
+        except Refused as exc:
+            return {"refused": str(exc)}
+
+
+@mcp.tool()
+def gaps_report() -> dict:
+    """Judgments that disagree with the marks, routed to proposed edits — the rendered gaps verb.
+
+    Run it before overriding either side of a disagreement; the report proposes, the human
+    disposes. A disagreement about a role that has since left the pool is flagged stale rather than
+    presented as live.
+    """
+    try:
+        args = ["gaps", "--ledger", str(_ledger()), "--json"]
+        if _bench_dir().exists():
+            args += ["--current-candidates", str(_bench_dir())]
+        if _pool_dir().exists():
+            args += ["--current-roles", str(_pool_dir())]
+        return json.loads(_run("gaps.py", *args))
+    except Refused as exc:
+        return {"refused": str(exc)}
+
+
+@mcp.tool()
+def validate_record(record_json: str) -> dict:
+    """Check one document against what the rendered scripts require of it — and say what is left.
+
+    Two contracts are machine-checked: the ranking's (an id, and prose under `narrative`) and the
+    living-pool one (`id`, `source_url`, an ISO `retrieved`, and a well-formed `verifier`/`closes`
+    when present). Both are checked by importing the rendered scripts' own readers, so this cannot
+    drift from what they will accept.
+
+    What is NOT checked any more, and must be read by eye against
+    `references/jd-input-contract.md`: the structured field vocabulary (`company_type`,
+    `company_stage`, `seniority`, `remote_posture` enums), the required narrative fields, the
+    query-relative object form, and the `requirements` shape. That check retired with the
+    hand-built script and has no rendered counterpart — finding 3.
+    """
+    try:
+        record = json.loads(record_json)
+    except ValueError as exc:
+        return {"refused": f"not readable JSON: {exc}"}
+    if not isinstance(record, dict):
+        return {"refused": f"a record is a JSON object, not a {type(record).__name__}"}
+
+    sys.path.insert(0, str(SCRIPTS))
+    import verify as living  # noqa: PLC0415 -- a rendered sibling, imported where it is used
+
+    errors: list[str] = []
+    text = record.get("narrative")
+    if not isinstance(text, str) or not text.strip():
+        errors.append("carries no `narrative` text to rank on")
+    if "narrative" in record and "mandate" in record:
+        composed = f"{record.get('title')}. {record.get('mandate')} {record.get('context')}"
+        if record["narrative"] != composed:
+            errors.append(
+                "`narrative` is not '<title>. <mandate> <context>' — it is derived from those "
+                "three and must be rewritten whenever they change"
+            )
+    if "source_url" in record:
+        try:
+            living.validate_record(record)
+        except living.RecordContractError as exc:
+            errors.append(str(exc))
+    return {
+        "conforms": not errors,
+        "errors": errors,
+        "unchecked": (
+            "the JD field vocabulary (enums, required narrative fields, query-relative object "
+            "form, requirements shape) — read references/jd-input-contract.md by eye"
+        ),
+    }
 
 
 # --- board tools: hand-wired per the #406 owner ruling, tagged for slot resolution -------------
@@ -235,7 +418,8 @@ def list_board_openings(board: str, slug: str) -> dict:
 def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
     """Confirm one posting is still live against the board's own API — the 21%-one-day-mortality
     lesson mechanized. OPEN / CLOSED / UNVERIFIABLE with evidence, never a guess from a fetch
-    failure."""
+    failure. The `verifier` block it returns is the one to write onto the record, so verify.py
+    settles it through this endpoint instead of falling back to fetching the page (#425)."""
     if board not in _BOARD_ENDPOINTS:
         return {"refused": f"board must be one of {sorted(_BOARD_ENDPOINTS)}"}
     url = _BOARD_ENDPOINTS[board].format(slug=slug)
@@ -247,37 +431,13 @@ def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
     status = "OPEN" if posting_id in text else "CLOSED"
     return {
         "status": status,
-        "evidence": f"board API listing at {url} {'contains' if status == 'OPEN' else 'no longer contains'} id {posting_id}",
+        "evidence": (
+            f"board API listing at {url} "
+            f"{'contains' if status == 'OPEN' else 'no longer contains'} id {posting_id}"
+        ),
         "checked_url": url,
+        "verifier": {"endpoint": url, "locator": posting_id},
     }
-
-
-@mcp.tool()
-def gaps_report() -> dict:
-    """Judgments that disagree with the marks, routed to proposed edits — the rendered gaps verb.
-
-    Run it before overriding either side of a disagreement; the report proposes, the human
-    disposes.
-    """
-    import subprocess
-
-    script = _SCRIPTS / "gaps.py"
-    run = subprocess.run(  # noqa: S603 -- our own rendered sibling script, fixed argv
-        ["uv", "run", "--script", str(script), "gaps", "--ledger",
-         os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"), "--json"],
-        capture_output=True, text=True, timeout=120, check=False,
-    )
-    if run.returncode != 0:
-        return {"refused": (run.stderr or run.stdout).strip()[:2000]}
-    return json.loads(run.stdout)
-
-
-@mcp.tool()
-def validate_record(record_json: str) -> dict:
-    """Check one document (JD or candidate profile, as a JSON string) against its contract."""
-    record = json.loads(record_json)
-    errors = core.contract_errors(record)
-    return {"kind": core.record_kind(record), "conforms": not errors, "errors": errors}
 
 
 if __name__ == "__main__":

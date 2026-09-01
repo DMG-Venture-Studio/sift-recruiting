@@ -15,6 +15,11 @@
       "answer_literal": "<what the candidate actually said>"
     }
   ],
+  "company_type": "pe_vc_portfolio",
+  "remote_posture": "remote_friendly",
   "elicited": "<ISO date of the elicitation conversation>",
-  "resume_source": "<path or note on where the resume lives>"
+  "elicitation_status": "elicited",
+  "market": "<the market this person is in, in their own framing — the sweep's segments derive from these>",
+  "resume_source": "<path or note on where the resume lives>",
+  "location_state": "<two-letter state, when a role's remote eligibility depends on it>"
 }

@@ -4,20 +4,36 @@ Niche-executive recruiting support, built to the sift scoping interview's own ve
 (`no-infra.md`): at hundreds of roles and a few queries a day, embeddings match in-process —
 no store, no service, no bill.
 
-A Claude plugin: the `recruiting-support` skill carries the domain judgment (preference
-elicitation, the JD input contract, company research moves, how to read a match), its bundled
-script computes what judgment cannot (embeddings and similarity, with preference annotation that
-never filters silently), and `mcp/server.py` exposes the same three capabilities as MCP tools for
-an agent that speaks protocol. The pool is a directory of JSON files conforming to
-`skills/recruiting-support/references/jd-input-contract.md`.
+A Claude plugin. The `recruiting-support` and `sourcing-sweep` skills carry the domain judgment
+(preference elicitation, the JD input contract, company research moves, how to read a ranking, how
+to hunt and verify postings). Nine scripts under `skills/recruiting-support/scripts/` compute what
+judgment cannot — embeddings, similarity, marks that never filter silently, and one validated path
+into the judgment ledger. `mcp/server.py` exposes the same work as MCP tools for an agent that
+speaks protocol, by driving those same scripts.
 
-Quick start: format JDs to the contract → `match.py validate` → drop in `pool/` → build the
-candidate profile via the elicitation playbook → then match in either direction:
-`match.py match --profile <p.json>` (candidate → roles) or `match.py match --jd <jd.json>`
-(role → bench, the recruiter's primary motion). Record every float/pass/place/decline with
-`match.py record` the day it happens — the judgments file is the ground truth every later
-improvement is built from.
+**The scripts are generated, not authored.** They are rendered from the sift generator's own
+tested modules; `tools/render_scripts.py` holds this repository's parameterization and is the only
+place a knob is set. Run it with `--write` after a generator bump; run it bare to find any script
+that has drifted from its render. Never edit one by hand.
 
-Generated-by-hand as the worked example for sift's exit-ramp deliverable
-(DMG-Venture-Studio/dmg-sift#389); when the pool outgrows ~10k items or gains multiple consumers,
-re-run the scoping interview and the full service path takes over.
+Quick start: format JDs to `skills/recruiting-support/references/jd-input-contract.md` → read each
+against it → drop in `pool/` → build the candidate profile via the elicitation playbook → rank:
+
+    uv run --script skills/recruiting-support/scripts/match.py rank \
+        --query profiles/<id>.json --pool pool/ --contract contract.json --json \
+        > rankings/<id>.json
+
+Then act on a pair with `float.py` (which records the judgment through `record.py`), or build the
+whole bench's state with `board.py build`. Record every float/pass/place/decline the day it
+happens — `judgments.jsonl` is the ground truth every later improvement is built from, and
+`train.py` unlocks at thirty two-sided rows.
+
+The other files at the root are decisions, not data: `embedding.json` (which model, and the
+measurement behind it), `contract.json` (which dimensions become marks), `bindings.json` (which of
+the operator's own tools fill which capability slot — delete it and every skill still holds), and
+`relationships.jsonl` (stated relationship warmth; empty means nobody has said, which reads
+`cannot_check` and never `cold`).
+
+Built as the worked example for sift's exit-ramp deliverable (DMG-Venture-Studio/dmg-sift#389);
+when the pool outgrows ~10k items or gains multiple consumers, re-run the scoping interview and
+the full service path takes over.

@@ -1,0 +1,37 @@
+{
+  "counterparty-source": {
+    "tools": [
+      "apollo_people_match",
+      "apollo_mixed_people_api_search",
+      "apollo_contacts_create"
+    ],
+    "notes": "Who to address at a target company. apollo_mixed_people_api_search finds candidates for a title/company brief; apollo_people_match enriches one named person; apollo_contacts_create turns an enriched person into a contact. That last step is not bookkeeping — only contacts can be sequenced, so an enrichment that stops short of it cannot be reached by the outreach-channel binding below.",
+    "cost": {
+      "kind": "variable",
+      "unit": "credit",
+      "basis": "plan-dependent waterfall cascade per match; enriched people become contacts, and only contacts can be sequenced"
+    }
+  },
+  "outreach-channel": {
+    "tools": [
+      "apollo_sequences_create",
+      "apollo_emailer_campaigns_add_contact_ids"
+    ],
+    "notes": "Sequences are created inactive. Creating one costs nothing and sends nothing; enrolling contacts (apollo_emailer_campaigns_add_contact_ids) is a separate act, confirmed by the operator each time, and irreversible once the first emails dispatch. The outreach floors in skills/recruiting-support/SKILL.md are the five numbered steps that end before enrollment.",
+    "cost": {
+      "kind": "free"
+    }
+  },
+  "record-source": {
+    "tools": [
+      "apollo_organizations_lookup",
+      "apollo_organizations_job_postings"
+    ],
+    "notes": "Org-scoped 'watch these target companies' sweeps: look a company up, then read the postings Apollo holds for it. Complements the board APIs the repo's own MCP server carries (capability:record-source) and never replaces them — a posting this returns is still re-verified against the employer's own ATS endpoint before it enters the pool, because that is the surface the 2026-08-28 runs measured as authoritative.",
+    "cost": {
+      "kind": "per_call",
+      "amount": 1,
+      "unit": "credit"
+    }
+  }
+}

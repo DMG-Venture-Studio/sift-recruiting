@@ -408,7 +408,15 @@ def train(
 
 def cmd_train(args: argparse.Namespace) -> int:
     """Read the ledger, fit the model, print or serialize the report."""
-    entries = parse_ledger_jsonl(Path(args.ledger).read_text(encoding="utf-8"))
+    ledger_path = Path(args.ledger)
+    if not ledger_path.exists():
+        print(
+            f"refused: no ledger at {ledger_path} — record a judgment first, or point "
+            "--ledger at one that exists",
+            file=sys.stderr,
+        )
+        return 2
+    entries = parse_ledger_jsonl(ledger_path.read_text(encoding="utf-8"))
     try:
         report = train(entries)
     except (MissingMachineSide, TooFewLabelledExamples) as exc:
