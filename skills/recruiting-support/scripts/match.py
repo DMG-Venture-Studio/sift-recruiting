@@ -16,14 +16,36 @@ that off for a single run, and the report says a declared stage did not run rath
 skipping it). --rerank-top-tier additionally reruns a local cross-encoder over the top tied group
 only, reordering within it and nothing else.
 
+A weight — "must", "nice to have", whatever this domain's word is — says how much a dimension
+counts. The contract declares one per dimension for the whole corpus; a query record may state its
+own, and when it does, that is the one written onto every mark this ranking records. So the person
+who said remote would be nice never has "must" recorded on their behalf. A weight stated for a
+dimension the contract does not declare is named in the report rather than dropped.
+
+If the contract declares a preference that runs one way — more of this field is simply better, or
+less is — that preference decides the order and the score breaks its ties. The report names those
+dimensions under declared_preference, because once one of them orders the pool the score column no
+longer falls straight down the page.
+
 A gated-out record is ranked and marked, never dropped: "this one is disqualified and here is why"
 and "this one was not in the pool" are different answers.
+
+The contract's other half is its field rules: which fields a record must carry, and which values
+each one may take. `validate` checks records against them and exits non-zero if any fails, which is
+what a sweep runs before a record enters the pool. A rank reports a record that reads fine and does
+not conform, with its reasons, rather than ranking it as though nobody had noticed.
+
+Vectors are cached in a file beside the pool directory (roles/ caches to roles.embeddings.json),
+keyed by the model and the record's own text, so a rank over a pool nobody edited embeds the query
+alone rather than the whole pool again. Changing the model changes every key, so no vector another
+model produced is ever reused. --no-embed-cache embeds everything again for one run.
 
 Usage:
     match.py rank --query record.json --pool DIR [--contract contract.json]
                   [--hybrid | --no-hybrid] [--rerank-top-tier] [--text-field FIELD]
-                  [--top N] [--json]
+                  [--no-embed-cache] [--top N] [--json]
     match.py rank --query record.json --pool DIR --contract contract.json --snapshot RECORD_ID
+    match.py validate --contract contract.json (--pool DIR | --record FILE [--record FILE ...])
 
 --snapshot prints one ranked record as the machine's side of a judgment, the exact object
 record.py reads: `match.py rank ... --snapshot r-9 | record.py record --machine - ...`.
@@ -32,14 +54,15 @@ record.py reads: `match.py rank ... --snapshot r-9 | record.py record --machine 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
 import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Final, Literal, Protocol
+from typing import Any, Final, Literal, NamedTuple, Protocol
 
 import numpy as np
 
@@ -48,6 +71,12 @@ MODEL = 'sentence-transformers/all-MiniLM-L6-v2'  # this repo's declared embeddi
 QUERY_INSTRUCTION = ''  # spliced in; None means bare
 NULL_PROBE = 'Grounds Supervisor, Parks and Recreation. The department is hiring a grounds supervisor to run day-to-day turf and tree care across eleven municipal parks: schedule the seasonal crews, keep the mowing and irrigation equipment serviced, and coordinate field closures with the youth leagues that book them. The post is on site year-round, reports to the parks superintendent, and carries a weekend rotation through the growing season.'  # the generator carries no domain knowledge by default; #389's own sweep picks a passage in the corpus's own register
 TEXT_FIELD = 'narrative'  # which field carries a record's prose, spliced in (#448)
+QUERY_PREFERENCES_KEY = 'preferences'  # where a query states its own weights (#471)
+PREFERENCE_DIMENSION_KEY = 'dimension'
+PREFERENCE_WEIGHT_KEY = 'weight'
+FIELDS_KEY = 'fields'  # the contract's field-rule half (#465)
+REQUIRED_KEY = 'required'
+VOCABULARY_KEY = 'vocabulary'
 BM25_K1 = 1.5  # BM25's own literature default, spliced in
 BM25_B = 0.75  # BM25's own literature default, spliced in
 _BM25_TOKEN_RE = re.compile('[^\\W\\d_]+', re.UNICODE)  # spliced
@@ -56,9 +85,20 @@ LEXICAL_ENABLED = False  # the scoping sniff's own recommendation
 DENSE_WEIGHT = 1.0  # spliced in from config
 LEXICAL_WEIGHT = 1.0  # spliced in from config
 DEFAULT_RERANKER_MODEL = 'BAAI/bge-reranker-base'  # module constant, no config field
+TIER_SCALE = 'dense_tie_groups'  # which tiering produced a tier integer (#468)
 MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
+UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
 DimensionMark = Literal['satisfied', 'missed', 'gated_out', 'cannot_check']  # one vocabulary in this script, spliced from MARK_STATUSES (#448)
-MARK_KINDS = ('gate', 'equality', 'membership', 'ordinal_within')  # the four dimension kinds a contract may declare
+MARK_KINDS = ('gate', 'equality', 'membership', 'ordinal_within', 'monotone')  # the dimension kinds a contract may declare
+MONOTONE_DIRECTIONS = ('more_is_better', 'less_is_better')  # which way a monotone kind runs (#493)
+MONOTONE_KIND = 'monotone'  # the one kind that orders rather than verdicts
+_KIND = 'kind'
+GATE_KIND = 'gate'  # the one kind that disqualifies
+POPULATION_SIDES = ('a', 'b')  # which side a dimension reads as the record
+DEFAULT_STATED_GATE_KEYS = {'name_key': 'name', 'field_key': 'field', 'requires_key': 'requires'}  # how one gate a record states about itself reads, when the contract does not say (#464)
+_QUALIFIED = 0.0
+_DISQUALIFIED = 1.0
+_UNREADABLE_SORTS_LAST = float('inf')  # no magnitude read: sorts behind every record that had one
 DENSE_STAGE = 'dense'
 LEXICAL_STAGE = 'lexical'
 FUSE_STAGE = 'fuse'
@@ -68,6 +108,7 @@ RANKING_MODEL_KEY = 'model'
 RANKING_RANKED_FROM_KEY = 'ranked_from'
 RANKING_ROWS_KEY = 'rows'
 RANKING_REPORT_KEYS = ('query', 'model', 'ranked_from', 'rows')  # what a saved ranking must carry
+EMBEDDING_CACHE_SUFFIX = '.embeddings.json'  # a SIBLING of the pool, #469
 
 
 def _tie_count(gaps: Sequence[float]) -> int:
@@ -291,26 +332,29 @@ def rerank_top_tier(
     return [float(score) for score in encoder.rerank(query_text, list(tier1_records_texts))]
 
 
-def tier_one_indices(scores: Sequence[float]) -> list[int]:
-    """Positions in `scores` (its own order) forming the top tier.
+def tie_group_tiers(scores: Sequence[float]) -> list[int]:
+    """One tier per position in `scores` (its own order): which tie group it falls in, from 1.
 
-    The best score, plus every next-best score whose gap from its predecessor is smaller than
+    Walk the scores from best to worst and start a new tier at every adjacent gap of at least
     `TIE_GAP` — `calibrate._tie_count`'s own cut (`gap < TIE_GAP` counts as tied; exactly `TIE_GAP`
-    does not, the identical boundary `_tie_count` already holds), extended here from a *count* of
-    ties into the actual *membership* a reranker needs. Stops at the first gap `>= TIE_GAP`, so
-    tier 1 is always a contiguous run from the top — the same "top gaps" `calibrate._score_spread`
-    already reports, read as group membership rather than a count.
+    does not, the identical boundary `_tie_count` already holds), applied down the whole ordering
+    rather than stopping after the first group. So a tier integer describes where a record sits in
+    the *whole* pool, which is what makes "this role fell from tier 2 to tier 8 under the new model"
+    a sentence anybody can write (#468).
+
+    Ties are decided by score alone, so two records with the same score always share a tier
+    whatever order they arrived in.
     """
     if not scores:
         return []
     order = [int(i) for i in np.argsort(scores)[::-1]]
-    ordered = [scores[i] for i in order]
-    tier1 = [order[0]]
-    for i in range(1, len(order)):
-        if ordered[i - 1] - ordered[i] >= TIE_GAP:
-            break
-        tier1.append(order[i])
-    return tier1
+    tiers = [0] * len(scores)
+    tier = 1
+    for position, index in enumerate(order):
+        if position and scores[order[position - 1]] - scores[index] >= TIE_GAP:
+            tier += 1
+        tiers[index] = tier
+    return tiers
 
 
 class LedgerContractError(ValueError):
@@ -339,6 +383,11 @@ class MachineSnapshot:
 
     `preferences` is every mark the machine computed that day — possibly empty, when the profile
     stated no preferences at all (a real ledger state, not an error).
+
+    `tier_scale` names which tiering produced `tier` — an integer whose meaning depends entirely on
+    it (#468). `UNLABELLED_TIER_SCALE` for a row recorded before the label existed; carried through
+    uninterpreted, exactly like `Mark.weight`, because this module's job is to say what a row holds
+    and never what a domain's words mean.
     """
 
     score: float
@@ -347,6 +396,7 @@ class MachineSnapshot:
     ranked_from: int
     model: str
     preferences: tuple[Mark, ...]
+    tier_scale: str = UNLABELLED_TIER_SCALE
 
 
 def mark_dict(mark: Mark) -> dict[str, object]:
@@ -414,6 +464,22 @@ def _ordinal_position(levels: Sequence[str], value: Any) -> int | None:
         return None
 
 
+class MarkOutcome(NamedTuple):
+    """What one comparison produced: the mark, and whichever number that kind carries.
+
+    A tuple rather than four positional returns because two of the four are kind-specific and a
+    reader should not have to remember their order: `distance` is `ordinal_within`'s alone, and
+    `contribution` is `monotone`'s alone. Every other kind leaves both `None`. `NamedTuple` rather
+    than a dataclass so the rendered `match.py` — which carries no dependency that is not numpy or
+    fastembed — gets it by splicing one stdlib class (`sift.render.tiny_corpus_artifact.splice`).
+    """
+
+    mark: DimensionMark
+    distance: int | None
+    contribution: float | None
+    detail: str
+
+
 def equality_mark(record_value: Any, query_value: Any) -> tuple[DimensionMark, str]:
     """`satisfied`/`missed` on exact match, `cannot_check` when either side has nothing."""
     if record_value is None or query_value is None:
@@ -450,44 +516,164 @@ def gate_mark(record_value: Any, query_value: Any) -> tuple[DimensionMark, str]:
 def ordinal_within_mark(
     levels: Sequence[str], max_distance: int, record_value: Any, query_value: Any
 ) -> tuple[DimensionMark, int | None, str]:
-    """`satisfied` when the two positions' distance is within `max_distance`; always reports it."""
+    """`satisfied` inside the band the query stated, or within `max_distance` of one value (#470).
+
+    One kind reading two forms of stated value, the way `membership_mark` already reads a scalar or
+    a list on either side — not two kinds:
+
+    - **A stated band.** A query stating `["vp", "c_suite"]` on the scale
+      `vp -> evp_svp -> c_suite` means "anything from VP up to the C-suite". Every record value
+      between the outermost stated levels is `satisfied`, inclusive, and a value outside reports
+      the distance to the **nearer edge** — which is the number an operator deciding whether to
+      widen the band actually needs. `max_distance` is not consulted, because the band is the whole
+      statement.
+    - **A single stated value.** `max_distance` is the radius around it, unchanged: that is what
+      `max_distance` means, and a repository may already declare it.
+
+    A band is not a radius with the edges thrown away. `["vp", "c_suite"]` happens to be radius 1
+    around `evp_svp`; `["vp", "evp_svp"]` is symmetric about nothing on the scale, so reading it as
+    a radius marks the C-suite role the candidate ruled out. The distance is still always reported,
+    band or radius, which is the property this kind has always had.
+
+    A band with an edge that is not on the scale is `cannot_check`, not a narrower band: a
+    preference this cannot place is not a preference of width one.
+    """
     record_pos = _ordinal_position(levels, record_value)
-    query_pos = _ordinal_position(levels, query_value)
-    if record_pos is None or query_pos is None:
+    stated = (
+        list(query_value)
+        if isinstance(query_value, list | tuple | set | frozenset)
+        else [query_value]
+    )
+    edges = [_ordinal_position(levels, member) for member in stated]
+    if record_pos is None or not edges or None in edges:
         detail = f"{record_value!r} or {query_value!r} is not one of {tuple(levels)}"
         return "cannot_check", None, detail
-    distance = abs(record_pos - query_pos)
-    if distance <= max_distance:
-        return "satisfied", distance, f"distance {distance} is within {max_distance}"
-    return "missed", distance, f"distance {distance} exceeds {max_distance}"
+    placed = [edge for edge in edges if edge is not None]
+    low, high = min(placed), max(placed)
+    if low == high:
+        distance = abs(record_pos - low)
+        if distance <= max_distance:
+            return "satisfied", distance, f"distance {distance} is within {max_distance}"
+        return "missed", distance, f"distance {distance} exceeds {max_distance}"
+    band = (levels[low], levels[high])
+    if low <= record_pos <= high:
+        return "satisfied", 0, f"{record_value!r} is inside the stated band {band}"
+    distance = low - record_pos if record_pos < low else record_pos - high
+    return "missed", distance, f"{record_value!r} is {distance} outside the stated band {band}"
 
 
-def mark_for(
+def _magnitude_of(value: Any) -> float | None:
+    """How much of something `value` carries, or `None` when it carries no countable magnitude.
+
+    Three readings, and no fourth (#493):
+
+    - a number is itself — `pmpm: 1840` is 1840;
+    - a list, tuple or set is **its length** — `missed_gaps: ["gap_diabetes_no_a1c"]` is 1, which
+      is what makes "how many care gaps are open" expressible from a record that carries the list
+      rather than a count field somebody had to derive;
+    - a string that parses as a number is that number, because a CSV column arrives as text.
+
+    A bool is *not* a magnitude (`True` is not 1 here): "does this hold" is a gate's question, and
+    reading a flag as a quantity would let a gate-shaped field order a ranking. A mapping is not
+    one either — the count of an object's keys is almost never the count anyone means, and a
+    domain that wants "how many of these are open" maps the list, which is exactly the case above.
+    Both come back `None`, so the dimension marks `cannot_check` and names what it read.
+    """
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int | float):
+        return float(value)
+    if isinstance(value, list | tuple | set | frozenset):
+        return float(len(value))
+    if isinstance(value, str):
+        try:
+            return float(value.strip())
+        except ValueError:
+            return None
+    return None
+
+
+def monotone_mark(
+    direction: str, floor: float | None, ceiling: float | None, record_value: Any
+) -> tuple[DimensionMark, float | None, str]:
+    """How much this record carries, and whether it clears the bar the operator stated (#493).
+
+    The magnitude is always reported, bar or no bar — that is the whole difference between this
+    and a gate. Without a bar there is nothing to fail, so a readable magnitude marks `satisfied`
+    and the number does its work in the ordering (`order.preference_key`). With one, a record on
+    the wrong side of it marks `missed` — soft, never `gated_out`: the operator said "at or above
+    this", not "or else", and a disqualifier is a `gate` they can declare beside this one.
+
+    Raises:
+        ValueError: `direction` is not one of `MONOTONE_DIRECTIONS` — a contract this cannot
+            evaluate, refused by name the same way `mark_for` refuses an unknown kind.
+    """
+    if direction not in MONOTONE_DIRECTIONS:
+        raise ValueError(f"monotone direction {direction!r} is not one of {MONOTONE_DIRECTIONS}")
+    magnitude = _magnitude_of(record_value)
+    more_is_better = direction == "more_is_better"
+    if magnitude is None:
+        detail = (
+            f"{record_value!r} carries no countable magnitude — a monotone dimension reads a "
+            f"number or the length of a list, not a {type(record_value).__name__}"
+        )
+        return "cannot_check", None, detail
+    bar = floor if more_is_better else ceiling
+    if bar is None:
+        which = "more is better" if more_is_better else "less is better"
+        return "satisfied", magnitude, f"{magnitude:g} ({which}; no bar stated)"
+    clears = magnitude >= bar if more_is_better else magnitude <= bar
+    side, word = ("at or above", "floor") if more_is_better else ("at or below", "ceiling")
+    if clears:
+        return "satisfied", magnitude, f"{magnitude:g} is {side} the {word} of {bar:g}"
+    return "missed", magnitude, f"{magnitude:g} is not {side} the {word} of {bar:g}"
+
+
+def mark_for(  # noqa: PLR0913
     kind: str,
     record_value: Any,
     query_value: Any,
     *,
     levels: Sequence[str] = (),
     max_distance: int = 0,
-) -> tuple[DimensionMark, int | None, str]:
+    direction: str = "",
+    floor: float | None = None,
+    ceiling: float | None = None,
+    # cq-allow: PLR0913 - one keyword per kind-specific declaration a contract can carry, the
+    # same posture `_reranked_order` and `_row` already carry in the rendered ranking. Stated
+    # honestly, because the growth law matters more than this instance: of the three callers,
+    # only `evaluate._evaluate_dimension` holds a typed dimension; `order.preference_key` and
+    # the rendered `match.marks_for_record` both hold a plain mapping and unpack it into these
+    # keywords. A sixth kind adds a parameter here and a conditional at every call site, and the
+    # answer then is to narrow this to `mark_for(dimension: Mapping, record_value, query_value)`
+    # — which two of three callers already have in hand — not to split the dispatcher.
+    # (2026-09-03)
+) -> MarkOutcome:
     """One dimension's comparison, dispatched by `kind` — the only branch point.
 
-    `levels`/`max_distance` are read only by `ordinal_within`; every other kind ignores them, and
-    `distance` comes back `None`. A `kind` outside `MARK_KINDS` raises rather than falling through
-    to a default branch: an unrecognized kind is a contract this cannot evaluate, and marking it
-    `cannot_check` would file a broken contract under the same word as a missing value.
+    `levels`/`max_distance` are read only by `ordinal_within` and `direction`/`floor`/`ceiling`
+    only by `monotone`; every other kind ignores them, and both `distance` and `contribution` come
+    back `None`. A `kind` outside `MARK_KINDS` raises rather than falling through to a default
+    branch: an unrecognized kind is a contract this cannot evaluate, and marking it `cannot_check`
+    would file a broken contract under the same word as a missing value.
     """
     if kind == "equality":
         mark, detail = equality_mark(record_value, query_value)
-        return mark, None, detail
+        return MarkOutcome(mark, None, None, detail)
     if kind == "membership":
         mark, detail = membership_mark(record_value, query_value)
-        return mark, None, detail
+        return MarkOutcome(mark, None, None, detail)
     if kind == "gate":
         mark, detail = gate_mark(record_value, query_value)
-        return mark, None, detail
+        return MarkOutcome(mark, None, None, detail)
     if kind == "ordinal_within":
-        return ordinal_within_mark(levels, max_distance, record_value, query_value)
+        mark, distance, detail = ordinal_within_mark(
+            levels, max_distance, record_value, query_value
+        )
+        return MarkOutcome(mark, distance, None, detail)
+    if kind == MONOTONE_KIND:
+        mark, contribution, detail = monotone_mark(direction, floor, ceiling, record_value)
+        return MarkOutcome(mark, None, contribution, detail)
     raise ValueError(f"dimension kind {kind!r} is not one of {MARK_KINDS}")
 
 
@@ -507,12 +693,354 @@ def effective_record_value(
     """
     for override in query_relative:
         query_side = query.get(override["query_field"])
-        record_side = _as_set(record.get(override["membership_field"]))
-        if query_side is None or record_side is None:
+        record_members = _as_set(record.get(override["membership_field"]))
+        if query_side is None or record_members is None:
             continue
-        if _norm(query_side) in record_side:
+        if _norm(query_side) in record_members:
             return override["value"]
     return record.get(field)
+
+
+class MarkedDimension(NamedTuple):
+    """One mark a declared dimension produced for one pair, with everything a report needs.
+
+    `record_value`/`query_value` are the two values actually compared, after any query-relative
+    override and after any orientation the contract declared — a caller reads what was compared
+    without re-deriving it. `monotone_direction` is which way a `monotone` dimension runs, empty
+    for every other kind; `record_side` is which population was read as the record side, empty
+    when the contract declared none.
+    """
+
+    name: str
+    kind: str
+    weight: str
+    record_value: Any
+    query_value: Any
+    outcome: MarkOutcome
+    monotone_direction: str
+    record_side: str
+
+
+def _oriented(
+    dimension: Mapping[str, Any],
+    record: Mapping[str, Any],
+    query: Mapping[str, Any],
+    record_side: str,
+) -> tuple[Mapping[str, Any], Mapping[str, Any]]:
+    """The pair, the way round this dimension says it must be read (#466).
+
+    A dimension declaring no `record_side` is read as handed over — every contract shipped before
+    this, unchanged. One that declares a side is read with that population as the record whichever
+    side the caller queried from, so a role posted remote-eligible from a candidate's state marks
+    the same ranking roles for that candidate as it does ranking the bench for that role.
+
+    Swapping is not symmetrising. The contract said which population's field is the record's, and
+    this obeys the declaration; trying a query-relative override on both sides and keeping whichever
+    answered would guess, and a guess is what produced two answers for one pair.
+
+    Raises:
+        ValueError: the dimension declares a record side and the caller did not say which
+            population `record` belongs to, or either side names a population that does not exist.
+            Producing the as-handed reading in the first case is exactly the defect this closes,
+            and an unplaceable declared side in the second would silently swap the pair rather than
+            leave it alone — both surfaces check the declaration before evaluation reaches here,
+            and this is the module that exists so the two cannot disagree.
+    """
+    declared = dimension.get("record_side")
+    if not declared:
+        return record, query
+    if declared not in POPULATION_SIDES:
+        raise ValueError(
+            f"dimension {dimension.get('name')!r} declares record_side {declared!r}, not one of "
+            f"{POPULATION_SIDES}; a side this cannot place would silently swap the pair"
+        )
+    if record_side not in POPULATION_SIDES:
+        raise ValueError(
+            f"dimension {dimension.get('name')!r} declares record_side {declared!r}, so marking it "
+            f"needs to know which population this record belongs to — one of {POPULATION_SIDES}, "
+            f"got {record_side!r}"
+        )
+    return (record, query) if declared == record_side else (query, record)
+
+
+class _StatedGate(NamedTuple):
+    """One gate a record states about itself: its name, the query field it reads, what it demands.
+
+    `requires` is whatever the record wrote — a scalar or a list, since `gate_mark` reads either.
+    """
+
+    name: str
+    field: str
+    requires: Any
+
+
+def _marked(
+    dimension: Mapping[str, Any],
+    name: str,
+    record_value: Any,
+    query_value: Any,
+    outcome: MarkOutcome,
+) -> MarkedDimension:
+    """One `MarkedDimension`, its detail naming the orientation when the contract declared one.
+
+    The orientation travels in `detail` for the reason an `ordinal_within` distance and a
+    `monotone` contribution already do: a recorded mark carries six fields and an already-written
+    ledger row still parses, so a fact about how a mark was computed goes where those two go rather
+    than growing the row.
+    """
+    side = str(dimension.get("record_side") or "")
+    detail = outcome.detail
+    if side:
+        detail = f"{detail} (marked with the {side!r} population as the record side)"
+    return MarkedDimension(
+        name=name,
+        kind=str(dimension.get("kind") or ""),
+        weight=str(dimension.get("weight") or ""),
+        record_value=record_value,
+        query_value=query_value,
+        outcome=outcome._replace(detail=detail),
+        monotone_direction=str(dimension.get("direction") or ""),
+        record_side=side,
+    )
+
+
+def _dimension_marks(
+    dimension: Mapping[str, Any],
+    record: Mapping[str, Any],
+    query: Mapping[str, Any],
+    record_side: str,
+) -> tuple[MarkedDimension, ...]:
+    """One declared dimension's marks for this pair: one, one per stated gate, or none."""
+    side_record, side_query = _oriented(dimension, record, query, record_side)
+    kind = str(dimension.get("kind") or "")
+    field = str(dimension.get("field") or "")
+    per_record = dimension.get("per_record")
+    if per_record is not None:
+        # The two sides swap round for a gate the record states, and `gate_mark`'s own convention
+        # is what says which way. A contract gate reads "does this record clear what the query
+        # demands"; a record-stated gate reads "does the QUERY clear what this record demands" —
+        # the role requires GxP and the candidate is the one being checked. So the query's value
+        # is the record side of the comparison and the stated requirement is what is `wanted`,
+        # which is also what a ledger row has to carry: a row saying `wanted: <the candidate's own
+        # credentials>` leaves a recruiter reading the role's requirements off the record by eye,
+        # which is the sentence #464 exists to delete.
+        return tuple(
+            _marked(
+                dimension,
+                gate.name,
+                side_query.get(gate.field),
+                gate.requires,
+                mark_for(kind, side_query.get(gate.field), gate.requires),
+            )
+            for gate in _record_stated_gates(per_record, field, side_record)
+        )
+    record_value = effective_record_value(
+        field, dimension.get("query_relative") or (), side_record, side_query
+    )
+    query_value = side_query.get(field)
+    outcome = mark_for(
+        kind,
+        record_value,
+        query_value,
+        levels=dimension.get("levels") or (),
+        max_distance=dimension.get("max_distance") or 0,
+        direction=str(dimension.get("direction") or ""),
+        floor=dimension.get("floor"),
+        ceiling=dimension.get("ceiling"),
+    )
+    return (
+        _marked(dimension, str(dimension.get("name") or ""), record_value, query_value, outcome),
+    )
+
+
+def _record_stated_gates(
+    per_record: Mapping[str, Any], field: str, record: Mapping[str, Any]
+) -> tuple[_StatedGate, ...]:
+    """The gates `record` states about itself under `field`, or `()` when it states none (#464).
+
+    `per_record` names the three parts of one entry — see `contract.RecordStatedGates`, whose
+    defaults are `DEFAULT_STATED_GATE_KEYS` — so the containing key and the entry's spelling are
+    both the repository's, and the only thing this package learns is that a record may carry gates
+    of its own. Exactly those three names are read; a fourth would otherwise widen what every entry
+    has to carry, and both surfaces refuse one before evaluation reaches here (the typed contract
+    forbids unknown keys, `match._check_declarations` names them).
+
+    A record with nothing under `field` states no gates, which is not the same as stating one this
+    cannot check: it produces no marks at all rather than a `cannot_check` for a gate nobody
+    stated.
+
+    Raises:
+        ValueError: `field` holds something that is not a list of objects, or an entry is missing
+            one of the three keys. A gate this cannot read is refused by name rather than skipped,
+            because a skipped gate is exactly the row that reads clean and is not.
+    """
+    stated = record.get(field)
+    if stated is None:
+        return ()
+    # `id` is the only field key this module reads by name, and only to say which record an
+    # operator has to edit — it is the generator's own neutral record identity (`match.read_record`
+    # and `gaps.corpus_ids` both fall back to it), and a record without one still refuses, just
+    # less usefully.
+    where = f"record {record['id']!r}" if isinstance(record.get("id"), str) else "this record"
+    if not isinstance(stated, list | tuple):
+        raise ValueError(
+            f"{where} states its own gates at {field!r} as a {type(stated).__name__}; a record's "
+            f"own gates are a list of gate objects"
+        )
+    keys = {
+        which: str(per_record.get(which) or default)
+        for which, default in DEFAULT_STATED_GATE_KEYS.items()
+    }
+    gates: list[_StatedGate] = []
+    for index, entry in enumerate(stated):
+        if not isinstance(entry, Mapping):
+            raise ValueError(
+                f"{where} has a {type(entry).__name__} at {field}[{index}], not a gate object"
+            )
+        missing = [key for key in keys.values() if key not in entry]
+        if missing:
+            raise ValueError(
+                f"{where} states a gate at {field}[{index}] with no {', '.join(missing)} — a gate "
+                f"needs all of {sorted(keys.values())}"
+            )
+        gates.append(
+            _StatedGate(
+                name=str(entry[keys["name_key"]]),
+                field=str(entry[keys["field_key"]]),
+                requires=entry[keys["requires_key"]],
+            )
+        )
+    return tuple(gates)
+
+
+def marked_dimensions(
+    dimensions: Sequence[Mapping[str, Any]],
+    record: Mapping[str, Any],
+    query: Mapping[str, Any],
+    *,
+    record_side: str = "",
+) -> tuple[MarkedDimension, ...]:
+    """Every mark this contract produces for this pair, in declaration order (#464, #466).
+
+    The one expansion both surfaces walk — `evaluate.evaluate_record` on the served side and the
+    rendered ranking's `marks_for_record` — so a per-record gate and a declared orientation cannot
+    mean one thing in a measurement and another in production, the property #448 split this module
+    out to hold.
+
+    One mark per declared dimension, which is what it was, except where a `gate` dimension declares
+    `per_record`: then it produces one mark per gate the record states about itself and none for a
+    record that states none.
+
+    `record_side` says which population `record` belongs to, and only dimensions that declare their
+    own record side read it — a caller that has no sides to give (there is one population, or the
+    contract declares no orientation) passes nothing and every mark is computed exactly as it was.
+
+    Raises:
+        ValueError: two marks would share one name, which makes them indistinguishable in a report
+            and in a ledger row — the same reason `contract.MatchingContract` refuses two dimensions
+            with one name, applied to the names a record contributes. Propagated too: a record's own
+            gate list that cannot be read, and a declared orientation the caller could not supply.
+    """
+    marks: list[MarkedDimension] = []
+    for dimension in dimensions:
+        marks.extend(_dimension_marks(dimension, record, query, record_side))
+    counts: dict[str, int] = {}
+    for mark in marks:
+        counts[mark.name] = counts.get(mark.name, 0) + 1
+    repeated = sorted(name for name, count in counts.items() if count > 1)
+    if repeated:
+        raise ValueError(
+            f"two marks would share one name for this pair; repeated: {repeated}. A gate a record "
+            f"states cannot reuse a declared dimension's name, or the two are indistinguishable"
+        )
+    return tuple(marks)
+
+
+def _monotone_dimensions(
+    dimensions: Sequence[Mapping[str, Any]],
+) -> tuple[Mapping[str, Any], ...]:
+    """The declared monotone dimensions, in declaration order — which is their precedence."""
+    return tuple(d for d in dimensions if d.get(_KIND) == MONOTONE_KIND)
+
+
+def _sort_component(direction: str, contribution: float | None) -> float:
+    """One contribution as a sort component — signed so that smaller sorts first.
+
+    Exhaustive on purpose, and it raises rather than falling through to a default branch: a third
+    direction added to `marks.MONOTONE_DIRECTIONS` would pass `monotone_mark` and the contract
+    validator alike, and a default here would silently sort it as `less_is_better` — a whole pool
+    in the wrong order with nothing to show for it. The same posture `marks.mark_for` takes toward
+    a kind it does not implement.
+    """
+    if contribution is None:
+        return _UNREADABLE_SORTS_LAST
+    if direction == "more_is_better":
+        return -contribution
+    if direction == "less_is_better":
+        return contribution
+    raise ValueError(f"monotone direction {direction!r} is not one of {MONOTONE_DIRECTIONS}")
+
+
+def _is_disqualified(marked: Sequence[MarkedDimension]) -> bool:
+    """Whether any gate ruled this record out — the whether half of the composition.
+
+    Every gate, not only the ones the corpus declares: a gate the record states about itself
+    (#464) disqualifies exactly as a contract-declared one does, or a role a candidate cannot hold
+    would lead the response on the strength of a magnitude — which is the composition this module
+    exists to rule out, one gate-source over.
+
+    A gate that cannot be checked is not a disqualification: `marks.gate_mark` distinguishes
+    `cannot_check` from `gated_out` precisely so "we could not verify this" never reads as "this
+    is out", and demoting an unverifiable record would undo that one layer up.
+
+    Takes marks already computed rather than the pair, so one sort key is one expansion. The
+    module docstring's "recomputes each mark rather than accepting one already computed" is about
+    the *caller* — `preference_key` will not take marks somebody else produced — and not about
+    this function, which is inside that one computation.
+    """
+    return any(mark.outcome.mark == "gated_out" for mark in marked)
+
+
+def preference_names(dimensions: Sequence[Mapping[str, Any]]) -> tuple[str, ...]:
+    """The monotone dimensions' names, in precedence order — empty when none is declared.
+
+    A ranking report names these beside its rows (`match._report`, `bipartite`'s `ranking` block):
+    once a declared preference orders a pool, the score column no longer falls monotonically down
+    the page, and a reader who cannot see what re-ordered it reads that as a bug in the scoring.
+    """
+    return tuple(str(d.get("name", "")) for d in _monotone_dimensions(dimensions))
+
+
+def preference_key(
+    record: Mapping[str, Any],
+    query: Mapping[str, Any],
+    dimensions: Sequence[Mapping[str, Any]],
+    *,
+    record_side: str = "",
+) -> tuple[float, ...]:
+    """`record`'s declared-preference sort key against `query` — smaller sorts first.
+
+    Empty when the contract declares no monotone dimension, which is what leaves every shipped
+    contract's ordering untouched. Otherwise: whether any gate disqualified this record, then one
+    component per monotone dimension in declaration order, each signed by `_sort_component` so
+    `sorted` needs no `reverse` and no per-dimension comparator.
+
+    The contributions come from `marks.marked_dimensions`, the same expansion the marks in the
+    report come from, so a magnitude that ordered a pool and a magnitude a reader sees beside a row
+    are the same number read once. `record_side` says which population `record` belongs to and is
+    read only by dimensions that declare their own (#466).
+    """
+    monotone = _monotone_dimensions(dimensions)
+    if not monotone:
+        return ()
+    marked = marked_dimensions(dimensions, record, query, record_side=record_side)
+    contributions = tuple(
+        _sort_component(mark.monotone_direction, mark.outcome.contribution)
+        for mark in marked
+        if mark.kind == MONOTONE_KIND
+    )
+    disqualified = _DISQUALIFIED if _is_disqualified(marked) else _QUALIFIED
+    return (disqualified, *contributions)
 
 
 class MatchContractError(ValueError):
@@ -573,16 +1101,135 @@ def read_pool(pool_dir: Path, text_field: str = TEXT_FIELD) -> tuple[list[MatchR
     return records, unreadable
 
 
+def embedding_cache_path(pool_dir: Path) -> Path:
+    """Where `pool_dir`'s vectors are cached: beside the directory, never inside it.
+
+    `resolve()` first, because `Path(".")` has an empty `name` and itself for a `parent` — deriving
+    the sibling name from it unresolved would write `./.embeddings.json` *into* the globbed
+    directory, and `Path.glob("*.json")` matches dotfiles.
+    """
+    resolved = pool_dir.resolve()
+    return resolved.parent / f"{resolved.name}{EMBEDDING_CACHE_SUFFIX}"
+
+
+def embedding_cache_key(model: str, text: str) -> str:
+    """The cache key for one text under one model — `sha256(model + text)`, hex."""
+    return hashlib.sha256(f"{model}\n{text}".encode()).hexdigest()
+
+
+def _is_vector(value: object) -> bool:
+    """Whether one cache entry is a list of numbers — the only thing that can be reused as one.
+
+    Booleans are excluded on purpose: `isinstance(True, int)` is true in Python, and a cache full
+    of `true` would otherwise be reused as a vector of ones.
+    """
+    return isinstance(value, list) and all(
+        isinstance(item, int | float) and not isinstance(item, bool) for item in value
+    )
+
+
+def read_embedding_cache(path: Path) -> tuple[dict[str, list[float]], str]:
+    """The cache at `path` as `{key: vector}`, and a note when there was nothing usable there.
+
+    A missing cache is the ordinary first run and reports nothing. A cache that will not parse, or
+    that holds anything other than lists of numbers, reports *why* and comes back without the bad
+    entries rather than raising: a corrupt cache must cost a run its speed, never its answer. The
+    note is the "no silent skips" half — a cache that stopped working otherwise looks exactly like
+    a cache that was never warm.
+    """
+    if not path.exists():
+        return {}, ""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {}, f"the embedding cache at {path} could not be read ({exc}); re-embedding all"
+    if not isinstance(raw, dict):
+        return {}, (
+            f"the embedding cache at {path} holds a {type(raw).__name__}, not an object of "
+            "vectors; re-embedding all"
+        )
+    usable = {
+        key: [float(value) for value in vector]
+        for key, vector in raw.items()
+        if isinstance(key, str) and _is_vector(vector)
+    }
+    if len(usable) != len(raw):
+        return usable, (
+            f"the embedding cache at {path} carried {len(raw) - len(usable)} entry(ies) that are "
+            "not vectors; those were dropped"
+        )
+    return usable, ""
+
+
+@dataclass(frozen=True)
+class CachedEmbedding:
+    """One run's vectors, and what the cache did or did not save.
+
+    `vectors` is one vector per input text, in the input order — the same list an uncached embed
+    returns, so nothing downstream can tell which of them came off disk. The three counts exist
+    because a cache that quietly stops working is indistinguishable from a cold pool: `embedded` is
+    what the model actually ran on, `reused` came off disk, and `dropped` is entries for texts no
+    longer being asked for. `note` is empty unless the cache on disk was unusable.
+    """
+
+    vectors: tuple[tuple[float, ...], ...]
+    embedded: int
+    reused: int
+    dropped: int
+    note: str = ""
+
+
+def embed_with_cache(
+    texts: Sequence[str], *, model: str, cache_path: Path | None, embed: Embed
+) -> CachedEmbedding:
+    """One vector per text, embedding only what `cache_path` does not already hold (#469).
+
+    `cache_path` of `None` is the uncached path — every text goes to the model and nothing is
+    written, which is what a `--no-embed-cache` run selects and what a cold run does anyway. With a
+    cache present, `embed` is called once for the misses only, in their input order, and never at
+    all when there are none.
+
+    The file is rewritten only when something changed, and with *only this run's keys*: a record
+    that has left the pool takes its vector with it rather than accumulating forever. Keys are
+    sorted so two runs over an unchanged pool write the same bytes.
+    """
+    cache, note = ({}, "") if cache_path is None else read_embedding_cache(cache_path)
+    keys = [embedding_cache_key(model, text) for text in texts]
+    missing = [
+        (index, text)
+        for index, (text, key) in enumerate(zip(texts, keys, strict=True))
+        if key not in cache
+    ]
+    if missing:
+        fresh = embed(model, [text for _, text in missing])
+        for (index, _), vector in zip(missing, fresh, strict=True):
+            cache[keys[index]] = [float(value) for value in vector]
+    kept = set(keys)
+    dropped = sorted(key for key in cache if key not in kept)
+    if cache_path is not None and (missing or dropped):
+        cache_path.write_text(
+            json.dumps({key: cache[key] for key in sorted(kept)}, sort_keys=True), encoding="utf-8"
+        )
+    return CachedEmbedding(
+        vectors=tuple(tuple(cache[key]) for key in keys),
+        embedded=len(missing),
+        reused=len(texts) - len(missing),
+        dropped=len(dropped),
+        note=note,
+    )
+
+
 def read_dimensions(raw: object) -> tuple[dict[str, Any], ...]:
     """The `{"dimensions": [...]}` object of a matching contract, checked as far as this can.
 
     `sift.matching.contract.MatchingContract` validates this same file properly on the served side;
-    a PEP-723 script cannot carry pydantic, so this checks the four things a wrong answer would
+    a PEP-723 script cannot carry pydantic, so this checks the seven things a wrong answer would
     otherwise hide: a dimension with no name or field (its mark could not be reported), a `kind`
     outside `MARK_KINDS` (it would rank on a rule nothing implements), an `ordinal_within` with no
-    scale (every record would come back `cannot_check` and read as missing data), and a
-    query-relative override missing one of its three keys. Refuses by name rather than ranking on a
-    contract it only half read.
+    scale (every record would come back `cannot_check` and read as missing data), a `monotone`
+    with no direction (a magnitude nobody said which way to read, which would silently order the
+    whole pool backwards), and a query-relative override missing one of its three keys. Refuses by
+    name rather than ranking on a contract it only half read.
     """
     if not isinstance(raw, dict) or not isinstance(raw.get("dimensions"), list):
         raise MatchContractError(
@@ -594,8 +1241,42 @@ def read_dimensions(raw: object) -> tuple[dict[str, Any], ...]:
     return tuple(dimensions)
 
 
+def _check_declarations(name: str, dimension: Mapping[str, Any]) -> None:
+    """The two declarations any kind may carry: which side is the record, and per-record gates.
+
+    Both would go unread if they were spelled wrong, and an unread gate declaration is a row that
+    reads clean and is not — the failure this whole check exists to prevent one dimension over.
+    """
+    side = dimension.get("record_side")
+    if side is not None and side not in POPULATION_SIDES:
+        raise MatchContractError(
+            f"dimension {name!r} declares record_side {side!r}, not one of {POPULATION_SIDES} — "
+            f"say which of the two populations its record side is, or leave it off"
+        )
+    per_record = dimension.get("per_record")
+    if per_record is None:
+        return
+    if not isinstance(per_record, dict):
+        raise MatchContractError(
+            f"dimension {name!r} declares per_record as a {type(per_record).__name__}; it is an "
+            f"object naming how one gate a record states about itself reads (or {{}} for the "
+            f"generator's own three key names)"
+        )
+    if dimension.get("kind") != GATE_KIND:
+        raise MatchContractError(
+            f"dimension {name!r} declares per_record but is kind {dimension.get('kind')!r}; a "
+            f"record's own gates are gates, so the dimension carrying them is a {GATE_KIND!r}"
+        )
+    unknown = sorted(set(per_record) - set(DEFAULT_STATED_GATE_KEYS))
+    if unknown:
+        raise MatchContractError(
+            f"dimension {name!r} declares per_record keys {unknown} that nothing reads; the three "
+            f"it may name are {sorted(DEFAULT_STATED_GATE_KEYS)}"
+        )
+
+
 def _checked_dimension(dimension: object, index: int) -> dict[str, Any]:
-    """One raw dimension object, checked and normalized — see `read_dimensions` for the four."""
+    """One raw dimension object, checked and normalized — see `read_dimensions` for the seven."""
     where = f"contract dimension {index}"
     if not isinstance(dimension, dict):
         raise MatchContractError(f"{where} is a {type(dimension).__name__}, not an object")
@@ -612,6 +1293,13 @@ def _checked_dimension(dimension: object, index: int) -> dict[str, Any]:
         raise MatchContractError(
             f"dimension {name!r} is ordinal_within and needs at least 2 levels to place a value on"
         )
+    _check_declarations(name, dimension)
+    if kind == MONOTONE_KIND and dimension.get("direction") not in MONOTONE_DIRECTIONS:
+        raise MatchContractError(
+            f"dimension {name!r} is monotone and declares direction "
+            f"{dimension.get('direction')!r}, not one of {MONOTONE_DIRECTIONS} — say which way it "
+            f"runs, because a magnitude with no direction is not a preference"
+        )
     for override in dimension.get("query_relative") or ():
         if not isinstance(override, dict):
             raise MatchContractError(
@@ -625,42 +1313,232 @@ def _checked_dimension(dimension: object, index: int) -> dict[str, Any]:
     return dict(dimension)
 
 
-def marks_for_record(
-    record: Mapping[str, Any], query: Mapping[str, Any], dimensions: Sequence[Mapping[str, Any]]
-) -> tuple[Mark, ...]:
-    """Every declared dimension, marked for this record against this query — never fewer.
+class FieldContractError(ValueError):
+    """A contract's field-rule half is not a shape this can check records against.
 
-    One `Mark` per dimension whatever it says, the same no-filtering property
-    `sift.matching.evaluate.evaluate_record` holds: a `gated_out` or `cannot_check` row is reported
-    exactly like a `satisfied` one. `wanted` is the query's own stated value, and `weight` is
-    whatever word the contract used for how much this dimension counts, passed through untouched.
-    An `ordinal_within` distance is not a field on a ledger mark, so it travels in `detail`, where
-    it already reads in words ("distance 2 exceeds 1").
+    Its own class, not `marks.py`'s or the rendered ranking's: this module is reachable from both
+    the served side and a spliced script, and a caller that catches one of theirs would not catch
+    this. Every rendered caller catches both by name.
     """
-    marks: list[Mark] = []
-    for dimension in dimensions:
-        record_value = effective_record_value(
-            dimension["field"], dimension.get("query_relative") or (), record, query
+
+
+def read_field_rules(raw: object) -> dict[str, dict[str, Any]]:
+    """The `{"fields": {...}}` half of a matching contract, checked as far as this can.
+
+    `contract.MatchingContract` validates the same file properly on the served side; a PEP-723
+    script cannot carry pydantic, so this checks the three things a wrong answer would otherwise
+    hide: a `fields` block that is not an object of rules (every record would be checked against
+    nothing and read as conforming), a rule that is not an object, and a vocabulary that is not a
+    list of strings (nothing could ever match it, so every record would be refused).
+
+    A contract with no `fields` block returns `{}` — a repository that has not declared its field
+    rules is a real state, and refusing to rank for it would strand every repository generated
+    before they existed.
+    """
+    if not isinstance(raw, dict):
+        raise FieldContractError("a matching contract is an object; this file is not one")
+    block = raw.get(FIELDS_KEY)
+    if block is None:
+        return {}
+    if not isinstance(block, dict):
+        raise FieldContractError(
+            f"a contract's {FIELDS_KEY!r} is an object of field name to rule; this one is a "
+            f"{type(block).__name__}"
         )
-        query_value = query.get(dimension["field"])
-        status, _distance, detail = mark_for(
-            dimension["kind"],
-            record_value,
-            query_value,
-            levels=dimension.get("levels") or (),
-            max_distance=dimension.get("max_distance") or 0,
+    return {name: _checked_field_rule(name, rule) for name, rule in block.items()}
+
+
+def _checked_field_rule(name: str, rule: object) -> dict[str, Any]:
+    """One raw field rule, checked and normalized — see `read_field_rules` for the three."""
+    if not isinstance(rule, dict):
+        raise FieldContractError(
+            f"the rule for field {name!r} is a {type(rule).__name__}, not an object"
         )
-        marks.append(
-            Mark(
-                dimension=dimension["name"],
-                kind=dimension["kind"],
-                wanted=query_value,
-                weight=str(dimension.get("weight") or ""),
-                status=status,
-                detail=detail,
+    vocabulary = rule.get(VOCABULARY_KEY) or ()
+    if not isinstance(vocabulary, list | tuple) or not all(
+        isinstance(value, str) for value in vocabulary
+    ):
+        raise FieldContractError(
+            f"field {name!r} declares a {VOCABULARY_KEY} that is not a list of strings, so no "
+            f"record value could ever match it"
+        )
+    return {REQUIRED_KEY: bool(rule.get(REQUIRED_KEY)), VOCABULARY_KEY: tuple(vocabulary)}
+
+
+def _outside(value: object, vocabulary: Sequence[str]) -> bool:
+    """Whether `value` is one this vocabulary does not allow. An empty vocabulary allows every."""
+    return bool(vocabulary) and value not in vocabulary
+
+
+def _value_violations(field: str, value: object, rule: Mapping[str, Any]) -> list[str]:
+    """Every way one field's value breaks its rule.
+
+    A list value is checked member by member, so a record whose sector reads
+    `["healthcare", "fintch"]` is told which one is wrong rather than that the list is.
+
+    **A mapping is a violation, not a shape to inspect.** No comparison kind reads one:
+    `marks.effective_record_value` returns `record[field]` untouched, and a dict then reaches a
+    scalar comparison and marks `missed` with a Python `repr` in its detail. A record-side
+    query-relative form — the record's value depending on who is asking — is a real idea and a real
+    open ticket (#467); until something resolves it, a validator that accepted the shape would
+    certify records the ranking mis-marks, which is #465's own defect wearing the fix's clothes.
+    """
+    vocabulary = rule[VOCABULARY_KEY]
+    allowed = sorted(vocabulary)
+    if isinstance(value, Mapping):
+        return [
+            f"{field} is an object; a record's value is a scalar or a list \N{EM DASH} nothing "
+            f"resolves a record-side query-relative form, so this would rank as a mismatch (#467)"
+        ]
+    if isinstance(value, list):
+        return [
+            f"{field}[{index}] is {member!r}, not one of {allowed}"
+            for index, member in enumerate(value)
+            if _outside(member, vocabulary)
+        ]
+    if _outside(value, vocabulary):
+        return [f"{field} is {value!r}, not one of {allowed}"]
+    return []
+
+
+def record_violations(
+    record: Mapping[str, Any], rules: Mapping[str, Mapping[str, Any]]
+) -> tuple[str, ...]:
+    """Every way `record` fails the field rules its repository declared — empty means conforming.
+
+    Every violation, not the first: a person formatting forty records wants one list, and the
+    reason this check exists at all is that they do not catch the fortieth by eye.
+
+    Domain-neutral by construction — the field names, the vocabularies and what counts as required
+    all arrive in `rules`, which came out of the repository's own contract file.
+    """
+    violations: list[str] = []
+    for field in sorted(rules):
+        rule = rules[field]
+        value = record.get(field)
+        if value in (None, "", [], {}):
+            if rule[REQUIRED_KEY]:
+                violations.append(f"missing required field {field!r}")
+            continue
+        violations += _value_violations(field, value, rule)
+    return tuple(violations)
+
+
+def nonconforming_in_pool(
+    records: Sequence[MatchRecord], rules: Mapping[str, Mapping[str, Any]]
+) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    """Every pool record that read fine but does not conform, with its reasons (#465 AC-3).
+
+    Kept apart from `read_pool`'s `unreadable` on purpose: "this file is not a record at all" and
+    "this record is a record and its seniority is not a value this repository uses" are different
+    answers, and before this the second one was reported as neither.
+    """
+    return tuple(
+        (record.id, violations)
+        for record in records
+        if (violations := record_violations(record.fields, rules))
+    )
+
+
+def stated_weights(
+    query: Mapping[str, Any], *, preferences_key: str = QUERY_PREFERENCES_KEY
+) -> dict[str, str]:
+    """What this query record itself said each dimension is worth, by dimension name (#471).
+
+    Empty when the record states none, which is the ordinary case for a corpus whose weights really
+    are corpus-level — and then every mark carries the contract's declared weight, exactly as
+    before. A weight is read and carried, never interpreted: this returns whatever word was there.
+
+    Raises:
+        MatchContractError: the list is not a list, an entry is not an object, or an entry names no
+            dimension or no weight — refused by name rather than skipped, because a preference
+            nobody reads is a claim the operator made and the ledger did not record. Dropping a
+            malformed entry quietly would be the very loss this whole function exists to stop.
+    """
+    raw = query.get(preferences_key)
+    if raw is None:
+        return {}
+    if not isinstance(raw, list):
+        raise MatchContractError(
+            f"{preferences_key!r} on this query record is a {type(raw).__name__}, not a list of "
+            f"stated preferences"
+        )
+    weights: dict[str, str] = {}
+    for index, stated in enumerate(raw):
+        if not isinstance(stated, Mapping):
+            raise MatchContractError(
+                f"{preferences_key}[{index}] is a {type(stated).__name__}, not an object naming a "
+                f"{PREFERENCE_DIMENSION_KEY} and a {PREFERENCE_WEIGHT_KEY}"
             )
+        name = stated.get(PREFERENCE_DIMENSION_KEY)
+        weight = stated.get(PREFERENCE_WEIGHT_KEY)
+        if not (isinstance(name, str) and name.strip()):
+            raise MatchContractError(
+                f"{preferences_key}[{index}] names no {PREFERENCE_DIMENSION_KEY} to weight "
+                f"(it has {name!r})"
+            )
+        if weight is None:
+            raise MatchContractError(
+                f"{preferences_key}[{index}] states a {PREFERENCE_DIMENSION_KEY} of {name!r} and "
+                f"no {PREFERENCE_WEIGHT_KEY} for it"
+            )
+        weights[name] = str(weight)
+    return weights
+
+
+def marks_for_record(
+    record: Mapping[str, Any],
+    query: Mapping[str, Any],
+    dimensions: Sequence[Mapping[str, Any]],
+    record_side: str = "",
+    *,
+    preferences_key: str = QUERY_PREFERENCES_KEY,
+) -> tuple[Mark, ...]:
+    """Every mark this contract produces for this record against this query — never fewer.
+
+    The expansion is `sift.matching.marks.marked_dimensions`, the same one
+    `sift.matching.evaluate.evaluate_record` walks on the served side, so a gate a record states
+    about itself and a declared orientation mean the same thing in a generated repository's ranking
+    as they do in production. One mark per declared dimension, with the one exception that
+    expansion holds: a gate dimension reading the record's own gate list (#464) produces one mark
+    per gate that record states and none at all for a record that states none.
+
+    `wanted` is the query's own stated value, and `weight` is whatever word says how much this
+    dimension counts for THIS query — the weight the query record itself stated if it stated one
+    (#471), and the contract's declared weight otherwise. A gate the record states about itself
+    carries the record's own name, which a query record would not have stated a weight for, so it
+    keeps the dimension's; either way the word is passed through untouched.
+
+    An `ordinal_within` distance is not a
+    field on a ledger mark, and neither is a `monotone` contribution or the population a mark was
+    read against (#466), so all three travel in `detail`, where they already read in words
+    ("distance 2 exceeds 1"; "3 is at or above the floor of 1"). The contribution's *sorting* job is
+    done somewhere else entirely — `sift.matching.order.preference_key`, called by `rank_pool` — so
+    a ledger row keeps the six fields it has always had and an already-written row still parses.
+    """
+    stated = stated_weights(query, preferences_key=preferences_key)
+    try:
+        expanded = marked_dimensions(dimensions, record, query, record_side=record_side)
+    except MatchContractError:
+        raise
+    except ValueError as exc:
+        # The rules refuse a contract or a record they cannot mark by raising `ValueError`: they
+        # are spliced in from a module that imports nothing but the standard library, so they carry
+        # no exception class of this script's. Given one here, at the boundary, rather than caught
+        # around the whole ranking — a `float()` failure deep in the scoring is a bug, not a
+        # refusal, and printing it as one would hand an operator a message with no remedy in it.
+        raise MatchContractError(str(exc)) from exc
+    return tuple(
+        Mark(
+            dimension=marked.name,
+            kind=marked.kind,
+            wanted=marked.query_value,
+            weight=stated.get(marked.name, marked.weight),
+            status=marked.outcome.mark,
+            detail=marked.outcome.detail,
         )
-    return tuple(marks)
+        for marked in expanded
+    )
 
 
 @dataclass(frozen=True)
@@ -712,6 +1590,16 @@ class RankingInputs:
     `calibrate.NULL_PROBE` already gives every rendered script, carried here so a ranking can say
     how far its best match sits above a passage about nothing.
 
+    `record_side` is which of the two populations `pool` belongs to (#466). Only dimensions that
+    declare their own record side read it, so a contract declaring none ranks identically whether it
+    is set or not — and one that declares it refuses by name rather than marking a pair as it
+    happened to be handed over.
+
+    `field_rules` is the other half of the same contract the `dimensions` came from (#465), carried
+    here so the report can name a record that read fine and does not conform. Empty is the ordinary
+    case for a repository that has declared none, and then the report's `nonconforming` list is
+    empty too — never absent, so a consumer can always read it.
+
     `model` is whichever model produced those vectors, carried so the report can name it (#428,
     #430). A ranking read back out of a file — which is how the board and `float` consume one —
     has to be self-describing: the alternative is a consumer being told the model out of band,
@@ -726,6 +1614,8 @@ class RankingInputs:
     null_vector: Sequence[float]
     dimensions: Sequence[Mapping[str, Any]] = ()
     model: str = ""
+    record_side: str = ""
+    field_rules: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
 
 
 def rank_pool(
@@ -738,11 +1628,19 @@ def rank_pool(
     """`inputs.pool`, ordered for `inputs.query`, every record carrying its score, tier and marks.
 
     The ordering authority is the fused score when the plan fuses and the cosine score when it does
-    not. **Tier membership always comes from the dense scores**, fused or not, for the reason
+    not — **unless the contract declares a monotone dimension**, in which case the operator's own
+    stated preference is the outer key and the score breaks its ties (#493,
+    `sift.matching.order.preference_key`). A contract that declares none produces an empty
+    preference key for every record, so the sort below is element for element the sort it always
+    was and every shipped contract orders a pool exactly as it did.
+
+    **Tier membership always comes from the dense scores**, fused or not, for the reason
     `calibrate`'s own rerank block already states: `TIE_GAP` is a cosine-gap cut, and a
     reciprocal-rank-fused score is a rank sum with no comparable notion of "how close is close".
     With `rerank_top_tier` on, the tier-1 group is reordered among itself by cross-encoder score
-    and nothing else moves — never a re-tier, never an overwritten cosine number.
+    and nothing else moves — never a re-tier, never an overwritten cosine number, and never across
+    a declared preference: the cross-encoder is a model's opinion and the preference is the
+    operator's, so the preference stays the outer key there too.
 
     Every record in `inputs.pool` comes back, in order, including one every gate disqualified: a
     `gated_out` row is reported and marked, not dropped. Ties break on pool order, so two runs over
@@ -764,8 +1662,25 @@ def rank_pool(
         ordering_scores = weighted_reciprocal_rank_fusion(
             (dense_scores, lexical_scores), weights=(plan.dense_weight, plan.lexical_weight)
         )
-    tier1 = set(tier_one_indices([float(score) for score in dense_scores]))
-    order = sorted(range(len(inputs.pool)), key=lambda i: (-float(ordering_scores[i]), i))
+    tiers = tie_group_tiers([float(score) for score in dense_scores])
+    tier1 = {index for index, tier in enumerate(tiers) if tier == 1}
+    try:
+        preference = [
+            preference_key(
+                record.fields,
+                inputs.query.fields,
+                inputs.dimensions,
+                record_side=inputs.record_side,
+            )
+            for record in inputs.pool
+        ]
+    except MatchContractError:
+        raise
+    except ValueError as exc:  # see `marks_for_record` — the rules carry no class of this script's
+        raise MatchContractError(str(exc)) from exc
+    order = sorted(
+        range(len(inputs.pool)), key=lambda i: (preference[i], -float(ordering_scores[i]), i)
+    )
     reranker_scores: dict[int, float] = {}
     if plan.rerank_top_tier:
         order, reranker_scores = _reranked_order(
@@ -773,6 +1688,7 @@ def rank_pool(
             tier1,
             inputs.query.text,
             pool_texts,
+            preference=preference,
             model=reranker_model,
             encoder_factory=encoder_factory,
         )
@@ -784,7 +1700,7 @@ def rank_pool(
             scores=(float(ordering_scores[i]), float(dense_scores[i])),
             lexical_score=None if lexical_scores is None else float(lexical_scores[i]),
             reranker_score=reranker_scores.get(i),
-            tier=1 if i in tier1 else 2,
+            tier=tiers[i],
         )
         for rank, i in enumerate(order, start=1)
     ]
@@ -797,23 +1713,35 @@ def _reranked_order(  # noqa: PLR0913
     query_text: str,
     pool_texts: Sequence[str],
     *,
+    preference: Sequence[tuple[float, ...]],
     model: str,
     encoder_factory: Callable[[str], CrossEncoderLike],
-    # cq-allow: PLR0913 - the six are the ordering itself plus the two injected reranker seams;
-    # bundling them into a dataclass would name the same six one level down (2026-08-31)
+    # cq-allow: PLR0913 - the seven are the ordering itself, the declared preference that outranks
+    # the reranker within it, and the two injected reranker seams; bundling them into a dataclass
+    # would name the same seven one level down (2026-09-03)
 ) -> tuple[list[int], dict[int, float]]:
     """`order` with its tier-1 slots reordered by cross-encoder score, and those scores by index.
 
     Only tier-1 records are scored (the expensive model runs on a handful of pairs, which is
     `rerank.py`'s whole premise) and only tier-1 *slots* are rewritten, so every other record keeps
     both its position and its score.
+
+    `preference` stays the outer sort key here as it is in `rank_pool`, so a cross-encoder cannot
+    move a record past one the operator's own declared preference put ahead of it — it reorders
+    within each equal-preference group instead. A contract declaring no monotone dimension makes
+    every entry the empty tuple, and this is the cross-encoder score alone, exactly as before.
     """
     positions = [i for i in order if i in tier1]
     scores = rerank_top_tier(
         query_text, [pool_texts[i] for i in positions], model=model, encoder_factory=encoder_factory
     )
     by_index = dict(zip(positions, scores, strict=True))
-    reordered = [positions[j] for j in sorted(range(len(positions)), key=lambda j: (-scores[j], j))]
+    reordered = [
+        positions[j]
+        for j in sorted(
+            range(len(positions)), key=lambda j: (preference[positions[j]], -scores[j], j)
+        )
+    ]
     reranked = list(order)
     for slot, index in zip([n for n, i in enumerate(order) if i in tier1], reordered, strict=True):
         reranked[slot] = index
@@ -834,12 +1762,15 @@ def _row(  # noqa: PLR0913
 ) -> dict[str, object]:
     """One ranked record: where it placed, what scored it, and why."""
     record = inputs.pool[record_index]
-    marks = marks_for_record(record.fields, inputs.query.fields, inputs.dimensions)
+    marks = marks_for_record(
+        record.fields, inputs.query.fields, inputs.dimensions, inputs.record_side
+    )
     ordering_score, dense_score = scores
     return {
         "id": record.id,
         "rank": rank,
         "tier": tier,
+        "tier_scale": TIER_SCALE,
         "score": round(ordering_score, 4),
         "dense_score": round(dense_score, 4),
         "lexical_score": None if lexical_score is None else round(lexical_score, 4),
@@ -847,6 +1778,18 @@ def _row(  # noqa: PLR0913
         "gated_out": any(mark.status == "gated_out" for mark in marks),
         "marks": [mark_dict(mark) for mark in marks],
     }
+
+
+def _stated_weights_ignored(inputs: RankingInputs) -> list[str]:
+    """Dimensions this query stated a weight for that the contract does not declare (#471).
+
+    The query record can say "seniority is a must" about a dimension nobody put in the contract,
+    and that weight then reaches no mark at all. Reported rather than dropped, the same reason
+    `stages_declared_not_run` is: a preference the operator stated and nothing recorded reads
+    afterwards as a preference they never had.
+    """
+    declared = {str(dimension["name"]) for dimension in inputs.dimensions}
+    return sorted(name for name in stated_weights(inputs.query.fields) if name not in declared)
 
 
 def _report(
@@ -864,6 +1807,15 @@ def _report(
     file stays attributable after the configuration that produced it has moved on.
     `tier_1_ordering_authority` is `rerank.reranked_view`'s own marker, kept
     word for word so the two surfaces say "the reranker decided this group" the same way.
+
+    `marks_record_side` names which population these marks were computed against (#466), so a
+    ranking read back out of a file says which way round it was read rather than leaving a consumer
+    to infer it from which file was the query. Empty when the contract declared no orientation.
+
+    `declared_preference` names the monotone dimensions that ordered this pool, in precedence
+    order, and is empty when the contract declared none (#493). It has to be in the report because
+    once a declared preference orders a pool the `score` column no longer falls down the page — a
+    reader seeing 0.71 above 0.83 with nothing explaining it reads that as a broken sort.
     """
     run = plan.stages
     declared = plan.declared or run
@@ -875,6 +1827,14 @@ def _report(
         "stages_declared": list(declared),
         "stages_declared_not_run": [stage for stage in declared if stage not in run],
         "ordering_authority": "fused_score" if plan.lexical_enabled else "cosine_score",
+        "tier_scale": TIER_SCALE,
+        "declared_preference": list(preference_names(inputs.dimensions)),
+        "stated_weights_ignored": _stated_weights_ignored(inputs),
+        "nonconforming": [
+            {"id": record_id, "violations": list(violations)}
+            for record_id, violations in nonconforming_in_pool(inputs.pool, inputs.field_rules)
+        ],
+        "marks_record_side": inputs.record_side,
         "tier_1_ordering_authority": "reranker_score" if plan.rerank_top_tier else "score",
         "reranker_model": reranker_model if plan.rerank_top_tier else None,
         "spread": spread,
@@ -907,6 +1867,7 @@ def machine_snapshot(row: Mapping[str, Any], ranked_from: int, model: str) -> Ma
         score=float(row["score"]),
         rank=int(row["rank"]),
         tier=int(row["tier"]),
+        tier_scale=str(row.get("tier_scale") or UNLABELLED_TIER_SCALE),
         ranked_from=int(ranked_from),
         model=str(model),
         preferences=tuple(parse_mark(mark) for mark in row["marks"]),
@@ -919,6 +1880,7 @@ def snapshot_dict(snapshot: MachineSnapshot) -> dict[str, object]:
         "score": snapshot.score,
         "rank": snapshot.rank,
         "tier": snapshot.tier,
+        "tier_scale": snapshot.tier_scale,
         "ranked_from": snapshot.ranked_from,
         "model": snapshot.model,
         "preferences": [mark_dict(mark) for mark in snapshot.preferences],
@@ -933,24 +1895,38 @@ def _embed(model: str, texts: list[str]) -> list[np.ndarray]:
     return [np.asarray(v, dtype=np.float64) for v in TextEmbedding(model).embed(texts)]
 
 
-def _dimensions_from_args(args: argparse.Namespace) -> tuple:
-    """The contract's dimensions, or an empty ranking-without-reasons that says so on stderr."""
+def _read_contract(path: str) -> dict:
+    """One contract file, parsed — refused by name, never as a stray OSError."""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise MatchContractError(f"cannot read the contract at {path}: {exc}") from exc
+
+
+def _contract_from_args(args: argparse.Namespace) -> tuple:
+    """Both halves of the contract, read once: its dimensions and its field rules.
+
+    With no --contract this is a ranking with no marks and no conformance check, said out loud on
+    stderr rather than left for somebody to notice from an empty column.
+    """
     if not args.contract:
         print(
             "note: no --contract given, so this ranking carries no marks \N{EM DASH} it is an "
             "order with no reasons attached",
             file=sys.stderr,
         )
-        return ()
-    try:
-        raw = json.loads(Path(args.contract).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise MatchContractError(f"cannot read the contract at {args.contract}: {exc}") from exc
-    return read_dimensions(raw)
+        return (), {}
+    raw = _read_contract(args.contract)
+    return read_dimensions(raw), read_field_rules(raw)
 
 
 def _inputs_from_args(args: argparse.Namespace) -> RankingInputs:
-    """Read both sides off disk and embed them — the one place this script touches a model."""
+    """Read both sides off disk and embed them — the one place this script touches a model.
+
+    Vectors come from the cache beside the pool directory wherever the text and the model are
+    unchanged since a previous run, so a rank over a settled pool embeds the query alone instead of
+    the whole pool again. --no-embed-cache turns that off for one run.
+    """
     pool_dir = Path(args.pool)
     if not pool_dir.is_dir():
         raise MatchContractError(f"no pool directory at {pool_dir}")
@@ -960,14 +1936,19 @@ def _inputs_from_args(args: argparse.Namespace) -> RankingInputs:
     if not records:
         raise MatchContractError(f"{pool_dir} holds no readable record to rank")
     query = read_record(Path(args.query), args.text_field)
-    vectors = _embed(
-        MODEL,
+    dimensions, field_rules = _contract_from_args(args)
+    cached = embed_with_cache(
         [
             *[record.text for record in records],
             _prefixed(query.text, QUERY_INSTRUCTION),
             _prefixed(NULL_PROBE, QUERY_INSTRUCTION),
         ],
+        model=MODEL,
+        cache_path=None if args.no_embed_cache else embedding_cache_path(pool_dir),
+        embed=_embed,
     )
+    _report_cache(cached, pool_dir, args.no_embed_cache)
+    vectors = [np.asarray(vector, dtype=np.float64) for vector in cached.vectors]
     query_vector, null_vector = vectors[len(records)], vectors[len(records) + 1]
     return RankingInputs(
         query=query,
@@ -975,8 +1956,40 @@ def _inputs_from_args(args: argparse.Namespace) -> RankingInputs:
         query_vector=query_vector,
         pool_matrix=vectors[: len(records)],
         null_vector=null_vector,
-        dimensions=_dimensions_from_args(args),
+        dimensions=dimensions,
+        field_rules=field_rules,
         model=MODEL,
+        record_side=args.pool_side or "",
+    )
+
+
+def _report_nonconforming(report: Mapping, pool_dir: Path) -> None:
+    """Name every ranked record that read fine and does not conform, with its reasons (#465 AC-3).
+
+    Read off the report rather than recomputed, so what an operator sees on stderr and what a
+    program reads out of --json are the same list. Reported, not refused: a ranking that stopped on
+    one malformed record would be useless on the day somebody most needs the other thirty-nine —
+    `match.py validate` is the verb that refuses.
+    """
+    for record in report["nonconforming"]:
+        print(
+            f"note: {pool_dir}/{record['id']} does not conform: "
+            f"{'; '.join(record['violations'])}",
+            file=sys.stderr,
+        )
+
+
+def _report_cache(cached: CachedEmbedding, pool_dir: Path, disabled: bool) -> None:
+    """Say what the embedding cache did — reused, embedded, dropped — and why if it could not."""
+    if cached.note:
+        print(f"note: {cached.note}", file=sys.stderr)
+    if disabled:
+        print(f"embedded all {cached.embedded} text(s); cache off for this run", file=sys.stderr)
+        return
+    print(
+        f"{cached.reused} vector(s) reused from {embedding_cache_path(pool_dir)}, "
+        f"{cached.embedded} embedded, {cached.dropped} stale entry(ies) dropped",
+        file=sys.stderr,
     )
 
 
@@ -1000,6 +2013,13 @@ def cmd_rank(args: argparse.Namespace) -> int:
     except RerankerUnavailable as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
+    except MatchContractError as exc:
+        # The mark rules refuse a contract or a record they cannot mark; `marks_for_record` and
+        # `rank_pool` give that refusal this script's own class at the boundary, so this catch is
+        # narrow and a genuine bug deeper in the scoring still raises as a bug.
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    _report_nonconforming(report, Path(args.pool))
     if args.snapshot:
         try:
             row = row_for(report, args.snapshot)
@@ -1016,6 +2036,68 @@ def cmd_rank(args: argparse.Namespace) -> int:
     return 0
 
 
+def _records_to_validate(args: argparse.Namespace) -> list:
+    """The path of every record --pool or --record named, in a stable order.
+
+    Reads the JSON here rather than through `read_record`: a record can fail its field contract
+    while carrying no text at all, and refusing it for the missing text would hide the reasons the
+    operator actually needs.
+    """
+    named: list = []
+    if args.pool:
+        pool_dir = Path(args.pool)
+        if not pool_dir.is_dir():
+            raise MatchContractError(f"no pool directory at {pool_dir}")
+        named += sorted(p for p in pool_dir.glob("*.json") if not p.name.startswith("."))
+    named += [Path(name) for name in args.record or ()]
+    if not named:
+        raise MatchContractError(
+            "nothing to validate — name a --pool directory or one or more --record files"
+        )
+    return named
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    """Check every named record against this repository's own field contract (#465).
+
+    Exit 2 if any record fails, so a sweep that pipes records in can stop before one enters the
+    pool. Every violation on every record is printed, never the first one: the reason this check
+    exists is that a person reading forty records does not catch the fortieth.
+    """
+    try:
+        rules = read_field_rules(_read_contract(args.contract))
+        paths = _records_to_validate(args)
+    except (MatchContractError, FieldContractError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    results = [_validate_one(path, rules) for path in paths]
+    failed = [result for result in results if result["violations"]]
+    if args.json:
+        print(json.dumps({"checked": len(results), "records": results}, indent=2))
+    else:
+        for result in results:
+            if result["violations"]:
+                print(f"{result['record']}: REFUSED — {'; '.join(result['violations'])}")
+            else:
+                print(f"{result['record']}: conforms")
+        print(f"{len(results)} record(s) checked, {len(failed)} refused")
+    return 2 if failed else 0
+
+
+def _validate_one(path: Path, rules: dict) -> dict:
+    """One record file's verdict: where it is, and every way it fails — empty means conforming."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"record": str(path), "violations": [f"is not a readable JSON record: {exc}"]}
+    if not isinstance(raw, dict):
+        return {
+            "record": str(path),
+            "violations": [f"holds a {type(raw).__name__}, not a record object"],
+        }
+    return {"record": str(path), "violations": list(record_violations(raw, rules))}
+
+
 def _mark_summary(row: Mapping) -> str:
     """One row's marks as an operator reads them: `sector satisfied, remote missed`."""
     if not row["marks"]:
@@ -1023,12 +2105,25 @@ def _mark_summary(row: Mapping) -> str:
     return ", ".join(f"{mark['dimension']} {mark['status']}" for mark in row["marks"])
 
 
+def _ordered_by(report: Mapping) -> str:
+    """What actually put the rows in the order they are in, in words.
+
+    The score column alone is the answer only when no declared preference outranks it. Printing
+    `ordering_authority` regardless would tell a reader the pool was ranked by cosine while the
+    rows in front of them are in a different order entirely.
+    """
+    preference = report.get("declared_preference") or ()
+    if not preference:
+        return report["ordering_authority"]
+    return f"{', then '.join(preference)}, ties by {report['ordering_authority']}"
+
+
 def _print_match_report(report: Mapping, top: int | None) -> None:
     """The ranking in prose: what ordered it, how far above the floor, then the rows."""
     spread = report["spread"]
     print(
         f"{report['ranked_from']} record(s) ranked for {report['query']} by "
-        f"{report['ordering_authority']}; best cosine {spread['score_max']} sits "
+        f"{_ordered_by(report)}; best cosine {spread['score_max']} sits "
         f"{spread['separation_above_floor']} above the off-domain floor"
     )
     if report["stages_declared_not_run"]:
@@ -1054,14 +2149,32 @@ def main() -> int:
     r.add_argument("--query", required=True, help="the JSON record to rank the pool for")
     r.add_argument("--pool", required=True, help="a directory of JSON records to rank")
     r.add_argument("--contract", default=None, help="the matching contract whose marks to report")
+    r.add_argument(
+        "--pool-side",
+        default=None,
+        choices=list(POPULATION_SIDES),
+        help="which population the pool belongs to; needed only when a dimension declares its own "
+        "record side, and refused by name when one does and this is missing",
+    )
     r.add_argument("--text-field", default=TEXT_FIELD, help="which field carries a record's prose")
     r.add_argument("--hybrid", action="store_true", default=None, help="fuse the lexical channel")
     r.add_argument("--no-hybrid", dest="hybrid", action="store_false", help="dense only, this run")
     r.add_argument("--rerank-top-tier", action="store_true", help="cross-encoder over tier 1 only")
+    r.add_argument(
+        "--no-embed-cache",
+        action="store_true",
+        help="embed every text again, ignoring the cache beside the pool",
+    )
     r.add_argument("--snapshot", default=None, help="print one record's machine side and stop")
     r.add_argument("--top", type=int, default=None, help="print only the first N rows")
     r.add_argument("--json", action="store_true")
     r.set_defaults(fn=cmd_rank)
+    v = sub.add_parser("validate", help="check records against this repository's field contract")
+    v.add_argument("--contract", required=True, help="the contract whose field rules to check")
+    v.add_argument("--pool", default=None, help="a directory of JSON records to check")
+    v.add_argument("--record", action="append", help="one record file; repeatable")
+    v.add_argument("--json", action="store_true")
+    v.set_defaults(fn=cmd_validate)
     args = parser.parse_args()
     return args.fn(args)
 

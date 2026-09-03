@@ -39,9 +39,10 @@ from pathlib import Path
 
 JUDGMENTS = ('floated', 'passed', 'placed', 'declined')
 MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
+UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
 TWO_SIDED_CAPTURE_LANDED = '2026-08-28'  # spliced in (#400)
 UNLISTED_KEY = 'unlisted'  # spliced in (#400: the escape names itself)
-MACHINE_SNAPSHOT_KEYS = ('score', 'rank', 'tier', 'ranked_from', 'model', 'preferences')  # spliced in (#400)
+MACHINE_SNAPSHOT_KEYS = ('score', 'rank', 'tier', 'ranked_from', 'model', 'preferences')  # every snapshot field that has no default, spliced in (#400)
 
 
 class LedgerContractError(ValueError):
@@ -70,6 +71,11 @@ class MachineSnapshot:
 
     `preferences` is every mark the machine computed that day — possibly empty, when the profile
     stated no preferences at all (a real ledger state, not an error).
+
+    `tier_scale` names which tiering produced `tier` — an integer whose meaning depends entirely on
+    it (#468). `UNLABELLED_TIER_SCALE` for a row recorded before the label existed; carried through
+    uninterpreted, exactly like `Mark.weight`, because this module's job is to say what a row holds
+    and never what a domain's words mean.
     """
 
     score: float
@@ -78,6 +84,7 @@ class MachineSnapshot:
     ranked_from: int
     model: str
     preferences: tuple[Mark, ...]
+    tier_scale: str = UNLABELLED_TIER_SCALE
 
 
 @dataclass(frozen=True)
@@ -147,6 +154,7 @@ def parse_machine_snapshot(raw: Mapping[str, object] | None) -> MachineSnapshot 
         ranked_from=int(raw["ranked_from"]),
         model=str(raw["model"]),
         preferences=tuple(parse_mark(m) for m in raw.get("preferences", [])),
+        tier_scale=str(raw.get("tier_scale") or UNLABELLED_TIER_SCALE),
     )
 
 
