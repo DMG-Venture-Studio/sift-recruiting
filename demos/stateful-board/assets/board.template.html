@@ -169,12 +169,6 @@ button{font:inherit;color:inherit}
     return new Date().toISOString().slice(0, 10);
   }
 
-  function pendingFor(candidate, role) {
-    return state.pending.filter(function (a) {
-      return a.candidate === candidate && a.role === role;
-    })[0] || null;
-  }
-
   function actionLine(action) {
     return JSON.stringify({
       candidate: action.candidate, role: action.role, action: action.action,

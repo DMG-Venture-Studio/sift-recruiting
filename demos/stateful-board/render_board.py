@@ -130,6 +130,7 @@ def read_pending(path: Path | None) -> list[dict[str, Any]]:
 
 
 def main() -> int:
+    """Read the three inputs, write the page, and name a refusal rather than raising."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--board", required=True, help="the JSON `board.py build --out` wrote")
     parser.add_argument("--sync-command", required=True, help="the sync line the page shows")

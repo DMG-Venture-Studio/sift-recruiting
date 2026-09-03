@@ -143,118 +143,49 @@ button{font:inherit;color:inherit}
         "candidate": "matt-fili",
         "ranking": "sentence-transformers/all-MiniLM-L6-v2",
         "ranked_from": 3,
-        "undecided": [
+        "undecided": [],
+        "decided": [
           {
+            "candidate": "matt-fili",
             "role": "cobalt-advisory--practice-lead",
-            "gated_out": false,
-            "machine": {
-              "score": 0.524,
-              "rank": 1,
-              "tier": 1,
-              "ranked_from": 3,
-              "model": "sentence-transformers/all-MiniLM-L6-v2",
-              "preferences": [
-                {
-                  "dimension": "sector",
-                  "kind": "membership",
-                  "wanted": [
-                    "healthcare",
-                    "healthcare_adjacent",
-                    "life_sciences"
-                  ],
-                  "weight": "want",
-                  "status": "satisfied",
-                  "detail": "['life_sciences'] intersects ['healthcare', 'healthcare_adjacent', 'life_sciences']"
-                },
-                {
-                  "dimension": "remote_posture",
-                  "kind": "equality",
-                  "wanted": "remote_friendly",
-                  "weight": "must",
-                  "status": "satisfied",
-                  "detail": "'remote_friendly' equals 'remote_friendly'"
-                }
-              ]
-            },
-            "label": "Practice Lead, Life Sciences Technology Advisory",
-            "closes": null
+            "judgment": "declined",
+            "recorded": "2026-09-03",
+            "days_in_state": 0,
+            "live": false,
+            "judgments": 1,
+            "two_sided": true,
+            "closes": null,
+            "label": "Practice Lead, Life Sciences Technology Advisory"
           },
           {
-            "role": "meridian-bio--cio",
-            "gated_out": false,
-            "machine": {
-              "score": 0.5045,
-              "rank": 2,
-              "tier": 2,
-              "ranked_from": 3,
-              "model": "sentence-transformers/all-MiniLM-L6-v2",
-              "preferences": [
-                {
-                  "dimension": "sector",
-                  "kind": "membership",
-                  "wanted": [
-                    "healthcare",
-                    "healthcare_adjacent",
-                    "life_sciences"
-                  ],
-                  "weight": "want",
-                  "status": "satisfied",
-                  "detail": "['life_sciences'] intersects ['healthcare', 'healthcare_adjacent', 'life_sciences']"
-                },
-                {
-                  "dimension": "remote_posture",
-                  "kind": "equality",
-                  "wanted": "remote_friendly",
-                  "weight": "must",
-                  "status": "satisfied",
-                  "detail": "'remote_friendly' equals 'remote_friendly'"
-                }
-              ]
-            },
-            "label": "Chief Information Officer",
-            "closes": null
-          },
-          {
+            "candidate": "matt-fili",
             "role": "hartwell-industries--svp-technology",
-            "gated_out": false,
-            "machine": {
-              "score": 0.3355,
-              "rank": 3,
-              "tier": 2,
-              "ranked_from": 3,
-              "model": "sentence-transformers/all-MiniLM-L6-v2",
-              "preferences": [
-                {
-                  "dimension": "sector",
-                  "kind": "membership",
-                  "wanted": [
-                    "healthcare",
-                    "healthcare_adjacent",
-                    "life_sciences"
-                  ],
-                  "weight": "want",
-                  "status": "missed",
-                  "detail": "['industrial'] does not intersect ['healthcare', 'healthcare_adjacent', 'life_sciences']"
-                },
-                {
-                  "dimension": "remote_posture",
-                  "kind": "equality",
-                  "wanted": "remote_friendly",
-                  "weight": "must",
-                  "status": "satisfied",
-                  "detail": "'remote_friendly' equals 'remote_friendly'"
-                }
-              ]
-            },
-            "label": "SVP, Technology",
-            "closes": null
+            "judgment": "floated",
+            "recorded": "2026-09-03",
+            "days_in_state": 0,
+            "live": true,
+            "judgments": 1,
+            "two_sided": true,
+            "closes": null,
+            "label": "SVP, Technology"
+          },
+          {
+            "candidate": "matt-fili",
+            "role": "meridian-bio--cio",
+            "judgment": "declined",
+            "recorded": "2026-09-03",
+            "days_in_state": 0,
+            "live": false,
+            "judgments": 1,
+            "two_sided": true,
+            "closes": null,
+            "label": "Chief Information Officer"
           }
         ],
-        "decided": [],
         "pending": [],
         "counts": {
-          "undecided": 3,
-          "decided": 0,
+          "undecided": 0,
+          "decided": 3,
           "pending": 0
         }
       }
@@ -303,12 +234,6 @@ button{font:inherit;color:inherit}
 
   function today() {
     return new Date().toISOString().slice(0, 10);
-  }
-
-  function pendingFor(candidate, role) {
-    return state.pending.filter(function (a) {
-      return a.candidate === candidate && a.role === role;
-    })[0] || null;
   }
 
   function actionLine(action) {
