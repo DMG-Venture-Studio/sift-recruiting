@@ -1,0 +1,518 @@
+<title>Sift Bench Board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style id="board-css">
+:root{
+  --paper:#f4f6f2; --surface:#ffffff; --ink:#17211d; --ink-soft:#5a6862;
+  --rule:#dde3da; --rule-soft:#eaefe7;
+  --accent:#0f5f56; --accent-soft:#e2efec;
+  --pending:#8a5a0c; --pending-soft:#f8eeda;
+  --pass:#8c3a34; --pass-soft:#f6e7e5;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#101512; --surface:#171e1a; --ink:#e4eae5; --ink-soft:#93a29b;
+    --rule:#2a332e; --rule-soft:#202823;
+    --accent:#63c9b7; --accent-soft:#14312c;
+    --pending:#dfa957; --pending-soft:#33270f;
+    --pass:#e08d83; --pass-soft:#331e1c;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#101512; --surface:#171e1a; --ink:#e4eae5; --ink-soft:#93a29b;
+  --rule:#2a332e; --rule-soft:#202823;
+  --accent:#63c9b7; --accent-soft:#14312c;
+  --pending:#dfa957; --pending-soft:#33270f;
+  --pass:#e08d83; --pass-soft:#331e1c;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.55;font-weight:400}
+img{max-width:100%}
+[hidden]{display:none!important}
+.page{max-width:960px;margin:0 auto;padding:40px 24px 72px;display:flex;flex-direction:column;gap:28px}
+
+.masthead{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-soft)}
+h1{margin:0;font-size:29px;font-weight:600;letter-spacing:-.019em;text-wrap:balance;line-height:1.2}
+.standfirst{margin:0;max-width:62ch;color:var(--ink-soft);font-size:14.5px}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.fact{background:var(--surface);padding:11px 14px;display:flex;flex-direction:column;gap:3px}
+.fact dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-soft);margin:0}
+.fact dd{margin:0;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere}
+
+.strip{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:3px;
+  background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.strip.is-waiting{border-left-color:var(--pending);background:var(--pending-soft)}
+.strip h2{margin:0;font-size:15.5px;font-weight:600;letter-spacing:-.005em}
+.strip p{margin:0;font-size:14px;color:var(--ink-soft);max-width:66ch}
+.strip.is-waiting p{color:var(--ink)}
+.strip .cmd{margin:0}
+.strip-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.cmd{font-family:var(--mono);font-size:12.5px;line-height:1.65;background:var(--rule-soft);
+  border:1px solid var(--rule);border-radius:3px;padding:10px 12px;overflow-x:auto;
+  white-space:pre;color:var(--ink)}
+
+.bench{display:flex;flex-direction:column;gap:22px}
+.person{display:flex;flex-direction:column;gap:14px}
+.person-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;
+  border-bottom:1px solid var(--rule);padding-bottom:8px}
+.person-head h2{margin:0;font-family:var(--mono);font-size:17px;font-weight:500;letter-spacing:-.01em}
+.person-head .tally{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.group{display:flex;flex-direction:column;gap:8px}
+.group-label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-soft);display:flex;gap:8px;align-items:baseline}
+.group-note{letter-spacing:0;text-transform:none;font-family:var(--sans);font-size:12.5px}
+
+.row{background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--rule);
+  border-radius:3px;padding:12px 14px;display:grid;gap:10px 18px;
+  grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.row.is-pending{border-left-color:var(--pending)}
+.row.is-floated{border-left-color:var(--accent)}
+.row.is-passed{border-left-color:var(--pass)}
+.row-id{grid-column:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.role-label{font-weight:500;font-size:15px;letter-spacing:-.006em;overflow-wrap:anywhere}
+.role-id{font-family:var(--mono);font-size:12px;color:var(--ink-soft);overflow-wrap:anywhere}
+.row-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.row-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.02em;font-variant-numeric:tabular-nums;
+  border:1px solid var(--rule);border-radius:2px;padding:2px 6px;color:var(--ink-soft);
+  white-space:nowrap}
+.chip.is-strong{color:var(--ink);border-color:var(--ink-soft)}
+.chip.is-satisfied{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.chip.is-missed{color:var(--pass);border-color:var(--pass);background:var(--pass-soft)}
+.chip.is-state{color:var(--pending);border-color:var(--pending);background:var(--pending-soft)}
+
+button{font:inherit;color:inherit}
+.act{font-family:var(--mono);font-size:12px;letter-spacing:.02em;background:var(--surface);
+  border:1px solid var(--rule);border-radius:2px;padding:5px 11px;cursor:pointer;
+  transition:border-color .12s,color .12s,background .12s}
+.act:hover{border-color:var(--ink-soft)}
+.act.is-primary{border-color:var(--accent);color:var(--accent)}
+.act.is-primary:hover{background:var(--accent-soft)}
+.act.is-quiet{color:var(--ink-soft)}
+.act[disabled]{opacity:.45;cursor:not-allowed}
+.act:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.note{font-size:13px;color:var(--ink-soft);font-style:italic}
+.empty{font-size:13.5px;color:var(--ink-soft);border:1px dashed var(--rule);border-radius:3px;
+  padding:12px 14px;background:var(--surface)}
+
+.loop{border-top:1px solid var(--rule);padding-top:22px;display:flex;flex-direction:column;gap:14px}
+.loop h2{margin:0;font-size:16px;font-weight:600}
+.loop ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:12px;max-width:70ch}
+.loop li{padding-left:4px}
+.loop li strong{font-weight:600}
+.loop p{margin:6px 0 0;color:var(--ink-soft);font-size:13.5px}
+
+.banner{font-family:var(--mono);font-size:12px;border:1px solid var(--rule);border-radius:3px;
+  padding:8px 12px;background:var(--surface);color:var(--ink-soft)}
+.banner.is-alert{border-color:var(--pass);color:var(--pass);background:var(--pass-soft)}
+.banner.is-ok{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+@media (max-width:620px){
+  .page{padding:28px 16px 56px}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .row-actions{grid-column:1;justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div id="board-root"></div>
+<script id="board-state" type="application/json">__BOARD_STATE__</script>
+<script id="board-app">
+(function () {
+  "use strict";
+
+  var TITLE = "Sift Bench Board";
+  var FONT_LINK = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?' +
+    'family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">';
+
+  var state = JSON.parse(document.getElementById("board-state").textContent);
+  var root = document.getElementById("board-root");
+  var artifact = null;
+  var downloads = null;
+  var banner = { text: "Read-only until the page connects to its artifact runtime.", tone: "" };
+
+  /* ---- the document this page republishes as its own next version ---------------------- */
+
+  function documentHtml(next) {
+    var css = document.getElementById("board-css").textContent;
+    var app = document.getElementById("board-app").textContent;
+    var json = JSON.stringify(next, null, 2).replace(/</g, "\\u003c");
+    return [
+      "<!doctype html>",
+      '<html lang="en"><head><meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      "<title>" + TITLE + "</title>",
+      FONT_LINK,
+      '<style id="board-css">' + css + "<\/style>",
+      "</head><body><div id=\"board-root\"></div>",
+      '<script id="board-state" type="application/json">' + json + "<\/script>",
+      '<script id="board-app">' + app + "<\/script>",
+      "</body></html>"
+    ].join("\n");
+  }
+
+  /* ---- pending actions: the only thing this page owns ----------------------------------- */
+
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function pendingFor(candidate, role) {
+    return state.pending.filter(function (a) {
+      return a.candidate === candidate && a.role === role;
+    })[0] || null;
+  }
+
+  function actionLine(action) {
+    return JSON.stringify({
+      candidate: action.candidate, role: action.role, action: action.action,
+      note: action.note, taken: action.taken, machine: action.machine
+    });
+  }
+
+  function pendingJsonl() {
+    return state.pending.map(actionLine).join("\n") + (state.pending.length ? "\n" : "");
+  }
+
+  function capture(candidate, row, verb) {
+    state.pending = state.pending.filter(function (a) {
+      return !(a.candidate === candidate && a.role === row.role);
+    });
+    state.pending.push({
+      candidate: candidate, role: row.role, action: verb, note: null,
+      taken: today(), machine: row.machine
+    });
+    commit("Captured " + verb + " on " + row.role + ".");
+  }
+
+  function withdraw(candidate, role) {
+    state.pending = state.pending.filter(function (a) {
+      return !(a.candidate === candidate && a.role === role);
+    });
+    commit("Withdrew the pending action on " + role + ".");
+  }
+
+  /* ---- writing the state back into the page itself -------------------------------------- */
+
+  function commit(said) {
+    render();
+    if (!artifact) {
+      banner = { text: "Not saved: this view cannot publish. " + said, tone: "is-alert" };
+      render();
+      return;
+    }
+    banner = { text: said + " Saving…", tone: "" };
+    render();
+    artifact.publish(documentHtml(state)).catch(function (err) {
+      var code = (err && err.code) || "unavailable";
+      if (code === "conflict") { return; }
+      banner = { text: publishProblem(code), tone: "is-alert" };
+      render();
+    });
+  }
+
+  function publishProblem(code) {
+    if (code === "not_writer" || code === "not_granted") {
+      return "Not saved: you can read this board but not write it. Ask the owner for edit access.";
+    }
+    if (code === "rate_limited") { return "Not saved: too many saves just now. Wait a moment and act again."; }
+    return "Not saved (" + code + "). The action is still on screen but is not in the page yet — act again.";
+  }
+
+  function offerDownload() {
+    if (!downloads) { return; }
+    downloads.save({ filename: "pending-actions.txt", data: pendingJsonl() }).then(function () {
+      banner = { text: "Saved. Hand that file to board.py sync --actions.", tone: "is-ok" };
+      render();
+    }).catch(function (err) {
+      var code = (err && err.code) || "unavailable";
+      if (code === "declined") { return; }
+      banner = { text: "The file was not saved (" + code + ").", tone: "is-alert" };
+      render();
+    });
+  }
+
+  /* ---- drawing ------------------------------------------------------------------------- */
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) { node.className = cls; }
+    if (text !== undefined && text !== null) { node.textContent = text; }
+    return node;
+  }
+
+  function chip(text, cls) {
+    return el("span", "chip" + (cls ? " " + cls : ""), text);
+  }
+
+  function markChips(marks, into) {
+    (marks || []).forEach(function (mark) {
+      var cls = mark.status === "satisfied" ? "is-satisfied"
+        : mark.status === "missed" ? "is-missed" : "";
+      into.appendChild(chip(mark.dimension + " " + mark.status + " · " + mark.weight, cls));
+    });
+  }
+
+  function machineChips(machine, into) {
+    if (!machine) { return; }
+    into.appendChild(chip("score " + machine.score, "is-strong"));
+    into.appendChild(chip("rank " + machine.rank + "/" + machine.ranked_from));
+    into.appendChild(chip("tier " + machine.tier));
+    markChips(machine.preferences, into);
+  }
+
+  function actionButton(label, cls, onClick) {
+    var button = el("button", "act " + cls, label);
+    button.type = "button";
+    button.addEventListener("click", onClick);
+    if (!artifact) { button.disabled = true; }
+    return button;
+  }
+
+  function undecidedRow(candidate, row, offered) {
+    var node = el("div", "row");
+    var head = el("div", "row-id");
+    head.appendChild(el("div", "role-label", row.label || row.role));
+    head.appendChild(el("div", "role-id", row.role + (row.closes ? " · closes " + row.closes : "")));
+    node.appendChild(head);
+    var acts = el("div", "row-actions");
+    offered.forEach(function (verb) {
+      acts.appendChild(actionButton(verbLabel(verb), verb === "floated" ? "is-primary" : "", function () {
+        capture(candidate, row, verb);
+      }));
+    });
+    node.appendChild(acts);
+    var meta = el("div", "row-meta");
+    if (row.gated_out) { meta.appendChild(chip("gated out", "is-missed")); }
+    machineChips(row.machine, meta);
+    node.appendChild(meta);
+    return node;
+  }
+
+  function verbLabel(verb) {
+    return verb.charAt(0).toUpperCase() + verb.slice(1);
+  }
+
+  function pendingRow(candidate, action, row) {
+    var node = el("div", "row is-pending");
+    var head = el("div", "row-id");
+    head.appendChild(el("div", "role-label", (row && row.label) || action.role));
+    head.appendChild(el("div", "role-id", action.role));
+    node.appendChild(head);
+    var acts = el("div", "row-actions");
+    acts.appendChild(actionButton("Withdraw", "is-quiet", function () {
+      withdraw(candidate, action.role);
+    }));
+    node.appendChild(acts);
+    var meta = el("div", "row-meta");
+    meta.appendChild(chip(action.action + " · taken " + action.taken, "is-state"));
+    meta.appendChild(chip("not in the ledger", "is-state"));
+    machineChips(action.machine, meta);
+    node.appendChild(meta);
+    return node;
+  }
+
+  function decidedRow(pair) {
+    var verb = pair.judgment;
+    var node = el("div", "row is-" + (verb === "passed" || verb === "declined" ? "passed" : "floated"));
+    var head = el("div", "row-id");
+    head.appendChild(el("div", "role-label", pair.label || pair.role));
+    head.appendChild(el("div", "role-id", pair.role));
+    node.appendChild(head);
+    var meta = el("div", "row-meta");
+    meta.appendChild(chip(verb + " · " + pair.recorded, verb === "passed" || verb === "declined"
+      ? "is-missed" : "is-satisfied"));
+    if (pair.days_in_state !== null && pair.days_in_state !== undefined) {
+      meta.appendChild(chip(pair.days_in_state + "d in this state"));
+    }
+    meta.appendChild(chip(pair.live ? "live" : "settled"));
+    if (pair.judgments > 1) { meta.appendChild(chip(pair.judgments + " rows")); }
+    if (!pair.two_sided) { meta.appendChild(chip("no machine side", "is-missed")); }
+    node.appendChild(meta);
+    return node;
+  }
+
+  function group(label, note) {
+    var wrap = el("div", "group");
+    var head = el("div", "group-label", label);
+    if (note) { head.appendChild(el("span", "group-note", note)); }
+    wrap.appendChild(head);
+    return wrap;
+  }
+
+  function personSection(board, offered) {
+    var section = el("div", "person");
+    var head = el("div", "person-head");
+    head.appendChild(el("h2", null, board.candidate));
+    var mine = state.pending.filter(function (a) { return a.candidate === board.candidate; });
+    head.appendChild(el("span", "tally", board.undecided.length + " undecided of " +
+      board.ranked_from + " ranked · " + board.decided.length + " in the ledger · " +
+      mine.length + " waiting"));
+    section.appendChild(head);
+    if (mine.length) { section.appendChild(pendingGroup(board, mine)); }
+    section.appendChild(undecidedGroup(board, offered, mine));
+    if (board.decided.length) { section.appendChild(decidedGroup(board)); }
+    return section;
+  }
+
+  function pendingGroup(board, mine) {
+    var wrap = group("Captured here · " + mine.length, "page state, not yet a ledger row");
+    mine.forEach(function (action) {
+      var row = board.undecided.filter(function (r) { return r.role === action.role; })[0];
+      wrap.appendChild(pendingRow(board.candidate, action, row));
+    });
+    return wrap;
+  }
+
+  function undecidedGroup(board, offered, mine) {
+    var taken = mine.map(function (a) { return a.role; });
+    var open = board.undecided.filter(function (row) { return taken.indexOf(row.role) < 0; });
+    var wrap = group("Undecided · " + open.length, "best fit first, in the ranking's own order");
+    if (!open.length) {
+      wrap.appendChild(el("div", "empty", board.ranking === "no ranking on file"
+        ? "No ranking on file for this person — rank the pool before the board can order anything."
+        : "Every ranked role has been acted on."));
+      return wrap;
+    }
+    open.forEach(function (row) { wrap.appendChild(undecidedRow(board.candidate, row, offered)); });
+    return wrap;
+  }
+
+  function decidedGroup(board) {
+    var wrap = group("In the ledger · " + board.decided.length, "written through record.py");
+    board.decided.forEach(function (pair) { wrap.appendChild(decidedRow(pair)); });
+    return wrap;
+  }
+
+  function factList(board) {
+    var facts = el("dl", "facts");
+    var pairs = [
+      ["as of", board.as_of],
+      ["ranking model", modelName(board)],
+      ["bench", String(board.boards.length)],
+      ["offers", board.actions_offered.join(", ")],
+      ["sync", board.sync]
+    ];
+    pairs.forEach(function (pair) {
+      var cell = el("div", "fact");
+      cell.appendChild(el("dt", null, pair[0]));
+      cell.appendChild(el("dd", null, pair[1]));
+      facts.appendChild(cell);
+    });
+    return facts;
+  }
+
+  function modelName(board) {
+    var first = board.boards[0];
+    return first ? String(first.ranking).replace(/^.*\//, "") : "—";
+  }
+
+  function syncStrip() {
+    var waiting = state.pending.length;
+    var strip = el("div", "strip" + (waiting ? " is-waiting" : ""));
+    strip.appendChild(el("h2", null, waiting
+      ? waiting + " action" + (waiting === 1 ? "" : "s") + " captured here, not yet in the ledger"
+      : "Nothing waiting — every action on this board is in the ledger"));
+    strip.appendChild(el("p", null, waiting
+      ? "This page holds them as page state and survives a reload with them. It cannot write " +
+        "judgments.jsonl and never will — the ledger has one write path. Run the sync below " +
+        "and each one goes through record.py, which checks both identifiers before it appends."
+      : "The next float or pass you take here is captured on the page. It reaches the ledger " +
+        "when someone runs the sync below."));
+    strip.appendChild(el("pre", "cmd", state.sync_command));
+    if (waiting) { strip.appendChild(syncActions()); }
+    return strip;
+  }
+
+  function syncActions() {
+    var actions = el("div", "strip-actions");
+    var save = actionButton("Save pending-actions.txt", "", offerDownload);
+    save.disabled = !downloads;
+    actions.appendChild(save);
+    actions.appendChild(el("span", "note", downloads
+      ? "Hand that file to --actions; board.py reads any path."
+      : "Downloads are unavailable in this view — an agent can read the actions off this page instead."));
+    return actions;
+  }
+
+  function loopSection() {
+    var loop = el("div", "loop");
+    loop.appendChild(el("h2", null, "How a click here becomes a ledger row"));
+    var list = el("ol");
+    [
+      ["The page captures it.", "A float or pass appends one action object to the state embedded " +
+        "in this document, then republishes the document as its own next version. That is what " +
+        "makes it survive a reload — nothing is kept in the browser."],
+      ["An agent, or the operator, carries it off the page.", "Read the published page and lift " +
+        "the actions out of its state block, or use Save above. Either way you end up with one " +
+        "JSON object per line — the shape board.py sync reads."],
+      ["record.py writes it.", "board.py sync calls record.record_judgment once per action. An " +
+        "identifier that no longer resolves is refused by name and the action stays pending; " +
+        "nothing is dropped. Then rebuild the board and republish, and the row moves from " +
+        "'captured here' to 'in the ledger'."]
+    ].forEach(function (step) {
+      var item = el("li");
+      item.appendChild(el("strong", null, step[0]));
+      item.appendChild(el("p", null, step[1]));
+      list.appendChild(item);
+    });
+    loop.appendChild(list);
+    return loop;
+  }
+
+  function render() {
+    var board = state.board;
+    root.textContent = "";
+    var page = el("div", "page");
+
+    var mast = el("div", "masthead");
+    mast.appendChild(el("div", "eyebrow", "sift · recruiting-support · board"));
+    mast.appendChild(el("h1", null, "The bench, and what has been decided on it"));
+    mast.appendChild(el("p", "standfirst", "One board per person: the roles nobody has judged " +
+      "them on in best-fit order, the pairs already settled, and anything acted on here that has " +
+      "not reached judgments.jsonl yet. Built by board.py; drawn by this page."));
+    page.appendChild(mast);
+
+    page.appendChild(factList(board));
+    page.appendChild(el("div", "banner" + (banner.tone ? " " + banner.tone : ""), banner.text));
+    page.appendChild(syncStrip());
+
+    var bench = el("div", "bench");
+    board.boards.forEach(function (person) {
+      bench.appendChild(personSection(person, board.actions_offered));
+    });
+    page.appendChild(bench);
+
+    page.appendChild(loopSection());
+    root.appendChild(page);
+  }
+
+  render();
+
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("artifact").then(function (ns) {
+      artifact = ns;
+      banner = ns
+        ? { text: "Connected. Every action you take is published back into this page.", tone: "is-ok" }
+        : { text: "Read-only: this view cannot publish, so actions cannot be captured.", tone: "is-alert" };
+      render();
+    });
+    window.claude.use("downloads").then(function (ns) { downloads = ns; render(); });
+  } else {
+    banner = { text: "No artifact runtime here — this is the static preview of the board.", tone: "" };
+    render();
+  }
+})();
+</script>
