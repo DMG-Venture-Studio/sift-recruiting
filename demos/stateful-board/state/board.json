@@ -1,0 +1,64 @@
+{
+  "as_of": "2026-09-03",
+  "actions_offered": [
+    "floated",
+    "passed",
+    "placed",
+    "declined"
+  ],
+  "sync": "manual",
+  "boards": [
+    {
+      "candidate": "matt-fili",
+      "ranking": "sentence-transformers/all-MiniLM-L6-v2",
+      "ranked_from": 3,
+      "undecided": [],
+      "decided": [
+        {
+          "candidate": "matt-fili",
+          "role": "cobalt-advisory--practice-lead",
+          "judgment": "declined",
+          "recorded": "2026-09-03",
+          "days_in_state": 0,
+          "live": false,
+          "judgments": 1,
+          "two_sided": true,
+          "closes": null,
+          "label": "Practice Lead, Life Sciences Technology Advisory"
+        },
+        {
+          "candidate": "matt-fili",
+          "role": "hartwell-industries--svp-technology",
+          "judgment": "floated",
+          "recorded": "2026-09-03",
+          "days_in_state": 0,
+          "live": true,
+          "judgments": 1,
+          "two_sided": true,
+          "closes": null,
+          "label": "SVP, Technology"
+        },
+        {
+          "candidate": "matt-fili",
+          "role": "meridian-bio--cio",
+          "judgment": "declined",
+          "recorded": "2026-09-03",
+          "days_in_state": 0,
+          "live": false,
+          "judgments": 1,
+          "two_sided": true,
+          "closes": null,
+          "label": "Chief Information Officer"
+        }
+      ],
+      "pending": [],
+      "counts": {
+        "undecided": 0,
+        "decided": 3,
+        "pending": 0
+      }
+    }
+  ],
+  "pending_sync": 0,
+  "roles_skipped": []
+}

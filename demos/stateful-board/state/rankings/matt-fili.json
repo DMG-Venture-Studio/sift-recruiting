@@ -1,0 +1,126 @@
+{
+  "query": "matt-fili",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "ranked_from": 3,
+  "stages_run": [
+    "dense"
+  ],
+  "stages_declared": [
+    "dense"
+  ],
+  "stages_declared_not_run": [],
+  "ordering_authority": "cosine_score",
+  "tier_1_ordering_authority": "score",
+  "reranker_model": null,
+  "spread": {
+    "score_min": 0.3355,
+    "score_max": 0.524,
+    "score_std": 0.0846,
+    "top_gaps": [
+      0.0194,
+      0.1691
+    ],
+    "ties_in_top_10": 0,
+    "null_probe_min": 0.0558,
+    "null_probe_max": 0.1936,
+    "separation_above_floor": 0.3304
+  },
+  "rows": [
+    {
+      "id": "cobalt-advisory--practice-lead",
+      "rank": 1,
+      "tier": 1,
+      "score": 0.524,
+      "dense_score": 0.524,
+      "lexical_score": null,
+      "reranker_score": null,
+      "gated_out": false,
+      "marks": [
+        {
+          "dimension": "sector",
+          "kind": "membership",
+          "wanted": [
+            "healthcare",
+            "healthcare_adjacent",
+            "life_sciences"
+          ],
+          "weight": "want",
+          "status": "satisfied",
+          "detail": "['life_sciences'] intersects ['healthcare', 'healthcare_adjacent', 'life_sciences']"
+        },
+        {
+          "dimension": "remote_posture",
+          "kind": "equality",
+          "wanted": "remote_friendly",
+          "weight": "must",
+          "status": "satisfied",
+          "detail": "'remote_friendly' equals 'remote_friendly'"
+        }
+      ]
+    },
+    {
+      "id": "meridian-bio--cio",
+      "rank": 2,
+      "tier": 2,
+      "score": 0.5045,
+      "dense_score": 0.5045,
+      "lexical_score": null,
+      "reranker_score": null,
+      "gated_out": false,
+      "marks": [
+        {
+          "dimension": "sector",
+          "kind": "membership",
+          "wanted": [
+            "healthcare",
+            "healthcare_adjacent",
+            "life_sciences"
+          ],
+          "weight": "want",
+          "status": "satisfied",
+          "detail": "['life_sciences'] intersects ['healthcare', 'healthcare_adjacent', 'life_sciences']"
+        },
+        {
+          "dimension": "remote_posture",
+          "kind": "equality",
+          "wanted": "remote_friendly",
+          "weight": "must",
+          "status": "satisfied",
+          "detail": "'remote_friendly' equals 'remote_friendly'"
+        }
+      ]
+    },
+    {
+      "id": "hartwell-industries--svp-technology",
+      "rank": 3,
+      "tier": 2,
+      "score": 0.3355,
+      "dense_score": 0.3355,
+      "lexical_score": null,
+      "reranker_score": null,
+      "gated_out": false,
+      "marks": [
+        {
+          "dimension": "sector",
+          "kind": "membership",
+          "wanted": [
+            "healthcare",
+            "healthcare_adjacent",
+            "life_sciences"
+          ],
+          "weight": "want",
+          "status": "missed",
+          "detail": "['industrial'] does not intersect ['healthcare', 'healthcare_adjacent', 'life_sciences']"
+        },
+        {
+          "dimension": "remote_posture",
+          "kind": "equality",
+          "wanted": "remote_friendly",
+          "weight": "must",
+          "status": "satisfied",
+          "detail": "'remote_friendly' equals 'remote_friendly'"
+        }
+      ]
+    }
+  ]
+}
