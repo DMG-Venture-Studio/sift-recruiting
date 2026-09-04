@@ -166,16 +166,42 @@ def match_bench(jd_json: str, k: int = 10) -> dict:
         return {"refused": str(exc)}
 
 
+def _dangling_reference(candidate_id: str, role_id: str) -> str | None:
+    """Which of the two ids names no record, as a refusal naming the side and the directory.
+
+    `unlisted=True` lifts the requirement for a machine snapshot. It never lifts this check. A
+    ledger row whose ids resolve to nothing is a dangling reference no later reader can join, and
+    it is written silently: the 2026-09-04 audit found three such rows naming a candidate who had
+    no profile, each one the return value of a call that looked like it had worked.
+    """
+    for side, record_id, directory in (
+        ("candidate", candidate_id, _bench_dir()),
+        ("role", role_id, _pool_dir()),
+    ):
+        if _record_path(directory, record_id) is not None:
+            continue
+        held = len([p for p in directory.glob("*.json") if not p.name.startswith(".")]) if directory.is_dir() else 0
+        return (
+            f"{side} {record_id!r} names no record in {directory} ({held} on file) — write the "
+            f"record first, then record the judgment. unlisted=True lifts the machine-snapshot "
+            f"requirement, not this one: a row whose ids resolve to nothing is a dangling "
+            f"reference no later reader can join. A genuinely off-corpus pair is a human decision "
+            f"at record.py, not a default this surface will take for you."
+        )
+    return None
+
+
 @mcp.tool()
 def record_judgment(
     candidate_id: str, role_id: str, judgment: str, note: str = "", unlisted: bool = False
 ) -> dict:
     """Append one human judgment through `record.py` — the one validated write path (#400).
 
-    Both ids are checked against the bench and the pool before anything is written; a typo refuses
-    by name, naming the side, the id, the directory searched and how many records were in it.
-    `unlisted=True` is the explicit escape for a pair outside the corpora, and its row records that
-    the machine has no opinion. On a listed pair the machine's side is a fresh
+    Both ids are checked against the bench and the pool before anything is written — on every
+    path, `unlisted` included; a typo refuses by name, naming the side, the id, the directory
+    searched and how many records were in it. `unlisted=True` records that the MACHINE has no
+    opinion on this pair; it is not an escape from reference integrity, and a dangling id refuses
+    whether or not it is set. On a listed pair the machine's side is a fresh
     `match.py rank --snapshot` for exactly this pair, so the row carries the score, rank, tier,
     pool size, model and marks as of the day the human decided.
     """
@@ -185,18 +211,15 @@ def record_judgment(
     ]
     if note:
         args += ["--note", note]
+    if (refusal := _dangling_reference(candidate_id, role_id)) is not None:
+        return {"refused": refusal}
     if unlisted:
         try:
             return json.loads(_run("record.py", *args, "--unlisted"))
         except Refused as exc:
             return {"refused": str(exc)}
 
-    candidate = _record_path(_bench_dir(), candidate_id)
-    if candidate is None:
-        return {
-            "refused": f"candidate {candidate_id!r} is not in {_bench_dir()} — fix the id, or pass "
-            "unlisted=True to record a pair outside the corpora"
-        }
+    candidate = _record_path(_bench_dir(), candidate_id)  # resolved above; never None here
     try:
         snapshot = _run(
             "match.py", "rank", "--query", str(candidate), "--pool", str(_pool_dir()),
