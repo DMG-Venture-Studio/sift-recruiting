@@ -118,7 +118,9 @@ nine scripts under `scripts/` were rendered before #510 merged. Concretely: this
 `match.py validate` takes `--pool` and `--record` and has **no `--query`**, and its contract reader
 knows only the `fields` block — so `query_fields` is inert here and authoritative in the generator,
 where `match.py validate --query <profile> --contract contract.json` is the verb that runs it. It
-becomes live at the next `tools/render_scripts.py --write` bump. Until then the check is the same
+becomes live at the **wave-5 server rebuild**, which renders everything in one pass
+(`tools/render_scripts.py --write`) — the sift session has ruled against an earlier bump, so
+`decays` and `coverage.py` arrive with it rather than in three separate renders. Until then the check is the same
 one this document has always been: **read the profile against this file by eye.**
 
 ## Context fields the annotation reads
