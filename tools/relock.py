@@ -30,6 +30,7 @@ SKILLS = {
     "skills/recruiting-support": 180,  # elicitation and the input contract; judgment that holds for months
     "skills/sourcing-sweep": 30,  # board endpoints and live segments; sourcing content rots in days
     "skills/role-brief": 180,  # framing rules pinned to one worked example; re-read the example to re-verify
+    "skills/recruiting-service": 90,  # the served tool surface; re-read whenever mcp/server.py changes
 }
 
 

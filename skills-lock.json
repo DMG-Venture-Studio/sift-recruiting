@@ -13,5 +13,10 @@
     "sha256": "16244ab986973892afebe7bf8013412b70e10e10c6766c5044c73165b5c49959",
     "verified": "2026-09-01",
     "stale_after_days": 180
+  },
+  "skills/recruiting-service": {
+    "sha256": "34ef901504e734f80e77e0d803b4635fdb3118b06c6b9fb9faf8e464a5c3f80a",
+    "verified": "2026-09-04",
+    "stale_after_days": 90
   }
 }
