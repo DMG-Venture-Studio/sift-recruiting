@@ -114,6 +114,10 @@ The rules, and they are the same rules `closes` has on a pool record:
   can be argued with. It is not something the machinery guessed, and the machinery may not guess it:
   a generator that decided a growth round is worth six months would be carrying this domain's
   judgment.
+- **A row may state a date instead of a window**, and then that date is the value. `agency_posting`
+  is the case: its decay is the posting's own life, so `decays` is whatever closing date the posting
+  states and `null` when it states none. Still never inferred — a posting with no stated close is a
+  target the board check settles, not one a typical window expires.
 - **Multiple events: the latest decay wins**, recomputed whenever an event is added. The freshest
   implication keeps the target alive; a company that raised in March and replaced its CEO in
   September decays from September.

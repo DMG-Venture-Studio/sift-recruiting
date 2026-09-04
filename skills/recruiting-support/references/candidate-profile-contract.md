@@ -114,11 +114,12 @@ missing required field 'search_plan.coverage.expected_thickness'
 ```
 
 **Nothing in this repository runs that check today, and this file will say so until it does.** The
-nine scripts under `scripts/` were rendered before #510 merged: this repo's `match.py` reads only
-`dimensions` off the contract and ignores `query_fields` entirely, so the block is inert here and
-authoritative in the generator. It becomes live at the next `tools/render_scripts.py --write` bump
-against a generator carrying #510 and #465's `validate_record`. Until then the check is the same one
-this document has always been: **read the profile against this file by eye.**
+nine scripts under `scripts/` were rendered before #510 merged. Concretely: this repo's
+`match.py validate` takes `--pool` and `--record` and has **no `--query`**, and its contract reader
+knows only the `fields` block — so `query_fields` is inert here and authoritative in the generator,
+where `match.py validate --query <profile> --contract contract.json` is the verb that runs it. It
+becomes live at the next `tools/render_scripts.py --write` bump. Until then the check is the same
+one this document has always been: **read the profile against this file by eye.**
 
 ## Context fields the annotation reads
 
