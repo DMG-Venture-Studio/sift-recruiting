@@ -116,6 +116,26 @@ def _contract() -> Path:
     return Path(os.environ.get("RECRUITING_CONTRACT", ROOT / "contract.json"))
 
 
+# MCP tool annotations — the service stating its own read/write contract in the protocol's own
+# field, so a client can enforce a read-only binding in code instead of in prose. Four hints, spec
+# names: readOnlyHint, destructiveHint, idempotentHint, openWorldHint.
+#
+# HONESTY NOTE on readOnlyHint for the ranking tools. match_roles, match_bench and calibrate write
+# a derived embedding cache beside the pool so a settled corpus is not re-embedded every call.
+# They are marked read-only anyway, deliberately: the hint's job is to say whether a tool changes
+# state the CALLER cares about — the corpus, the bench, the ledger — and a regenerable cache is
+# none of those. Marking them false would exclude every ranking tool from a read-only binding and
+# make the binding useless, which is plainly not what the field is for. Said out loud here rather
+# than left for someone to discover.
+READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}
+READ_ONLY_EXTERNAL = READ_ONLY | {"openWorldHint": True}  # reaches a third-party board API
+# record_judgment is the only write. It APPENDS to the ledger and never overwrites, so it is not
+# destructive; it is not idempotent, because recording the same judgment twice is two rows.
+APPEND_ONLY = {
+    "readOnlyHint": False, "destructiveHint": False,
+    "idempotentHint": False, "openWorldHint": False,
+}
+
 class Refused(Exception):
     """A script refused by name. Carried as a value to the caller, never as a traceback."""
 
@@ -249,7 +269,7 @@ def _rank(query_json: str, pool: Path, k: int) -> dict:
     return report
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def match_roles(profile_json: str, k: int = 10) -> dict:
     """Candidate → roles: rank the JD pool against a candidate profile (full JSON as a string).
 
@@ -273,7 +293,7 @@ def match_roles(profile_json: str, k: int = 10) -> dict:
     return report
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def match_bench(jd_json: str, k: int = 10) -> dict:
     """Role → bench: rank the candidate profiles against one JD (full JSON as a string).
 
@@ -315,7 +335,7 @@ def _dangling_reference(candidate_id: str, role_id: str) -> str | None:
     return None
 
 
-@mcp.tool()
+@mcp.tool(annotations=APPEND_ONLY)
 def record_judgment(
     candidate_id: str, role_id: str, judgment: str, note: str = "", unlisted: bool = False
 ) -> dict:
@@ -369,7 +389,7 @@ def record_judgment(
         return {"refused": str(exc)}
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def pool_stats() -> dict:
     """What is on file: pool and bench counts, the sector vocabulary in use, ledger tallies.
 
@@ -425,7 +445,7 @@ def pool_stats() -> dict:
     }
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
     """Measure whether the pool ranking means anything for this profile — `calibrate.py`.
 
@@ -464,7 +484,7 @@ def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
             return {"refused": str(exc)}
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def gaps_report() -> dict:
     """Judgments that disagree with the marks, routed to proposed edits — the rendered gaps verb.
 
@@ -483,7 +503,7 @@ def gaps_report() -> dict:
         return {"refused": str(exc)}
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def validate_record(record_json: str) -> dict:
     """Check one document against what the rendered scripts require of it — and say what is left.
 
@@ -559,7 +579,7 @@ def _board_get(url: str) -> dict:
         raise RuntimeError(f"board API unreachable: {url} ({exc.reason})") from exc
 
 
-@mcp.tool(tags={"capability:record-source"})
+@mcp.tool(tags={"capability:record-source"}, annotations=READ_ONLY_EXTERNAL)
 def list_board_openings(board: str, slug: str) -> dict:
     """List a company board's open postings from the board's own API (greenhouse|ashby|lever).
 
@@ -576,7 +596,7 @@ def list_board_openings(board: str, slug: str) -> dict:
         return {"refused": str(exc)}
 
 
-@mcp.tool(tags={"capability:record-verifier"})
+@mcp.tool(tags={"capability:record-verifier"}, annotations=READ_ONLY_EXTERNAL)
 def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
     """Confirm one posting is still live against the board's own API — the 21%-one-day-mortality
     lesson mechanized. OPEN / CLOSED / UNVERIFIABLE with evidence, never a guess from a fetch
