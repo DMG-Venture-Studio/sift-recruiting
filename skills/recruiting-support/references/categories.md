@@ -53,9 +53,9 @@ is `pe_operating_partners`, `portfolio_talent_teams`, `vc_talent_partners`, `pos
 construction — a candidate whose `buyer` is `investor` has sponsor-side entries in `buyers` — but
 they are not the same field and a plan states both.
 
-`hiring_triggers.kinds` draws on the event kinds `skills/hiring-triggers/references/source-rules.md`
-rules; a kind in a plan with no row in that file is captured `unruled` and surfaced, never
-interpreted.
+`hiring_triggers.kinds` draws on the event kinds ruled in
+`skills/hiring-triggers/references/source-rules.md`; a kind in a plan with no row in that file is
+captured `unruled` and surfaced, never interpreted.
 
 `company_discovery.headcount` bands are written `"<min>,<max>"` and the edges above are **this
 practice's**, chosen for the size of company each category actually gets hired into. Apollo's
