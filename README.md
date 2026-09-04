@@ -32,7 +32,7 @@ happens — `judgments.jsonl` is the ground truth every later improvement is bui
 `train.py` unlocks at thirty two-sided rows.
 
 The other files at the root are decisions, not data: `embedding.json` (which model, and the
-measurement behind it), `contract.json` (which dimensions become marks), `bindings.json` (which of
+measurement behind it), `contract.json` (which dimensions become marks, and — under `query_fields` — what a candidate profile's `category` and `search_plan` must look like), `bindings.json` (which of
 the operator's own tools fill which capability slot — delete it and every skill still holds), and
 `relationships.jsonl` (stated relationship warmth; empty means nobody has said, which reads
 `cannot_check` and never `cold`).
@@ -41,6 +41,12 @@ To serve this to an agent that is not on this machine, `deploy.md` is the runboo
 machine that sleeps until asked, waking on request, with `Dockerfile` and `fly.toml` beside it.
 Read its egress section before deploying — the machine that holds the résumés is also the one
 that talks to the internet, and that restriction is policy, not enforcement.
+
+Three directories under `skills/` carry references and no `SKILL.md` yet — `hiring-triggers`,
+`posted-demand` and `company-discovery`. That is deliberate: the recruiting-v2 direction lands its
+hand-authored contracts (the four categories, the target record, the source rules, the ecosystem
+surfaces, the agency rule) before the skills that will read them. They are documents, not plugins;
+nothing loads them until those skills exist.
 
 Built as the worked example for sift's exit-ramp deliverable (DMG-Venture-Studio/dmg-sift#389);
 when the pool outgrows ~10k items or gains multiple consumers, re-run the scoping interview and

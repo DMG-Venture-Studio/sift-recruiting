@@ -1,0 +1,164 @@
+# The target contract
+
+One company with evidence that a seat may exist, with or without a posting. One JSON file, in
+`targets/`. File name: `<company-slug>.json`.
+
+A target is **not** a pool record and nothing ranks it — ranking stays candidate ↔ role. It is a
+third directory the skills own, which is why it needs no archetype change and no entry in
+`config.corpus` (verified against the generator's own config models, 2026-09-03). What reads it:
+the sourcing motions that write it, `so-what` when a candidate/target pair survives, and `verify.py`
+for two dates.
+
+It graduates: the day a posting appears on this company's board and conforms to the JD input
+contract, that posting becomes a `pool/` record and its id is written into `postings_seen` here.
+The target does not disappear when it graduates — the event that predicted the seat is the evidence
+for why this company, and `so-what` reads it.
+
+## The whole record
+
+```json
+{
+  "id": "acme-health-systems",
+  "company": "Acme Health Systems",
+  "domain": "acmehealth.com",
+  "origin": "trigger",
+  "events": [
+    {"kind": "growth_round", "date": "2026-09-03", "source": "globenewswire/financing",
+     "url": "https://www.globenewswire.com/news-release/…",
+     "summary": "Bain Capital $120M growth investment",
+     "confirmed_by": {"url": "https://acmehealth.com/news/…", "note": "company newsroom"}}
+  ],
+  "implied_seats": {
+    "ic": ["backend engineering headcount"],
+    "functional_leader": ["VP Engineering", "Head of Data"],
+    "executive": ["CIO/CTO upgrade within 12 months"],
+    "over_market_executive": ["COO/President if this is a platform play"]
+  },
+  "stack": {"value": ["php", "laravel"], "evidence": [{"url": "https://engineering.acmehealth.com/…", "note": "engineering blog, 2025"}]},
+  "sector": "healthcare",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "growth",
+  "board": {"kind": "greenhouse", "slug": "acmehealth"},
+  "postings_seen": [{"pool_id": "acme-health-systems--vp-engineering", "first_seen": "2026-09-10"}],
+  "buyers": [{"name": "…", "title": "Operating Partner, Bain Capital", "apollo_id": "…", "why": "sponsor's portfolio talent lead"}],
+  "warmth": "cannot_check",
+  "decays": "2027-03-02",
+  "evidence": [{"url": "https://…", "note": "what this URL supports"}],
+  "retrieved": "2026-09-03"
+}
+```
+
+## Required
+
+| Field | Type | What it holds |
+|---|---|---|
+| `id` | string | Stable company slug, same as the file name without `.json`. `verify.py` refuses a record with neither an `id` nor a filename to fall back to. |
+| `company` | string | The company's name as it states it. |
+| `origin` | `trigger` \| `discovery` \| `marketing` | **Which motion created this record.** `hiring-triggers` writes `trigger`, `company-discovery` writes `discovery`, `candidate-marketing` writes `marketing`. It is not a quality mark; it is how you read the rest of the file — a `discovery` target has `stack.evidence` and may have no events at all beyond the discovery itself, while a `trigger` target's whole claim is its events. |
+| `events` | array | At least one. See below. |
+| `implied_seats` | object keyed by category | See below. |
+| `retrieved` | ISO date | When this file was last written. `verify.py` reads this key by name and reports anything past 60 days as stale — the same key and the same window a pool record uses. |
+
+## The event
+
+Every entry in `events` is one thing that happened, with its evidence:
+
+| Key | Type | What it holds |
+|---|---|---|
+| `kind` | one of the event kinds | The vocabulary is `references/source-rules.md`'s: `growth_round`, `pe_platform`, `pe_add_on`, `new_ceo`, `exec_departure`, `interim_in_seat`, `carve_out`, `erp_or_transformation_program`, `post_incident`, `ipo_prep`, `expansion`, `partnership`, `agency_posting`. |
+| `date` | ISO date | When the event happened — not when you found it. |
+| `source` | string | The surface it came off, in the source-rules table's own words (`globenewswire/financing`, `edgar/8-k`, `prn/personnel`, `posted-demand`). |
+| `url` | string | The item itself. |
+| `summary` | string | One sentence, the event in plain words. Not the headline — headlines say "transformational partnership" and mean nothing. |
+| `confirmed_by` | `{url, note}` \| **null** | The QA step: the same event on a surface the company or a regulator controls — its own newsroom, an EDGAR filing, the sponsor's own release. |
+
+**`confirmed_by: null` is a real and common state, and it is load-bearing.** A target whose event is
+unconfirmed is written, kept, and **never shown by `so-what`** — it is a research task, exactly like
+a `cannot_check` mark on a ranking. Never delete it and never fill the field with the same press
+item the event already cites: a wire release confirming a wire release confirms nothing.
+
+## `implied_seats` — keyed by category, and only from a rule
+
+```json
+"implied_seats": {"ic": [...], "functional_leader": [...], "executive": [...], "over_market_executive": [...]}
+```
+
+The four keys are the four categories (`../../recruiting-support/references/categories.md`), so the
+fan-out across the bench is a **lookup, not a re-derivation** — one target is read once per profile
+and the profile's category says which list to read.
+
+Every entry comes from the row in `references/source-rules.md` for this event's (source × kind).
+**An `implied_seats` written without a source rule does not count** — that is the whole understanding
+layer being skipped, and what is left is a plausible sentence with no provenance. If the rule has no
+row for that source × kind, the event is marked `unruled` and surfaced; write `implied_seats: {}`
+and say so rather than inventing seats for it.
+
+A category with no implied seat under this event kind carries an empty list, and that is
+information: it is why an over-market executive is not shown a small company's Series A.
+
+## `decays` — this record's own expiry
+
+`decays` is an ISO date, or `null`. The merged `verify.py` reads this key by name (dmg-sift #509)
+and reports every target whose decay date is inside its window — a date already passed shows as a
+**negative** number of days rather than being hidden, because an expired target still sitting in
+`targets/` is the more urgent case, not a lesser one.
+
+The rules, and they are the same rules `closes` has on a pool record:
+
+- **Stated or absent. Never inferred by anything that reads this record.** `closes` is a deadline the
+  outside world set; `decays` is the date this record's own claim stops being worth acting on.
+- **The value is stated by the source rule that created the event**, and by nothing else. The row in
+  `references/source-rules.md` for that (source × kind) carries a decay window — 180 days for
+  `growth_round`, 365 for `pe_platform` — and the writer sets `decays` to the event's `date` plus
+  that window. That is a *stated* value: this domain wrote the window down, in one table, where it
+  can be argued with. It is not something the machinery guessed, and the machinery may not guess it:
+  a generator that decided a growth round is worth six months would be carrying this domain's
+  judgment.
+- **A row may state a date instead of a window**, and then that date is the value. `agency_posting`
+  is the case: its decay is the posting's own life, so `decays` is whatever closing date the posting
+  states and `null` when it states none. Still never inferred — a posting with no stated close is a
+  target the board check settles, not one a typical window expires.
+- **Multiple events: the latest decay wins**, recomputed whenever an event is added. The freshest
+  implication keeps the target alive; a company that raised in March and replaced its CEO in
+  September decays from September.
+- **No ruled decay means `null`**, which means nothing expires it and a human has to look. An
+  `unruled` event is exactly this case.
+
+## Structured fields — sourced or null, never vibes
+
+The JD input contract's discipline **verbatim**, and the same enums, so a target and a pool record
+never disagree about what `growth` means:
+
+| Field | Values | Notes |
+|---|---|---|
+| `domain` | string \| null | The company's own domain, resolved — from the newsroom URL, or by enrichment once the company is named. It is what every later lookup keys on. |
+| `sector` | string \| null | Same vocabulary as the JD contract: `healthcare`, `life_sciences`, `industrial`, snake_case, consistent across the pool. |
+| `company_type` | `pe_vc_portfolio` \| `corporate` \| `consulting` \| `other` \| null | Ownership/operating shape, not industry. |
+| `company_stage` | `hypergrowth` \| `growth` \| `established` \| `turnaround` \| null | Two independent signals before `hypergrowth`; one signal is `growth` (`../../recruiting-support/references/company-research-moves.md`). |
+| `stack` | `{value: [...], evidence: [{url, note}]}` \| null | What this company actually runs. **The evidence is the field** — a stack claimed without it is the guess `company-discovery` exists to avoid, and it is the one thing an `ic` fan-out turns on. |
+| `board` | `{kind, slug}` \| null | `kind` is `greenhouse` \| `ashby` \| `lever` \| `workday`; `slug` is what the ATS API takes. Null when the slug hunt failed — which is itself worth recording, because it means postings here will never be verifiable through an API. |
+| `evidence` | array of `{url, note}` | The research trail behind every structured claim above, exactly as a JD record carries it. |
+
+A field the source does not support is `null`, and if it matters to a candidate's stated
+preferences, that is a research task, not a guess.
+
+## Growth — what accretes on a target
+
+| Field | Type | What it holds |
+|---|---|---|
+| `postings_seen` | array of `{pool_id, first_seen}` | Every posting from this company that reached `pool/`. This is the graduation record, and it is what makes "we predicted this seat" checkable after the fact. |
+| `buyers` | array of `{name, title, apollo_id, why}` | Who decides, and why you think so. Seeded by the source rule (a growth round names its investor; a carve-out names its sponsor) and filled by `counterparty-source` at 0 credits. **Contact details are never here** — email and phone appear only after a recorded reveal, which is the one step that spends. |
+
+## `warmth` — read, never stored
+
+`warmth` is read from `relationships.jsonl` at render time and **never stored as fact**. It appears
+in the example above because a rendered card carries it, not because a writer fills it. An empty
+relationships ledger reads `cannot_check`, which is not `cold` — nobody has said.
+
+## What `verify.py` does and does not do with a target
+
+It reads two dates: `retrieved` for staleness and `decays` for decay. It cannot check liveness on a
+target and should not be believed if it tries — a target carries no `verifier`, because there is no
+board API that can be asked whether an event is still true, and a target may carry no `source_url`
+at all. Read the decay and staleness sections of its report for a target directory; the liveness
+section is about postings.

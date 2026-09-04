@@ -17,6 +17,14 @@
   ],
   "company_type": "pe_vc_portfolio",
   "remote_posture": "remote_friendly",
+  "category": [
+    "<one or more of: ic, functional_leader, executive, over_market_executive \u2014 elicited in the playbook's step 0, never read off the resume; see references/categories.md>"
+  ],
+  "elicitation_notes": {
+    "category": {
+      "answer_literal": "<what the candidate actually said when asked what shape of seat they want>"
+    }
+  },
   "elicited": "<ISO date of the elicitation conversation>",
   "elicitation_status": "elicited",
   "market": "<the market this person is in, in their own framing — the sweep's segments derive from these>",
