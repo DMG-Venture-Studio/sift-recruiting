@@ -8,11 +8,28 @@ you send is remembered between calls, and there is no session to build up.
 | Tool | Takes | Returns | Refuses when | Will never tell you |
 |---|---|---|---|---|
 | `pool_stats()` | — | Corpus counts and the vocabulary actually in use | — | Whether the corpus is *representative*. Counts are not coverage. |
-| `match_roles(profile_json, k=10)` | A whole candidate profile as a JSON string | `match.py rank --json`: rows with score, tier, marks, `gated_out`, model, `ranked_from`, `provenance_note` | Pool empty or absent; the record carries no `narrative` | That a better role exists off-corpus. Rank 1 of N is closest of N on file. |
+| `match_roles(profile_json, k=10)` | A whole candidate profile as a JSON string | `match.py rank --json`: rows with score, tier, marks, `gated_out`, model, `ranked_from`, `provenance_note`, and **`warnings`** | Pool empty or absent; the record carries no `narrative` | That a better role exists off-corpus. Rank 1 of N is closest of N on file. |
 | `match_bench(jd_json, k=10)` | A whole role record as a JSON string | Same shape, bench side | Same | Same — and note marks are computed record-against-query, so which side you rank from changes what can fire. |
 | `calibrate(profile_json, ablate_terms="")` | A profile, optional terms to ablate | What the ranking is actually keying on | As above | Whether the thing it keys on is the thing you meant. |
 | `gaps_report()` | — | What the ledger's judgments imply is missing | — | Anything about `unlisted` rows — it excludes them by design. |
 | `validate_record(record_json)` | A **role** record | What conformed, and **what it did not check** | Malformed JSON | Whether a *profile* conforms — it does not check profiles. Read the "did not check" list; it is the honest half of the answer. |
+
+### `warnings` — read them, and pass them on
+
+`match_roles` returns a `warnings` list beside the rows. **It is never a refusal** — every warning
+is on a ranking worth running. Each names a fact that changes what the result *means* and that no
+reader of the rows can recover afterwards:
+
+- **the profile is not marked `elicited`** — its preferences were never confirmed through the
+  playbook, and `float.py` would refuse to float this candidate without an escape flag
+- **the profile has no `resume_source`** — the narrative that was embedded came from a conversation,
+  an email body, or a description. The ranking cannot tell you how good its own input was
+- **the profile states no preferences** — no row carries a mark, and absence means "never asked"
+- **fixtures were ranked** — named by id. These are example records, not live openings, and
+  presenting one as a real role is the exact failure this key exists to stop
+
+An empty list means none of the above applied; it is not a quality score. Surface these to your user
+in your own words — a warning absorbed silently is the same as one that never fired.
 
 ## Write — one tool, and it is the sharp one
 

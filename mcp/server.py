@@ -40,6 +40,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 
 from fastmcp import FastMCP
@@ -100,6 +101,79 @@ def _query_file(record_json: str, tmp: Path) -> Path:
     return path
 
 
+FIXTURE_KEY = "fixture"
+FIXTURE_COMPANY_MARK = "(example)"
+
+
+def _is_fixture(raw: object) -> bool:
+    """Whether a record says it is a fixture rather than a live opening.
+
+    Two tells, because the explicit one is new and the fixtures already on disk predate it: the
+    record declares `fixture: true`, or its `company` carries this repository's own "(example)"
+    mark. Either is enough; neither is inferred from anything else.
+    """
+    if not isinstance(raw, dict):
+        return False
+    return bool(raw.get(FIXTURE_KEY)) or FIXTURE_COMPANY_MARK in str(raw.get("company", ""))
+
+
+def _profile_warnings(raw: object) -> list[str]:
+    """What a caller must say out loud about the profile it just ranked with.
+
+    Not refusals — every one of these is a ranking worth running. They are the facts that change
+    what the result MEANS, and that no reader of the rows can recover afterwards. Absent, a caller
+    presents a ranking built on a narrative nobody sourced as though it were built on a resume.
+    """
+    if not isinstance(raw, dict):
+        return []
+    warnings = []
+    if str(raw.get("elicitation_status", "")) != "elicited":
+        warnings.append(
+            "this profile is not marked elicited, so its preferences were not gathered through the "
+            "playbook and float.py would refuse to float this candidate without --unelicited; the "
+            "ranking still ran, and every preference on it is one nobody confirmed"
+        )
+    if not str(raw.get("resume_source", "")).strip():
+        warnings.append(
+            "no resume_source on this profile: the narrative this ranking embedded came from "
+            "somewhere else — a conversation, an email body, a description. Say so when you "
+            "present these results; the ranking cannot tell you how good its own input was"
+        )
+    if not raw.get("preferences"):
+        warnings.append(
+            "this profile states no preferences, so no row carries a mark; absence of marks means "
+            "'never asked', not 'checked and fine', and the whole ordering is narrative similarity"
+        )
+    return warnings
+
+
+def _fixture_warnings(directory: Path, ranked_ids: Sequence[str]) -> list[str]:
+    """Which of the ranked records are fixtures, named, so a caller cannot report them as openings.
+
+    The 2026-09-04 audit's first finding: three seeded example JDs were ranked and reported to an
+    operator as live targets, and nothing in the payload said otherwise.
+    """
+    fixtures = []
+    for record_id in ranked_ids:
+        path = _record_path(directory, record_id)
+        if path is None:
+            continue
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if _is_fixture(raw):
+            fixtures.append(record_id)
+    if not fixtures:
+        return []
+    named = ", ".join(sorted(fixtures))
+    warning = (
+        f"{len(fixtures)} of the {len(ranked_ids)} ranked records are FIXTURES, not live "
+        f"openings: {named}. Do not present these as real roles."
+    )
+    return [warning]
+
+
 def _record_path(directory: Path, record_id: str) -> Path | None:
     """The file in `directory` whose record carries `record_id` — id first, filename as fallback."""
     for path in sorted(directory.glob("*.json")):
@@ -125,6 +199,7 @@ def _rank(query_json: str, pool: Path, k: int) -> dict:
     shown = report["rows"][:k]
     report["rows"] = shown
     report["rows_shown"] = len(shown)
+    report["warnings"] = []
     report["provenance_note"] = (
         f"rank 1 of {report['ranked_from']} means closest of the {report['ranked_from']} on file, "
         f"not best in the market; scores and tiers compare only within the {report['model']} "
@@ -144,9 +219,17 @@ def match_roles(profile_json: str, k: int = 10) -> dict:
     (promotion field report, finding 2; dmg-sift #464).
     """
     try:
-        return _rank(profile_json, _pool_dir(), k)
+        report = _rank(profile_json, _pool_dir(), k)
     except Refused as exc:
         return {"refused": str(exc)}
+    try:
+        profile = json.loads(profile_json)
+    except ValueError:
+        profile = None
+    report["warnings"] = _profile_warnings(profile) + _fixture_warnings(
+        _pool_dir(), [str(row.get("id", "")) for row in report["rows"]]
+    )
+    return report
 
 
 @mcp.tool()
