@@ -19,5 +19,134 @@
         }
       ]
     }
-  ]
+  ],
+  "query_fields": {
+    "category": {
+      "required": false,
+      "vocabulary": [
+        "ic",
+        "functional_leader",
+        "executive",
+        "over_market_executive"
+      ]
+    },
+    "search_plan": {
+      "required": false,
+      "shape": {
+        "written": {
+          "required": true
+        },
+        "demand_visibility": {
+          "required": true,
+          "vocabulary": [
+            "posted",
+            "trigger_inferred",
+            "candidate_created"
+          ]
+        },
+        "market_thickness": {
+          "required": true,
+          "vocabulary": [
+            "thick",
+            "moderate",
+            "thin"
+          ]
+        },
+        "buyer": {
+          "required": true,
+          "vocabulary": [
+            "ta_team",
+            "hiring_manager",
+            "ceo_board",
+            "investor"
+          ]
+        },
+        "posted_demand": {
+          "required": true,
+          "shape": {
+            "titles": {
+              "required": true
+            },
+            "boards": {
+              "required": true
+            }
+          }
+        },
+        "hiring_triggers": {
+          "required": true,
+          "shape": {
+            "kinds": {
+              "required": true,
+              "vocabulary": [
+                "growth_round",
+                "pe_platform",
+                "pe_add_on",
+                "new_ceo",
+                "exec_departure",
+                "interim_in_seat",
+                "carve_out",
+                "erp_or_transformation_program",
+                "post_incident",
+                "ipo_prep",
+                "expansion",
+                "partnership",
+                "agency_posting"
+              ]
+            },
+            "sectors": {}
+          }
+        },
+        "company_discovery": {
+          "required": true,
+          "shape": {
+            "stack": {},
+            "stage": {
+              "vocabulary": [
+                "hypergrowth",
+                "growth",
+                "established",
+                "turnaround"
+              ]
+            },
+            "headcount": {}
+          }
+        },
+        "candidate_marketing": {
+          "required": true,
+          "shape": {
+            "buyers": {
+              "required": true,
+              "vocabulary": [
+                "pe_operating_partners",
+                "portfolio_talent_teams",
+                "vc_talent_partners",
+                "post_round_ceos",
+                "carve_out_boards",
+                "retained_search_firms",
+                "hiring_managers",
+                "ta_teams"
+              ]
+            },
+            "comp_structure": {
+              "shape": {
+                "cash_floor_stated": {},
+                "equity_appetite_stated": {}
+              }
+            }
+          }
+        },
+        "coverage": {
+          "required": true,
+          "shape": {
+            "window_days": {
+              "required": true
+            },
+            "expected_thickness": {
+              "required": true
+            }
+          }
+        }
+      }
+    }
+  }
 }

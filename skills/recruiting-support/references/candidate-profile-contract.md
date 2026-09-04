@@ -43,6 +43,83 @@ The duplication is a promotion cost, not a design (dmg-sift #472): the two must 
 nothing checks that they agree. When you edit an elicited preference, edit both, and check the flat value against
 `preferences[]` before you rank.
 
+## `category` — which kind of talent this person is
+
+`category` is a **list**, and it is written **only** by the playbook's category step —
+elicited, never read off a resume. Its values are the four in
+`categories.md`: `ic`, `functional_leader`, `executive`, `over_market_executive`. A person can be
+two: a CIO who elicits as open to a founder-adjacent growth-stage seat carries
+`["executive", "over_market_executive"]` and gets both configurations.
+
+Like every other elicited value it carries the candidate's own words in `elicitation_notes`
+(`"category": {"answer_literal": "..."}`) — the enum is the filing, the sentence is the reason.
+
+A profile with no `category` is a real state, not a broken record: a resume-only profile has not
+been asked yet. `contract.json` therefore declares `category` **not required** — the gate is
+`search-init`'s, which refuses to write a plan without one and says "run the playbook's category
+step", rather than the record writer's.
+
+## `search_plan` — derived by `search-init`, never hand-edited
+
+The per-candidate configuration of the motions: the category's three properties, and what each
+motion asks for **this** person.
+
+```json
+"search_plan": {
+  "written": "2026-09-03",
+  "demand_visibility": ["trigger_inferred", "candidate_created"],
+  "market_thickness": "thin",
+  "buyer": ["ceo_board", "investor"],
+  "posted_demand":      {"titles": ["CIO", "Chief Information Officer", "SVP Technology"], "boards": "all"},
+  "hiring_triggers":    {"kinds": ["new_ceo", "exec_departure", "pe_platform", "carve_out", "growth_round"], "sectors": ["healthcare", "healthcare_adjacent", "life_sciences"]},
+  "company_discovery":  {"stack": null, "stage": ["growth", "hypergrowth"], "headcount": ["200,1000", "1000,5000"]},
+  "candidate_marketing":{"buyers": ["pe_operating_partners", "vc_talent_partners", "post_round_ceos"], "comp_structure": {"cash_floor_stated": true}},
+  "coverage":           {"window_days": 30, "expected_thickness": 1}
+}
+```
+
+Rules:
+
+- **Derived, and re-derived — never hand-edited.** Same posture as `narrative`. It comes from
+  `category` plus the elicited preferences, through the defaults in `categories.md`. Editing it by
+  hand produces a plan that disagrees with the category it claims to come from, and nothing will
+  ever tell you.
+- **A profile marked `elicitation_status: elicited` with no `search_plan` is what makes
+  `search-init` run.** A profile whose `written` predates its `elicited` date is **stale by name** —
+  the plan was derived from answers that have since changed.
+- Every block is the parameters for the motion it names. The defaults per category are one table in
+  `categories.md`; `search-init` starts from that row and overrides from what the candidate actually
+  said.
+
+**The `coverage` block is the two arguments `coverage.py report` takes, by their own names and in
+their own units.** `window_days` is the window; `expected_thickness` is **a count — how many
+distinct new-to-pool records this bench expects that window to turn up — never the word.** The
+rendered script refuses a word and refuses a count below 1; the word is `market_thickness` above,
+and the map from one to the other is the table in `categories.md`, which is the only place it lives.
+Stating the number on the plan rather than deriving it at each call is what makes it auditable: the
+number a reading was decided against is on the file that asked for the reading.
+
+### What is machine-checked, and what is not
+
+`contract.json` declares both fields under **`query_fields`** — the block that says what the record
+a pool is ranked *for* must look like, beside `fields` for the pool records themselves
+(dmg-sift #510). `category` is declared with a `vocabulary`; `search_plan` with a `shape`, one rule
+per block it carries, nested to the leaf. A list is checked member by member and a nested violation
+is reported by dotted path, so a bad plan reads:
+
+```
+category[1] is 'principal', not one of ['executive', 'functional_leader', 'ic', 'over_market_executive']
+search_plan.market_thickness is 'thinnish', not one of ['moderate', 'thick', 'thin']
+missing required field 'search_plan.coverage.expected_thickness'
+```
+
+**Nothing in this repository runs that check today, and this file will say so until it does.** The
+nine scripts under `scripts/` were rendered before #510 merged: this repo's `match.py` reads only
+`dimensions` off the contract and ignores `query_fields` entirely, so the block is inert here and
+authoritative in the generator. It becomes live at the next `tools/render_scripts.py --write` bump
+against a generator carrying #510 and #465's `validate_record`. Until then the check is the same one
+this document has always been: **read the profile against this file by eye.**
+
 ## Context fields the annotation reads
 
 `location_state` (two-letter) lets query-relative JD fields resolve for THIS candidate — the
