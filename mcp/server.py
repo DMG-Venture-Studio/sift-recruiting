@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["fastmcp>=2,<4", "fastembed>=0.4,<1", "numpy>=1.26,<3", "starlette>=0.40,<2"]
+# dependencies = ["fastmcp>=3,<4", "fastembed>=0.4,<1", "numpy>=1.26,<3", "starlette>=0.40,<2"]
 # ///
 """The recruiting pool and bench as MCP tools, for an agent that speaks protocol.
 
@@ -44,11 +44,52 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from fastmcp import FastMCP
+from fastmcp.server.providers.skills import SkillsDirectoryProvider
 from starlette.middleware import Middleware
 
-mcp = FastMCP("recruiting-match")
-
 ROOT = Path(__file__).resolve().parent.parent
+
+INSTRUCTIONS = (
+    "Ranks a pool of job descriptions against candidate profiles, and records human judgments "
+    "about pairs.\n\n"
+    "Start with pool_stats(). It tells you how many records exist, which is the denominator on "
+    "every claim you are about to make: a ranking is 'closest of the N on file', never 'best in "
+    "the market'.\n\n"
+    "This server does NOT source roles. There is no crawler and no search. The pool is a directory "
+    "someone filled; list_board_openings reads ONE employer's board that you name and discovers "
+    "nothing. An empty pool refuses by name rather than returning an empty ranking.\n\n"
+    "YOU MUST SUPPLY RECORD TEXT YOURSELF. match_roles takes a whole candidate profile as JSON and "
+    "match_bench takes a whole JD. There is no getter \u2014 nothing here returns a stored record "
+    "\u2014 so if you cannot read the file, say so rather than ranking on a placeholder. A ranking "
+    "over invented text is noise with a score attached.\n\n"
+    "Every ranking carries a `warnings` list. Read it and pass it on: it is where 'these are "
+    "fixtures, not live openings' and 'this profile has no resume on file' get said. A refused call "
+    "returns {'refused': <reason>} as a value, not an exception \u2014 check for that key.\n\n"
+    "record_judgment is the only write path. Both ids must name records that exist; unlisted=True "
+    "lifts the machine-snapshot requirement, never that check.\n\n"
+    "The full contract is served beside this server as skills \u2014 read "
+    "skill://recruiting-service/SKILL.md first."
+)
+"""What a cold client is told before it calls anything (dmg-sift legibility audit, 2026-09-04).
+
+The audit's finding was that this server sent a name and nothing else, so an agent's entire
+onboarding was nine tool descriptions in registration order. A trial agent with no context then
+ranked a candidate against three fixtures on placeholder text and called the result a match.
+
+Every paragraph here is one thing that trial got wrong, in the order it went wrong. The
+supply-your-own-text paragraph is shouted because it is a MISSING CAPABILITY, not a missing
+explanation: until a record getter exists, an honest caller cannot rank a record it cannot read,
+and this block is the only place that is said before the mistake."""
+
+mcp = FastMCP(
+    "recruiting-match",
+    instructions=INSTRUCTIONS,
+    # The 32 files of guidance in skills/ were unreachable by every remote caller: files do not
+    # cross an MCP wire, so the skill written FOR headless agents was readable by everyone except
+    # headless agents. `supporting_files` defaults to "template", which is progressive disclosure —
+    # a client sees SKILL.md and a _manifest, then reads the manifest to decide what else to fetch.
+    providers=[SkillsDirectoryProvider(roots=ROOT / "skills")],
+)
 SCRIPTS = ROOT / "skills" / "recruiting-support" / "scripts"
 # Long enough for a first run to download the embedding model (~100 MB, once) and still bounded:
 # a hung subprocess must surface as a refusal, never as a tool that never answers.
