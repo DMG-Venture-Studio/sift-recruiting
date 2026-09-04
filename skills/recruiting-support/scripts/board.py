@@ -43,6 +43,7 @@ from typing import Any
 
 JUDGMENTS = ('floated', 'passed', 'placed', 'declined')
 MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
+UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
 UNLISTED_KEY = 'unlisted'  # spliced in (#400: the escape names itself)
 LIVE_JUDGMENTS = frozenset(('floated',))  # spliced in (#430)
 BOARD_CANDIDATES = None  # who gets a board; None is everyone on the bench
@@ -90,6 +91,11 @@ class MachineSnapshot:
 
     `preferences` is every mark the machine computed that day — possibly empty, when the profile
     stated no preferences at all (a real ledger state, not an error).
+
+    `tier_scale` names which tiering produced `tier` — an integer whose meaning depends entirely on
+    it (#468). `UNLABELLED_TIER_SCALE` for a row recorded before the label existed; carried through
+    uninterpreted, exactly like `Mark.weight`, because this module's job is to say what a row holds
+    and never what a domain's words mean.
     """
 
     score: float
@@ -98,6 +104,7 @@ class MachineSnapshot:
     ranked_from: int
     model: str
     preferences: tuple[Mark, ...]
+    tier_scale: str = UNLABELLED_TIER_SCALE
 
 
 @dataclass(frozen=True)
@@ -184,6 +191,7 @@ def parse_machine_snapshot(raw: Mapping[str, object] | None) -> MachineSnapshot 
         ranked_from=int(raw["ranked_from"]),
         model=str(raw["model"]),
         preferences=tuple(parse_mark(m) for m in raw.get("preferences", [])),
+        tier_scale=str(raw.get("tier_scale") or UNLABELLED_TIER_SCALE),
     )
 
 
@@ -494,6 +502,7 @@ def machine_snapshot(row: Mapping[str, Any], ranked_from: int, model: str) -> Ma
         score=float(row["score"]),
         rank=int(row["rank"]),
         tier=int(row["tier"]),
+        tier_scale=str(row.get("tier_scale") or UNLABELLED_TIER_SCALE),
         ranked_from=int(ranked_from),
         model=str(model),
         preferences=tuple(parse_mark(mark) for mark in row["marks"]),
@@ -506,6 +515,7 @@ def snapshot_dict(snapshot: MachineSnapshot) -> dict[str, object]:
         "score": snapshot.score,
         "rank": snapshot.rank,
         "tier": snapshot.tier,
+        "tier_scale": snapshot.tier_scale,
         "ranked_from": snapshot.ranked_from,
         "model": snapshot.model,
         "preferences": [mark_dict(mark) for mark in snapshot.preferences],

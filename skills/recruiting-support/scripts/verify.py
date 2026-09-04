@@ -60,6 +60,9 @@ MIN_CHURN_SAMPLE = 3  # spliced in (#412)
 CADENCE_FRACTION_OF_MEDIAN = 0.5  # spliced in (#412 AC-3)
 STALE_AFTER_DAYS = 60  # this corpus's own corpus.stale_after_days
 CLOSING_SOON_WITHIN_DAYS = 14  # corpus.closing_soon_within_days
+FIELDS_KEY = 'fields'  # the contract's field-rule half (#465)
+REQUIRED_KEY = 'required'
+VOCABULARY_KEY = 'vocabulary'
 
 
 class LivenessStatus(StrEnum):
@@ -600,18 +603,152 @@ class UnvalidatedAdmission(ValueError):
     """A staged record failed `validate_record` and was refused admission (#412 AC-2)."""
 
 
+class FieldContractError(ValueError):
+    """A contract's field-rule half is not a shape this can check records against.
+
+    Its own class, not `marks.py`'s or the rendered ranking's: this module is reachable from both
+    the served side and a spliced script, and a caller that catches one of theirs would not catch
+    this. Every rendered caller catches both by name.
+    """
+
+
+def read_field_rules(raw: object) -> dict[str, dict[str, Any]]:
+    """The `{"fields": {...}}` half of a matching contract, checked as far as this can.
+
+    `contract.MatchingContract` validates the same file properly on the served side; a PEP-723
+    script cannot carry pydantic, so this checks the three things a wrong answer would otherwise
+    hide: a `fields` block that is not an object of rules (every record would be checked against
+    nothing and read as conforming), a rule that is not an object, and a vocabulary that is not a
+    list of strings (nothing could ever match it, so every record would be refused).
+
+    A contract with no `fields` block returns `{}` — a repository that has not declared its field
+    rules is a real state, and refusing to rank for it would strand every repository generated
+    before they existed.
+    """
+    if not isinstance(raw, dict):
+        raise FieldContractError("a matching contract is an object; this file is not one")
+    block = raw.get(FIELDS_KEY)
+    if block is None:
+        return {}
+    if not isinstance(block, dict):
+        raise FieldContractError(
+            f"a contract's {FIELDS_KEY!r} is an object of field name to rule; this one is a "
+            f"{type(block).__name__}"
+        )
+    return {name: _checked_field_rule(name, rule) for name, rule in block.items()}
+
+
+def _checked_field_rule(name: str, rule: object) -> dict[str, Any]:
+    """One raw field rule, checked and normalized — see `read_field_rules` for the three."""
+    if not isinstance(rule, dict):
+        raise FieldContractError(
+            f"the rule for field {name!r} is a {type(rule).__name__}, not an object"
+        )
+    vocabulary = rule.get(VOCABULARY_KEY) or ()
+    if not isinstance(vocabulary, list | tuple) or not all(
+        isinstance(value, str) for value in vocabulary
+    ):
+        raise FieldContractError(
+            f"field {name!r} declares a {VOCABULARY_KEY} that is not a list of strings, so no "
+            f"record value could ever match it"
+        )
+    return {REQUIRED_KEY: bool(rule.get(REQUIRED_KEY)), VOCABULARY_KEY: tuple(vocabulary)}
+
+
+def _outside(value: object, vocabulary: Sequence[str]) -> bool:
+    """Whether `value` is one this vocabulary does not allow. An empty vocabulary allows every."""
+    return bool(vocabulary) and value not in vocabulary
+
+
+def _value_violations(field: str, value: object, rule: Mapping[str, Any]) -> list[str]:
+    """Every way one field's value breaks its rule.
+
+    A list value is checked member by member, so a record whose sector reads
+    `["healthcare", "fintch"]` is told which one is wrong rather than that the list is.
+
+    **A mapping is a violation, not a shape to inspect.** No comparison kind reads one:
+    `marks.effective_record_value` returns `record[field]` untouched, and a dict then reaches a
+    scalar comparison and marks `missed` with a Python `repr` in its detail. A record-side
+    query-relative form — the record's value depending on who is asking — is a real idea and a real
+    open ticket (#467); until something resolves it, a validator that accepted the shape would
+    certify records the ranking mis-marks, which is #465's own defect wearing the fix's clothes.
+    """
+    vocabulary = rule[VOCABULARY_KEY]
+    allowed = sorted(vocabulary)
+    if isinstance(value, Mapping):
+        return [
+            f"{field} is an object; a record's value is a scalar or a list \N{EM DASH} nothing "
+            f"resolves a record-side query-relative form, so this would rank as a mismatch (#467)"
+        ]
+    if isinstance(value, list):
+        return [
+            f"{field}[{index}] is {member!r}, not one of {allowed}"
+            for index, member in enumerate(value)
+            if _outside(member, vocabulary)
+        ]
+    if _outside(value, vocabulary):
+        return [f"{field} is {value!r}, not one of {allowed}"]
+    return []
+
+
+def record_violations(
+    record: Mapping[str, Any], rules: Mapping[str, Mapping[str, Any]]
+) -> tuple[str, ...]:
+    """Every way `record` fails the field rules its repository declared — empty means conforming.
+
+    Every violation, not the first: a person formatting forty records wants one list, and the
+    reason this check exists at all is that they do not catch the fortieth by eye.
+
+    Domain-neutral by construction — the field names, the vocabularies and what counts as required
+    all arrive in `rules`, which came out of the repository's own contract file.
+    """
+    violations: list[str] = []
+    for field in sorted(rules):
+        rule = rules[field]
+        value = record.get(field)
+        if value in (None, "", [], {}):
+            if rule[REQUIRED_KEY]:
+                violations.append(f"missing required field {field!r}")
+            continue
+        violations += _value_violations(field, value, rule)
+    return tuple(violations)
+
+
+def no_field_rules(raw: Mapping[str, object]) -> tuple[str, ...]:
+    """No violations, whatever the record says — the checker for a repository declaring no rules.
+
+    A named function rather than a lambda default so it splices into the rendered script like every
+    other function here, and so a reader of `admit_staged_record`'s signature can see what "no
+    field contract supplied" actually does.
+    """
+    del raw
+    return ()
+
+
 def admit_staged_record(
-    staging_path: Path, pool_dir: Path, *, today: dt.date | None = None
+    staging_path: Path,
+    pool_dir: Path,
+    *,
+    today: dt.date | None = None,
+    field_violations: FieldViolations = no_field_rules,
 ) -> PoolRecord:
-    """Admit `staging_path` into `pool_dir` only after it passes `validate_record` (AC-2).
+    """Admit `staging_path` into `pool_dir` only after it passes both checks (AC-2, #465).
+
+    Two checks, and they answer different questions. `validate_record` is this module's own minimal
+    shape — an id, a readable date, a well-formed verifier — which every record in every domain
+    must have. `field_violations` is the REPOSITORY's own field contract: which fields a record must
+    carry and which values they may take, declared in that repository's `contract.json` and checked
+    by the function `match.py` splices in. This module never learns what any of those fields mean;
+    it takes the checker as a seam, defaulting to `no_field_rules` so a repository that has declared
+    none admits exactly as it did before.
 
     Stamps `RECORDED_DATE_KEY` with `today` when the staged record does not already declare one, so
     a delta-synced record always has a real "first seen" date for `stale_records`/`measured_churn`
     rather than falling back to file mtime the way a hand-placed pool record might.
 
     Raises:
-        UnvalidatedAdmission: the staged record fails `validate_record` — named, never silently
-            moved into the pool.
+        UnvalidatedAdmission: the staged record fails either check — named, with every violation
+            listed, never silently moved into the pool.
     """
     raw = json.loads(staging_path.read_text(encoding="utf-8"))
     try:
@@ -621,6 +758,11 @@ def admit_staged_record(
             f"refused: {staging_path.name} cannot be admitted to the pool \N{EM DASH} fails "
             f"validate: {exc}"
         ) from exc
+    if violations := tuple(field_violations(raw)):
+        raise UnvalidatedAdmission(
+            f"refused: {staging_path.name} cannot be admitted to the pool \N{EM DASH} does not "
+            f"conform to this repository's field contract: {'; '.join(violations)}"
+        )
     augmented = dict(raw)
     if RECORDED_DATE_KEY not in augmented:
         augmented[RECORDED_DATE_KEY] = (today or dt.date.today()).isoformat()
@@ -681,11 +823,34 @@ def _print_verify_report(report: dict, archive_dir: Path) -> None:
     print(f"suggested verify cadence: {report['cadence_note']}")
 
 
-def cmd_admit(args: argparse.Namespace) -> int:
-    """Validate and admit one staged candidate file into --pool, refusing loudly if it fails."""
+def _field_checker(contract_path):
+    """This repository's own field-rule checker, or one that finds nothing when none was named.
+
+    A repository that has not declared field rules admits exactly as it did before #465 — the
+    checker is a seam, not a new requirement.
+    """
+    if not contract_path:
+        return no_field_rules
     try:
-        record = admit_staged_record(Path(args.staging_file), Path(args.pool))
-    except UnvalidatedAdmission as exc:
+        raw = json.loads(Path(contract_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise FieldContractError(f"cannot read the contract at {contract_path}: {exc}") from exc
+    rules = read_field_rules(raw)
+    return lambda record: record_violations(record, rules)
+
+
+def cmd_admit(args: argparse.Namespace) -> int:
+    """Validate and admit one staged candidate file into --pool, refusing loudly if it fails.
+
+    With --contract, the repository's own field rules are checked too, so a record that would rank
+    fine and mark nothing never reaches the pool at all (#465).
+    """
+    try:
+        violations = _field_checker(args.contract)
+        record = admit_staged_record(
+            Path(args.staging_file), Path(args.pool), field_violations=violations
+        )
+    except (UnvalidatedAdmission, FieldContractError) as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
     admitted_to = str(Path(args.pool) / Path(args.staging_file).name)
@@ -718,6 +883,11 @@ def main() -> int:
     a = sub.add_parser("admit", help="validate and admit one staged candidate into the pool")
     a.add_argument("--staging-file", required=True, help="a staged candidate JSON file")
     a.add_argument("--pool", required=True, help="the pool directory to admit into")
+    a.add_argument(
+        "--contract",
+        default=None,
+        help="this repository's contract, whose field rules a record must also satisfy",
+    )
     a.add_argument("--json", action="store_true")
     a.set_defaults(fn=cmd_admit)
 

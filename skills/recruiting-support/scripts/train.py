@@ -33,6 +33,8 @@ JUDGMENTS = ('floated', 'passed', 'placed', 'declined')
 POSITIVE_JUDGMENTS = frozenset(('floated', 'placed'))
 NEGATIVE_JUDGMENTS = frozenset(('declined', 'passed'))
 MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
+UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
+SELF_DESCRIBING_TIERS_LANDED = '2026-09-03'  # (#468)
 TWO_SIDED_CAPTURE_LANDED = '2026-08-28'  # spliced in (#411)
 TRAIN_MIN_JUDGMENTS = 30  # spliced in (#411 AC-1)
 TRAIN_MIN_PER_CLASS = 5  # spliced in (#411 AC-1)
@@ -66,6 +68,11 @@ class MachineSnapshot:
 
     `preferences` is every mark the machine computed that day — possibly empty, when the profile
     stated no preferences at all (a real ledger state, not an error).
+
+    `tier_scale` names which tiering produced `tier` — an integer whose meaning depends entirely on
+    it (#468). `UNLABELLED_TIER_SCALE` for a row recorded before the label existed; carried through
+    uninterpreted, exactly like `Mark.weight`, because this module's job is to say what a row holds
+    and never what a domain's words mean.
     """
 
     score: float
@@ -74,6 +81,7 @@ class MachineSnapshot:
     ranked_from: int
     model: str
     preferences: tuple[Mark, ...]
+    tier_scale: str = UNLABELLED_TIER_SCALE
 
 
 @dataclass(frozen=True)
@@ -143,6 +151,7 @@ def parse_machine_snapshot(raw: Mapping[str, object] | None) -> MachineSnapshot 
         ranked_from=int(raw["ranked_from"]),
         model=str(raw["model"]),
         preferences=tuple(parse_mark(m) for m in raw.get("preferences", [])),
+        tier_scale=str(raw.get("tier_scale") or UNLABELLED_TIER_SCALE),
     )
 
 
@@ -192,6 +201,50 @@ def require_two_sided(entries: Sequence[LedgerEntry]) -> tuple[LedgerEntry, ...]
     missing = [e for e in entries if e.machine is None]
     if missing:
         raise MissingMachineSide(missing)
+    return tuple(entries)
+
+
+class MixedTierScales(ValueError):
+    """One ledger's rows carry tiers from more than one tiering, so their tiers cannot be joined.
+
+    Names every scale it found — an unlabelled row reported as such rather than assigned to one —
+    and cites `SELF_DESCRIBING_TIERS_LANDED` so the message reads as "these rows predate the label"
+    rather than "something is broken". The fix is re-recording the older rows or excluding them, and
+    that is the OPERATOR's call, never this module's.
+    """
+
+    def __init__(self, scales: Iterable[str]) -> None:
+        """Name every `scales` value found, and what an operator does about it."""
+        self.scales = tuple(sorted(scales))
+        named = ", ".join(
+            f"unlabelled (predates {SELF_DESCRIBING_TIERS_LANDED})"
+            if scale == UNLABELLED_TIER_SCALE
+            else repr(scale)
+            for scale in self.scales
+        )
+        super().__init__(
+            f"this ledger's tiers come from {len(self.scales)} different tierings: {named} "
+            "\N{EM DASH} a tier integer only means anything under the scale that produced it, so "
+            "re-record the older rows or exclude them before joining on tier"
+        )
+
+
+def require_one_tier_scale(entries: Sequence[LedgerEntry]) -> tuple[LedgerEntry, ...]:
+    """`entries`, unchanged, or `MixedTierScales` when their tiers are not on one scale (#468).
+
+    A tier is an integer whose meaning is its scale, so averaging or fitting across two scales
+    produces a number with no meaning at all rather than a wrong one anybody would notice. This
+    refuses the join instead, the same posture `require_two_sided` takes for a one-sided row.
+
+    **What it can and cannot see.** Two labelled rows disagreeing, or a labelled row beside an
+    unlabelled one, are caught. Two *unlabelled* rows that came from different tierings are not —
+    nothing recorded enough to tell, which is the whole reason the label exists from
+    `SELF_DESCRIBING_TIERS_LANDED` onward. Rows with no machine side are ignored here; they carry no
+    tier and `require_two_sided` is what refuses them.
+    """
+    scales = {e.machine.tier_scale for e in entries if e.machine is not None}
+    if len(scales) > 1:
+        raise MixedTierScales(scales)
     return tuple(entries)
 
 
@@ -247,6 +300,9 @@ def feature_vector(entry: LedgerEntry, dimensions: Sequence[str]) -> list[float]
 
     A `dimension` absent from this entry's own marks contributes an all-zero block — "never asked,"
     the same absence-means-absence rule `ledger.MachineSnapshot.preferences` already holds.
+
+    `tier` enters as a plain number, which is only meaningful because `train` has already refused a
+    ledger whose rows come from more than one tiering (`require_one_tier_scale`, #468).
     """
     row = [1.0, entry.machine.score, float(entry.machine.tier)]
     status_by_dimension = {mark.dimension: mark.status for mark in entry.machine.preferences}
@@ -371,10 +427,14 @@ def train(
     Raises:
         MissingMachineSide: any entry carries no machine snapshot — the same refusal `gaps.py`
             uses, before anything else runs.
+        MixedTierScales: the rows' tiers come from more than one tiering (#468). `tier` is a
+            feature column here, so fitting across two scales produces a coefficient for a number
+            that means two different things — not a wrong answer anyone would notice, which is
+            worse than a refusal.
         TooFewLabelledExamples: fewer than `TRAIN_MIN_JUDGMENTS` total, or fewer than
             `TRAIN_MIN_PER_CLASS` of either outcome class (AC-1).
     """
-    two_sided = require_two_sided(entries)
+    two_sided = require_one_tier_scale(require_two_sided(entries))
     positive = sum(1 for entry in two_sided if entry.judgment in POSITIVE_JUDGMENTS)
     negative = sum(1 for entry in two_sided if entry.judgment in NEGATIVE_JUDGMENTS)
     total = len(two_sided)
@@ -419,7 +479,7 @@ def cmd_train(args: argparse.Namespace) -> int:
     entries = parse_ledger_jsonl(ledger_path.read_text(encoding="utf-8"))
     try:
         report = train(entries)
-    except (MissingMachineSide, TooFewLabelledExamples) as exc:
+    except (MissingMachineSide, MixedTierScales, TooFewLabelledExamples) as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
     if args.json:

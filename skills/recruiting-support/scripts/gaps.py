@@ -34,6 +34,7 @@ JUDGMENTS = ('floated', 'passed', 'placed', 'declined')
 POSITIVE_JUDGMENTS = frozenset(('floated', 'placed'))
 NEGATIVE_JUDGMENTS = frozenset(('declined', 'passed'))
 MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
+UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
 TWO_SIDED_CAPTURE_LANDED = '2026-08-28'  # spliced in (#407)
 MIN_JUDGMENTS_FOR_RATES = 10  # spliced in (#407 AC-3)
 _CONFLICTING_STATUSES = ('missed', 'gated_out')
@@ -67,6 +68,11 @@ class MachineSnapshot:
 
     `preferences` is every mark the machine computed that day — possibly empty, when the profile
     stated no preferences at all (a real ledger state, not an error).
+
+    `tier_scale` names which tiering produced `tier` — an integer whose meaning depends entirely on
+    it (#468). `UNLABELLED_TIER_SCALE` for a row recorded before the label existed; carried through
+    uninterpreted, exactly like `Mark.weight`, because this module's job is to say what a row holds
+    and never what a domain's words mean.
     """
 
     score: float
@@ -75,6 +81,7 @@ class MachineSnapshot:
     ranked_from: int
     model: str
     preferences: tuple[Mark, ...]
+    tier_scale: str = UNLABELLED_TIER_SCALE
 
 
 @dataclass(frozen=True)
@@ -144,6 +151,7 @@ def parse_machine_snapshot(raw: Mapping[str, object] | None) -> MachineSnapshot 
         ranked_from=int(raw["ranked_from"]),
         model=str(raw["model"]),
         preferences=tuple(parse_mark(m) for m in raw.get("preferences", [])),
+        tier_scale=str(raw.get("tier_scale") or UNLABELLED_TIER_SCALE),
     )
 
 
@@ -214,7 +222,13 @@ def mark_dict(mark: Mark) -> dict[str, object]:
 
 
 def _route_for_mark(mark: Mark) -> str:
-    """One conflicting mark's own route, by the rule this module's docstring states."""
+    """One conflicting mark's own route, by the rule this module's docstring states.
+
+    The two coarse kinds are named and everything else falls through to re-elicitation, rather
+    than the other way round: a kind added to the vocabulary is a finer comparison by definition
+    (`monotone` was, #493), so the default that stays correct is the one that blames the stated
+    value rather than the shape of the question.
+    """
     if mark.kind in ("equality", "gate"):
         return ROUTE_TOO_COARSE
     return f"re-elicit {mark.dimension}"

@@ -65,6 +65,7 @@ LEXICAL_ENABLED = False  # the scoping sniff's own recommendation (#410)
 DENSE_WEIGHT = 1.0  # spliced in from config (#410)
 LEXICAL_WEIGHT = 1.0  # spliced in from config (#410)
 DEFAULT_RERANKER_MODEL = 'BAAI/bge-reranker-base'  # module constant, no config field yet (#409)
+TIER_SCALE = 'dense_tie_groups'  # which tiering produced a tier integer (#468)
 
 
 def _tie_count(gaps: Sequence[float]) -> int:
@@ -793,26 +794,42 @@ def rerank_top_tier(
     return [float(score) for score in encoder.rerank(query_text, list(tier1_records_texts))]
 
 
-def tier_one_indices(scores: Sequence[float]) -> list[int]:
-    """Positions in `scores` (its own order) forming the top tier.
+def tie_group_tiers(scores: Sequence[float]) -> list[int]:
+    """One tier per position in `scores` (its own order): which tie group it falls in, from 1.
 
-    The best score, plus every next-best score whose gap from its predecessor is smaller than
+    Walk the scores from best to worst and start a new tier at every adjacent gap of at least
     `TIE_GAP` — `calibrate._tie_count`'s own cut (`gap < TIE_GAP` counts as tied; exactly `TIE_GAP`
-    does not, the identical boundary `_tie_count` already holds), extended here from a *count* of
-    ties into the actual *membership* a reranker needs. Stops at the first gap `>= TIE_GAP`, so
-    tier 1 is always a contiguous run from the top — the same "top gaps" `calibrate._score_spread`
-    already reports, read as group membership rather than a count.
+    does not, the identical boundary `_tie_count` already holds), applied down the whole ordering
+    rather than stopping after the first group. So a tier integer describes where a record sits in
+    the *whole* pool, which is what makes "this role fell from tier 2 to tier 8 under the new model"
+    a sentence anybody can write (#468).
+
+    Ties are decided by score alone, so two records with the same score always share a tier
+    whatever order they arrived in.
     """
     if not scores:
         return []
     order = [int(i) for i in np.argsort(scores)[::-1]]
-    ordered = [scores[i] for i in order]
-    tier1 = [order[0]]
-    for i in range(1, len(order)):
-        if ordered[i - 1] - ordered[i] >= TIE_GAP:
-            break
-        tier1.append(order[i])
-    return tier1
+    tiers = [0] * len(scores)
+    tier = 1
+    for position, index in enumerate(order):
+        if position and scores[order[position - 1]] - scores[index] >= TIE_GAP:
+            tier += 1
+        tiers[index] = tier
+    return tiers
+
+
+def tier_one_indices(scores: Sequence[float]) -> list[int]:
+    """Positions in `scores` (its own order) forming the top tier.
+
+    The best score, plus every next-best score whose gap from its predecessor is smaller than
+    `TIE_GAP`. Read off `tie_group_tiers` rather than computed a second time, so the group a
+    reranker acts on and the tier a ledger records can never be cut at two different places.
+    Returned best-first, the order `reranked_view` and `rank_pool` both feed the cross-encoder in.
+    """
+    tiers = tie_group_tiers(scores)
+    order = [int(i) for i in np.argsort(scores)[::-1]]
+    return [i for i in order if tiers[i] == 1]
 
 
 @dataclass(frozen=True)
@@ -831,23 +848,17 @@ class TieredRecord:
 
 
 def _tiered_records(pool_texts: Sequence[str], scores: Sequence[float]) -> list[TieredRecord]:
-    """`pool_texts` ranked by `scores` (descending), each tagged tier 1 or tier 2.
+    """`pool_texts` ranked by `scores` (descending), each tagged with its tie group (#468).
 
-    Tier 1 is the top TIE_GAP-tied contiguous group (`tier_one_indices`, run over the raw,
-    unrounded `scores` so tie membership is not itself distorted by display rounding); every other
-    record is tier 2 — this deliverable's own two-bucket tiering, domain-neutral because it reads
-    only the cosine numbers `calibrate` already computed, never record content. A caller with a
-    richer, domain-aware tier scheme (the sift-recruiting worked example's own `match.py`) builds
-    its own `TieredRecord` list instead of calling this.
+    `tie_group_tiers` over the raw, unrounded `scores`, so tie membership is not itself distorted by
+    display rounding. Domain-neutral because it reads only the cosine numbers `calibrate` already
+    computed, never record content. A caller with a richer, domain-aware tier scheme builds its own
+    `TieredRecord` list instead of calling this.
     """
-    tier1 = set(tier_one_indices(scores))
+    tiers = tie_group_tiers(scores)
     order = sorted(range(len(scores)), key=lambda i: -scores[i])
     return [
-        TieredRecord(
-            text=pool_texts[i],
-            cosine_score=round(float(scores[i]), 4),
-            tier=1 if i in tier1 else 2,
-        )
+        TieredRecord(text=pool_texts[i], cosine_score=round(float(scores[i]), 4), tier=tiers[i])
         for i in order
     ]
 
@@ -903,6 +914,7 @@ def reranked_view(
         }
     return {
         "rows": rows,
+        "tier_scale": TIER_SCALE,
         "tier_1_ordering_authority": "reranker_score",
         "reranker_model": model,
     }
