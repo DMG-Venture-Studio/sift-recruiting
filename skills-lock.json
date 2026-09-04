@@ -13,5 +13,15 @@
     "sha256": "16244ab986973892afebe7bf8013412b70e10e10c6766c5044c73165b5c49959",
     "verified": "2026-09-01",
     "stale_after_days": 180
+  },
+  "skills/recruiting-service": {
+    "sha256": "edfe291e0bc1234bec10435582b0aacb5e026c5501339d797b509c6d8a9e196e",
+    "verified": "2026-09-04",
+    "stale_after_days": 90
+  },
+  "skills/deployment-audit": {
+    "sha256": "67530649893ae0f4e616993547d1a0158cf04d5a8e53c48c60d60480614a34fe",
+    "verified": "2026-09-04",
+    "stale_after_days": 90
   }
 }
