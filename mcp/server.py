@@ -265,11 +265,11 @@ def _dangling_reference(candidate_id: str, role_id: str) -> str | None:
             continue
         held = len([p for p in directory.glob("*.json") if not p.name.startswith(".")]) if directory.is_dir() else 0
         return (
-            f"{side} {record_id!r} names no record in {directory} ({held} on file) — write the "
-            f"record first, then record the judgment. unlisted=True lifts the machine-snapshot "
-            f"requirement, not this one: a row whose ids resolve to nothing is a dangling "
-            f"reference no later reader can join. A genuinely off-corpus pair is a human decision "
-            f"at record.py, not a default this surface will take for you."
+            f"{side} {record_id!r} names no record in {directory} ({held} on file). Admit it "
+            f"first — candidate to the bench, role to the pool — then record against real ids; "
+            f"that row is one a later reader can join and this one would not be. unlisted=True "
+            f"lifts the machine-snapshot requirement, never this check. A deliberate off-corpus "
+            f"note is a human decision at record.py, where it is attributable to a person."
         )
     return None
 
@@ -284,7 +284,18 @@ def record_judgment(
     path, `unlisted` included; a typo refuses by name, naming the side, the id, the directory
     searched and how many records were in it. `unlisted=True` records that the MACHINE has no
     opinion on this pair; it is not an escape from reference integrity, and a dangling id refuses
-    whether or not it is set. On a listed pair the machine's side is a fresh
+    whether or not it is set.
+
+    **This surface is deliberately stricter than `record.py`, and that is not a contradiction.**
+    That module takes ids as data and never reads a corpus, so "a pair in neither corpus" is a row
+    it genuinely can write, and its own contract stays exactly that. This door is narrower because
+    of who knocks on it: a network caller holding a shared bearer with no identity must not write
+    unjoinable rows into a live shared corpus. An off-corpus pair worth recording is worth
+    admitting first — candidate to the bench, role to the pool — and then recorded against real
+    ids, which is the row anyone can join later. The deliberate off-corpus note stays available to
+    a human at the CLI, where it is attributable to a person.
+
+    On a listed pair the machine's side is a fresh
     `match.py rank --snapshot` for exactly this pair, so the row carries the score, rank, tier,
     pool size, model and marks as of the day the human decided.
     """
