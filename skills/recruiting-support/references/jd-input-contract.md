@@ -43,6 +43,7 @@ Two families of fields, and the split is the design:
 | `location` | string \| null | City/region if stated. |
 | `comp_notes` | string \| null | Whatever the source states — never inferred. |
 | `poster` | `employer` \| `agency` \| `confidential` \| `aggregator` \| null | **Who placed this posting**, not who the job is for. Evidence-backed like every other structured field, and the one whose value decides whether the record may enter `pool/` at all — see below. |
+| `fixture` | `true` \| absent | **This record is an example, not a live opening.** Set it on anything seeded for demos, tests or worked examples. The served ranking reads it and puts a warning in the payload naming every fixture it ranked, so a caller cannot report one as a real role \u2014 see below. |
 | `evidence` | array of `{url, note}` | Research trail: the PE press release, the funding announcement, the acquisition article that supports `company_type`/`company_stage`. See the research-moves reference. |
 
 ## `poster` — who placed this posting, and the agency rule
@@ -80,6 +81,25 @@ domain list the classifier grows.
 found a 2012 gist of about forty. So the classifier is the evidence rule above, plus a list this
 repository grows itself: `../../posted-demand/references/agency-domains.md`, which the sweep appends
 to every time it classifies one.
+
+## `fixture` — an example record must say so
+
+On 2026-09-04 an agent ranked a candidate against three seeded example JDs and reported them to an
+operator as live targets. Every one had `(example)` in its `company`, and **nothing in the tool
+response said so** — the payload the agent read was indistinguishable from a real ranking.
+
+So a record that is not a live opening declares it: `"fixture": true`. `match_roles` reads it and
+returns a `warnings` entry naming every fixture among the ranked rows.
+
+Two tells are honoured, because the field is new and the fixtures already on disk predate it:
+
+- `fixture: true` — the explicit declaration, and what you write from now on.
+- `(example)` anywhere in `company` — this repository's existing convention, kept as a fallback so
+  the records already written are covered without being edited.
+
+Neither is inferred from anything else: a real company that happens to be small is not a fixture,
+and a record with neither tell is treated as live. **The default is "this is real", so the burden is
+on whoever seeds an example to say it is one.**
 
 ## Liveness fields — what `verify.py` reads
 
