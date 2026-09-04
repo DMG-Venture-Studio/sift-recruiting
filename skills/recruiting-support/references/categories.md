@@ -57,6 +57,13 @@ they are not the same field and a plan states both.
 rules; a kind in a plan with no row in that file is captured `unruled` and surfaced, never
 interpreted.
 
+`company_discovery.headcount` bands are written `"<min>,<max>"` and the edges above are **this
+practice's**, chosen for the size of company each category actually gets hired into. Apollo's
+`organization_num_employees_ranges` takes its own band edges, so the discovery motion snaps these to
+whichever bands that filter accepts and says which it used. The 2026-09-03 verify-first run
+confirmed people-search is free and returns the employer set; it did not enumerate the ranges —
+confirm them on the first live call rather than assuming these strings pass through.
+
 ## Market thickness is a word here and a number to `coverage.py`
 
 The rendered `coverage.py report --expected-thickness` takes **a count, not a word** — how many
