@@ -18,5 +18,10 @@
     "sha256": "34ef901504e734f80e77e0d803b4635fdb3118b06c6b9fb9faf8e464a5c3f80a",
     "verified": "2026-09-04",
     "stale_after_days": 90
+  },
+  "skills/deployment-audit": {
+    "sha256": "5e3f5745d66370cc4428e82d2ada27d4981aa21289945553e6188fc4c0838f8d",
+    "verified": "2026-09-04",
+    "stale_after_days": 90
   }
 }

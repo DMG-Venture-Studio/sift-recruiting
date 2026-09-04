@@ -13,7 +13,8 @@
     "./skills/recruiting-support",
     "./skills/sourcing-sweep",
     "./skills/role-brief",
-    "./skills/recruiting-service"
+    "./skills/recruiting-service",
+    "./skills/deployment-audit"
   ],
   "mcpServers": {
     "recruiting-match": {
