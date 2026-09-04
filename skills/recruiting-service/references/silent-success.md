@@ -31,6 +31,13 @@ file and nothing more.
 `{"candidate": "dana-okonkwo-reyes-001", "judgment": "floated", "machine": null, "unlisted": true}`.
 Three successful calls; zero rows any reader will join.
 
+**Status: fixed in the wrapper, not yet deployed.** sift-recruiting#8 makes the served
+`record_judgment` resolve **both** ids on every path, so a dangling id refuses whether or not
+`unlisted` is set — the rule being *`unlisted` lifts the machine-snapshot requirement, never the
+reference check*. Until that merges **and deploys**, everything above is live behaviour on
+`sift-recruiting.fly.dev`. The same rule is filed factory-side as dmg-sift#512 so it survives the
+wave-5 server rebuild rather than living only in a wrapper that is about to be replaced.
+
 **When `unlisted` is right.** When the pair genuinely is outside both corpora — an off-corpus
 referral, a role you heard about that is not in the pool — and you *intend* a human-side-only
 record. That is a real and honest use. It is the default-by-accident that is wrong.
@@ -88,6 +95,10 @@ So the guard exists, it is well written, and this surface cannot call it. A judg
 through this service has never passed it — not because it was overridden, but because the guarded
 path is not wired to the door you came in through. This is the clearest instance of the pattern:
 the check is real, the call succeeds, and the two never meet.
+
+**Filed as dmg-sift#513** — a served float verb, or an elicitation check on the served judgment
+path. It is the signature shape: a guard that lives only in a CLI script, on a surface whose
+consumers cannot run CLI scripts, is a guard that does not exist for them.
 
 **What to do instead.** Read `elicitation_status` off the profile yourself before recording, and say
 what you found. `"elicited"` means the playbook was actually run. Anything else — including absent —

@@ -18,7 +18,7 @@ you send is remembered between calls, and there is no session to build up.
 
 | Tool | Takes | Returns | Refuses when | Will never tell you |
 |---|---|---|---|---|
-| `record_judgment(candidate_id, role_id, judgment, note="", unlisted=False)` | Two ids, a judgment word, free-text note | The ledger row that landed | **Listed path only:** either id missing from bench/pool, naming the side, the id, the directory and how many records were in it | That the row you just wrote is one `gaps` and `train` will exclude (`unlisted=True`), or that the candidate was never elicited |
+| `record_judgment(candidate_id, role_id, judgment, note="", unlisted=False)` | Two ids, a judgment word, free-text note | The ledger row that landed | Either id missing from bench/pool, naming the side, the id, the directory and how many records were in it. **Today the `unlisted` path skips this entirely — sift-recruiting#8 fixes it, undeployed as of 2026-09-04.** | That the row you just wrote is one `gaps` and `train` will exclude (`unlisted=True`), or that the candidate was never elicited |
 
 The row schema is `candidate, role, judgment, note, recorded, machine` plus `unlisted` when set.
 **`recorded` is an ISO date, not a timestamp** — day granularity, supplied by the caller. There is
@@ -43,6 +43,23 @@ Name these plainly rather than approximating them:
 - **Source, discover or search for roles.** There is no crawler. See the SKILL's own section.
 - **Learn who called before you.** Stateless, no author fields, and one shared bearer token with no
   per-client identity — the server cannot distinguish two callers at all.
+
+## What is arriving, and when — do not design around today's gaps
+
+Four served-side capabilities are **factory work** (`@sift/mcp/`, spec §7), not this repository's.
+They converge at the **wave-5 server rebuild**, when these tools move onto the factory's
+`build_server` and inherit all of it. Declare against the level the factory will provide, and know
+which half you are standing on today:
+
+| Capability | Today | Arriving |
+|---|---|---|
+| **Typed, actionable errors** | A tool failure can surface as a dropped SSE stream, which you cannot reason about. Treat any transport drop as *unknown outcome*, never as failure — the write may have landed. | Machinery already exists factory-side (`errors.Refusal` subclasses fastmcp's `ToolError` and reaches the client verbatim). The gap is that this hand-wired server lets exceptions bubble. Wave 5. |
+| **Request logging** (client address + tool name) | None. Uvicorn's default access log only, whose source address is always the platform proxy. Nothing can attribute a call. | New `on_call_tool` middleware, factory-side. Net-new. Wave 5. |
+| **Row provenance** (server timestamp + caller identity) | No author, no session; `recorded` is a caller-supplied ISO **date**. If provenance matters, put it in the note deliberately. | Middleware supplies who-and-when per call; the ledger writes those two server-owned fields. Net-new. Wave 5. |
+| **Per-agent tokens** | One shared bearer, no scopes, no expiry, no issuer. Every holder is the same principal. | Net-new and the largest of the four. Until it lands, the honest "who" is *holder of the shared bearer at server clock* — better than nothing, not an identity. |
+
+The practical consequence for you today: **you are the provenance.** Say in your own output which
+binding served a call and what you could not verify, because the service cannot say it for you yet.
 
 ## Composing with your own tools
 

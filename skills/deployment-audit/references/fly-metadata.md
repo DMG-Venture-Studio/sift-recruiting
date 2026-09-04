@@ -52,7 +52,9 @@ What it cannot tell you: who wrote anything, in what order within one file, or t
 
 ## The four things this deployment does not have
 
-State these as absences, not as things you failed to find:
+State these as absences, not as things you failed to find. **All four are factory work
+(`@sift/mcp/`), converging at the wave-5 server rebuild** — so report them as "not built yet, and
+assigned", not as neglect:
 
 1. **Per-caller identity.** `BearerGate` (`mcp/server.py`) is one `hmac.compare_digest` against one secret. Its own docstring: *"a shared-secret gate and nothing more — no scopes, no expiry, no issuer... a caller who holds the token is fully trusted by everything downstream."*
 2. **Request logging with attribution.** No middleware beyond `BearerGate`; nothing records a forwarded address or a tool name.
