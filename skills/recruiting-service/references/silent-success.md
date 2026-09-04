@@ -42,11 +42,18 @@ wave-5 server rebuild rather than living only in a wrapper that is about to be r
 referral, a role you heard about that is not in the pool — and you *intend* a human-side-only
 record. That is a real and honest use. It is the default-by-accident that is wrong.
 
-**What to do instead.** Put the candidate in the bench and the role in the pool first, then record
+**What to do instead: admit, then float — never float first and admit later.** Put the candidate
+in the bench and the role in the pool, *then* record
 without the flag: the listed path runs a fresh `match.py rank --snapshot` for exactly that pair and
 the row carries score, rank, tier, pool size, model and marks as of the day the human decided. If
 you cannot write those files (see §3 of the tool contract), **say so and stop** — do not reach for
-`unlisted` to make the call succeed.
+`unlisted` to make the call succeed. The reverse order produces a dangling row now and a
+reconciliation problem forever.
+
+The served surface is deliberately narrower than the `record.py` CLI here, and it is not an
+inconsistency: that module can write an off-corpus row because a human is standing behind it. A
+network caller holding a shared bearer has no identity, so it does not get to put unjoinable rows
+into a live shared corpus.
 
 ---
 
