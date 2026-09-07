@@ -15,7 +15,7 @@
     "stale_after_days": 14
   },
   "skills/posted-demand": {
-    "sha256": "77a287e27607ace96adf9f25af9cd30c2dd7e24b353fb4b36c92976b709191e0",
+    "sha256": "e79ce6a4836ac9eaffb16458f54b181b795f05b07360a7d6591509572fbb261e",
     "verified": "2026-09-07",
     "stale_after_days": 14
   },
@@ -33,10 +33,5 @@
     "sha256": "16244ab986973892afebe7bf8013412b70e10e10c6766c5044c73165b5c49959",
     "verified": "2026-09-01",
     "stale_after_days": 180
-  },
-  "skills/sourcing-sweep": {
-    "sha256": "5a6d68633ce8fbf3a6a415bf078aa31dadaf257a3f4d139e23ce3315399e63dc",
-    "verified": "2026-09-01",
-    "stale_after_days": 30
   }
 }
