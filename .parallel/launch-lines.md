@@ -35,3 +35,11 @@ claude --model sonnet --dangerously-skip-permissions -n "lane-45-check-targets" 
 
 ## Lane #47 run record — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/47-the-hiring-triggers-run-evidence-lives-o
 claude --model sonnet --dangerously-skip-permissions -n "lane-47-run-record" "You are lane #47 in sift-recruiting. Read issue #47 and its handoff comment (the ticket is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, return on the return condition, stop when the PR is open."
+
+## Re-entry after #50 — 2026-09-07
+
+## Lane #46 misplaced rules — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/46-three-rules-the-target-writers-follow-li
+claude --model sonnet --dangerously-skip-permissions -n "lane-46-misplaced-rules" "You are lane #46 in sift-recruiting. Read issue #46 and its handoff comment (the ticket is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, return on the return condition, stop when the PR is open."
+
+## Lane #21 candidate-marketing — opus — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/21-candidate-marketing-supply-led-for-an-ov
+claude --model opus --dangerously-skip-permissions -n "lane-21-candidate-marketing" "You are lane #21 in sift-recruiting. Read issue #21 and its handoff comments (the ticket is the brief; the #31 ruling comment applies); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — design nod before code, no side quests, no re-exploration, spend no credit and reveal nothing, run canon-conformance and architecture-reviewer before the PR, return on the return condition, stop when the PR is open."
