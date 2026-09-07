@@ -66,7 +66,7 @@ honestly.
 - `skills/recruiting-service/references/tool-contract.md` — the served contract the four surfaces
   extend; `contract.json`.
 - `tools/relock.py:28-45` — the per-skill staleness windows (re-stamp after).
-- The generator, read-only: `~/Documents/fili/sift/sift/mcp/connectors.py:274` (`compose_connectors`
+- The generator, read-only: `connectors.py` line 274 under the generator's `sift/mcp/` (`compose_connectors`
   — OpenAPI and `mcp_proxy` composed under a namespace with `capability:` tags: the machinery this
   lane declares against, never re-implements) and `capabilities.py` under the generator's `sift/` package
   (the closed vocabulary of six — no new capability, spec §9).
