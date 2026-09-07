@@ -19,3 +19,11 @@ claude --model opus --dangerously-skip-permissions -n "lane-19-hiring-triggers" 
 
 ## Lane #20 company-discovery — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/20-company-discovery-the-inverted-query-fro
 claude --model sonnet --dangerously-skip-permissions -n "lane-20-company-discovery" "You are lane #20 in sift-recruiting. Read issue #20 and its handoff comments (the ticket is the brief; the #31 ruling comment applies); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, return on the return condition, stop when the PR is open."
+
+## Re-entry after #36 #37 #38 — 2026-09-07
+
+## Lane #22 coverage — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/22-coverage-read-the-coverage-report-and-tu
+claude --model sonnet --dangerously-skip-permissions -n "lane-22-coverage" "You are lane #22 in sift-recruiting. Read issue #22 and its handoff comments (the ticket is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, return on the return condition, stop when the PR is open."
+
+## Lane #26 deploy stamp — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/26-nothing-records-which-commit-the-fly-ima
+claude --model sonnet --dangerously-skip-permissions -n "lane-26-deploy-stamp" "You are lane #26 in sift-recruiting. Read issue #26 and its handoff comments (the ticket is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, build the image locally to prove it but deploy nothing, return on the return condition, stop when the PR is open."
