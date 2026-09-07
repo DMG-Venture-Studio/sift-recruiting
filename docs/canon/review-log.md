@@ -137,3 +137,75 @@ has no cell behind it (§11's list, by name), and the skill states an over-marke
 
 **Addendum, 2026-09-07 (ff135c9).** Both blocks above are fixed in `ff135c9`: `targets/netcapital.json` takes nothing from the director-only Item 5.02 (the `executive` entry for the board seat is gone; `functional_leader` narrowed to the one officer seat), and the skill's over-market sentence is the categories hand-off — the sponsor's talent team is the buyer, seeded into `buyers`, never a seat. Verified by the theseus re-pass before merge. Standing verdict on this merge: conformant.
 
+
+---
+
+## 2026-09-07 — `ticket/45` @ pending (uncommitted) vs `main` (26abda1)
+
+"targets/ has a 200-line contract, three writers and no reader — a checker that walks every target
+and reds on what is mechanical (#45)"
+
+### Decisions read in full
+
+`skills/hiring-triggers/references/target-contract.md` (modified here) ·
+`skills/hiring-triggers/references/source-rules.md` (the main source/kind table,
+`_source_map_check()`'s positional parse) · `skills/recruiting-support/references/categories.md`
+(the four categories' trigger kinds) · `docs/architecture/conventions.md` C10 (walk, not a
+hand-kept list) and C11 (owned vs. cached) · `mcp/server.py:1046-1094` (`_source_map_check()`) ·
+issue #45 and its lane-handoff comment.
+
+Gates run, not re-reported: `python3 tools/check_targets.py` exits 0 on the working tree (all four
+targets clean); `python3 tools/relock.py` exits 0 and runs `check_targets.main()` as its last step
+(AC-3); re-running the checker against `main`'s pre-fix `targets/netcapital.json` and
+`targets/betterhelp.json` reproduces exactly the `functional_leader`/`exec_departure` mismatch and
+the `board`-non-null/`postings_seen`-empty red named in the issue, confirming AC-1's "before" half.
+BetterHelp's 15 `postings_seen` rows were checked live against `boards-api.greenhouse.io/v1/boards/
+betterhelpcom/jobs` — ids and titles match exactly.
+
+### Findings
+
+1. **Concern — the composed source map silently drops a valid source, due to a regex the original
+   parse it mirrors does not have.** `tools/check_targets.py:56` (`_SOURCE_RE =
+   re.compile(r"`([a-z0-9_/-]+)`")`) excludes `&`, so `_source_kind_map` (line 72) never recovers
+   `prn/m&a` as a valid source for `pe_platform`, `pe_add_on` or `carve_out`
+   (`source-rules.md:21-22,26`) — confirmed live: `_SOURCE_RE.findall` on the `carve_out` row returns
+   `['globenewswire/27', 'edgar']`, silently missing `prn/m&a`. No current target exercises these
+   kinds, so today's gate stays green, but the first canon-compliant `pe_platform`/`pe_add_on`/
+   `carve_out` target sourced from `prn/m&a` will red as a contract violation the table does not
+   agree is one — the opposite failure mode from C10's "stays green and says nothing," but the same
+   family: the checker disagreeing with the table it claims to compose. **Fix:** widen the character
+   class (e.g. `[^`]+` between backticks) or split on `, ` within the cell rather than re-deriving a
+   charset that has to enumerate every symbol source strings might use.
+
+2. **Note — the `events` fix extends past what the row it cites states.** `target-contract.md:60`
+   now reads "a `discovery` or `marketing` target may have none, per the `origin` row above," but
+   the `origin` row (`:59`) only describes `discovery`'s empty-events case by name; `marketing` is
+   inferred by the trigger/non-trigger contrast, not stated. The ticket's own AC-1 language names
+   only "trigger: at least one; discovery: may be empty." A defensible reading, but the citation
+   claims more than the cited row says — worth a one-clause fix so the citation is exact once
+   `candidate-marketing` actually ships.
+
+### Held and honoured
+
+The netcapital/betterhelp/events-contradiction reds the issue named are each fixed or explained in
+this diff, matching the issue's "fixed or explained" standard: `netcapital.json`'s
+`functional_leader` seat is emptied and the cross-table `categories.md`/`source-rules.md`
+disagreement over `exec_departure` is filed as evidence rather than papered over or silently
+resolved past this ticket's footprint. `betterhelp.json`'s `postings_seen` now carries all 15 roles
+the board read actually returned (verified live against the same endpoint), each with the required
+four keys. `target-contract.md`'s Required row and `origin` row no longer disagree about whether an
+`events` array may be empty. `check_targets.py` walks `targets/*.json` (C10) rather than a hand-kept
+list, composes the same column-position posture `_source_map_check()` uses (identical `min_pipes=6`
+and column-2-is-kind indexing) rather than re-deriving the map by prose, and cannot literally import
+`mcp/server.py` without pulling in its `fastmcp`/`fastembed`/`starlette` dependencies, which would
+break the stdlib-only posture C10 shares with `relock.py` — composing the parse technique, not the
+function, is the only footprint-compliant option here. `relock.py` runs `check_targets.main()` as
+its last step and folds a non-zero result into its own `failed` flag (AC-3); no exception path
+swallows a `check_targets` failure, and its `NOT CHECKED` (line 226) path itself returns 2 rather
+than passing silently when a reference table goes missing.
+
+### Verdict
+
+**Conformant**, with one Concern to carry forward (finding 1) that does not fail today's gate but
+will red a compliant record the first time one is written; not a reason to hold the PR, a reason to
+fix promptly.
