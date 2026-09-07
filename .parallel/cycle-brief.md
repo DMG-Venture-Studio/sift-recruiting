@@ -1,0 +1,173 @@
+# Cycle brief — sift-recruiting
+
+# CYCLE 8 — 2026-09-07 — recruiting v2, waves 3 to 5: pure focus (the owner's direction, 2026-09-07)
+
+Direction: "pure focus on waves 3–5 for that full v2 as a fast follow to whatever this cycle was."
+The whole path is umbrella #13 (this repository), cut from the owner-approved spec
+(`docs/field-reports/2026-09-03-recruiting-v2-spec.md` in dmg-sift — §11 acceptance, §12 cut, §9
+rulings). This cycle runs everything #13's graph says is ready: wave 3 here, the factory half of
+wave 5 and the wave-1 remainder in dmg-sift (their own brief section there).
+
+## Zoom-out (≤40 lines)
+
+**What done looks like (this cycle).** The practice can capture: EDGAR filings and the two press
+wires become events; Apollo is composed under this repository's namespace with four tagged
+surfaces and its cost model, tested against the paid key with the credit balance before and after;
+`bindings.json` resolves the four Apollo surfaces the wave-4 skills will call. In dmg-sift, the
+served side gains composed lifespans, the scope-and-provenance middleware, a skills provider, and
+the four target/coverage/plan tools; `verify.py` reads `decays` and `validate_record` accepts a
+profile. Wave 4 (the seven skills) then has everything it reads.
+
+**What is in flight.** Nothing here. In dmg-sift, cycle 7's last two sessions (the example-honesty
+lane and the #577 grill) finish independently; nothing in this cycle writes their files.
+
+**How the lanes were cut.** `epic_sequence.py` over #14–#27: `epic-sequenced: #13 — ready: #14 #15
+#16 #25 #26`. The four wave-3 tickets all write `bindings.json` and three write `mcp/server.py`, and
+the spec's §12 says "one PR; test against the live key" — one cluster lane. #25 (declarations)
+reads as ready only because its blockers are in the other repository; it waits on dmg-sift
+#595–#597. #26 (deploy stamp) writes `mcp/server.py` too — bench, spun the moment the cluster lands.
+
+**Critical path.** The connectors cluster: it is the only lane whose evidence is a live paid
+account, and the one design fork in the wave (the RSS shape) is on its nod. Judgment tier, chair
+model, theseus re-pass before merge. No separate grill this cycle; #577's grill (dmg-sift, still
+running) rules the served-side feedback loop and does not touch this repository's path.
+
+**Restraint.** No live blind trial this cycle, by the owner's direction; the served surface this
+practice exposes changes in wave 5, and the trial that audits it is cycle 9's. Nothing from
+dmg-sift's cycle-7 bench (#582 #584 #585 #580, grill #575) is spun.
+
+**Repository facts a lane needs.** No `CLAUDE.md` here; the working agreement is dmg-sift's
+(`~/Documents/fili/sift/CLAUDE.md`) — the same standing orders apply, read it once. Tests: this
+repository's own `uv run pytest -q` if a `tests/` directory exists at the time, else the
+generator's suite is not this repository's gate — the gate here is `python3 tools/relock.py` clean
+and the live-key evidence in the PR. The service is live on Fly (`sift-recruiting.fly.dev`, bearer
+gate); nothing in this cycle deploys.
+
+## Critical path — Lane 1 — cluster connectors ×4 — #14 #15 #16 #17   [judgment → model: chair]  [review: full (canon-conformance + architecture-reviewer before the PR; theseus re-pass before merge) + design nod]
+
+Shape litmus, one line: "the practice can capture from EDGAR, the press wires and Apollo through
+one composition, each surface tagged with the capability it serves and the cost it carries — and
+the spec's one correction is honoured: Apollo enriches a named company, it never detects a raise."
+One worktree (`worktrees.sh spin-cluster connectors 14 15 16 17` from this checkout → branch
+`cluster/connectors`), one PR; done-means per ticket — land what lands, record a straggler
+honestly.
+
+### Read exactly (no exploration beyond this)
+- `mcp/server.py:47-91` — the FastMCP construction: `SkillsDirectoryProvider(roots=ROOT / "skills")`
+  is already mounted by hand (`:91`); `:582-620` — `list_board_openings` and
+  `check_posting_still_open`, the two tools already tagged `capability:record-source` /
+  `capability:record-verifier` with `READ_ONLY_EXTERNAL` annotations: the precedent for every
+  externally-reaching tool this lane adds; `:629-700` — the bearer gate, untouched.
+- `bindings.json` — three slots (`counterparty-source`, `outreach-channel`, `record-source`), each
+  `{tools, notes, cost}`; the rows this lane adds follow that shape.
+- `skills/hiring-triggers/references/source-rules.md` — thirteen kinds, each naming its entity and
+  its confirmation move; the feed → kind map for #15 and the Form D / 8-K 5.02 → kind map for #14
+  come from here, never from the lane's head.
+- `skills/recruiting-service/references/tool-contract.md` — the served contract the four surfaces
+  extend; `contract.json`.
+- `tools/relock.py:28-45` — the per-skill staleness windows (re-stamp after).
+- The generator, read-only: `~/Documents/fili/sift/sift/mcp/connectors.py:274` (`compose_connectors`
+  — OpenAPI and `mcp_proxy` composed under a namespace with `capability:` tags: the machinery this
+  lane declares against, never re-implements) and `~/Documents/fili/sift/sift/capabilities.py`
+  (the closed vocabulary of six — no new capability, spec §9).
+- The spec, read-only: `~/Documents/fili/sift/docs/field-reports/2026-09-03-recruiting-v2-spec.md`
+  §5.1 (`:365-385`, the capture table), §6 (`:414-445`, Apollo precisely), and the verify-first
+  report beside it (`2026-09-03-recruiting-v2-verify-first.md:18-29`, the funding-filter
+  correction).
+
+### Plan
+1. #14 EDGAR: a minimal OpenAPI document (`connectors/edgar.openapi.json`, new directory) over
+   `efts.sec.gov` full-text search with the two queries the source rules use (Form D; 8-K Item
+   5.02), the SEC's `User-Agent` from a declared variable, ~10 req/s stated; composed through
+   `compose_connectors` under this repository's namespace, tagged `capability:record-source`; each
+   hit an event `{source, kind, text, url, date}`.
+2. #15 press: decide the shape in the nod — the recommendation is one small fetch tool in
+   `mcp/server.py` over a declared feed list (GlobeNewswire subjects 17, 27, 86, 11, 29; PR
+   Newswire VC, M&A, Financing, Personnel), because parsing RSS by hand is the kind of task a model
+   gets plausibly wrong (the owner's rule for when a script earns its place). Items → events; the
+   same item in two feeds → one event with both sources; an unreachable feed refuses by name and
+   the rest still read.
+3. #16 Apollo: `mcp_proxy` to `https://mcp.apollo.io/mcp` under this repository's namespace, with
+   transforms exposing exactly four tagged surfaces — `record-source` (people-search with
+   technology, headcount, job-title, domain filters; **no funding filters**), `record-enrichment`
+   (organizations/enrich), `counterparty-source` (people-search by title at a domain, 0 credits),
+   `outreach-channel` (sequences create/update, add contacts; one-off email declared, opt-in,
+   disabled with §9's reason). Every transform carries `cost.kind` (`free` / `per_call` /
+   `reveal`). A request for a funding-date filter refuses naming the correction.
+4. #17 bindings: four rows in the three slots with the fields the pack ladder reads (slot, the
+   proxied tool name, `cost`, `intent`); `relock.py` re-stamped.
+5. Live-key evidence in the PR body: one people-search at 0 credits (balance before and after),
+   one enrichment with its cost, one EDGAR Form D and one 8-K 5.02, one Financing Agreements
+   item — all real, none revealed, nothing sent.
+
+### Success predicate + Does NOT count (per ticket)
+- #14 — yes/no: does a Form D query return events with source, kind `growth_round`, text, URL,
+  date, proven on a real filing? Does NOT count: a hardcoded `User-Agent`; classifying a filing
+  the source rules do not cover as anything but `unclassified` with the reason.
+- #15 — yes/no: does the Financing Agreements feed become `growth_round` events, proven live, with
+  one feed down not stopping the others? Does NOT count: a feed list in code rather than data; a
+  duplicate event for one item in two feeds.
+- #16 — yes/no: does a technology-filtered people-search return companies and person ids with no
+  email or phone and an unchanged credit balance, proven live; does a funding-filter request
+  refuse naming the correction? Does NOT count: Apollo's own prefix on any tool; a reveal; a
+  sequence enrolled; email or phone anywhere in a result.
+- #17 — yes/no: does the ladder resolve `record-source` to the free people-search row and
+  `outreach-channel` to sequences enabled and one-off email disabled with its reason? Does NOT
+  count: a fifth surface; a row without `cost`.
+
+### Return condition
+Open the PR when the four predicates hold (stragglers recorded per ticket), `python3
+tools/relock.py` is clean, the live-key evidence is in the body with the balance before and after,
+and canon-conformance + architecture-reviewer have run. Then stop; the orchestrator runs the
+theseus re-pass and merges.
+
+### Design nod (answer before writing code)
+"In one example: Thursday's Financing Agreements item about Acme becomes one event
+`{source: globenewswire/financing, kind: growth_round, text, url, date}` from the fetch tool;
+`hiring-triggers` (next cycle) will confirm it and then ask Apollo `organizations/enrich` for
+Acme's stage — through `<namespace>.enrich`, tagged `record-enrichment`, `cost.kind: per_call` —
+and never ask Apollo whether a raise happened. A people-search for Laravel shops returns forty
+companies and forty person ids, no email, no phone, balance unchanged." Confirm two calls: the RSS
+shape (fetch tool vs OpenAPI), and how the four Apollo transforms are expressed in
+`compose_connectors`'s declaration (one connector, four tagged tool subsets) — state both in the
+PR.
+
+## Bench (re-entry order — each waits on the edge named)
+- **#26 deploy stamp** (mech, sonnet) after Lane 1 lands — same-file edge on `mcp/server.py`.
+  Reading: `Dockerfile`, `fly.toml:27-31`, `deploy.md`, `skills/deployment-audit/SKILL.md` and
+  `scripts/`; the `/health` handler in `mcp/server.py`.
+- **Wave 4, in #13's order** once Lane 1 lands: #18 posted-demand (mech) → #19 hiring-triggers
+  (judgment) and #20 company-discovery (mech) → #21 candidate-marketing (judgment) → #22 coverage
+  (mech) → #23 so-what (judgment) → #24 search-init (judgment, last). Pairwise, every wave-4 lane
+  writes its own `skills/<name>/`, `skills-lock.json` (append-only, a text conflict not a meaning
+  conflict) and one of `targets/` / `profiles/` / a ledger — the next prep runs the footprint check
+  over the ready set.
+- **#25 declarations** after dmg-sift #595 #596 #597 land (cross-repository edge, stated on the
+  ticket).
+- **#27 acceptance** last.
+
+## Restraint (cycle 8)
+- No live trial this cycle (owner's direction: pure focus); cycle 9 audits the wave-5 surface.
+- Nothing from dmg-sift's cycle-7 bench is spun; #575 stays a grill for later.
+- `sift-recruiting` has no `.parallel/config.toml`; the default lane cap applies and is nowhere
+  near reached.
+- The two stale branches here (`v2-contracts`, `mcp-consumer-contract`) are behind `origin/main`
+  and hold nothing unmerged; delete them when convenient — not a lane.
+
+## Lane standing rules (verbatim into every lane prompt)
+- Read the brief + your lane section + your ticket. Do not re-explore the repo.
+- One design nod before code: post your "In one example" + approach, ask, proceed on a yes.
+  A few quick questions are fine; a silent guess on design is not.
+- No side quests: findings go in the PR body as one-liners, never as new tickets, review-log
+  edits, or doc reconciliation from a lane — the orchestrator collects them at cycle end.
+- Briefs not dumps: PR description = summary + example + test evidence; bulk output stays in
+  files.
+- Deterministic gates (tests, repo check scripts) must pass before the PR opens; do not
+  invoke judged-review or grill skills from a lane unless your section says review: full.
+- Evaporated scope: if your assigned deliverable turns out to already be on main, you may
+  ship your ticket's RULED REMAINDER only — the ruling must already exist on the ticket
+  (quote it in your nod), the footprint must be clean vs running lanes, and it must stay
+  lite. Otherwise stop, record the fact, and let the orchestrator reassign.
+- Return on the RETURN CONDITION — the diff clears your success predicate AND is off your
+  does-NOT-count list — never on "I think it's done". When that holds and the PR is open and
+  green: stop. The Stop hook records you.
