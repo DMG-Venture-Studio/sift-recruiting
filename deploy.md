@@ -33,6 +33,14 @@ removed by construction rather than by promise:
 Apollo is not on the list at all. Enrichment lives with whatever agent drives the practice; it
 never runs here.
 
+**And it cannot run here:** measured against Apollo's own authorization server on 2026-09-07, there
+is no headless path by which this machine could hold an authorized Apollo session — Apollo
+advertises `client_credentials` but strips it from a registered client and answers
+`unauthorized_client` when it is used, offers no device-code flow, and routes its only remaining
+grant through a browser-rendered consent page behind a loopback redirect, so the machine could not
+obtain a session even if the operator wanted it to. The evidence is
+`field-reports/2026-09-07-fly-headless-apollo-session.md`; the ruling it validates is issue #31.
+
 **Everything else about that list is policy, not enforcement.** Fly has no built-in egress
 firewall, and nothing in this repository blocks a single outbound packet. A process on this
 machine that wanted to reach some other host could, and would not be stopped. Do not read the
@@ -72,6 +80,14 @@ in flags. So the realistic outcomes are:
 - or it fights the model bake, the script environments, or the mount, and you fall back below.
 
 Route 1 was not run. It needs an authenticated Fly account, which this session did not have.
+
+**What route 1 is not, so nobody pulls this thread twice.** `fly mcp launch`, `fly mcp wrap` and
+`fly mcp proxy` authenticate the caller reaching *this* server — `--bearer-token`, `--user`,
+`--password` — and Fly's own docs say of the alternative that "OAuth is substantial overkill for
+this purpose". None of them obtains, holds or refreshes a session with an upstream service, and
+`--secret` / `--file-secret` are plain `NAME=VALUE` storage rather than an OAuth client. So route 1
+has no bearing on whether this machine could reach Apollo; that was researched separately on
+2026-09-07 and answered no, above.
 
 ---
 
