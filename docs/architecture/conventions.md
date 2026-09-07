@@ -81,7 +81,7 @@ load-bearing for a declaration and absent from its `SKILLS` map is a gap.
 `bindings.json` is rung (a) of a resolution ladder: it declares which tool fills which capability
 slot, and the live tool list is rung (b). Naming a tool that only exists when a connector is
 mounted is therefore **correct**, not dangling. What is not correct is leaving the derivation
-unchecked: a bound name like `apollo_people_search` is `{connector.id}_{transforms[*].name}`
+unchecked: a bound name like `vendor_people_search` is `{connector.id}_{transforms[*].name}`
 joined by a mount-namespace convention that lives in a third-party library. Nothing in the diff
 recomputes that join, so a rename inside a declaration silently empties a slot. The check is a
 test, not an abstraction.

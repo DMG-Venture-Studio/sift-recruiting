@@ -37,6 +37,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -680,8 +681,7 @@ def _contact() -> str:
             f'{CONTACT_VAR}="sift-recruiting (you@example.com)") and retry. The deployed image '
             "sets no value, so these three destinations stay unreached there — but note that "
             "deploy.md and fly.toml still describe intended egress as three board hosts and name "
-            "neither this variable nor efts.sec.gov, globenewswire.com and prnewswire.com. "
-            "Updating them is #26's, and it is owed."
+            "neither this variable nor efts.sec.gov, globenewswire.com and prnewswire.com."
         )
     return value
 
@@ -1095,7 +1095,8 @@ def _source_map_check() -> list[str]:
 
 
 def _bindings_name_check() -> list[str]:
-    """Every `apollo_*` tool `bindings.json` names must be one this declaration actually serves.
+    """Every bound tool name — in `bindings.json`'s structured rows and in prose everywhere else —
+    must be one this declaration actually serves.
 
     `bindings.json` is rung (a) of the slot-resolution ladder — an operator's stated intent — so it
     rightly names tools that only exist once the connector is mounted. What it must not do is name
@@ -1104,6 +1105,13 @@ def _bindings_name_check() -> list[str]:
     points four registry rows at nothing. This repository already refuses a ledger row whose ids
     resolve to nothing (`_dangling_reference`); the registry is owed the same courtesy. Reported,
     never raised: a stale registry row is a thing to fix, not a reason to refuse to serve.
+
+    Extended (#33) past `bindings.json`'s own `tools` lists to the prose a reader resolves a name
+    from before ever opening the registry: `bindings.json`'s own `notes`/`basis` strings,
+    `skills/hiring-triggers/references/source-rules.md`, and `docs/architecture/conventions.md`.
+    `apollo_` was this connector's id before the #16 rename to `vendor`, so `apollo_<transform>` is
+    a name that has never been servable under any mount — a leftover, not a reveal-tool mention
+    (those are the raw upstream ids, e.g. `apollo_people_match`, a different shape entirely).
     """
     try:
         declared = _declaration("apollo.connector.json")["connector"]
@@ -1115,13 +1123,29 @@ def _bindings_name_check() -> list[str]:
         f"{prefix}{t['name']}" for t in declared["transforms"].values() if t.get("enabled", True)
     }
     named = {t for slot in registry.values() for t in slot["tools"] if t.startswith(prefix)}
+    lines = []
     if dangling := sorted(named - servable):
-        return [
+        lines.append(
             f"bindings: {dangling} are named in bindings.json and are NOT served by "
             f"connectors/apollo.connector.json — a renamed or disabled transform leaves the "
             f"registry pointing at nothing. Servable today: {sorted(servable)}"
-        ]
-    return []
+        )
+
+    stale_prefix = "apollo_"
+    stale = {f"{stale_prefix}{t['name']}" for t in declared["transforms"].values()}
+    for rel in (
+        "bindings.json",
+        "skills/hiring-triggers/references/source-rules.md",
+        "docs/architecture/conventions.md",
+    ):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        if hit := sorted(name for name in stale if re.search(rf"\b{re.escape(name)}\b", text)):
+            lines.append(
+                f"bindings: {hit} in {rel} name a tool under the pre-rename `{stale_prefix}` "
+                f"prefix, which this connector no longer mounts under — the served name is "
+                f"`{prefix}<transform>`."
+            )
+    return lines
 
 
 def mount_apollo() -> list[str]:

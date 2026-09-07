@@ -31,7 +31,7 @@
     "cost": {
       "kind": "variable",
       "unit": "credit",
-      "basis": "edgar_search, newswire_fetch, apollo_people_search and list_board_openings cost nothing; apollo_job_postings costs 1 credit per request. Measured against the paid key on 2026-09-07: a 100-result technology-filtered people-search moved the balance by 0."
+      "basis": "edgar_search, newswire_fetch and list_board_openings are this repository's own tools and carry no cost model. vendor_people_search and vendor_job_postings are vendor-proxied; each carries its own `cost:` tag on its transform in connectors/apollo.connector.json — that tag is the per-tool price, read there, not restated here. The live-key measurement is the dated record at field-reports/audits/2026-09-07-vendor-credit-cost.md."
     }
   },
   "record-enrichment": {
@@ -43,7 +43,7 @@
     "cost": {
       "kind": "variable",
       "unit": "credit",
-      "basis": "apollo_org_lookup is free; apollo_enrich is 1 credit per successful match and 0 when not found. Measured against the paid key on 2026-09-07: one enrichment moved the balance by exactly 1."
+      "basis": "Both tools are vendor-proxied and their price is the `cost:` tag on each transform in connectors/apollo.connector.json, which is where the two diverge — read the tag, not this line. The live-key measurement is the dated record at field-reports/audits/2026-09-07-vendor-credit-cost.md."
     }
   }
 }

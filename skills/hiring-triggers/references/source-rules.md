@@ -68,7 +68,7 @@ in the table's first column, so an event lands on a row without anyone re-derivi
 | `edgar/form-d`, `edgar/8-k` | `edgar_search(query="form_d" \| "officer_change")` | free |
 | `globenewswire/financing`, `globenewswire/27`, `globenewswire/86`, `globenewswire/11`, `globenewswire/29`, `prn/vc`, `prn/financing`, `prn/m&a`, `prn/personnel` | `newswire_fetch(feeds=[...])` | free |
 | the ATS surfaces the confirmation moves name | `list_board_openings`, `check_posting_still_open` | free |
-| enrichment once a company is named | `apollo_org_lookup` (free), `apollo_enrich` (1 credit) | see `bindings.json` |
+| enrichment once a company is named | `vendor_org_lookup` (free), `vendor_enrich` (1 credit) | see `bindings.json` |
 
 The feed list is `connectors/newswire.feeds.json`; the two EDGAR queries and their text test are
 `connectors/edgar.openapi.json`'s `x-sift-queries`. Both files read their kinds off THIS table and
