@@ -1,0 +1,35 @@
+{
+  "id": "betterhelp",
+  "company": "BetterHelp",
+  "domain": "betterhelp.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {},
+  "stack": {
+    "value": ["php", "laravel"],
+    "evidence": [
+      {
+        "url": "https://job-boards.greenhouse.io/betterhelpcom/jobs/5395576008",
+        "note": "BetterHelp's own live careers page (Full Stack Software Engineer req, board-API updated_at 2026-08-28) states 'Backend: Linux, nginx, Laravel (PHP), MySQL, Redis' — first-party, dated statement of the production stack, not a vendor-detected guess."
+      }
+    ]
+  },
+  "sector": "healthcare_adjacent",
+  "company_type": "corporate",
+  "company_stage": "established",
+  "board": {"kind": "greenhouse", "slug": "betterhelpcom"},
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://en.wikipedia.org/wiki/BetterHelp",
+      "note": "Company background: founded 2013, acquired by Teladoc Health (NYSE: TDOC) in 2015 and still operated as a Teladoc segment — company_type corporate, not pe_vc_portfolio; company_stage established rather than growth/hypergrowth."
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/betterhelpcom/jobs",
+      "note": "Board read live 2026-09-07 via the Greenhouse jobs API (boards-api.greenhouse.io/v1/boards/betterhelpcom/jobs): 15 open roles, including the Laravel-stack Full Stack Software Engineer req cited in stack.evidence. That posting already conforms and is live on the board; graduating it into pool/ is posted-demand's/sourcing-sweep's motion, not performed by this discovery pass (out of this ticket's footprint) — noted here rather than silently dropped."
+    }
+  ],
+  "retrieved": "2026-09-07"
+}
