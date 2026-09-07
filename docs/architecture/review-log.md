@@ -82,3 +82,6 @@ it; every finding is a fence or a name, none is a rewrite.
   (`edgar.openapi.json:61`).
 - **W5** — `bindings.json` notes mix pre-transform Apollo names (`apollo_people_match`,
   `apollo_emailer_messages_send_now`) with post-transform bound names in the same prose field.
+
+**Addendum, 2026-09-07:** Blocks 1–2 and Concerns 3–6 above were fixed in `662b42e` ("Review
+fixes: canon-conformance + architecture-reviewer"); Watches 7–9 and W1–W5 stand as recorded.

@@ -1,27 +1,42 @@
 {
-  "skills/recruiting-support": {
-    "sha256": "7fc0ab010f0afd25f84fbc00569bb901868dd2896a42cbc9912dd099fe38ea18",
+  "skills/company-discovery": {
+    "sha256": "939525a90f95ba4013a255451407f15d6e83cd36a84197fae15fbd4c1b7b59f6",
+    "verified": "2026-09-07",
+    "stale_after_days": 14
+  },
+  "skills/deployment-audit": {
+    "sha256": "67530649893ae0f4e616993547d1a0158cf04d5a8e53c48c60d60480614a34fe",
     "verified": "2026-09-04",
-    "stale_after_days": 180
+    "stale_after_days": 90
   },
-  "skills/sourcing-sweep": {
-    "sha256": "5a6d68633ce8fbf3a6a415bf078aa31dadaf257a3f4d139e23ce3315399e63dc",
-    "verified": "2026-09-01",
-    "stale_after_days": 30
+  "skills/hiring-triggers": {
+    "sha256": "047b19fd667cc337c0f49a5cdce8d8eceb4a84a5cfc56a18c90a53b8a3031336",
+    "verified": "2026-09-07",
+    "stale_after_days": 14
   },
-  "skills/role-brief": {
-    "sha256": "16244ab986973892afebe7bf8013412b70e10e10c6766c5044c73165b5c49959",
-    "verified": "2026-09-01",
-    "stale_after_days": 180
+  "skills/posted-demand": {
+    "sha256": "77a287e27607ace96adf9f25af9cd30c2dd7e24b353fb4b36c92976b709191e0",
+    "verified": "2026-09-07",
+    "stale_after_days": 14
   },
   "skills/recruiting-service": {
     "sha256": "0de933c154ebf00c13108868e350f967aabb2495018e9186130642d2cd0e0de2",
     "verified": "2026-09-07",
     "stale_after_days": 90
   },
-  "skills/deployment-audit": {
-    "sha256": "67530649893ae0f4e616993547d1a0158cf04d5a8e53c48c60d60480614a34fe",
+  "skills/recruiting-support": {
+    "sha256": "7fc0ab010f0afd25f84fbc00569bb901868dd2896a42cbc9912dd099fe38ea18",
     "verified": "2026-09-04",
-    "stale_after_days": 90
+    "stale_after_days": 180
+  },
+  "skills/role-brief": {
+    "sha256": "16244ab986973892afebe7bf8013412b70e10e10c6766c5044c73165b5c49959",
+    "verified": "2026-09-01",
+    "stale_after_days": 180
+  },
+  "skills/sourcing-sweep": {
+    "sha256": "5a6d68633ce8fbf3a6a415bf078aa31dadaf257a3f4d139e23ce3315399e63dc",
+    "verified": "2026-09-01",
+    "stale_after_days": 30
   }
 }
