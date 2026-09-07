@@ -1274,11 +1274,18 @@ async def _health(request):  # noqa: ARG001 -- Starlette's route shape
     and refuses to save the connector on anything but 2xx. Sits behind BearerGate like every
     other route (the gate wraps the whole app), so this is not an open surface and fly.toml's
     no-platform-healthcheck ruling still holds: an unauthenticated probe still gets a 401.
-    Content-free on purpose — it must never say anything about the corpus.
+    Also reports `sha` and `branch` (from `$GIT_SHA` / `$GIT_BRANCH`, baked in by the Dockerfile's
+    build args — "unknown" off a plain `docker build` with neither supplied), so "is the served
+    image origin/main's head?" is answerable; otherwise content-free on purpose — it must never
+    say anything about the corpus.
     """
     from starlette.responses import JSONResponse
 
-    return JSONResponse({"status": "ok"})
+    return JSONResponse({
+        "status": "ok",
+        "sha": os.environ.get("GIT_SHA", "unknown"),
+        "branch": os.environ.get("GIT_BRANCH", "unknown"),
+    })
 
 
 class BearerGate:

@@ -6,10 +6,15 @@ request, answers, and goes back to sleep. The topology is the owner's spec, reco
 drives this needs to know two things and no more: a URL (`https://<app>.fly.dev/mcp`) and a key
 name (`SIFT_RECRUITING_MCP_TOKEN`).
 
-**Nothing in this file has been run against Fly.** The session that wrote it had `flyctl`
-installed and unauthenticated on purpose: every claim below is either verified locally (see
-[What was actually verified](#what-was-actually-verified), which is specific about which) or
-marked as the operator's to confirm. The Fly-side steps are unrun.
+**The service is live.** `sift-recruiting.fly.dev/health` answers behind the bearer gate — an
+unauthenticated probe gets a 401, exactly as designed — and the deployment-audit skill's worked
+audit (`skills/deployment-audit/references/worked-audit-2026-09-04.md`) confirms real writes
+reached the volume through it. **This file itself was written before that deploy happened**, with
+`flyctl` installed and unauthenticated on purpose: everything below marked "unverified" or "the
+operator's to confirm" describes what that first-deploy session could not check for itself, not
+the service's current state. See [What was actually verified](#what-was-actually-verified) for
+what was confirmed locally at the time, and **Redeploying**, below "First deploy", for what a
+later change to this repository needs.
 
 ---
 
@@ -32,6 +37,20 @@ removed by construction rather than by promise:
 
 Apollo is not on the list at all. Enrichment lives with whatever agent drives the practice; it
 never runs here.
+
+**Since #14-#17 (cycle 8) the code also *declares* four capture connectors** — EDGAR
+(`efts.sec.gov`), the two press wires (`globenewswire.com`, `prnewswire.com`) and Apollo
+(`mcp.apollo.io`) — each gated on a variable this deployed image sets to nothing:
+
+- `$SIFT_RECRUITING_CONTACT` unset means EDGAR and both press wires stay unreached. Setting it
+  (e.g. `sift-recruiting (you@example.com)`, the SEC's own required form) would open all three.
+- `$SIFT_RECRUITING_APOLLO` unset means Apollo stays unmounted. Setting it would not mount the
+  vendor's hosted MCP headlessly on any platform (`field-reports/2026-09-07-fly-headless-apollo-session.md`
+  measured that); the one path that would work unattended — Apollo's REST API with a static key —
+  is deliberately not taken here, for the reason the next paragraph gives.
+
+So today's actual egress is still the three board hosts above, by construction rather than by
+promise, the same way the model host and PyPI were removed.
 
 **And it does not run here by choice, not by impossibility — the distinction matters.** Measured on
 2026-09-07: the *vendor's hosted MCP*, `https://mcp.apollo.io/mcp`, which is what
@@ -152,9 +171,14 @@ committed anywhere.
 Read it back once, to hand to the fleet, from wherever you generated it — Fly will not show you
 a secret's value again. `fly secrets list` shows names and digests only, which is the point.
 
-**3. Deploy.**
+**3. Deploy, passing the commit you're building from.** `Dockerfile` takes `GIT_SHA` and
+`GIT_BRANCH` as build arguments and bakes them in; `/health` reports them back (#26). Neither has
+a default worth trusting for a real deploy — the Dockerfile's own default is `unknown`, for a
+plain `docker build .` with no args — so always pass them explicitly:
 
-    fly deploy
+    fly deploy \
+      --build-arg GIT_SHA="$(git rev-parse HEAD)" \
+      --build-arg GIT_BRANCH="$(git branch --show-current)"
 
 **4. Seed the volume** — it starts empty. See the next section.
 
@@ -178,8 +202,26 @@ checks; run them in this order.
     fly machine list          # watch it reach `stopped`
     # ...then repeat (b) and watch it start
 
+    # d. the image just deployed is the commit step 3 built from
+    curl -sS -H "Authorization: Bearer $TOKEN" https://sift-recruiting.fly.dev/health
+    # -> {"status": "ok", "sha": "<the GIT_SHA passed to fly deploy above>", "branch": "..."}
+
 Expect (b) to be slow the first time after a stop — that is the cold start, and it is the cost
 the topology trades for a zero idle bill. `fly logs` shows the wake.
+
+---
+
+## Redeploying
+
+**A redeploy is required after any change to `skills/` or `mcp/`** — the image is built once and
+served from what it baked; editing a file in this repository changes nothing already running
+until `fly deploy` runs again. Repeat step 3 above with the new commit's SHA and branch, then
+check (d) — that is the whole redeploy.
+
+`skills/deployment-audit/scripts/served-sha.sh` runs check (d) as a standing audit rather than a
+one-off: it compares `/health`'s reported SHA against `origin/main`'s head and says `MATCH` or
+`DRIFT` by name, so "are the served skills current?" never again needs guessing from `deploy.md`
+or the image reference (which encodes no SHA either).
 
 ---
 
@@ -258,8 +300,8 @@ the digest changed; it will not tell you who still has the old one.
 
 ## What was actually verified
 
-All of it locally, with no Fly account and nothing deployed. Reproduce it with the commands in
-each row.
+All of it locally, with no Fly account and nothing deployed *at the time this was written* — see
+the correction below the table. Reproduce it with the commands in each row.
 
 | # | Check | Result |
 |---|---|---|
@@ -277,11 +319,16 @@ each row.
 | 12 | the image's own `CMD` on 8080 against `/data` | serves; refuses without the token; refuses to start with it unset |
 | 13 | every `fly.toml` key and enum value | present in flyctl v0.4.78's own config schema |
 
-**What could not be verified without the operator's Fly account**, and is therefore still open:
+**What could not be verified without the operator's Fly account, at the time this was written**:
 the deploy itself; the cold start waking on first request; a `rank` through the served tool
 against the *real* seeded volume; the machine stopping itself and waking on a second request;
-and route 1 (`fly mcp launch`) doing anything at all. Those are checks 3 and 4 of the plan's own
-verification list, and they remain unrun.
+and route 1 (`fly mcp launch`) doing anything at all. Those were checks 3 and 4 of the plan's own
+verification list.
+
+*Corrected: the deploy has since happened* — the service is live (see the note at the top of
+this file) — *so most of this list is no longer open; it is kept as the record of what this
+session itself could check without Fly access.* Whether route 1 was ever tried is not recorded
+anywhere this file's author could find; route 2, above, is what is actually deployed.
 
 ---
 
