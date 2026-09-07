@@ -33,13 +33,17 @@ removed by construction rather than by promise:
 Apollo is not on the list at all. Enrichment lives with whatever agent drives the practice; it
 never runs here.
 
-**And it cannot run here:** measured against Apollo's own authorization server on 2026-09-07, there
-is no headless path by which this machine could hold an authorized Apollo session — Apollo
-advertises `client_credentials` but strips it from a registered client and answers
-`unauthorized_client` when it is used, offers no device-code flow, and routes its only remaining
-grant through a browser-rendered consent page behind a loopback redirect, so the machine could not
-obtain a session even if the operator wanted it to. The evidence is
-`field-reports/2026-09-07-fly-headless-apollo-session.md`; the ruling it validates is issue #31.
+**And it does not run here by choice, not by impossibility — the distinction matters.** Measured on
+2026-09-07: the *vendor's hosted MCP*, `https://mcp.apollo.io/mcp`, which is what
+`connectors/apollo.connector.json` proxies, genuinely cannot be held headlessly — Apollo advertises
+`client_credentials` but strips it from a registered client and answers `unauthorized_client` when
+it is used, offers no device-code flow, and routes its only remaining grant through a browser
+consent page behind a loopback redirect. But Apollo's *REST API* authenticates with a static
+`x-api-key` and Apollo's own docs point headless agents at it, so this machine could reach Apollo
+unattended if it held such a key. It does not hold one deliberately: that key is long-lived and
+often master-scoped — its blast radius is the whole Apollo account rather than the four declared
+surfaces — and this is the machine that holds the résumés. The evidence, and the one leg still
+unmeasured, are in `field-reports/2026-09-07-fly-headless-apollo-session.md`; the ruling is #31.
 
 **Everything else about that list is policy, not enforcement.** Fly has no built-in egress
 firewall, and nothing in this repository blocks a single outbound packet. A process on this

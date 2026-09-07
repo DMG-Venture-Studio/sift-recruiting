@@ -3,18 +3,36 @@
 Field report, 2026-09-07. Research for #34, the one validation the owner asked for before #31's
 ruling is treated as final. Everything below was run today; every URL was read today.
 
-**The answer is no, and the refusal is Apollo's, not Fly's.** Apollo's authorization server
-advertises `client_credentials` — the one grant a machine could use unattended — but it does not
-honour it: a client registered against Apollo's own registration endpoint comes back with
-`client_credentials` **silently stripped from its grants**, and using the grant anyway returns
-`unauthorized_client`. That was measured twice, once from this workstation and once from a Fly
-machine in `iad` holding the credential in a Fly secret. Every remaining path to a token runs
-through `authorization_code`, whose authorization endpoint 302s to a JavaScript single-page-app
-route (`https://app.apollo.io/#/oauth/authorize?...`) behind a loopback `redirect_uri`. A headless
-machine can neither render that page nor receive that redirect.
+**The answer has two halves, and an earlier draft of this report got the second one wrong.**
 
-**Recommendation: #31's ruling is final.** No storage-and-rotation ticket is needed, because there
-is nothing to store. `deploy.md` gains the one sentence AC-2 asks for. #25 gains no opt-in.
+**Half one — the vendor's hosted MCP cannot be held headlessly, and the refusal is Apollo's, not
+Fly's.** Apollo's authorization server advertises `client_credentials` — the one grant a machine
+could use unattended — but does not honour it: a client registered against Apollo's own
+registration endpoint comes back with `client_credentials` **silently stripped from its grants**,
+and using the grant anyway returns `unauthorized_client`. Measured twice, once from this
+workstation and once from a Fly machine in `iad` holding the credential in a Fly secret. Every
+remaining path runs through `authorization_code`, whose authorization endpoint 302s to a JavaScript
+single-page-app route (`https://app.apollo.io/#/oauth/authorize?...`) behind a loopback
+`redirect_uri`. A headless machine can neither render that page nor receive that redirect.
+
+**Half two — that is a fact about `mcp.apollo.io/mcp`, not about reaching Apollo.** Apollo's REST
+API at `api.apollo.io` authenticates with a **static, long-lived `x-api-key`**, and Apollo's own
+documentation directs headless agents to it. All four capability surfaces this repository declares
+exist there. So a Fly machine *can* reach Apollo unattended — through a surface this repository did
+not declare and this lane did not initially think to test.
+
+**Recommendation: #31's ruling should stand, but it must be re-decided on its real grounds.** The
+ruling was made on the premise that no headless path exists. That premise is false. The ruling is
+still defensible — arguably more so — but for a different and better reason: the headless path
+requires putting a **static, long-lived, frequently master-scoped** Apollo credential on the machine
+that holds the résumés, which is a materially worse security posture than the current per-user OAuth
+model, and it would break the egress promise `deploy.md` and `fly.toml` both make. That is a
+decision the owner is *choosing*, not a constraint the vendor imposes — and it should be recorded
+as a choice. See [Recommendation](#recommendation) for what changes on which tickets.
+
+**One leg is still unmeasured.** The REST path is documented, not yet proven here: no Apollo API key
+was available to this lane. Until it is run, half two rests on Apollo's docs plus one secondary
+source, and this report says so rather than pretending otherwise.
 
 ---
 
@@ -285,6 +303,59 @@ grant, which is the only kind of session that has one.
 
 ---
 
+## Part 4 — the surface this lane did not test, and the assumption that hid it
+
+Everything above tests `https://mcp.apollo.io/mcp`, because that is what
+`connectors/apollo.connector.json` declares. The reason it was the only thing tested is an
+assumption inherited from that file, at line 5:
+
+> "Apollo's MCP is OAuth-only (…the vendored plugin README confirms there is no API-key header).
+> **There is therefore no key to bake:** the host that mounts this holds the authorized session."
+
+The first clause is correct and this report's measurements confirm it. **The "therefore" is the
+error** — it treats the hosted MCP as the only way to reach Apollo. `mcp/server.py:1223` carries the
+same phrasing ("OAuth-only (no API key)"), and an earlier draft of this report propagated it into a
+whole-question conclusion. Apollo has two surfaces, and they authenticate differently:
+
+| | hosted MCP — `mcp.apollo.io/mcp` | REST API — `api.apollo.io` |
+|---|---|---|
+| auth | OAuth 2.0 only, per user, browser consent | static `x-api-key` header |
+| headless | **no** (measured, Part 2) | **yes** (documented, unmeasured here) |
+| OAuth | the only option | partners only |
+| scope | the authorizing user's own permissions | the key's, often master-scoped |
+| declares | what this repo proxies | what this repo does not |
+
+Apollo's own authentication reference (<https://docs.apollo.io/reference/authentication>, read
+2026-09-07) is unambiguous on the REST side: *"Pass the key in the `x-api-key` header of every
+request."* A secondary source that compares the two surfaces directly — Scalekit, "Apollo MCP vs
+Apollo API", published 2026-07-21 (<https://www.scalekit.com/blog/apollo-mcp-vs-api>) —
+independently states both halves of this report's answer:
+
+- *"MCP auth is OAuth 2.0 only, per user, browser-based, at https://mcp.apollo.io/mcp. **It cannot
+  run headless.**"* — which corroborates Part 2 from outside this lane's own measurements.
+- *"**Use the Apollo API when: Your agent runs headless:** nightly enrichment jobs, scheduled
+  sequence enrollment, pipeline scoring, deal syncs."* — with *"Apollo users pass a static key in
+  the `x-api-key` header"*, and OAuth on the API *"restricted to Apollo partners"*.
+
+Its endpoint-coverage table puts **people/company search, enrichment, contacts, sequences, tasks,
+analytics and lists on both surfaces**, with deals, dialer records, conversation intelligence,
+notes, custom fields, bulk CRUD and webhooks on the REST API only. So all four capability surfaces
+this repository declares — `record-source`, `record-enrichment`, `counterparty-source`,
+`outreach-channel` — are reachable through a credential a Fly machine can hold. Repointing is
+feasible, not hypothetical.
+
+Treat Scalekit as secondary: it is a vendor blog, not Apollo's documentation. It agrees with
+Apollo's own reference and with this lane's measurements on every point where they overlap, which is
+why it is cited; it is not the basis for any claim on its own.
+
+**What is still owed:** the live run. Three commands against a real Apollo API key —
+`auth/health` to prove the key is live; `Authorization: Bearer <key>` against
+`mcp.apollo.io/mcp` to settle whether the *hosted* endpoint accepts a key (the docs say no, and if
+they are wrong the connector needs only a credential rather than repointing); and a free
+`mixed_people/search` over REST at zero credits. Then the same from a Fly machine with the key in a
+Fly secret — the experiment #34 actually asked for, on the credential that might work. No key was
+available to this lane.
+
 ## What this establishes, and what it does not
 
 **Established:**
@@ -298,8 +369,23 @@ grant, which is the only kind of session that has one.
   headless client by construction, not by policy.
 - A Fly machine can hold Apollo-issued credentials in a Fly secret perfectly well. That was never
   the obstacle.
+- **Apollo's REST API is a headless path to the same capabilities**, on a static `x-api-key`, and
+  Apollo's documentation points headless agents at it. Established from documentation, not from a
+  live call — see below.
+- **`connectors/apollo.connector.json:5` states a false consequence.** "OAuth-only… **therefore** no
+  key to bake" is wrong: there is a key, on a surface that file does not declare. The same phrasing
+  is at `mcp/server.py:1223`. Both are #16's files; flagged here, not edited by this lane.
 
 **Not established, and honestly out of reach here:**
+
+- **The REST path, live.** No Apollo API key was available to this lane, so half two of the answer
+  rests on Apollo's own reference plus one secondary source. The three commands that would settle it
+  are in Part 4, and the Fly leg after them. **This is the largest open item and it should be run
+  before the ruling is re-recorded** — the ticket asked for evidence, and on this half there is
+  documentation instead.
+- **Whether `mcp.apollo.io/mcp` accepts an API key as a bearer.** Apollo's docs and the secondary
+  source both say no. Untested here, and it matters: if they are wrong, the connector keeps its
+  current `url` and needs only a credential, rather than repointing at REST.
 
 - **How long an authorized session lasts.** AC-1 asks for this, and it cannot be answered without
   completing the browser `authorization_code` flow and holding a real token — which the owner
@@ -320,19 +406,40 @@ grant, which is the only kind of session that has one.
 
 ## Recommendation
 
-**There is no headless path, so #31's ruling of 2026-09-07 is final.** Each motion's Apollo calls
-run from the operator's session through its connector; the served declaration under this
-repository's namespace is how a skill knows the surface, its tags and its cost; no token on the
-machine; the deployed practice's egress stays as documented.
+**Keep #31's outcome; replace its reason.** The ruling of 2026-09-07 — Apollo calls run from the
+operator's session, the served declaration is how a skill knows the surface, no token on the machine
+— should stand. But it was ruled on the premise that a headless path does not exist, and that
+premise is false. Re-record it as a choice, on the grounds that actually hold:
 
-Consequences, stated so nobody re-opens this by accident:
+- **The credential is the problem, not the plumbing.** A headless path costs a static, long-lived,
+  frequently master-scoped Apollo key living on the machine that holds the résumés. Apollo's REST
+  reference notes many endpoints require a master key "that grants access to every endpoint" —
+  so the blast radius of that key is the whole account, not the four declared surfaces. The current
+  per-user OAuth model is scoped to what the authorizing user can do. That is a real security
+  argument and it survives the correction; "it is impossible" does not.
+- **It would break a promise already made in writing.** `deploy.md` and `fly.toml` both say "Apollo
+  is not on that list at all". Adding it is a deliberate amendment to the egress statement the owner
+  asked to have said out loud, not a config change.
 
-- **No storage-and-rotation ticket is needed.** #31's AC-2 conditions it on the headless path being
-  chosen; it was not, and there is nothing to store.
-- **#25 gains no opt-in.** The declarations describe a surface the operator's client fulfils.
-- **`deploy.md` says so** — the sentence added alongside this report, satisfying #34's AC-2.
-- `mcp/server.py`'s `$SIFT_RECRUITING_APOLLO` gate and its named refusal are correct as written and
-  should stay. They are now backed by measurement rather than inference.
+Consequences, restated:
+
+- **#31's AC-2 now fires, conditionally.** It reads "WHEN the headless path is chosen, THEN the
+  token's storage and rotation SHALL be its own ticket." The path exists, so if it is ever chosen,
+  that ticket is owed — and a static `x-api-key` is a friendlier thing to store and rotate than an
+  OAuth refresh token: no exchange loop, rotation is mint-new-then-revoke-old in Apollo's console,
+  and it is the shape a secrets manager syncs natively (Doppler's Fly.io sync, for instance, pushes
+  name/value pairs into a Fly app's secrets continuously — though Doppler's own rotation covers a
+  fixed provider list that does not include Apollo, so rotation would stay manual).
+- **#25's opt-in is a live option again, not a foreclosed one.** It should be recorded as declined
+  for the reasons above rather than as impossible.
+- **`deploy.md` says so** — the sentence alongside this report, satisfying #34's AC-2, states the
+  narrow truth (the hosted MCP cannot be held headlessly) and names the choice being made about the
+  REST surface.
+- **`connectors/apollo.connector.json:5` and `mcp/server.py:1223` need correcting** — both assert
+  there is no key. There is; it is on another surface. A one-line fix on #16's files, for whoever
+  owns them.
+- `mcp/server.py`'s `$SIFT_RECRUITING_APOLLO` gate and its named refusal remain correct behaviour
+  and should stay; only the *reason* in the refusal text is overstated.
 
 ---
 
