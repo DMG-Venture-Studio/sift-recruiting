@@ -93,3 +93,50 @@ deployment all name that one PEP-723 script, and the image is warmed offline aga
 inline dependency block. The single-file property is a **decision**, and this review does not
 re-litigate it. When a coherent seam appears inside the file, it is named in the review log with
 its trigger condition, so the eventual cut is a recorded move rather than a surprise.
+
+## C10 — A checker's scope is a walk, not a hand-kept list
+
+A check that carries a list of the things it checks does not fail when something new lands outside
+the list; it stays green and says nothing, which is this repository's signature defect wearing a
+passing exit code. Three instances, the first already ruled:
+
+1. `tools/relock.py`'s `WINDOWS` — iterated a list and never saw `skills/hiring-triggers`,
+   `skills/company-discovery` or `skills/posted-demand` for two whole tickets. Inverted to a walk
+   in #33.
+2. `mcp/server.py:1136-1140` — `_bindings_name_check` scans exactly three files for stale tool
+   names. Ten files in the tree name `vendor_*`; #19 adds three of them.
+3. `.dockerignore` — a hand-kept list of the corpus directories that must never reach a registry.
+   `targets/`, a corpus directory by the target contract's own words, landed outside it in #19 and
+   nothing said so.
+
+The shape: enumerate the tree, and red by name on anything a declared window / exclusion / reason
+does not cover. A deliberate exception is a dated, reasoned entry (`EXCLUDED`, `cq-allow`), never
+an absence.
+
+Corollary for the inverse: a walk must be bounded by what is *under review*. `directory_hash`
+walking `rglob("*")` sweeps in build artifacts, which is a walk over the wrong tree — the scope is
+tracked content, not bytes on disk.
+
+## C11 — A store owns what cannot be re-fetched; everything else is a dated cache
+
+The deletion test, applied to state rather than to code: delete this record and ask whether the
+fact can be fetched again.
+
+- **It cannot** — the record is the only copy, and that is the reason the store exists. A capture
+  window that has rolled past, a confirmation somebody made once, a date corrected off a filing, the
+  day a posting first appeared, a dated *reading* of a judgment table.
+- **It can** — the record is holding a cache. It carries the date it was taken and is never
+  presented as current. A cache with no date is worse than no cache, because it reads as live.
+- **A live surface answers it at render time** — then it is read at render time and not written at
+  all. `warmth` is the standing example and the reason this third case is named separately: it is
+  not a store decision, it is the absence of one.
+
+The line is drawn **once, at the store's own contract**, not per-writer: where several motions write
+one directory, a writer inherits the line rather than re-deciding it that day. That places an
+obligation on where the contract lives — a store written by several modules needs a contract that
+sits in none of them.
+
+Established deliberately 2026-09-07 (`ticket/19`) rather than on three sightings, because the
+amended target contract forward-references this file for it. Instances already conforming: `pool/`
+(`retrieved` + `verifier` on every record), the append-only `judgments.jsonl`, `warmth`, and now
+`targets/`.
