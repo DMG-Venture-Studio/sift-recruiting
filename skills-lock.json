@@ -4,6 +4,11 @@
     "verified": "2026-09-07",
     "stale_after_days": 14
   },
+  "skills/coverage": {
+    "sha256": "6a43b31c13ffa40a30da8fe3fa585b0993757fab964aaa46073a78d58b02c54a",
+    "verified": "2026-09-07",
+    "stale_after_days": 30
+  },
   "skills/deployment-audit": {
     "sha256": "67530649893ae0f4e616993547d1a0158cf04d5a8e53c48c60d60480614a34fe",
     "verified": "2026-09-04",

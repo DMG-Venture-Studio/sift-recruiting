@@ -1,0 +1,106 @@
+---
+name: coverage
+description: Read the factory's coverage reading over sourcing.jsonl for one candidate's own window and expected thickness, and turn each named reading (HEALTHY, SOURCE_EXHAUSTED, THIN_MARKET, NOTHING_POSTED) into this domain's next move — source exhausted widens to company-discovery and adds boards, thin market raises the weight of hiring-triggers and candidate-marketing, nothing posted says so plainly and proposes the marketing motion. Writes nothing; computes nothing the factory already computes. Use when the operator asks "are we finding enough for <candidate>", after a sweep, or when search-init needs to know whether to keep sourcing or widen. Not for writing sourcing.jsonl rows (posted-demand/hiring-triggers/company-discovery do that) and not for re-planning search parameters (search-init's job, #24).
+generated_from: hand-built 2026-09-07 (#22, recruiting v2 wave 4, cycle 8). The factory's `coverage.py` module (dmg-sift #508) is not rendered into this repository yet (#25); `scripts/read_coverage.py` vendors its reading arithmetic verbatim as an interim, the read-side twin of `../posted-demand/references/agency-domains.md`'s write-side interim — replaced wholesale, never patched, once #25's render lands.
+---
+
+# Coverage — a factory reading, turned into this domain's move
+
+`posted-demand`, `hiring-triggers` and `company-discovery` each write one `sourcing.jsonl` row
+per query. Three sweeps in, the boards return the same eleven postings and nothing new — is that
+source finished, or was this market always thin? The factory's `coverage.py` module answers with
+one of four named readings, crossing **thickness** (distinct new-to-pool records the window found,
+against what this candidate's bench expects) with **yield trend** (rising, flat, collapsing, or
+zero). **The reading is the factory's; the move is this skill's** (spec §4.6) — this skill never
+re-derives the arithmetic, only states what to do about what it already says.
+
+In one example: an IC's sweep found nine new records this month against an expected eight — enough
+— but the later half of the window yielded a fifth of the earlier half, so the reading is
+`SOURCE_EXHAUSTED` and the move is *widen to company-discovery for this stack, add boards*. The
+same window, read for an over-market executive whose expected thickness is one, found nothing at
+all across two sweeps — `NOTHING_POSTED` — and the move is *say so to the recruiter plainly,
+propose the marketing motion*. Same ledger, same window, two candidates, two different readings —
+`skills/coverage/assets/example-sourcing.jsonl` is exactly this pair, runnable below.
+
+## The interim, stated plainly
+
+**The rendered `coverage` verb is not in this repository yet** — #25 is the wave-5 render bump
+that adds it (alongside `decays`), the same one
+`../recruiting-support/references/candidate-profile-contract.md` names for `search_plan`'s own
+machine check. Until then, `scripts/read_coverage.py` is the interim: everything above its "END
+VENDORED SECTION" banner is `sift/render/tiny_corpus_artifact/coverage.py` (dmg-sift #508), copied
+byte for byte, never re-typed or re-derived. When #25 lands, delete this script wholesale and call
+the real `coverage.py report` instead — do not patch around what is here.
+
+## Where the two arguments come from
+
+`window_days` and `expected_thickness` are **read off the candidate's own profile, never
+invented**: `search_plan.coverage` (`../recruiting-support/references/candidate-profile-contract.md`)
+already carries them as a count derived by `search-init` from the category's `market_thickness`
+word through `../recruiting-support/references/categories.md`'s table — this skill is downstream
+of that derivation, not a second place it happens.
+
+```
+--profile profiles/<id>.json
+```
+
+reads `id`, `search_plan.coverage.window_days` and `search_plan.coverage.expected_thickness`
+straight off the file and scopes the reading to that candidate. **A profile with no `search_plan`
+or no `coverage` block refuses this reading by name** — say exactly what is missing and point the
+operator at `search-init` (#24), the same posture `posted-demand` holds for a missing
+`search_plan` entirely. Never guess a window or a count from the category on your own; that
+derivation is `search-init`'s, not this skill's.
+
+Without a profile on file yet (or for a whole-practice read), state both by hand:
+
+```
+--scope <candidate-id> --window-days 30 --expected-thickness 1
+```
+
+Omit `--scope` for every row in the ledger, ungrouped by candidate.
+
+## Running it
+
+```
+uv run --script skills/coverage/scripts/read_coverage.py report \
+    --ledger sourcing.jsonl --profile profiles/<id>.json
+```
+
+Prints one line per (motion, source) slice: the reading, its yield and trend, and the move —
+`--json` for the machine-readable form `search-init` re-plans from. Two honesty cases, both stated
+rather than silently producing an empty table:
+
+- **Rows exist for this candidate but none fall inside the window** — say so, and say it is not a
+  reading at all, not a guessed `HEALTHY`.
+- **No row is scoped to this candidate anywhere in the ledger** — say so, and say plainly that this
+  is *not* the same thing as `NOTHING_POSTED`, which the factory reserves for rows that exist and
+  yielded zero. A candidate nobody has swept for yet has no coverage to read, and reporting one
+  invents a fact.
+
+## The reading → move table (spec §4.6, verbatim)
+
+| reading | what it means | the move |
+|---|---|---|
+| `HEALTHY` | as expected or thicker, yield flat or rising | keep sweeping — this is finding what was expected |
+| `SOURCE_EXHAUSTED` | as expected or thicker, yield collapsing or zero | widen to `company-discovery` for this stack, add boards |
+| `THIN_MARKET` | thinner than expected, yield nonzero | confirm the plan's `expected_thickness`, raise the weight of `hiring-triggers` and `candidate-marketing` for this candidate |
+| `NOTHING_POSTED` | thinner than expected, yield zero across the window | say so to the recruiter plainly, propose the marketing motion |
+
+This table is the whole of this skill's domain judgment. It writes nothing — `search-init` is what
+turns a reading into a re-planned `search_plan`; this skill only reports.
+
+## After running it
+
+Report: which candidate (or the whole practice) this read, the window and expected thickness it
+was decided against, every (motion, source) slice's reading and move, and either honesty case above
+when it applies. Then hand the report to the operator or to `search-init` — this skill's job ends
+at the sentence, per its own non-goal.
+
+## Read next
+
+- **`../recruiting-support/references/candidate-profile-contract.md`** — the `search_plan.coverage`
+  shape this skill reads.
+- **`../recruiting-support/references/categories.md`** — the `market_thickness` → `expected_thickness`
+  table `search-init` applies before this skill ever runs.
+- **`../posted-demand/references/agency-domains.md`** — the write-side interim this skill's own
+  interim mirrors, and the nine-key `sourcing.jsonl` shape both read and write against.

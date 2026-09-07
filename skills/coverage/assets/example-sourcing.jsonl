@@ -1,0 +1,4 @@
+{"sweep": "2026-08-24T09:00Z", "motion": "posted-demand", "source": "greenhouse", "query": "senior laravel engineer", "returned": 20, "new_to_pool": 8, "dead_on_verify": 2, "excluded": 0, "scope": ["priya-backend-ic"]}
+{"sweep": "2026-09-05T09:00Z", "motion": "posted-demand", "source": "greenhouse", "query": "senior laravel engineer", "returned": 20, "new_to_pool": 1, "dead_on_verify": 5, "excluded": 0, "scope": ["priya-backend-ic"]}
+{"sweep": "2026-08-24T09:00Z", "motion": "posted-demand", "source": "apollo-people-search", "query": "COO healthcare", "returned": 5, "new_to_pool": 0, "dead_on_verify": 0, "excluded": 0, "scope": ["morgan-over-market-exec"]}
+{"sweep": "2026-09-05T09:00Z", "motion": "posted-demand", "source": "apollo-people-search", "query": "COO healthcare", "returned": 6, "new_to_pool": 0, "dead_on_verify": 0, "excluded": 1, "scope": ["morgan-over-market-exec"]}

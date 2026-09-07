@@ -45,6 +45,7 @@ WINDOWS = {
     "skills/hiring-triggers": 14,  # source-rules.md is now what the connectors read their kinds from; rots in weeks (spec §12.4)
     "skills/company-discovery": 14,  # ecosystem-surfaces.md's named programs get renamed; rots in weeks (spec §12.4)
     "skills/posted-demand": 14,  # agency-domains.md's live list; rots in weeks (spec §12.4)
+    "skills/coverage": 30,  # vendors the factory's coverage.py as an interim; re-check against #25
 }
 
 # A directory under skills/ deliberately outside the lock: {"skills/<name>": "reason — YYYY-MM-DD"}.
