@@ -96,7 +96,18 @@ row for that source × kind, the event is marked `unruled` and surfaced; write `
 and say so rather than inventing seats for it.
 
 A category with no implied seat under this event kind carries an empty list, and that is
-information: it is why an over-market executive is not shown a small company's Series A.
+information — but it is **not** the motion being skipped for that category. Where the row states a
+buyer instead of a seat (the `growth_round` row's `over_market_executive` cell), the empty list
+means "no seat at this company" and the pair is served from `buyers` instead; a reader that builds
+a card from `implied_seats[category]` alone would silently drop it, so the hand-off is stated in
+`buyers[].why`.
+
+**Where the row states a seat but the item under-determines it**, write the row's own words and put
+the under-determination in `evidence`. Never write prose about not knowing into `implied_seats`:
+that list is read per category by every profile on the bench, and a sentence explaining an absence
+becomes a seat the moment somebody reads it as one. Two different cases, two different fields — an
+empty list says the row named no seat; a row's words plus an `evidence` note says the row named one
+and the item did not say where it lands.
 
 ## `decays` — this record's own expiry
 
@@ -161,9 +172,10 @@ relationships ledger reads `cannot_check`, which is not `cold` — nobody has sa
 
 **A store owns what cannot be re-fetched; everything else is a dated convenience nobody may trust
 stale.** That rule is the practice's and not this contract's — it governs every store in this
-repository, and it is being lifted into `docs/architecture/conventions.md` as a convention so the
-three motions that write `targets/` inherit it rather than each re-deciding (chair's ruling,
-2026-09-07). What follows is only its application to a target.
+repository and lives as **C11 in `docs/architecture/conventions.md`**, so the three motions that
+write `targets/` inherit it rather than each re-deciding (chair's ruling 2026-09-07, established as
+a convention by the architecture review the same day). What follows is only its application to a
+target.
 
 | | Fields | Why |
 |---|---|---|
@@ -172,8 +184,12 @@ three motions that write `targets/` inherit it rather than each re-deciding (cha
 | **Read, never stored** | `warmth` | The standing example the rule generalizes from: a fact a live surface can answer at render time is read at render time. |
 
 **No served tool writes this directory.** `targets/` is written by the skills through the
-filesystem; `mcp/server.py`'s only write remains `record_judgment`, which appends to the ledger.
-The deployed machine holds the résumés and is not a state owner — see `deploy.md`.
+filesystem, and the served write surface is not this file's to describe: read it off
+`../../recruiting-service/references/tool-contract.md`, which is where what the server serves is
+stated. The ruling this contract depends on is that the surface stays read-only apart from the
+ledger append (chair, 2026-09-07), so that a deployment holding the résumés never becomes a state
+owner — see `deploy.md`. Nothing mechanical enforces it yet; if `tool-contract.md` ever lists a
+second write, this paragraph is the one that went stale.
 
 ## What `verify.py` does and does not do with a target
 

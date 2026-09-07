@@ -34,7 +34,7 @@ first column, so an event lands on a row without anyone re-deriving the map.
 
 | Tool | Reads | Emits |
 |---|---|---|
-| `newswire_fetch(feeds=None, limit=200)` | the nine declared GlobeNewswire and PR Newswire feeds | events, plus `feeds_read`, `refused_feeds`, `empty_feeds`, `counts`, `deduplicated`, `withheld` |
+| `newswire_fetch(feeds=None, limit=200)` | every feed declared in `connectors/newswire.feeds.json` (all of them when `feeds` is omitted) | events, plus `feeds_read`, `refused_feeds`, `empty_feeds`, `counts`, `deduplicated`, `withheld` |
 | `edgar_search(query, since, until, limit)` | `form_d` (raises) and `officer_change` (8-K Item 5.02) | events, plus `counts` |
 | `list_board_openings(board, slug)` | one company's own ATS API | that board's open postings |
 
@@ -101,10 +101,19 @@ row's cell.
 **An `implied_seats` written without a source rule does not count** (spec §11). If you cannot point
 at the cell, do not write the seat.
 
-**A category with an empty list is information, not a gap.** The `growth_round` row's fourth cell
-reads "the sponsor's talent team is the buyer, not the company" — that states a *buyer*, not a
-seat. So `over_market_executive` is `[]` and the sponsor is seeded into `buyers` instead. That is
-the row honoured, not skipped, and it is why an over-market executive is not shown a Series A.
+**A category with an empty list is information, not a gap — and it is not the motion being
+skipped.** The `growth_round` row's fourth cell reads "the sponsor's talent team is the buyer, not
+the company" — that states a *buyer*, not a seat. So `over_market_executive` is `[]` and the
+sponsor is seeded into `buyers` instead. The row is honoured, not skipped.
+
+**Say what the empty list hands off to, because a reader cannot infer it.** `growth_round` is one
+of `over_market_executive`'s own trigger kinds
+(`../recruiting-support/references/categories.md`), and its buyers there are exactly
+`portfolio_talent_teams` and `vc_talent_partners` — so an over-market executive **is** served by a
+growth round; the deliverable is a candidate brief aimed at the sponsor, not a hypothesized seat at
+the funded company. Empty here means "no seat at this company", never "no opportunity". A card
+built from `implied_seats[category]` alone would silently drop this pair, so the target states the
+hand-off in `buyers[].why` and `so-what` reads it there.
 
 ## Step 3 — QA: confirm, resolve, hunt, read
 
@@ -146,10 +155,15 @@ is authoritative: `patientiq.io/careers` links to `apply.workable.com/patientiq`
 in one fetch. Endpoints and slugs: `../sourcing-sweep/SKILL.md`'s board table — do not restate them
 here, and re-verify against it, because board content rots in days.
 
-`board` takes `greenhouse`, `ashby`, `lever` or `workday`. **A company on any other ATS gets
-`board: null`** — PatientIQ is on Workable, so its postings will never be verifiable through an API
-this repository trusts, and that is worth recording rather than leaving blank. So is a hunt that
-simply failed: Medici Brands and Netcapital both 404 on every slug tried.
+`board.kind` takes the ATS kinds `references/target-contract.md` declares, and nothing else. **Of
+those, only the kinds `list_board_openings` and `check_posting_still_open` actually serve can be
+read or re-verified here** — ask the tools, and expect a `board.kind` the contract allows but the
+tools refuse to be as unverifiable in practice as no board at all. Say which you got.
+
+**A company on any other ATS gets `board: null`** — PatientIQ is on Workable, so its postings will
+never be verifiable through an API this repository trusts, and that is worth recording rather than
+leaving blank. So is a hunt that simply failed: Medici Brands and Netcapital both 404 on every slug
+tried.
 
 ### Read the postings
 
@@ -178,9 +192,10 @@ Always `"origin": "trigger"`. That is how a reader knows this record's whole cla
 
 ### The two mechanical steps, because both fail silently
 
-**`decays` is the event's date plus its row's window — computed, never typed from memory.** 180
-days for `growth_round`, 365 for `pe_platform`, 90 for `partnership`; the table is the only place
-those numbers live. **Where a target carries several events, the latest decay wins**, recomputed
+**`decays` is the event's date plus its row's window — computed, never typed from memory.** Read
+the window out of the row's decay column each time; that table is the only place the numbers live,
+and a copy of one here would be the edit that does not take effect. **Where a target carries
+several events, the latest decay wins**, recomputed
 every time an event is added. Netcapital's two departures dated 2026-08-19 and 2026-08-27 decay
 from the later: 2027-02-23. An `unruled` event states no window, so `decays` is `null` and nothing
 may infer one.

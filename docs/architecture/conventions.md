@@ -116,3 +116,27 @@ an absence.
 Corollary for the inverse: a walk must be bounded by what is *under review*. `directory_hash`
 walking `rglob("*")` sweeps in build artifacts, which is a walk over the wrong tree — the scope is
 tracked content, not bytes on disk.
+
+## C11 — A store owns what cannot be re-fetched; everything else is a dated cache
+
+The deletion test, applied to state rather than to code: delete this record and ask whether the
+fact can be fetched again.
+
+- **It cannot** — the record is the only copy, and that is the reason the store exists. A capture
+  window that has rolled past, a confirmation somebody made once, a date corrected off a filing, the
+  day a posting first appeared, a dated *reading* of a judgment table.
+- **It can** — the record is holding a cache. It carries the date it was taken and is never
+  presented as current. A cache with no date is worse than no cache, because it reads as live.
+- **A live surface answers it at render time** — then it is read at render time and not written at
+  all. `warmth` is the standing example and the reason this third case is named separately: it is
+  not a store decision, it is the absence of one.
+
+The line is drawn **once, at the store's own contract**, not per-writer: where several motions write
+one directory, a writer inherits the line rather than re-deciding it that day. That places an
+obligation on where the contract lives — a store written by several modules needs a contract that
+sits in none of them.
+
+Established deliberately 2026-09-07 (`ticket/19`) rather than on three sightings, because the
+amended target contract forward-references this file for it. Instances already conforming: `pool/`
+(`retrieved` + `verifier` on every record), the append-only `judgments.jsonl`, `warmth`, and now
+`targets/`.

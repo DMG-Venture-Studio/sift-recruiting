@@ -14,9 +14,15 @@
     }
   ],
   "implied_seats": {
-    "ic": ["headcount in the function the round names — the release names product expansion and retail distribution, not a function, so this stays unresolved until the event is confirmed"],
-    "functional_leader": ["first-time VP or Head of the funded function"],
-    "executive": ["C-level upgrade within 6-12 months"],
+    "ic": [
+      "headcount in the function the round names"
+    ],
+    "functional_leader": [
+      "first-time VP or Head of the funded function"
+    ],
+    "executive": [
+      "C-level upgrade within 6-12 months"
+    ],
     "over_market_executive": []
   },
   "stack": null,
@@ -26,16 +32,28 @@
   "board": null,
   "postings_seen": [],
   "buyers": [
-    {"name": null, "title": "talent or operating partner, Greenoaks", "apollo_id": null,
-     "why": "co-lead on the round, per the release. Seeded by the growth_round row, and NOT actionable while confirmed_by is null — an unconfirmed event is a research task first."},
-    {"name": null, "title": "talent or operating partner, Valor Equity Partners", "apollo_id": null,
-     "why": "co-lead on the round, per the release. Same caveat: seeded, not actionable until the event is confirmed."}
+    {
+      "name": null,
+      "title": "talent or operating partner, Greenoaks",
+      "apollo_id": null,
+      "why": "co-lead on the round, per the release. Seeded by the growth_round row, and NOT actionable while confirmed_by is null — an unconfirmed event is a research task first."
+    },
+    {
+      "name": null,
+      "title": "talent or operating partner, Valor Equity Partners",
+      "apollo_id": null,
+      "why": "co-lead on the round, per the release. Same caveat: seeded, not actionable until the event is confirmed."
+    }
   ],
   "decays": "2027-03-01",
   "evidence": [
     {
       "url": "https://www.medicibrands.com/",
-      "note": "CONFIRMATION FAILED, 2026-09-07, and this is why confirmed_by is null. The company's own surface is a single-page brand portfolio: 38KB of markup whose text contains no occurrence of 'million', 'Series B', 'funding', 'raises', 'investment', 'news' or 'press'. /news, /newsroom, /press and /blog all answer 404. The wire release is bylined 'News provided by Medici Brands, Inc.' — that is the company issuing the same wire item the event already cites, not a second surface the company controls, and the source rule refuses it by name. so-what must not surface this target."
+      "note": "CONFIRMATION FAILED, 2026-09-07, and this is why confirmed_by is null. The company's own surface is a single-page brand portfolio: 38KB of markup whose text contains no occurrence of 'million', 'Series B', 'funding', 'raises', 'investment', 'news' or 'press'. /news, /newsroom, /press and /blog all answer 404. The wire release is bylined 'News provided by Medici Brands, Inc.' — that is the company issuing the same wire item the event already cites, not a second surface the company controls, and the source rule refuses it by name."
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/medici-brands-raises-250-million-in-series-b-funding-302867137.html",
+      "note": "UNDER-DETERMINED, and recorded here rather than inside implied_seats: the growth_round row's ic and functional_leader cells key on 'the function the round names', and this release names product expansion and retail distribution rather than a function. The seats are written in the row's own words; which function they land in is a research task, and the board read that would have settled it could not run because the slug hunt failed."
     },
     {
       "url": "https://www.prnewswire.com/news-releases/medici-brands-raises-250-million-in-series-b-funding-302867137.html",

@@ -196,3 +196,17 @@ W1-W5 stand as recorded. New:
 instances — relock's `WINDOWS` (ruled and fixed in #33), `_bindings_name_check`'s three-file tuple
 (finding 1), `.dockerignore`'s corpus list (finding 5) — with the inverse-walk corollary from
 finding 6.
+
+**Addendum, 2026-09-07 (same day, HEAD moved 35d50af -> 606476d while this review was open).** The
+lane amended the commit: the "owns vs caches" prose became a three-row table and forward-references
+`docs/architecture/conventions.md` for the underlying rule. Reconciled against HEAD — findings 1-6
+all stand unchanged; `SKILL.md` moved by one cosmetic word in `description`. Two consequences:
+
+- **C11 promoted this pass**, on my own reading rather than on the forward reference: the deletion
+  test applied to state is module shape (which store owns which fact is a seam), the repository
+  already has three conforming instances, and an edge document citing a convention this file does
+  not carry is a dangling reference. C11's last clause — "a store written by several modules needs a
+  contract that sits in none of them" — is the same seam as W6, now stated as a standing guardrail,
+  so W6's recorded move is the convention's own consequence rather than a preference.
+- **Finding 4 survives the rewrite.** The amended `target-contract.md:175-177` still asserts
+  "`mcp/server.py`'s only write remains `record_judgment`" from an edge document. Unchanged fix.
