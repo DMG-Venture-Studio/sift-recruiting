@@ -68,9 +68,9 @@ honestly.
 - `tools/relock.py:28-45` — the per-skill staleness windows (re-stamp after).
 - The generator, read-only: `~/Documents/fili/sift/sift/mcp/connectors.py:274` (`compose_connectors`
   — OpenAPI and `mcp_proxy` composed under a namespace with `capability:` tags: the machinery this
-  lane declares against, never re-implements) and `~/Documents/fili/sift/sift/capabilities.py`
+  lane declares against, never re-implements) and `capabilities.py` under the generator's `sift/` package
   (the closed vocabulary of six — no new capability, spec §9).
-- The spec, read-only: `~/Documents/fili/sift/docs/field-reports/2026-09-03-recruiting-v2-spec.md`
+- The spec, read-only: the v2 spec in the generator repository (`docs/field-reports/`, dated 2026-09-03)
   §5.1 (`:365-385`, the capture table), §6 (`:414-445`, Apollo precisely), and the verify-first
   report beside it (`2026-09-03-recruiting-v2-verify-first.md:18-29`, the funding-filter
   correction).
