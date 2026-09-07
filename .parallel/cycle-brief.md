@@ -76,7 +76,7 @@ honestly.
   correction).
 
 ### Plan
-1. #14 EDGAR: a minimal OpenAPI document (`connectors/edgar.openapi.json`, new directory) over
+1. #14 EDGAR: a minimal OpenAPI document (a new `edgar.openapi.json` under a new `connectors/` directory) over
    `efts.sec.gov` full-text search with the two queries the source rules use (Form D; 8-K Item
    5.02), the SEC's `User-Agent` from a declared variable, ~10 req/s stated; composed through
    `compose_connectors` under this repository's namespace, tagged `capability:record-source`; each
@@ -124,7 +124,7 @@ theseus re-pass and merges.
 ### Design nod (answer before writing code)
 "In one example: Thursday's Financing Agreements item about Acme becomes one event
 `{source: globenewswire/financing, kind: growth_round, text, url, date}` from the fetch tool;
-`hiring-triggers` (next cycle) will confirm it and then ask Apollo `organizations/enrich` for
+`hiring-triggers` (next cycle) will confirm it and then ask Apollo organizations-enrich for
 Acme's stage — through `<namespace>.enrich`, tagged `record-enrichment`, `cost.kind: per_call` —
 and never ask Apollo whether a raise happened. A people-search for Laravel shops returns forty
 companies and forty person ids, no email, no phone, balance unchanged." Confirm two calls: the RSS
@@ -135,11 +135,11 @@ PR.
 ## Bench (re-entry order — each waits on the edge named)
 - **#26 deploy stamp** (mech, sonnet) after Lane 1 lands — same-file edge on `mcp/server.py`.
   Reading: `Dockerfile`, `fly.toml:27-31`, `deploy.md`, `skills/deployment-audit/SKILL.md` and
-  `scripts/`; the `/health` handler in `mcp/server.py`.
+  `scripts/`; the health handler in `mcp/server.py`.
 - **Wave 4, in #13's order** once Lane 1 lands: #18 posted-demand (mech) → #19 hiring-triggers
   (judgment) and #20 company-discovery (mech) → #21 candidate-marketing (judgment) → #22 coverage
   (mech) → #23 so-what (judgment) → #24 search-init (judgment, last). Pairwise, every wave-4 lane
-  writes its own `skills/<name>/`, `skills-lock.json` (append-only, a text conflict not a meaning
+  writes its own its own skill directory, `skills-lock.json` (append-only, a text conflict not a meaning
   conflict) and one of `targets/` / `profiles/` / a ledger — the next prep runs the footprint check
   over the ready set.
 - **#25 declarations** after dmg-sift #595 #596 #597 land (cross-repository edge, stated on the
@@ -149,9 +149,9 @@ PR.
 ## Restraint (cycle 8)
 - No live trial this cycle (owner's direction: pure focus); cycle 9 audits the wave-5 surface.
 - Nothing from dmg-sift's cycle-7 bench is spun; #575 stays a grill for later.
-- `sift-recruiting` has no `.parallel/config.toml`; the default lane cap applies and is nowhere
+- `sift-recruiting` has no lane-count config file; the default lane cap applies and is nowhere
   near reached.
-- The two stale branches here (`v2-contracts`, `mcp-consumer-contract`) are behind `origin/main`
+- The two stale branches here (`v2-contracts`, `mcp-consumer-contract`) are behind the remote main branch
   and hold nothing unmerged; delete them when convenient — not a lane.
 
 ## Lane standing rules (verbatim into every lane prompt)
