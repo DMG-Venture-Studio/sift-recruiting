@@ -29,9 +29,7 @@
   ],
   "implied_seats": {
     "ic": [],
-    "functional_leader": [
-      "directs of the vacated CEO seat at Netcapital Advisors Inc. churn within 6 months"
-    ],
+    "functional_leader": [],
     "executive": [
       "CEO, Netcapital Advisors Inc."
     ],
@@ -53,6 +51,10 @@
     {
       "url": "https://boards-api.greenhouse.io/v1/boards/netcapital/jobs",
       "note": "Board slug hunt failed 2026-09-07: greenhouse, ashby and lever all 404 on 'netcapital' and 'netcapitalinc', and netcapital.com/careers is 404. board stays null."
+    },
+    {
+      "url": "skills/recruiting-support/references/categories.md",
+      "note": "implied_seats.functional_leader emptied here, 2026-09-07 (#45): source-rules.md's exec_departure row states a functional_leader seat ('their directs churn within 6 months'), but categories.md's functional_leader row's hiring-triggers kinds do not list exec_departure — the two tables disagree on this kind for this category. Left as a filed cross-table finding for the orchestrator rather than resolved here, since categories.md is outside this ticket's footprint."
     }
   ],
   "retrieved": "2026-09-07"

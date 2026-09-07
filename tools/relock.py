@@ -30,6 +30,9 @@ import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_targets  # noqa: E402 -- sibling script, path set immediately above
+
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_ROOT = ROOT / "skills"
 LOCK = ROOT / "skills-lock.json"
@@ -110,6 +113,13 @@ def main() -> int:
                 print(f"{rel}: clean ({age}d old)")
 
     LOCK.write_text(json.dumps(out, indent=2) + "\n")
+
+    # `targets/` is a corpus directory, not a skill, so the hash-and-window walk above never
+    # touches it — this is the one gate the repository has, so it runs the mechanical target
+    # contract check too (#45's AC-3).
+    if check_targets.main() != 0:
+        failed = True
+
     return 2 if failed else 0
 
 

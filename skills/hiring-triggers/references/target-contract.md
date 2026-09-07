@@ -57,7 +57,7 @@ is the evidence for why this company, and `so-what` reads it.
 | `id` | string | Stable company slug, same as the file name without `.json`. `verify.py` refuses a record with neither an `id` nor a filename to fall back to. |
 | `company` | string | The company's name as it states it. |
 | `origin` | `trigger` \| `discovery` \| `marketing` | **Which motion created this record.** `hiring-triggers` writes `trigger`, `company-discovery` writes `discovery`, `candidate-marketing` writes `marketing`. It is not a quality mark; it is how you read the rest of the file — a `discovery` target has `stack.evidence` and may have no events at all beyond the discovery itself, while a `trigger` target's whole claim is its events. |
-| `events` | array | At least one. See below. |
+| `events` | array | **At least one when `origin: trigger`** — a trigger target's whole claim is its events. Resolved 2026-09-07 (#45): a `discovery` target may have none, per the `origin` row above; a `marketing` target is held to the same floor by the same reasoning — its whole claim is the candidate, not a market event — though `candidate-marketing` has not shipped a writer yet to confirm it against. The array key itself is always present. See below. |
 | `implied_seats` | object keyed by category | See below. |
 | `retrieved` | ISO date | When this file was last written. `verify.py` reads this key by name and reports anything past 60 days as stale — the same key and the same window a pool record uses. |
 

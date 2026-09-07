@@ -210,3 +210,85 @@ all stand unchanged; `SKILL.md` moved by one cosmetic word in `description`. Two
   so W6's recorded move is the convention's own consequence rather than a preference.
 - **Finding 4 survives the rewrite.** The amended `target-contract.md:175-177` still asserts
   "`mcp/server.py`'s only write remains `record_judgment`" from an edge document. Unchanged fix.
+
+---
+
+## 2026-09-07 — `ticket/45` (pending, uncommitted) vs `ticket/19`'s HEAD
+
+"targets has a 200-line contract, three writers, and no mechanical reader (#45)"
+
+### Modules touched
+
+| Module | Change | Couples to |
+|---|---|---|
+| `tools/check_targets.py` | new (244) | reads `targets/*.json` (walk, C10); parses `source-rules.md` and `categories.md` by column position (own `_table_rows`/`_source_kind_map`/`_decay_windows`/`_category_trigger_kinds`); imported by `tools/relock.py` |
+| `tools/relock.py` | +10 | `sys.path.insert` + `import check_targets` (sibling); folds `check_targets.main()`'s exit code into its own `failed` |
+| `target-contract.md`, `netcapital.json`, `betterhelp.json`, `skills-lock.json` | content fixes the new checker's first run surfaced | — |
+
+### Findings
+
+No Block.
+
+1. **Concern — C2's second half, established explicitly in the prior entry ("its obligation is
+   the second half — list them").** `source-rules.md:5-9` names exactly one positional reader —
+   `mcp/server.py`'s `_source_map_check()`, column 1 as source, column 2 as kind — and spells out
+   the failure mode of an unnamed second reader: "Reorder or insert a column and that check reads
+   the wrong cells while still exiting 0." This diff adds exactly that second reader,
+   `check_targets.py:72-82` (`_source_kind_map`, same columns 1/2) and `:85-94` (`_decay_windows`,
+   column 6), and does not add its name to the file. `categories.md` fares worse: it names zero
+   readers, and `check_targets.py:97-107` (`_category_trigger_kinds`, columns 1 and 6) is now its
+   first positional one. Fix: one line in each reference doc naming the new reader and the columns
+   it takes — the same fix the prior entry already prescribed for the first reader.
+2. **Concern — coupling leak, first occurrence.** `check_targets.py`'s docstring (`:13-15`) claims
+   the checker is "composing `_source_map_check()`'s positional table parse ... rather than
+   re-deriving the source/kind and category/kind maps by hand." It does not import
+   `mcp/server.py` or call that function (verified: no `mcp`/`server` import anywhere in the file).
+   It re-implements the identical technique independently — same column indices (`row[1]`,
+   `row[2]`), same `line.count("|") >= 6` shape guard, same backtick-token regex — as a second,
+   unconnected parser. The claim is inaccurate on arrival (same class as the prior entry's finding
+   2: a file claiming a property it does not have), and the underlying fact is real: two modules
+   now must change together for one reason (`source-rules.md`'s column order) with no shared code
+   and no shared reader-list enforcing it. Fix, now: reword the docstring to "mirrors" rather than
+   "composes" — it does not call that function. Fix, watched (see W9): this is two-adapters-real
+   for a shared column-position parser; extracting one constitutes cutting content out of
+   `mcp/server.py`, which is C9's territory, not this diff's to do unilaterally.
+3. **Not a finding, checked and cleared.** The `relock.py` -> `check_targets.py` sibling import
+   (`relock.py:33-34`) is a reasonable seam, not an awkward one: `.parallel/cycle-brief.md:42`
+   already names `tools/relock.py` clean as "the gate," predating this diff, so folding the new
+   check into that one exit code (rather than inventing a second gate command) is the shape the
+   repository already committed to. The import is one-directional (established script -> new
+   sibling, both in `tools/`, both stdlib-only), `check_targets.py` remains independently runnable
+   (`if __name__ == "__main__"`, its own PEP-723 block), and the deletion test cuts the right way:
+   inlining `check_targets.py`'s body into `relock.py` would lose the standalone invocation the
+   docstring itself claims as a property worth having.
+4. **Not a finding, checked and cleared.** `check_target()` (`check_targets.py:135-218`, ~84
+   lines) is long but not shallow: its interface (`path`, three reference-table dicts -> a flat
+   `list[str]`) is far simpler than its body, which is depth, not a regression. Splitting it into
+   one function per rule (id / origin / events / decay / implied_seats / postings / retrieved /
+   contact-shape) would fail the deletion test in the other direction — each sub-check has exactly
+   one call site and shares the same locals (`target`, `events`, `decay_candidates`); the split
+   buys no locality, only indirection. Left as one function correctly.
+
+### Verdict
+
+Net **deepening, with one live seam left unnamed**: a real mechanical gate now exists where none
+did, and it sits on the correct side of C10 (a walk, not a list) and correctly declines to
+disturb C9. The finding that matters is process, not shape: the new checker adds a second silent
+dependency on `source-rules.md`'s column order and a first one on `categories.md`'s, and neither
+file was told, which is the exact failure mode `source-rules.md` itself warns about in the
+sentence this diff added a violator next to.
+
+### Watch-items carried forward
+
+W1-W8 stand as recorded. New:
+
+- **W9** — two independent positional parsers of `source-rules.md`'s column contract
+  (`mcp/server.py::_source_map_check`, `check_targets.py::_source_kind_map`/`_decay_windows`), a
+  third parser (`check_targets.py::_category_trigger_kinds`) of `categories.md`'s, none sharing
+  code. Two-adapters-real for a shared parser exists as of this diff, but extracting one means
+  moving code out of `mcp/server.py`, which C9 reserves for a recorded trigger. **Trigger for the
+  cut: the first time the two parsers actually diverge in behavior on the same input, or a third
+  independent positional parser of either table appears.** Until then, the mitigation is finding 1
+  above — both readers named in both files, so a future column edit is at least discoverable by
+  grep even though nothing yet fails it mechanically for `check_targets.py`'s copy.
+
