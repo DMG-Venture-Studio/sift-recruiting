@@ -15,7 +15,7 @@
     "stale_after_days": 90
   },
   "skills/hiring-triggers": {
-    "sha256": "a5c13bc946c377c6162811af16efa25723c41e3f07671de76ea523434fdd80da",
+    "sha256": "414d2d3e8cc8eb138ffd7174f44bd03fd9f7d0fc8784e5d00d0c841da223a45b",
     "verified": "2026-09-07",
     "stale_after_days": 14
   },
@@ -30,8 +30,8 @@
     "stale_after_days": 90
   },
   "skills/recruiting-support": {
-    "sha256": "7fc0ab010f0afd25f84fbc00569bb901868dd2896a42cbc9912dd099fe38ea18",
-    "verified": "2026-09-04",
+    "sha256": "73a052c459bb5d29270c6d1882e6430fa0f658819d07ff711bf5b7246d5e70d2",
+    "verified": "2026-09-07",
     "stale_after_days": 180
   },
   "skills/role-brief": {

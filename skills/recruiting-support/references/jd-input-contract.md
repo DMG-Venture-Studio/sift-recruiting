@@ -1,6 +1,9 @@
 # The JD input contract
 
 One role, one JSON file, in the pool directory. File name: `<company-slug>--<role-slug>.json`.
+`<company-slug>` is the same derivation `../../hiring-triggers/references/target-contract.md`'s `id`
+row states (lowercase, one trailing legal suffix dropped, hyphens between words), so a company's
+target and its postings never fork onto two spellings.
 This document is the authority on what each field means and how to fill it honestly — and, since
 the round-5 promotion retired the hand-built `validate` verb, it is also the only authority on the
 structured vocabulary (dmg-sift #465). **Read a record against this file before it enters the

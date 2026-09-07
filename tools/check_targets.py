@@ -17,7 +17,8 @@ as `tools/relock.py` (convention C10), mirroring `_source_map_check()`'s positio
 (filed for the orchestrator, out of this ticket's footprint).
 
 What this checks, each one a verifiable line against one target file: JSON parses; `id` equals the
-filename stem; `origin` is in the closed set; a `trigger`-origin target has at least one event;
+filename stem; the filename equals the slug `target-contract.md`'s `id` row derives from `company`;
+`origin` is in the closed set; a `trigger`-origin target has at least one event;
 every event's (source, kind) pair is a cell `source-rules.md`'s table actually places together;
 `decays` equals the latest (event date + that event's row's window); `implied_seats` carries exactly
 the four categories; a non-empty `implied_seats[category]` traces to an event kind that category's
@@ -47,6 +48,9 @@ ORIGINS = {"trigger", "discovery", "marketing"}
 # Required row, resolved by origin (2026-09-07): a trigger target's whole claim IS its events; a
 # discovery or marketing target may have none beyond the motion that wrote it.
 ORIGINS_REQUIRING_EVENTS = {"trigger"}
+
+# target-contract.md's `id` row: lowercase `company`, drop one trailing legal suffix, hyphenate.
+LEGAL_SUFFIXES = {"inc", "incorporated", "corp", "corporation", "llc", "ltd", "co", "plc", "llp", "lp"}
 
 POSTING_KEYS = {"posting_id", "title", "first_seen", "pool_id"}
 CACHED_FIELDS = ("domain", "sector", "company_type", "company_stage", "stack", "board")
@@ -119,6 +123,14 @@ def _load_reference_tables() -> tuple[dict[str, set[str]], dict[str, int | None]
     )
 
 
+def slugify(company: str) -> str:
+    """Derive a target's `id`/filename from `company`, per target-contract.md's `id` row."""
+    words = re.sub(r"[.,]", "", company.lower()).split()
+    if words and words[-1] in LEGAL_SUFFIXES:
+        words = words[:-1]
+    return "-".join(words)
+
+
 def _contact_shaped_strings(value: object, path: str = "$") -> list[str]:
     """Walk every string leaf in the record; report ones that look like an email or a phone number."""
     hits: list[str] = []
@@ -150,6 +162,15 @@ def check_target(
 
     if target.get("id") != path.stem:
         problems.append(f"id {target.get('id')!r} does not equal the filename stem {path.stem!r}")
+
+    company = target.get("company")
+    if isinstance(company, str):
+        expected_slug = slugify(company)
+        if path.stem != expected_slug:
+            problems.append(
+                f"filename {path.stem!r} disagrees with the slug target-contract.md's id rule "
+                f"derives from company {company!r} ({expected_slug!r})"
+            )
 
     origin = target.get("origin")
     if origin not in ORIGINS:

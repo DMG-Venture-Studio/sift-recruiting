@@ -125,6 +125,14 @@ The row names the move. In preference order: **the company's own newsroom on its
 EDGAR filing** (a Form D for a raise, the 8-K itself for an officer change); **the sponsor's own
 release** on the sponsor-led rows.
 
+**Confirmation is a conjunction, not a single test: the surface must be one the company or a
+regulator controls, AND its content must not be a republished copy of the wire item the event
+already cites.** A page can pass the first half and still fail the second — a company newsroom that
+republishes the funding release verbatim, word for word, is the company's own domain and still
+confirms nothing, because the text adds no independent statement of the fact beyond the wire it
+already cites. Check both halves before writing `confirmed_by`; the domain half alone is not enough,
+and two operators checking only the domain will read the same newsroom and reach opposite answers.
+
 **What does not confirm, and both cases are live:**
 
 - **A second wire copy of the same release.** The row says so by name.
