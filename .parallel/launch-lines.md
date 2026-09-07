@@ -8,3 +8,14 @@ claude --model sonnet --dangerously-skip-permissions -n "lane-33-facts-nothing-w
 
 ## Lane #34 (Fly research — headless Apollo session) — opus — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/34-fly-research-on-a-fly-machine-can-the-de
 claude --model opus --dangerously-skip-permissions -n "lane-34-fly-research" "You are lane #34 in sift-recruiting (the Fly research the owner asked for). Read issue #34 and its handoff comment (the ticket is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — design nod before any Fly command that creates or changes a machine, no side quests, spend no credit beyond one free people-search, reveal nothing, return on the return condition, stop when the PR is open."
+
+## Wave 4, first three (re-entry after #33) — 2026-09-07
+
+## Lane #18 posted-demand — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/18-sourcing-sweep-becomes-posted-demand-it-
+claude --model sonnet --dangerously-skip-permissions -n "lane-18-posted-demand" "You are lane #18 in sift-recruiting. Read issue #18 and its handoff comments (the ticket is the brief; the #31 ruling comment applies); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, return on the return condition, stop when the PR is open."
+
+## Lane #19 hiring-triggers — opus — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/19-hiring-triggers-capture-an-event-apply-i
+claude --model opus --dangerously-skip-permissions -n "lane-19-hiring-triggers" "You are lane #19 in sift-recruiting. Read issue #19 and its handoff comments (the ticket is the brief; the #31 ruling comment applies); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — design nod before code, no side quests, no re-exploration, run canon-conformance and architecture-reviewer before the PR, return on the return condition, stop when the PR is open."
+
+## Lane #20 company-discovery — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/20-company-discovery-the-inverted-query-fro
+claude --model sonnet --dangerously-skip-permissions -n "lane-20-company-discovery" "You are lane #20 in sift-recruiting. Read issue #20 and its handoff comments (the ticket is the brief; the #31 ruling comment applies); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, return on the return condition, stop when the PR is open."
