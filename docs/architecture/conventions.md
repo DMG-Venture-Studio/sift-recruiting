@@ -1,0 +1,95 @@
+# Architecture conventions
+
+The standing guardrails the architecture review checks each diff against. Scope is **module
+shape** — depth, seams, coupling, dependency direction — not domain intent (that is
+canon-conformance) and not lint-tier maintainability (that is dmg-code-quality's sensors).
+
+**Contract of this file.** A line lands here only when it has been observed three times, or when
+a review establishes it deliberately and says so in `review-log.md`. Each convention is stated so
+that a reader can check a diff against it without asking the author what was meant. A convention
+that fights a recorded decision is not silently applied — the decision is recommended for
+reopening instead.
+
+Seeded 2026-09-07 from the first recorded review (`cluster/connectors`, 87bcfb5).
+
+---
+
+## C1 — Judgment lives in a declaration; code reads it and never restates it
+
+This repository's capture surfaces are declarations under `connectors/` plus thin readers in
+`mcp/server.py`. The seam is: **the declaration says what, the code says how.** A value that
+appears in a declaration must not also appear as a literal in code — a rate limit, a URL, a form
+type, a kind. If code needs it, code reads it. A duplicated value is a silent-drift generator:
+the file that is edited is the one that does not take effect.
+
+Corollary: a declaration's own comment about which code enforces it (`"enforced_by": ...`) is
+evidence the value should be read, not evidence it need not be.
+
+## C2 — A declaration has exactly one reader, and the reader is named from the declaration
+
+The repository's signature defect is working machinery with no way in. A declaration read by
+nothing is that defect in data form. A declaration read by *many* things is a shared module
+accreting concerns. One reader, named in the file, is the shape.
+
+When one file is read by two functions for two unrelated slices — a transport URL here, a
+judgment table there — that is a seam smell: two concerns are sharing a filename. Split the file
+or accept it explicitly in the review log.
+
+## C3 — The refusal contract survives the declaration
+
+A tool whose interface promises `{"refused": <reason>}` as a value, never an exception, must
+honour that for **malformed declaration data** as well as for unreachable networks. Parse errors,
+missing keys and shape violations in `connectors/*.json` are inputs like any other. A tool that
+refuses an unreachable feed by name but raises on a trailing comma has an interface narrower than
+it claims.
+
+## C4 — `$`-prefixed keys are comments, stripped in one place
+
+Declarations carry prose in `$note` / `$comment` / `$verified` keys. The strip is a property of
+reading a declaration, so it belongs in the declaration reader — not re-implemented at each call
+site that happens to iterate a declared mapping.
+
+## C5 — A plural name must iterate; a singular implementation gets a singular name
+
+One-adapter-hypothetical: do not build (or *name*) the abstraction until the second concrete case
+exists. A function called `mount_declared_connectors` that hardcodes one filename and one gate
+variable is an abstraction announced and not built — the next reader either trusts the name and is
+wrong, or reads the body and wonders which is authoritative. Either iterate for real or name the
+one case.
+
+The inverse leak also counts: a genuinely general helper named for the single declaration that
+first used it makes the next caller write a second copy.
+
+## C6 — A detached thread must not mutate the server after its deadline has been reported
+
+A bounded probe that abandons a worker is honest only if abandonment is enforced. A daemon thread
+still holding a reference to the live server object can complete after the timeout line has been
+printed and mutate the tool registry mid-session — which makes the reported outcome false at an
+arbitrary later moment. Bound the work *and* fence the mutation: check a cancellation flag
+immediately before the mutating call.
+
+## C7 — Cross-file coupling stated in prose needs a mechanical drift detector
+
+When one file says "if you change a row here, change that file with it", that coupling is real and
+the prose is not the guard. Either the derived file is generated, or a check in `tools/` fails on
+divergence, or the coupling is recorded in the review log as accepted with its blast radius named.
+`tools/relock.py` is this repository's existing shape for that; a skill directory that is
+load-bearing for a declaration and absent from its `SKILLS` map is a gap.
+
+## C8 — A registry may name tools that do not exist yet; the *name join* must be checked
+
+`bindings.json` is rung (a) of a resolution ladder: it declares which tool fills which capability
+slot, and the live tool list is rung (b). Naming a tool that only exists when a connector is
+mounted is therefore **correct**, not dangling. What is not correct is leaving the derivation
+unchecked: a bound name like `apollo_people_search` is `{connector.id}_{transforms[*].name}`
+joined by a mount-namespace convention that lives in a third-party library. Nothing in the diff
+recomputes that join, so a rename inside a declaration silently empties a slot. The check is a
+test, not an abstraction.
+
+## C9 — `mcp/server.py` is one file by decision; seams are recorded, not cut
+
+The plugin manifest, `Dockerfile` (`CMD ["uv", "run", "--script", "mcp/server.py"]`) and the Fly
+deployment all name that one PEP-723 script, and the image is warmed offline against exactly its
+inline dependency block. The single-file property is a **decision**, and this review does not
+re-litigate it. When a coherent seam appears inside the file, it is named in the review log with
+its trigger condition, so the eventual cut is a recorded move rather than a surprise.

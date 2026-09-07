@@ -49,6 +49,37 @@ matters to you, it has to go in the note, deliberately.
 | `list_board_openings(board, slug)` | `board` ∈ greenhouse/ashby/lever/workday, and a slug | That employer's live postings | **You supply the employer.** This finds no companies. It is a reader for one board you already named. |
 | `check_posting_still_open(board, slug, posting_id)` | The above plus a posting id | Whether that posting is still listed | The authoritative liveness surface — trust it over any HTML you fetched yourself. |
 
+## Capture — three sources, one event vocabulary
+
+Added 2026-09-07. Every one returns `{source, kind, text, url, date}` and **none of them
+classifies**: `kind` is read off `skills/hiring-triggers/references/source-rules.md`, and a source
+that table gives several rows comes back `kind: "unclassified"` with `candidate_kinds` and the
+reason. Read the reason; it names the fork the table has already stated.
+
+| Tool | Takes | Returns | Refuses when | Will never tell you |
+|---|---|---|---|---|
+| `edgar_search(query, since="", until="", limit=50)` | `query` ∈ `form_d`, `officer_change`; a YYYY-MM-DD window, both dates or neither | Events. `form_d` → `growth_round`. `officer_change` → `exec_departure` / `new_ceo` / `interim_in_seat` / `unclassified`, plus `counts` | `$SIFT_RECRUITING_CONTACT` unset (the SEC requires a contact in the User-Agent); the SEC blocks or throttles; an undeclared `query` | What the filing SAYS. EDGAR full-text search returns no document body, so `text` is EDGAR's own metadata and the text test runs *as the query*, inside the SEC's index. Open the `url` to read it. |
+| `newswire_fetch(feeds=None, limit=200)` | Feed ids from `connectors/newswire.feeds.json`, all nine when omitted; `limit` caps events **after** merging (default 200 — nine feeds of twenty), the same meaning it has on `edgar_search`; anything truncated is counted in `withheld` | Events, plus `feeds_read`, `refused_feeds`, `empty_feeds`, `counts`, `deduplicated`, `withheld` | `$SIFT_RECRUITING_CONTACT` unset; an unknown feed id | Whether a quiet result is a quiet market. **Read `refused_feeds` and `empty_feeds` first** — one wire down does not stop the others, and both lists are the difference between "nothing happened" and "we did not look". A wrong subject code answers 200 with no items, which is why an empty feed is named rather than silently contributing nothing. |
+| the `vendor_*` tools | see `bindings.json` | the vendor's own shapes, under this repository's namespace — `vendor_`, deliberately not `apollo_`, so a fenced tool cannot be mistaken for a raw one | The connector is unmounted (`$SIFT_RECRUITING_APOLLO` unset) — **list the tools rather than assuming either way** | That a raise happened. The vendor **enriches a company already named**; it never detects one. |
+
+### Two things the capture surface will not do, by construction
+
+- **The reveal is not reachable.** `people_match` — the only step that spends at the reveal — is
+  not declared in `connectors/apollo.connector.json`, and the composition hides every undeclared
+  **tool**. Not discouraged: absent. (Resources and prompts are a different surface and are not
+  hidden by that mechanism; the vendor is not known to advertise either, and it has not been
+  checked from a host holding a session.)
+- **A funding filter is hidden, not ignored.** `vendor_org_lookup` offers three on the vendor's own
+  surface; all three are hidden and the reason is in the tool's served description. Honest limit:
+  this is a SCHEMA-level refusal — the parameter is gone, so there is no runtime message naming the
+  correction when someone reaches for it. Detection of a raise is `edgar_search` and
+  `newswire_fetch`. If you find yourself wanting to ask the vendor which companies raised, that is
+  the correction talking to you.
+
+**One release in two feeds is one event.** It carries `sources` with every feed that ran it. If
+those feeds disagree about the kind, the event is `unclassified` and the reason says so — a second
+wire copy is not a second event, and the source rules say it is not a confirmation either.
+
 ## What you cannot do from here at all
 
 Name these plainly rather than approximating them:

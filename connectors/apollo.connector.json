@@ -1,0 +1,108 @@
+{
+  "$note": "The `connector` object below is a `sift.config.models.Connector`, verbatim \u2014 the same block that would sit in `config.connectors` if this repository were rendered by the generator rather than hand-built. `compose_connectors` mounts one of these under `namespace=connector.id`, hides every raw tool, and re-exposes only what `transforms` declares. This repository has no `config.yaml` and no runtime dependency on the generator (`tools/render_scripts.py`: 'the generator is a source dependency of this repository, never a runtime one'), so `mcp/server.py` reads this block and applies it with the same three fastmcp primitives `compose_connectors` uses \u2014 `create_proxy`, `Visibility(False, components={'tool'})`, `ToolTransformConfig`. The declaration is the generator's; the reader is this repository's.",
+  "$surfaces": "Four capability surfaces, exactly \u2014 `record-source`, `record-enrichment`, `counterparty-source`, `outreach-channel`, all four from the closed vocabulary in `sift/capabilities.py`. More than four TOOLS carry them, because a slot resolves against tags and one endpoint can honestly serve two slots; `people_search` carries `record-source` and `counterparty-source` because finding Laravel shops and finding the right title at a named domain are the same free endpoint with different arguments.",
+  "$not_exposed": "`apollo_people_match` and `apollo_people_bulk_match` \u2014 the reveal, and the only step that spends at the reveal \u2014 are deliberately absent. Anything a transform does not name stays hidden, so the reveal is not reachable through this connector at all, rather than reachable-with-a-warning. When `so-what`'s tier ruling opens it, it is added here as its own declaration and reviewed as one.",
+  "$auth": "Apollo's MCP is OAuth-only (`https://mcp.apollo.io/.well-known/oauth-authorization-server`; the vendored plugin README confirms there is no API-key header). There is therefore no key to bake: the host that mounts this holds the authorized session. `mcp/server.py` mounts it only when $SIFT_RECRUITING_APOLLO is set, which is what keeps the deployed Fly machine \u2014 the one holding the r\u00e9sum\u00e9s \u2014 off Apollo entirely, as `deploy.md` and `fly.toml` both promise.",
+  "connector": {
+    "id": "vendor",
+    "kind": "mcp_proxy",
+    "config": {
+      "mcpServers": {
+        "apollo": {
+          "url": "https://mcp.apollo.io/mcp",
+          "auth": "oauth"
+        }
+      }
+    },
+    "transforms": {
+      "apollo_mixed_people_api_search": {
+        "name": "people_search",
+        "tags": [
+          "capability:record-source",
+          "capability:counterparty-source",
+          "cost:free"
+        ],
+        "enabled": true,
+        "description": "Search Apollo's people index by employer technology, headcount, headcount growth, job title, posted-job window, seniority and domain. 0 CREDITS, 100 a page, 500 pages; returns the employer set and person ids as a side effect and returns NO email and NO phone (last names come back masked). Two slots, one endpoint: as `record-source` it answers 'which companies run this stack / are posting these titles'; as `counterparty-source` it answers 'who holds this title at this domain'.\n\nIT CANNOT TELL YOU A RAISE HAPPENED. This endpoint carries no funding filters at all \u2014 verified against the paid key on 2026-09-03 and again on 2026-09-07. Detection of `growth_round` is `edgar_search(query='form_d')` and `newswire_fetch` over the financing feeds; Apollo's role on that kind is enrichment after the company is named. `organization_headcount_growth_range` is the closest live proxy for 'who is scaling', and it is a proxy, not a detection \u2014 see skills/hiring-triggers/references/source-rules.md."
+      },
+      "apollo_organizations_enrich": {
+        "name": "enrich",
+        "tags": [
+          "capability:record-enrichment",
+          "cost:per_call"
+        ],
+        "enabled": true,
+        "description": "Enrich ONE already-named company by domain: stage, headcount, departmental headcount, headcount growth, revenue, funding history, canonical domain. EXACTLY 1 CREDIT when found, 0 when not; the spend cannot be undone, so state the cost before calling it. This is the enrichment-after-naming half of the correction: hand it a company the press or EDGAR already named, never ask it which companies raised."
+      },
+      "apollo_organizations_lookup": {
+        "name": "org_lookup",
+        "tags": [
+          "capability:record-enrichment",
+          "cost:free"
+        ],
+        "enabled": true,
+        "description": "Resolve a company name or domain to its Apollo organization id and shallow record (id, name, domain, website, logo). FREE. This is the id source `job_postings` requires \u2014 it refuses a guessed id \u2014 so it is exposed for that reason before any other.\n\nThe three funding filters this endpoint offers are hidden here on purpose. They exist on Apollo's surface, and using them would be DETECTION \u2014 asking a vendor's index which companies raised \u2014 which is the exact wire the verify-first pass moved. Apollo's funding record is assembled after the fact and lags the wire (measured 2026-09-07: a company's latest round dated thirteen months stale). Detection is `edgar_search(query='form_d')` and `newswire_fetch(['globenewswire/financing','prn/financing','prn/vc'])`; Apollo enriches once the company has a name.",
+        "arguments": {
+          "latest_funding_date_range": {
+            "hide": true,
+            "description": "Hidden: this is funding DETECTION. press/EDGAR detect a raise; Apollo enriches a named company. Use edgar_search(query='form_d') or newswire_fetch over the financing feeds."
+          },
+          "latest_funding_amount_range": {
+            "hide": true,
+            "description": "Hidden: this is funding DETECTION. press/EDGAR detect a raise; Apollo enriches a named company. Use edgar_search(query='form_d') or newswire_fetch over the financing feeds."
+          },
+          "total_funding_range": {
+            "hide": true,
+            "description": "Hidden: this is funding DETECTION. press/EDGAR detect a raise; Apollo enriches a named company. Use edgar_search(query='form_d') or newswire_fetch over the financing feeds."
+          }
+        }
+      },
+      "apollo_organizations_job_postings": {
+        "name": "job_postings",
+        "tags": [
+          "capability:record-source",
+          "cost:per_call"
+        ],
+        "enabled": true,
+        "description": "The postings Apollo holds for ONE named organization id (from `org_lookup`). 1 CREDIT PER REQUEST. A posting this returns is a lead, not a record: it is re-verified against the employer's own ATS endpoint (`check_posting_still_open`) before it enters the pool, because that is the surface the 2026-08-28 runs measured as authoritative."
+      },
+      "apollo_sequences_create": {
+        "name": "sequence_create",
+        "tags": [
+          "capability:outreach-channel",
+          "cost:free"
+        ],
+        "enabled": true,
+        "description": "Create an outreach sequence INACTIVE. Free at the MCP, and it sends nothing: creation and enrolment are separate acts. This is the `sequence_inactive` tier \u2014 the tier `so-what`'s floors stop at."
+      },
+      "apollo_sequences_update": {
+        "name": "sequence_update",
+        "tags": [
+          "capability:outreach-channel",
+          "cost:free"
+        ],
+        "enabled": true,
+        "description": "Edit an existing inactive sequence's steps or schedule. Free, and still sends nothing."
+      },
+      "apollo_emailer_campaigns_add_contact_ids": {
+        "name": "sequence_add_contacts",
+        "tags": [
+          "capability:outreach-channel",
+          "cost:free"
+        ],
+        "enabled": true,
+        "description": "Enrol contacts into a sequence. Free at the MCP and IRREVERSIBLE ONCE THE FIRST EMAILS DISPATCH \u2014 the operator confirms this one every time. Only contacts can be enrolled, so an enrichment that stopped short of creating a contact cannot reach this step."
+      },
+      "apollo_emailer_messages_send_now": {
+        "name": "email_send",
+        "tags": [
+          "capability:outreach-channel",
+          "cost:free"
+        ],
+        "enabled": false,
+        "description": "DECLARED AND DISABLED. One-off send from a real person's mailbox. Deferred per the spec's \u00a79 ruling: the one-off-email tier is opt-in and waits on `so-what`'s tier ruling, so it is declared here \u2014 visible, named, and off \u2014 rather than omitted, because a caller is owed the difference between 'this practice cannot send' and 'this practice has not opened sending yet'. Enabling it is a decision recorded on the ticket that opens the tier, never a config edit in passing."
+      }
+    }
+  },
+  "$namespace": "`id` is `vendor`, not `apollo`. compose_connectors mounts under `namespace=connector.id` and fastmcp joins with an underscore, so the served names are `vendor_people_search`, `vendor_enrich`, and so on. `apollo_` was the first cut and it was wrong: it is byte-identical to the prefix on every RAW Apollo tool (`apollo_mixed_people_api_search`), so a caller could not tell a fenced, transformed tool from an unfenced vendor one by name \u2014 #16's does-NOT-count reads 'Apollo's own prefix on any tool'. THIS FILE still names Apollo, because the file names the vendor being bound; the NAMESPACE names the role, because a skill that resolves `record-source` should not have to be rewritten the day the operator changes vendors."
+}
