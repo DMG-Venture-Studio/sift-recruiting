@@ -27,3 +27,11 @@ claude --model sonnet --dangerously-skip-permissions -n "lane-22-coverage" "You 
 
 ## Lane #26 deploy stamp — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/26-nothing-records-which-commit-the-fly-ima
 claude --model sonnet --dangerously-skip-permissions -n "lane-26-deploy-stamp" "You are lane #26 in sift-recruiting. Read issue #26 and its handoff comments (the ticket is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, build the image locally to prove it but deploy nothing, return on the return condition, stop when the PR is open."
+
+## Re-entry after #42 — 2026-09-07
+
+## Lane #45 check_targets — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/45-targets-has-a-200-line-contract-three-wr
+claude --model sonnet --dangerously-skip-permissions -n "lane-45-check-targets" "You are lane #45 in sift-recruiting. Read issue #45 and its handoff comment (the ticket is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, return on the return condition, stop when the PR is open."
+
+## Lane #47 run record — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/47-the-hiring-triggers-run-evidence-lives-o
+claude --model sonnet --dangerously-skip-permissions -n "lane-47-run-record" "You are lane #47 in sift-recruiting. Read issue #47 and its handoff comment (the ticket is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, return on the return condition, stop when the PR is open."
