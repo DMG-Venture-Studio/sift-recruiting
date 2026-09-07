@@ -28,9 +28,14 @@ never establish **who**. Say that plainly at the top of any finding; it is usual
 1. **Metadata first, without touching the machine.** `scripts/machine-metadata.sh` — app state,
    machine state and `LAST UPDATED`, the retrievable log window, volume snapshots. Costs nothing,
    starts nothing, and often answers the question.
-2. **Read the code before the data.** What a tool *can* do bounds what any caller can have done. The
+2. **Is the served code even current?** `scripts/served-sha.sh` — `/health` reports the SHA and
+   branch its image was built from (#26); this compares that against `origin/main`. Needs
+   `$SIFT_RECRUITING_MCP_TOKEN` and wakes a stopped machine, same as any real caller's request —
+   no SSH session, nothing to disclose beyond the one request. Run this before trusting any other
+   finding: an audit of a drifted image is an audit of the wrong code.
+3. **Read the code before the data.** What a tool *can* do bounds what any caller can have done. The
    tool surface is nine tools; `../recruiting-service/references/tool-contract.md` has them.
-3. **Volume last, and only if you must.** `scripts/volume-inventory.sh` starts the machine, reads,
+4. **Volume last, and only if you must.** `scripts/volume-inventory.sh` starts the machine, reads,
    and stops it. That is a production action — see the contamination warning below.
 
 ## Contamination — you are in the evidence now

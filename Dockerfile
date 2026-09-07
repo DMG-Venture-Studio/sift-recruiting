@@ -15,6 +15,13 @@
 
 FROM ghcr.io/astral-sh/uv:0.9.30-python3.11-bookworm-slim
 
+# Which commit this image was built from — nothing else records it: the Fly image reference
+# encodes no SHA, and relock.py checks content drift, not deploys. Defaulted to "unknown" so a
+# plain `docker build .` (no --build-arg) still builds; `deploy.md`'s deploy command supplies the
+# real values. /health reports both, behind the bearer gate like everything else it answers.
+ARG GIT_SHA=unknown
+ARG GIT_BRANCH=unknown
+
 # The three living state trees, per the deployment plan's topology. RECRUITING_CONTRACT is
 # deliberately NOT set: contract.json is authored practice knowledge that ships with the code,
 # the same reason the skills are not on the volume, so the server's own default finds it here.
@@ -27,7 +34,9 @@ ENV RECRUITING_POOL_DIR=/data/pool \
     FASTEMBED_CACHE_PATH=/opt/fastembed-cache \
     UV_CACHE_DIR=/opt/uv-cache \
     UV_COMPILE_BYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    GIT_SHA=$GIT_SHA \
+    GIT_BRANCH=$GIT_BRANCH
 
 WORKDIR /app
 COPY . /app
