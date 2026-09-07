@@ -1,0 +1,64 @@
+{
+  "id": "hiddenlayer",
+  "company": "HiddenLayer",
+  "domain": "hiddenlayer.com",
+  "origin": "trigger",
+  "events": [
+    {
+      "kind": "growth_round",
+      "date": "2026-09-02",
+      "source": "prn/vc",
+      "url": "https://www.prnewswire.com/news-releases/hiddenlayer-raises-100m-series-b-to-advance-trustworthy-ai-302867783.html",
+      "summary": "$100M Series B led by Delta-v Capital, with Ten Eleven Ventures, Morgan Stanley, M12 and Booz Allen Ventures. The release names what the money funds: deepening the enterprise platform, Agentic Runtime Security, and a new Agent Harness Security module.",
+      "confirmed_by": {
+        "url": "https://www.hiddenlayer.com/news/hiddenlayer-100m-series-b-ai-security",
+        "note": "HiddenLayer's own newsroom, on its own domain, reached from hiddenlayer.com/newsroom. Not a second wire copy of the release the event already cites."
+      }
+    }
+  ],
+  "implied_seats": {
+    "ic": ["AI security and detection engineering headcount — the function the round names"],
+    "functional_leader": ["first-time VP or Head of Engineering for the funded function"],
+    "executive": ["CTO or CISO upgrade within 6-12 months"],
+    "over_market_executive": []
+  },
+  "stack": null,
+  "sector": "cybersecurity",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "hypergrowth",
+  "board": {"kind": "greenhouse", "slug": "hiddenlayer"},
+  "postings_seen": [
+    {"posting_id": "5205918007", "title": "Director of Engineering", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5204745007", "title": "Lead Engineer, AI Attack Simulation", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5069486007", "title": "Technical Product Manager for AI Security Products", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5162409007", "title": "AI Solutions Architect- Federal", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "4595140007", "title": "AI Solutions Architect- Pre-sales", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "4960950007", "title": "VP of Sales- West", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5032820007", "title": "Enterprise Account Director- Bay Area", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5162392007", "title": "Enterprise Account Director- Federal", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "4962185007", "title": "Enterprise Account Director- NYC", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5049864007", "title": "Enterprise Account Director- TOLA", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5218587007", "title": "Senior Accountant", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "4915355007", "title": "Technical Support Engineer", "first_seen": "2026-09-07", "pool_id": null}
+  ],
+  "buyers": [
+    {
+      "name": null,
+      "title": "talent or operating partner, Delta-v Capital",
+      "apollo_id": null,
+      "why": "Lead investor on the round. The growth_round row makes the sponsor's talent team the over_market_executive buyer rather than HiddenLayer itself, which is why implied_seats.over_market_executive is empty and this row exists instead. counterparty-source fills name and apollo_id at 0 credits; no reveal, so no email and no phone."
+    }
+  ],
+  "decays": "2027-03-01",
+  "evidence": [
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/hiddenlayer/jobs?content=true",
+      "note": "Board read 2026-09-07 via list_board_openings: 12 open roles across engineering, sales, product, support and finance. Two of them are the seats this event's source rule predicted — Director of Engineering (functional_leader) and Lead Engineer, AI Attack Simulation (ic). Hiring across functions is also the second of the two independent signals behind company_stage: hypergrowth; the $100M round is the first."
+    },
+    {
+      "url": "https://www.hiddenlayer.com/news/hiddenlayer-100m-series-b-ai-security",
+      "note": "Company newsroom. Supports company_type: pe_vc_portfolio (named institutional investors) and resolved the domain at 0 Apollo credits — vendor_enrich was never called, because the company's own surface gave the domain."
+    }
+  ],
+  "retrieved": "2026-09-07"
+}

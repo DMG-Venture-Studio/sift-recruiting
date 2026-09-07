@@ -1,0 +1,55 @@
+{
+  "id": "netcapital",
+  "company": "Netcapital Inc.",
+  "domain": "netcapital.com",
+  "origin": "trigger",
+  "events": [
+    {
+      "kind": "exec_departure",
+      "date": "2026-08-19",
+      "source": "edgar/8-k",
+      "url": "https://www.sec.gov/Archives/edgar/data/1414767/000149315226040042/0001493152-26-040042-index.htm",
+      "summary": "Cecilia Lenk resigned from the Board and as Chief Executive Officer of Netcapital Advisors Inc., a wholly owned subsidiary, effective immediately, following the District of Massachusetts' approval of her settlement with the SEC in the civil action filed 2026-08-10. The filing states the departure was not the result of any disagreement over operations, policies or practices.",
+      "confirmed_by": {
+        "url": "https://www.sec.gov/Archives/edgar/data/1414767/000149315226040042/form8-k.htm",
+        "note": "The 8-K is itself authoritative — the source rules' exec_departure row: a regulator-controlled surface needs no second source. Item 5.02 is declared in the filing's own items (5.02, 8.01)."
+      }
+    },
+    {
+      "kind": "exec_departure",
+      "date": "2026-08-27",
+      "source": "edgar/8-k",
+      "url": "https://www.sec.gov/Archives/edgar/data/1414767/000149315226041397/0001493152-26-041397-index.htm",
+      "summary": "Avi Liss resigned as a director and from all Board committees including the Audit Committee, effective on delivery of his written resignation, citing the allegations in SEC v. John Fanning, et al. (1:26-cv-13665, D. Mass.). A second, distinct officer event eight days after the first — a different person and a different seat.",
+      "confirmed_by": {
+        "url": "https://www.sec.gov/Archives/edgar/data/1414767/000149315226041397/form8-k.htm",
+        "note": "The 8-K is itself authoritative, same row, same reason. A separate accession from the first event, not an amendment to it."
+      }
+    }
+  ],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": ["directs of both departed seats churn within 6 months"],
+    "executive": ["CEO of Netcapital Advisors Inc.", "board director and audit-committee member"],
+    "over_market_executive": []
+  },
+  "stack": null,
+  "sector": "financial_technology",
+  "company_type": "corporate",
+  "company_stage": "turnaround",
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": "2027-02-23",
+  "evidence": [
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1414767/000149315226041397/form8-k.htm",
+      "note": "Both events sit under an SEC civil action against the company and current and former officers and directors (filed 2026-08-10). READ THIS BEFORE APPROACHING ANYONE: the exec_departure row implies the seat is open now, and it is, but why it is open is material to whether this practice wants it. That judgment is the recruiter's; recording the reason is this record's job. It is also what supports company_stage: turnaround."
+    },
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/netcapital/jobs",
+      "note": "Board slug hunt failed 2026-09-07: greenhouse, ashby and lever all 404 on 'netcapital' and 'netcapitalinc', and netcapital.com/careers is 404. board stays null."
+    }
+  ],
+  "retrieved": "2026-09-07"
+}

@@ -10,9 +10,11 @@ the sourcing motions that write it, `so-what` when a candidate/target pair survi
 for two dates.
 
 It graduates: the day a posting appears on this company's board and conforms to the JD input
-contract, that posting becomes a `pool/` record and its id is written into `postings_seen` here.
-The target does not disappear when it graduates — the event that predicted the seat is the evidence
-for why this company, and `so-what` reads it.
+contract, that posting becomes a `pool/` record and its id is written into that posting's row in
+`postings_seen` here. The row itself is written earlier — the day the posting is first seen on the
+board — because the day a predicted seat appeared is not recoverable after the fact and the
+`pool_id` is. The target does not disappear when it graduates — the event that predicted the seat
+is the evidence for why this company, and `so-what` reads it.
 
 ## The whole record
 
@@ -39,7 +41,7 @@ for why this company, and `so-what` reads it.
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "board": {"kind": "greenhouse", "slug": "acmehealth"},
-  "postings_seen": [{"pool_id": "acme-health-systems--vp-engineering", "first_seen": "2026-09-10"}],
+  "postings_seen": [{"posting_id": "4736521003", "title": "VP Engineering", "first_seen": "2026-09-10", "pool_id": "acme-health-systems--vp-engineering"}],
   "buyers": [{"name": "…", "title": "Operating Partner, Bain Capital", "apollo_id": "…", "why": "sponsor's portfolio talent lead"}],
   "warmth": "cannot_check",
   "decays": "2027-03-02",
@@ -146,7 +148,7 @@ preferences, that is a research task, not a guess.
 
 | Field | Type | What it holds |
 |---|---|---|
-| `postings_seen` | array of `{pool_id, first_seen}` | Every posting from this company that reached `pool/`. This is the graduation record, and it is what makes "we predicted this seat" checkable after the fact. |
+| `postings_seen` | array of `{posting_id, title, first_seen, pool_id}` | Every posting this target has seen on **this company's own board**, whether or not it graduated. `first_seen` is the day it first appeared in a board read: it is the unrecoverable fact and the whole point of the field, because it is what makes "we predicted this seat" checkable after the fact. `posting_id` is the board API's own id — the locator `check_posting_still_open` takes. `pool_id` is `null` until that posting is formatted to the JD input contract and enters `pool/`, and is filled then. **`title` is a copy taken on `first_seen` and may be stale** — re-read the board, never present it as current. Recording every posting and not only the matching ones is deliberate: without the full read, a posting that appears next month is indistinguishable from one that was there all along, and "the seat landed" is exactly the claim this field exists to support. |
 | `buyers` | array of `{name, title, apollo_id, why}` | Who decides, and why you think so. Seeded by the source rule (a growth round names its investor; a carve-out names its sponsor) and filled by `counterparty-source` at 0 credits. **Contact details are never here** — email and phone appear only after a recorded reveal, which is the one step that spends. |
 
 ## `warmth` — read, never stored
@@ -154,6 +156,24 @@ preferences, that is a research task, not a guess.
 `warmth` is read from `relationships.jsonl` at render time and **never stored as fact**. It appears
 in the example above because a rendered card carries it, not because a writer fills it. An empty
 relationships ledger reads `cannot_check`, which is not `cold` — nobody has said.
+
+## What this record owns, and what it merely caches
+
+**A store owns what cannot be re-fetched; everything else is a dated convenience nobody may trust
+stale.** That rule is the practice's and not this contract's — it governs every store in this
+repository, and it is being lifted into `docs/architecture/conventions.md` as a convention so the
+three motions that write `targets/` inherit it rather than each re-deciding (chair's ruling,
+2026-09-07). What follows is only its application to a target.
+
+| | Fields | Why |
+|---|---|---|
+| **Owned** | `events[]` and their `confirmed_by`, `date`, `summary`; `implied_seats`; `postings_seen[].first_seen`; `buyers[].why`; `decays`; `retrieved`; `origin` | Not re-fetchable. `newswire_fetch` reads a rolling window of ~20 items per feed, so three days after a release the event that created this target is gone from the capture surface entirely — if it is not written here it is not anywhere. A confirmation, a corrected event date and a dated reading of `source-rules.md` are judgments made once. `first_seen` is the day a predicted seat appeared. |
+| **Cached** | `postings_seen[].title`; `board`; `domain`; `sector`; `company_type`; `company_stage`; `stack` | Re-fetchable, so they are a snapshot as of `retrieved` and are never presented as current. **Nothing `vendor_enrich` fills accretes here without its own date**: Apollo's funding record lags the wire by months (`source-rules.md`), and a stale copy reads as current, which is worse than no copy. A `board: null` is the hunt having run and failed — itself a recorded fact. |
+| **Read, never stored** | `warmth` | The standing example the rule generalizes from: a fact a live surface can answer at render time is read at render time. |
+
+**No served tool writes this directory.** `targets/` is written by the skills through the
+filesystem; `mcp/server.py`'s only write remains `record_judgment`, which appends to the ledger.
+The deployed machine holds the résumés and is not a state owner — see `deploy.md`.
 
 ## What `verify.py` does and does not do with a target
 

@@ -85,3 +85,114 @@ it; every finding is a fence or a name, none is a rewrite.
 
 **Addendum, 2026-09-07:** Blocks 1–2 and Concerns 3–6 above were fixed in `662b42e` ("Review
 fixes: canon-conformance + architecture-reviewer"); Watches 7–9 and W1–W5 stand as recorded.
+
+---
+
+## 2026-09-07 — `ticket/19` @ 35d50af vs `main`
+
+"hiring-triggers: the skill that turns a press item into a company to approach (#19)"
+
+### Modules touched
+
+| Module | Change | Couples to |
+|---|---|---|
+| `skills/hiring-triggers/SKILL.md` | new (254) | reads `references/source-rules.md` (row lookup, and the decay column by literal), `references/target-contract.md`, `connectors/apollo.connector.json`; cites *across* skills into `../sourcing-sweep/SKILL.md` (board table), `../recruiting-support/references/categories.md`, `../recruiting-support/references/company-research-moves.md`; names `vendor_enrich` / `vendor_org_lookup` |
+| `skills/hiring-triggers/references/target-contract.md` | +52 | now the authority for a directory three motions write; already read by `company-discovery/references/ecosystem-surfaces.md:96` and `recruiting-support/references/jd-input-contract.md:67` through `../../`; `:196-197` asserts `mcp/server.py`'s write surface |
+| `targets/` | new state directory (3 records) | written by skills through the filesystem, by no served tool; absent from `.dockerignore`, so `COPY . /app` bakes it |
+| `skills-lock.json` | `hiring-triggers` re-stamped | `tools/relock.py` (per-directory hash; no edge for the cross-skill citations above) |
+
+### Findings
+
+No Block. The two structural decisions this diff makes — the capture/understand seam, and
+`targets/` owned by skills rather than by the server — are both drawn in the right place.
+
+1. **Concern — C10 / C8.** `_bindings_name_check` (`mcp/server.py:1136-1140`) scans a hand-kept
+   tuple of three files for names under the pre-rename prefix. Ten files in the tree name
+   `vendor_*`; this diff adds three of them — `skills/hiring-triggers/SKILL.md:230,236`,
+   `references/target-contract.md:186`, `targets/hiddenlayer.json`. This is #33's own relock defect
+   reproduced in the other checker: the prose surface a reader resolves a tool name from grew, the
+   checker's scope did not, and the run stays green. Fix: walk `skills/**`, `targets/**`, `docs/**`
+   and the top-level JSON rather than naming three files — the shape #33 already established.
+2. **Concern — C1.** `SKILL.md:181-183` writes "180 days for `growth_round`, 365 for
+   `pe_platform`, 90 for `partnership`; the table is the only place those numbers live" — three
+   values copied out of `source-rules.md`'s decay column in the sentence claiming they are not
+   copied. The claim is false on arrival and the file that gets edited is the one that does not take
+   effect. Fix: delete the three numbers and keep the pointer. Same class, lower stakes:
+   `:37` "the nine declared feeds" (a count off `newswire.feeds.json`) and `:149` the
+   `greenhouse|ashby|lever|workday` enum, restated four lines after `:146` says "do not restate them
+   here".
+3. **Concern — C2, second half.** `source-rules.md` names its declaration readers and does not name
+   `mcp/server.py::_source_map_check`, the one reader that parses it **positionally**
+   (`:1060` `line.split("|")[1]`, `[2]`) and therefore depends on the table's column *order*. The
+   file says "the shape of the table is fixed" without saying who depends on that. Fix: one line in
+   `source-rules.md` naming the reader and the two columns it takes.
+   **Ruling on the C2 question this lane raised:** a second, human reader of `source-rules.md` is
+   **not** a C2 violation. C2's first half guards against a filename serving two unrelated slices;
+   both readers here take the same slice (source x kind) for the same purpose, one to check the
+   connectors' derived claim and one as the primary consumer. A prose authority's readers are
+   unbounded by design. Its obligation is the second half — list them.
+4. **Concern — direction.** `target-contract.md:196-197` states "`mcp/server.py`'s only write
+   remains `record_judgment`". That is a claim about a core module's interface asserted from an edge
+   document, where nothing checks it: a write tool added to the server makes this silently false.
+   The served write surface is already documented in
+   `skills/recruiting-service/references/tool-contract.md`. Fix: state it there, cite it here.
+5. **Concern — C10.** `targets/` is a corpus directory ("a third directory the skills own") added
+   with no line in `.dockerignore`, whose stated rule is "the volume carries the corpus; the image
+   never does". `COPY . /app` (`Dockerfile:33`) therefore bakes every target into a published layer.
+   Shipping them may well be correct — no email or phone reaches a target file by contract — but it
+   is currently an accident, not a decision. Fix: one line in `.dockerignore`, either the exclusion
+   or the reason it is not excluded.
+6. **Concern — C10 corollary, convention-level, not merely a bug.** `tools/relock.py:59`'s
+   `directory_hash` walks `rglob("*")`, so `skills/recruiting-support/scripts/__pycache__/` — which
+   `mcp/server.py::validate_record:539-540` creates on every call by importing a rendered sibling —
+   flips that skill to DRIFTED with no content change. Reproduced here: touching one `.pyc` takes
+   the gate from exit 0 to exit 2. Two properties make this architectural rather than incidental.
+   (a) The lock's interface is "this skill's *reviewed content* is unchanged since `verified`" and
+   its implementation is "these bytes on disk" — the interface has widened toward the
+   implementation, which is a depth regression in the repository's only drift detector.
+   (b) Its own suggested remedy is `--refresh`, which re-stamps **every** drifted entry in one run
+   (`:96`), so a false positive on a skill nobody opened converts into a false `verified` date on
+   it. A detector whose failure mode is silent re-attestation is worse than no detector.
+   Fix, both halves: hash tracked content only (`git ls-files`, or skip `__pycache__`/`.venv`), and
+   make `--refresh` take the skill name it is re-stamping.
+
+### Verdict
+
+Net **deepening**. Two seams drawn correctly and worth saying out loud: capture emits the table's
+own `source` string so an event lands on a row with nobody re-deriving the map, and `targets/` is
+written by skills through the filesystem while the server's write surface stays at
+`record_judgment` — the one-way dependency is preserved and the server does not become a state
+owner. Every finding is a name, a line, or a scope; none is a rewrite.
+
+### Watch-items carried forward
+
+W1-W5 stand as recorded. New:
+
+- **W6** — a declaration housed inside one skill's `references/` while being authoritative for
+  other skills. Occurrence 1: `source-rules.md` (read by `mcp/server.py`, `connectors/*.json`,
+  `jd-input-contract.md`). Occurrence 2: `target-contract.md`, this diff. **The right answer today
+  is to leave it housed** — one-adapter-hypothetical: `hiring-triggers` is the only `targets/`
+  writer that exists as a SKILL.md, `company-discovery` is a references directory with no motion
+  and `candidate-marketing` does not exist. **Recorded move: when the second `targets/` writer ships
+  as a SKILL.md, `target-contract.md` moves out of `hiring-triggers/` to a directory neither writer
+  owns.** Until then, do not move it. Third occurrence of the housing pattern promotes a convention.
+  The "owns vs caches" section is the right content in the wrong postcode, and its placement is
+  correct until that trigger fires — with the single exception of finding 4 above, which is a claim
+  about core and should move now.
+- **W7** — a cross-skill citation is a real dependency and the per-directory lock cannot see it.
+  `SKILL.md:146` cites `../sourcing-sweep/SKILL.md`'s board table; `:97,:158` cite
+  `../recruiting-support/references/`. A change to the cited file reds only its own lock entry.
+  Blast radius, stated: `jd-input-contract.md` routes postings into `targets/` per this contract and
+  sits in a 180-day window, so a change to a 14-day contract can stand unread by its reader for six
+  months. Answers this lane's C7 question: `relock.py` is a per-directory **change** detector, not a
+  cross-file **divergence** detector, and the decay-window coupling in finding 2 has no detector at
+  all — `_source_map_check` covers the source x kind columns only. Gap, recorded.
+- **W8** — the `capability_slots[].name` -> `bindings.json` key join is unchecked, C8's shape one
+  rung up. This diff's two slots (`record-source`, `record-enrichment`) both resolve;
+  `sourcing-sweep`'s `record-verifier` does not appear in `bindings.json` at all and nothing says
+  so. Pre-existing; this diff adds a second producer of slot names.
+
+**Promoted this pass:** C10 ("a checker's scope is a walk, not a hand-kept list") on three
+instances — relock's `WINDOWS` (ruled and fixed in #33), `_bindings_name_check`'s three-file tuple
+(finding 1), `.dockerignore`'s corpus list (finding 5) — with the inverse-walk corollary from
+finding 6.

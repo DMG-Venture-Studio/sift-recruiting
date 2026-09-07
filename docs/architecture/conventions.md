@@ -93,3 +93,26 @@ deployment all name that one PEP-723 script, and the image is warmed offline aga
 inline dependency block. The single-file property is a **decision**, and this review does not
 re-litigate it. When a coherent seam appears inside the file, it is named in the review log with
 its trigger condition, so the eventual cut is a recorded move rather than a surprise.
+
+## C10 — A checker's scope is a walk, not a hand-kept list
+
+A check that carries a list of the things it checks does not fail when something new lands outside
+the list; it stays green and says nothing, which is this repository's signature defect wearing a
+passing exit code. Three instances, the first already ruled:
+
+1. `tools/relock.py`'s `WINDOWS` — iterated a list and never saw `skills/hiring-triggers`,
+   `skills/company-discovery` or `skills/posted-demand` for two whole tickets. Inverted to a walk
+   in #33.
+2. `mcp/server.py:1136-1140` — `_bindings_name_check` scans exactly three files for stale tool
+   names. Ten files in the tree name `vendor_*`; #19 adds three of them.
+3. `.dockerignore` — a hand-kept list of the corpus directories that must never reach a registry.
+   `targets/`, a corpus directory by the target contract's own words, landed outside it in #19 and
+   nothing said so.
+
+The shape: enumerate the tree, and red by name on anything a declared window / exclusion / reason
+does not cover. A deliberate exception is a dated, reasoned entry (`EXCLUDED`, `cq-allow`), never
+an absence.
+
+Corollary for the inverse: a walk must be bounded by what is *under review*. `directory_hash`
+walking `rglob("*")` sweeps in build artifacts, which is a walk over the wrong tree — the scope is
+tracked content, not bytes on disk.
