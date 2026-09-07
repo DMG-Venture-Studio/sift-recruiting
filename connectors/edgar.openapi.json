@@ -34,16 +34,17 @@
       "kind": null,
       "candidate_kinds": [
         "exec_departure",
-        "new_ceo"
+        "new_ceo",
+        "interim_in_seat"
       ],
-      "rule": "the source rules name `edgar/8-k` (Item 5.02) on the `exec_departure` row, and name the 8-K as the `new_ceo` row's confirmation move. Item 5.02 covers both an officer leaving and an officer being appointed, so the filing's own words decide which.",
+      "rule": "skills/hiring-triggers/references/source-rules.md names `edgar/8-k` in the source column of three rows: `exec_departure` (Item 5.02), `new_ceo` (Item 5.02, moved into that column 2026-09-07 per #14's AC-2) and `interim_in_seat`. Item 5.02 covers an officer leaving and an officer arriving alike, and an arrival may be permanent or interim, so the filing's own words decide which of the three \u2014 or none of them. `post_incident` also names `edgar/8-k` but at Item 1.05, which this query does not ask for, so it is not a candidate here.",
       "structural_test": {
         "field": "items",
         "requires": "5.02",
         "note": "EDGAR returns each 8-K's declared item numbers in `_source.items`. A hit whose items omit 5.02 matched the phrase somewhere else in the document; it is emitted `unclassified` with that reason rather than dropped."
       },
       "text_test": {
-        "$comment": "EDGAR full-text search returns no snippet of the document body, so the test cannot be applied to a hit after the fact. It is applied BY EDGAR, as the query: each phrase below is matched against the filing's own text by the SEC's index, one request per phrase, and the hits are unioned per kind. A filing matched by both kinds said both things and is `unclassified` \u2014 never a coin flip.\n\nThe phrases are deliberately narrow. A loose test is worse than no test here: a wrong `new_ceo` builds a plausible target file, with plausible implied seats, for a company that is not hiring \u2014 the silent failure the source rules' entity-rule section is about. Measured 2026-09-07 over one week of 8-Ks: `\"was appointed\" \"Chief Executive Officer\"` returned AptarGroup's 8-K, which is a DIRECTOR appointment that merely mentions the title, so that conjunction was dropped for the three appointment phrases below. `\"as Chief Executive Officer\"` matched 31 filings including 'will continue as' and was dropped for the same reason.",
+        "$comment": "EDGAR full-text search returns no snippet of the document body, so the test cannot be applied to a hit after the fact. It is applied BY EDGAR, as the query: each phrase below is matched against the filing's own text by the SEC's index, one request per phrase, and the hits are unioned per kind. A filing matched by more than one kind said more than one thing and is `unclassified` with those kinds as its candidates \u2014 never a coin flip. That is also how an INTERIM appointment stays out of `new_ceo`: it matches the interim phrase as well, so it lands unclassified with both named, and the source rules' two rows genuinely differ on the seat implied.\n\nThe phrases are deliberately narrow. A loose test is worse than no test here: a wrong `new_ceo` builds a plausible target file, with plausible implied seats, for a company that is not hiring \u2014 the silent failure the source rules' entity-rule section is about. Measured 2026-09-07 over one week of 8-Ks: `\"was appointed\" \"Chief Executive Officer\"` returned AptarGroup's 8-K, which is a DIRECTOR appointment that merely mentions the title, so that conjunction was dropped for the three appointment phrases below. `\"as Chief Executive Officer\"` matched 31 filings including 'will continue as' and was dropped for the same reason.",
         "exec_departure": [
           "\"resigned\""
         ],
@@ -51,7 +52,10 @@
           "\"appointed Chief Executive Officer\"",
           "\"new Chief Executive Officer\""
         ],
-        "$verified": "2026-09-07, by reading the filings each phrase returned over 2026-09-01..07 rather than trusting the counts. KEPT: '\"appointed Chief Executive Officer\"' -> Sprouts Farmers Market ('Chief Executive Officer Succession') and AETERNUM HEALTH ('employment agreement with ... as CEO of the Company'); '\"new Chief Executive Officer\"' -> Niki BioSolutions ('became the CEO ... of Niki BioSolutions'). Three of three real. DROPPED: '\"named Chief Executive Officer\"' returned MID PENN BANCORP, whose Item 5.02 appoints a DIRECTOR and mentions the title only in his biography; and '\"was appointed\" \"Chief Executive Officer\"' returned AptarGroup for the same reason. Full-text search matches the whole document, an appointee's bio included, so a phrase that can appear in a bio cannot be a test. Re-verify this list the same way before adding to it: read the filings, do not read the counts."
+        "$verified": "2026-09-07, by reading the filings each phrase returned over 2026-09-01..07 rather than trusting the counts. KEPT: '\"appointed Chief Executive Officer\"' -> Sprouts Farmers Market ('Chief Executive Officer Succession') and AETERNUM HEALTH ('employment agreement with ... as CEO of the Company'); '\"new Chief Executive Officer\"' -> Niki BioSolutions ('became the CEO ... of Niki BioSolutions'). Three of three real. DROPPED: '\"named Chief Executive Officer\"' returned MID PENN BANCORP, whose Item 5.02 appoints a DIRECTOR and mentions the title only in his biography; and '\"was appointed\" \"Chief Executive Officer\"' returned AptarGroup for the same reason. Full-text search matches the whole document, an appointee's bio included, so a phrase that can appear in a bio cannot be a test. Re-verify this list the same way before adding to it: read the filings, do not read the counts. Added 2026-09-07 after canon-conformance: '\"interim Chief Executive Officer\"' for `interim_in_seat`, because the table gives `edgar/8-k` that row too and an interim CEO implies 'the permanent seat, on a clock' rather than 'C-suite restaffing across year one'.",
+        "interim_in_seat": [
+          "\"interim Chief Executive Officer\""
+        ]
       }
     }
   },
@@ -79,6 +83,18 @@
               "type": "string"
             },
             "description": "Comma-separated form types, e.g. `D` or `8-K`."
+          },
+          {
+            "name": "dateRange",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "custom"
+              ]
+            },
+            "description": "EDGAR requires this alongside a startdt/enddt pair; `custom` is the only value this connector sends. Declared because `_edgar_get` refuses to send a parameter this document does not name \u2014 the two halves of this file are checked against each other on every call."
           },
           {
             "name": "startdt",
