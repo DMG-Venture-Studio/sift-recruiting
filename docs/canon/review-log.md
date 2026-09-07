@@ -134,3 +134,6 @@ has no cell behind it (§11's list, by name), and the skill states an over-marke
 - **W3** — `target-contract.md:196-198` newly asserts the deployed machine is not a state owner
   while `targets/` is committed and outside `.dockerignore`. The mechanical half is already recorded
   by the architecture review (C10.3); the claim is the canon half.
+
+**Addendum, 2026-09-07 (ff135c9).** Both blocks above are fixed in `ff135c9`: `targets/netcapital.json` takes nothing from the director-only Item 5.02 (the `executive` entry for the board seat is gone; `functional_leader` narrowed to the one officer seat), and the skill's over-market sentence is the categories hand-off — the sponsor's talent team is the buyer, seeded into `buyers`, never a seat. Verified by the theseus re-pass before merge. Standing verdict on this merge: conformant.
+
