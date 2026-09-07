@@ -39,6 +39,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
@@ -579,7 +580,7 @@ def _board_get(url: str) -> dict:
         raise RuntimeError(f"board API unreachable: {url} ({exc.reason})") from exc
 
 
-@mcp.tool(tags={"capability:record-source"}, annotations=READ_ONLY_EXTERNAL)
+@mcp.tool(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def list_board_openings(board: str, slug: str) -> dict:
     """List a company board's open postings from the board's own API (greenhouse|ashby|lever).
 
@@ -596,7 +597,7 @@ def list_board_openings(board: str, slug: str) -> dict:
         return {"refused": str(exc)}
 
 
-@mcp.tool(tags={"capability:record-verifier"}, annotations=READ_ONLY_EXTERNAL)
+@mcp.tool(tags={"capability:record-verifier", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
     """Confirm one posting is still live against the board's own API — the 21%-one-day-mortality
     lesson mechanized. OPEN / CLOSED / UNVERIFIABLE with evidence, never a guess from a fetch
@@ -620,6 +621,450 @@ def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
         "checked_url": url,
         "verifier": {"endpoint": url, "locator": posting_id},
     }
+
+
+# --- capture: EDGAR, the press wires, and Apollo become events (#14 #15 #16) -------------------
+# Three outside sources, one event vocabulary: {source, kind, text, url, date}. EDGAR and the
+# wires are fetch tools over declarations in connectors/; Apollo is a proxied connector whose
+# declaration is a `sift.config.models.Connector` verbatim.
+#
+# Why fetch tools rather than three composed OpenAPI connectors: a transform can rename,
+# re-describe, tag, hide and disable a tool, and it CANNOT reshape a response
+# (`ToolTransformConfig` carries name/description/tags/enabled/arguments and nothing else). A
+# composed OpenAPI connector over EDGAR therefore returns EDGAR's Elasticsearch JSON, and over a
+# wire returns RSS XML — neither is an event, and the kind test has nowhere to run. So the shape
+# of the DECLARATION stays the generator's (connectors/edgar.openapi.json is the document
+# `FastMCP.from_openapi` takes; connectors/apollo.connector.json is a Connector) and this
+# repository reads it, because this repository has no config.yaml and no runtime dependency on
+# the generator — tools/render_scripts.py's standing rule.
+#
+# NOTHING HERE CLASSIFIES. Every kind, and every refusal to name one, is read off
+# skills/hiring-triggers/references/source-rules.md. A source the table gives more than one row
+# is `unclassified` with its candidate kinds and the reason named — never a guess, and never
+# dropped. `unclassified` is the capture layer's word for "this table has several rows and only
+# the item's own text can choose"; `unruled`, in that file, is the understanding layer's word for
+# a source × kind the table has NO row for. Different layers, different words, on purpose.
+
+CONNECTORS = ROOT / "connectors"
+CONTACT_VAR = "SIFT_RECRUITING_CONTACT"  # e.g. "sift-recruiting (you@example.com)" — never a secret
+APOLLO_VAR = "SIFT_RECRUITING_APOLLO"  # set on a host holding an authorized Apollo session
+MOUNT_TIMEOUT_SECONDS = 20  # a stalled connector never delays a transport by more than this
+
+# Every capture surface is gated on the variable it declares, and the deployed image sets none of
+# them. That is not incidental: deploy.md and fly.toml both promise that the machine holding the
+# résumés talks to three board hosts and that "Apollo is not on it at all". Gating the mount on a
+# variable keeps that promise by construction, the same way the baked model and UV_OFFLINE=1
+# already remove the model host and PyPI, rather than by a note nobody enforces.
+
+
+def _contact() -> str:
+    """The SEC-required contact string, from $SIFT_RECRUITING_CONTACT — never written in this repo.
+
+    Raises RuntimeError naming the variable when it is unset: an anonymous request is one the SEC
+    is entitled to block, and a hardcoded contact is on #14's does-NOT-count list.
+    """
+    value = os.environ.get(CONTACT_VAR, "").strip()
+    if not value:
+        raise RuntimeError(
+            f"${CONTACT_VAR} is not set. The SEC requires a User-Agent naming a real contact, and "
+            f"the press wires are read with the same one. Export it (e.g. "
+            f'{CONTACT_VAR}="sift-recruiting (you@example.com)") and retry. It is deliberately '
+            "unset on the deployed machine — see deploy.md's egress section."
+        )
+    return value
+
+
+def _wire_get(url: str, *, timeout: int = 30) -> bytes:
+    """One GET carrying this repository's declared User-Agent, refusing by name on anything but 200."""
+    import urllib.error
+    import urllib.request
+
+    request = urllib.request.Request(url, headers={"User-Agent": _contact()})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 -- https only
+            return response.read()
+    except urllib.error.HTTPError as exc:
+        hint = " (the SEC blocks an absent or rejected User-Agent, and throttles above ~10 req/s)" if exc.code in (403, 429) else ""
+        raise RuntimeError(f"{url} answered HTTP {exc.code}{hint}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"{url} unreachable ({exc.reason})") from exc
+
+
+def _declaration(filename: str) -> dict:
+    """One connectors/ declaration, parsed — refusing by name rather than inventing an empty one."""
+    path = CONNECTORS / filename
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise RuntimeError(f"cannot read the connector declaration at {path}: {exc}") from exc
+
+
+# --- EDGAR (#14) -------------------------------------------------------------------------------
+
+_EDGAR_MIN_INTERVAL = 0.1  # ~10 req/s, connectors/edgar.openapi.json's x-sift-rate-limit
+_edgar_last_call = 0.0
+
+
+def _edgar_get(params: dict[str, str]) -> dict:
+    """One paced full-text-search request. Paces to the SEC's stated ceiling rather than trusting it."""
+    import time
+    import urllib.parse
+
+    global _edgar_last_call
+    wait = _EDGAR_MIN_INTERVAL - (time.monotonic() - _edgar_last_call)
+    if wait > 0:
+        time.sleep(wait)
+    spec = _declaration("edgar.openapi.json")
+    base = spec["servers"][0]["url"] + next(iter(spec["paths"]))
+    body = _wire_get(f"{base}?{urllib.parse.urlencode({k: v for k, v in params.items() if v})}")
+    _edgar_last_call = time.monotonic()
+    payload = json.loads(body.decode("utf-8"))
+    if "hits" not in payload:
+        raise RuntimeError(f"EDGAR answered without hits: {str(payload)[:200]}")
+    return payload
+
+
+def _edgar_event(hit: dict, source: str, kind: str | None, **extra) -> dict:
+    """One EDGAR hit as an event. `text` is EDGAR's own metadata — full-text search returns no body."""
+    src = hit["_source"]
+    cik = (src.get("ciks") or ["0"])[0]
+    adsh = src["adsh"]
+    items = src.get("items") or []
+    filed = src.get("file_date", "")
+    return {
+        "source": source,
+        "kind": kind or "unclassified",
+        "text": (
+            f"{(src.get('display_names') or ['(unnamed filer)'])[0]} filed a {src.get('form', '?')}"
+            + (f" (items {', '.join(items)})" if items else "")
+            + f" on {filed}"
+        ),
+        "url": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{adsh.replace('-', '')}/{adsh}-index.htm",
+        "date": filed,
+        "accession": adsh,
+        **extra,
+    }
+
+
+@mcp.tool(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+def edgar_search(query: str, since: str = "", until: str = "", limit: int = 50) -> dict:
+    """Turn SEC EDGAR full-text search into events, for the two queries the source rules name.
+
+    `query` is `form_d` (Form D raises) or `officer_change` (8-K Item 5.02, officer departures and
+    appointments) — the two declared in connectors/edgar.openapi.json's `x-sift-queries`, with
+    their kind mapping read off skills/hiring-triggers/references/source-rules.md. `since`/`until`
+    are a YYYY-MM-DD filing-date window; both or neither.
+
+    `form_d` yields `growth_round`. `officer_change` runs the declared text test AS the query —
+    EDGAR's own index matches each declared phrase against the filing's body, which is the only
+    place the words live, since full-text search returns no snippet — and then keeps only hits
+    whose own declared `items` contain 5.02. The phrases are narrow on purpose: a wrong `new_ceo`
+    builds a plausible target for a company that is not hiring, so this errs into `unclassified`. A filing returned by both the departure and the appointment
+    phrase said both things and comes back `unclassified` with that reason; so does one whose
+    items omit 5.02. Nothing is dropped and nothing is guessed.
+
+    Refuses by name (`{"refused": ...}` as a value, never an exception) when $SIFT_RECRUITING_CONTACT
+    is unset, when the SEC blocks or throttles the request, or when `query` is not one of the two.
+    """
+    try:
+        queries = _declaration("edgar.openapi.json")["x-sift-queries"]
+    except RuntimeError as exc:
+        return {"refused": str(exc)}
+    declared = {k: v for k, v in queries.items() if not k.startswith("$")}
+    if query not in declared:
+        return {"refused": f"query must be one of {sorted(declared)}"}
+    if bool(since) != bool(until):
+        return {"refused": "since and until are a window: supply both YYYY-MM-DD dates, or neither"}
+
+    rule = declared[query]
+    window = {"startdt": since, "enddt": until, "dateRange": "custom" if since else ""}
+    try:
+        if not rule.get("text_test"):
+            hits = _edgar_get({"forms": rule["forms"], **window})["hits"]["hits"][:limit]
+            events = [_edgar_event(h, rule["source"], rule["kind"]) for h in hits]
+        else:
+            by_kind: dict[str, dict[str, dict]] = {}
+            for kind, phrases in rule["text_test"].items():
+                if kind.startswith("$"):
+                    continue
+                # One request per declared phrase, unioned: EDGAR's `q` ANDs quoted phrases and
+                # has no OR, so a kind whose test is several alternative phrasings is several
+                # queries. Paced by _edgar_get, not fired in parallel.
+                hits: dict[str, dict] = {}
+                for phrase in phrases:
+                    page = _edgar_get({"q": phrase, "forms": rule["forms"], **window})
+                    hits.update({h["_source"]["adsh"]: h for h in page["hits"]["hits"]})
+                by_kind[kind] = hits
+            events = _officer_change_events(by_kind, rule)[:limit]
+    except RuntimeError as exc:
+        return {"refused": str(exc)}
+    return {
+        "query": query,
+        "source": rule["source"],
+        "window": {"since": since or None, "until": until or None},
+        "rule": rule["rule"],
+        "events": events,
+        "counts": _kind_counts(events),
+    }
+
+
+def _officer_change_events(by_kind: dict[str, dict[str, dict]], rule: dict) -> list[dict]:
+    """Merge the two 8-K phrase queries into one event per filing, per the declared tests.
+
+    One phrase matched -> that kind. Both matched -> `unclassified`, because the filing said both
+    and only its own text can settle which seat this event is about. `items` without 5.02 ->
+    `unclassified` too: the phrase matched somewhere else in the document, which is a real fact
+    about the hit and not a reason to drop it silently.
+    """
+    required = rule["structural_test"]["requires"]
+    events = []
+    for adsh in sorted({a for hits in by_kind.values() for a in hits}):
+        matched = [k for k, hits in by_kind.items() if adsh in hits]
+        hit = by_kind[matched[0]][adsh]
+        if required not in (hit["_source"].get("items") or []):
+            events.append(_edgar_event(
+                hit, rule["source"], None,
+                candidate_kinds=rule["candidate_kinds"],
+                reason=(
+                    f"the filing's own declared items do not include Item {required}, so the "
+                    f"phrase matched elsewhere in the document; the source rules' 8-K row covers "
+                    f"Item {required} only"
+                ),
+            ))
+        elif len(matched) == 1:
+            events.append(_edgar_event(hit, rule["source"], matched[0], matched_test=matched[0]))
+        else:
+            events.append(_edgar_event(
+                hit, rule["source"], None,
+                candidate_kinds=sorted(matched),
+                reason=(
+                    "the filing's own text matched both declared tests "
+                    f"({' and '.join(sorted(matched))}); Item {required} covers a departure and an "
+                    "appointment alike, so read the filing and settle which seat this is about"
+                ),
+            ))
+    return events
+
+
+# --- the press wires (#15) ---------------------------------------------------------------------
+
+
+def _rss_items(body: bytes) -> list[dict]:
+    """One feed's items as {title, link, date} — RFC-822 pubDate normalised to a YYYY-MM-DD date."""
+    import email.utils
+    import xml.etree.ElementTree as ET
+
+    items = []
+    for node in ET.fromstring(body).iter("item"):
+        title = (node.findtext("title") or "").strip()
+        published = (node.findtext("pubDate") or "").strip()
+        try:
+            date = email.utils.parsedate_to_datetime(published).date().isoformat()
+        except (TypeError, ValueError):
+            date = ""
+        items.append({"title": title, "link": (node.findtext("link") or "").strip(), "date": date})
+    return items
+
+
+def _merge_key(title: str) -> str:
+    """The identity of a release across feeds: its headline, case- and punctuation-insensitive.
+
+    Keyed on the headline rather than the link because the same release carries a different URL in
+    every feed that syndicates it, which is exactly the case #15's AC-3 is about.
+    """
+    return " ".join("".join(c if c.isalnum() or c.isspace() else " " for c in title).lower().split())
+
+
+def _merge_kind(feeds: list[dict]) -> tuple[str | None, list[str] | None, str | None]:
+    """The kind for an item carried by `feeds` — or None with its candidates and the reason why.
+
+    One distinct declared kind across every feed that carried it wins. Several distinct kinds, or
+    a feed the source rules give more than one row, leaves it unclassified and says which.
+    """
+    named = sorted({f["kind"] for f in feeds if f.get("kind")})
+    if len(named) == 1 and all(f.get("kind") for f in feeds):
+        return named[0], None, None
+    candidates = sorted({k for f in feeds for k in (f.get("candidate_kinds") or ([f["kind"]] if f.get("kind") else []))})
+    if len(named) > 1:
+        reason = (
+            f"the feeds that carried this item map to different kinds ({', '.join(named)}); the "
+            "release's own text settles which, and the entity rule differs between them"
+        )
+    else:
+        reason = next(f["reason"] for f in feeds if f.get("reason"))
+    return None, candidates, reason
+
+
+@mcp.tool(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+def newswire_fetch(feeds: list[str] | None = None, limit: int = 20) -> dict:
+    """Read the declared press-wire feeds and return their items as events.
+
+    `feeds` names feed ids from connectors/newswire.feeds.json (all nine when omitted): the five
+    GlobeNewswire subject feeds (17 Financing Agreements, 27 M&A, 86 Management Changes, 11
+    Directors & Officers, 29 Partnerships) and PR Newswire's VC, Financing, M&A and Personnel
+    categories. The list is that file's, never this function's.
+
+    One release carried by two feeds is ONE event listing both sources. A feed the source rules
+    give more than one row leaves the event `unclassified` with its candidate kinds and the reason
+    — `prn/personnel` covers both an arrival and a departure, and those are opposite implied
+    seats. AN UNREACHABLE FEED IS REFUSED BY NAME IN `refused_feeds` AND THE REST STILL READ: a
+    wire being down is not a reason to report a quiet market. A feed that answers but carries no
+    items is named in `empty_feeds` for the same reason — a wire with nothing on it and a wire
+    that was never really read are different facts, and only one of them is a quiet market.
+    """
+    try:
+        declared = {f["id"]: f for f in _declaration("newswire.feeds.json")["feeds"]}
+    except RuntimeError as exc:
+        return {"refused": str(exc)}
+    wanted = list(declared) if not feeds else feeds
+    if unknown := [f for f in wanted if f not in declared]:
+        return {"refused": f"unknown feed ids {unknown} — declared ids are {sorted(declared)}"}
+
+    merged: dict[str, dict] = {}
+    read, refused, empty = [], [], []
+    for feed_id in wanted:
+        feed = declared[feed_id]
+        try:
+            items = _rss_items(_wire_get(feed["url"]))
+        except (RuntimeError, Exception) as exc:  # noqa: BLE001 -- a malformed feed refuses like an unreachable one
+            refused.append({"feed": feed_id, "reason": f"{feed['label']}: {exc}"})
+            continue
+        read.append(feed_id)
+        if not items:
+            # A wire that answers 200 with no items is not the same fact as a quiet market, and
+            # the two are indistinguishable downstream. Measured 2026-09-07: GlobeNewswire serves
+            # a well-formed, EMPTY feed for an unknown subject code (`.../subjectcode/9999-x`) —
+            # so a typo in the declaration would otherwise read as "nothing happened there".
+            empty.append({"feed": feed_id, "reason": f"{feed['label']}: answered 200 with no items"})
+        for item in items[:limit]:
+            entry = merged.setdefault(
+                _merge_key(item["title"]) or item["link"],
+                {"item": item, "feeds": []},
+            )
+            if feed not in entry["feeds"]:
+                entry["feeds"].append(feed)
+
+    events = []
+    for entry in merged.values():
+        item, carried = entry["item"], entry["feeds"]
+        kind, candidates, reason = _merge_kind(carried)
+        event = {
+            "source": carried[0]["id"],
+            "sources": [f["id"] for f in carried],
+            "kind": kind or "unclassified",
+            "text": item["title"],
+            "url": item["link"],
+            "date": item["date"],
+        }
+        if kind is None:
+            event["candidate_kinds"], event["reason"] = candidates, reason
+        events.append(event)
+
+    return {
+        "feeds_read": read,
+        "refused_feeds": refused,
+        "empty_feeds": empty,
+        "events": events,
+        "counts": _kind_counts(events),
+        "deduplicated": sum(1 for e in events if len(e["sources"]) > 1),
+    }
+
+
+def _kind_counts(events: list[dict]) -> dict[str, int]:
+    """How many events of each kind — so a caller reads the unclassified share, not just the rows."""
+    counts: dict[str, int] = {}
+    for event in events:
+        counts[event["kind"]] = counts.get(event["kind"], 0) + 1
+    return dict(sorted(counts.items()))
+
+
+# --- Apollo, as a proxied connector (#16) ------------------------------------------------------
+
+
+def mount_declared_connectors() -> list[str]:
+    """Mount every connectors/ declaration whose own variable resolves; return one line each.
+
+    The three fastmcp calls `sift.mcp.connectors.compose_connectors` makes, applied to the same
+    declaration it would read: `create_proxy`, `Visibility(False, components={"tool"})` to hide
+    every raw tool, then one `ToolTransform` re-exposing exactly what the declaration names,
+    mounted under `namespace=connector.id`. Nothing undeclared survives — which is how the reveal
+    (`apollo_people_match`) is unreachable rather than merely discouraged.
+
+    Opt-in on $SIFT_RECRUITING_APOLLO because Apollo's MCP is OAuth-only, so the host that mounts
+    it must already hold an authorized session — and because the deployed machine must not reach
+    Apollo at all (deploy.md's egress section). A failed mount is a named line, never a silent
+    empty tool list: the generator learned on 2026-08-31 that a mounted proxy whose backend is
+    down answers `list_tools()` with an empty list rather than raising, which reads exactly like a
+    connector that legitimately has no tools.
+    """
+    if not os.environ.get(APOLLO_VAR, "").strip():
+        return [
+            f"apollo: not mounted (${APOLLO_VAR} unset). Its declaration is "
+            "connectors/apollo.connector.json; set the variable on a host that already holds an "
+            "authorized Apollo session. Unset is correct on the deployed machine — see deploy.md."
+        ]
+    declared = _declaration("apollo.connector.json")["connector"]
+    outcome: list[str] = []
+
+    def _attempt() -> None:
+        """Probe, then the three fastmcp calls — off the main thread so a stall cannot hold it.
+
+        The probe is not optional and it is not a nicety. `create_proxy` is LAZY: it connects to
+        nothing, so it returns in a third of a second against a backend this process cannot
+        authenticate to, and the block moves to whenever a client first lists tools. That is the
+        generator's own recorded lesson at `sift/mcp/connectors.py`'s `_default_proxy_probe` —
+        connect eagerly, because a mounted proxy whose backend is unreachable answers `list_tools`
+        with an empty list rather than raising, which reads exactly like a connector that has no
+        tools. Measured here 2026-09-07: without this, startup printed "apollo: mounted" in 0.3s
+        and was a false green.
+        """
+        import asyncio
+
+        from fastmcp.client import Client
+        from fastmcp.server import create_proxy
+        from fastmcp.server.transforms import ToolTransform, Visibility
+        from fastmcp.tools.tool_transform import ToolTransformConfig
+
+        async def _ping() -> None:
+            async with Client(dict(declared["config"]), timeout=MOUNT_TIMEOUT_SECONDS) as client:
+                await client.ping()
+
+        try:
+            asyncio.run(_ping())
+            sub = create_proxy(declared["config"], name=declared["id"])
+            sub.add_transform(Visibility(False, components={"tool"}))
+            sub.add_transform(ToolTransform({
+                original: ToolTransformConfig(**config)
+                for original, config in declared["transforms"].items()
+            }))
+            mcp.mount(sub, namespace=declared["id"])
+        except Exception as exc:  # noqa: BLE001 -- reported by name, never swallowed
+            outcome.append(f"apollo: NOT MOUNTED — {type(exc).__name__}: {exc}")
+            return
+        served = sorted(t["name"] for t in declared["transforms"].values() if t.get("enabled", True))
+        outcome.append(f"apollo: mounted under '{declared['id']}' — {', '.join(served)}")
+
+    # Apollo's MCP is OAuth-only, and an unauthorized handshake does not fail — it BLOCKS, waiting
+    # on a browser redirect to a localhost callback. Measured 2026-09-07: this hung indefinitely
+    # and had to be killed, which is strictly worse than refusing, because a server that never
+    # finishes starting looks like a slow one. So the attempt is bounded and abandoned, and the
+    # browser is pointed at a no-op first: a server process must never open one.
+    os.environ.setdefault("BROWSER", "true")
+    thread = threading.Thread(target=_attempt, name="apollo-mount", daemon=True)
+    thread.start()
+    thread.join(MOUNT_TIMEOUT_SECONDS)
+    if thread.is_alive():
+        return [
+            f"apollo: NOT MOUNTED — no authorized session on this host, and Apollo's MCP is "
+            f"OAuth-only (no API key), so the handshake stalled waiting on an interactive "
+            f"authorization this process will not perform. Gave up after {MOUNT_TIMEOUT_SECONDS}s "
+            "and carried on serving everything else. This is the expected outcome anywhere but a "
+            "host with a cached Apollo token: the four surfaces in "
+            "connectors/apollo.connector.json are then consumed from the declaration by the "
+            "client that does hold the session — which is where the spec's §6 and deploy.md both "
+            "say Apollo lives, 'with whatever agent drives the practice'."
+        ]
+    return outcome
 
 
 # --- transport: stdio unless asked otherwise (the Fly deployment, 2026-09-01) ------------------
@@ -718,6 +1163,11 @@ def _serve_http() -> None:
 
 if __name__ == "__main__":
     transport = os.environ.get("MCP_TRANSPORT", "stdio")
+    # Said out loud on stderr before a transport starts, whichever one it is: stdout is the
+    # protocol on stdio, and a mount that did not happen is exactly the fact a caller needs
+    # before it decides this practice cannot reach Apollo.
+    for line in mount_declared_connectors():
+        print(line, file=sys.stderr)
     if transport == "http":
         _serve_http()
     elif transport == "stdio":

@@ -1,0 +1,69 @@
+{
+  "$comment": "The press-wire feed list, as data. #15's does-NOT-count is 'a feed list in code rather than data', so this file is the list and mcp/server.py's newswire_fetch only reads it.",
+  "kind_map_source": "skills/hiring-triggers/references/source-rules.md — every `kind` and every `candidate_kinds` below is read off that table's `source` column. Nothing here classifies; a feed that the table gives more than one row is `unclassified` with its candidates named, and the understanding layer (hiring-triggers, wave 4) settles it from the item's own text.",
+  "verified": "2026-09-07 — all nine fetched live, HTTP 200, 20 items each, no redirect",
+  "feeds": [
+    {
+      "id": "globenewswire/financing",
+      "label": "GlobeNewswire — Financing Agreements (subject 17)",
+      "url": "https://www.globenewswire.com/RssFeed/subjectcode/17-Financing%20Agreements/feedTitle/GlobeNewswire%20-%20Financing%20Agreements",
+      "kind": "growth_round"
+    },
+    {
+      "id": "globenewswire/27",
+      "label": "GlobeNewswire — Mergers and Acquisitions (subject 27)",
+      "url": "https://www.globenewswire.com/RssFeed/subjectcode/27-Mergers%20and%20Acquisitions/feedTitle/GlobeNewswire%20-%20Mergers%20and%20Acquisitions",
+      "kind": null,
+      "candidate_kinds": ["pe_platform", "pe_add_on", "carve_out"],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "id": "globenewswire/86",
+      "label": "GlobeNewswire — Management Changes (subject 86)",
+      "url": "https://www.globenewswire.com/RssFeed/subjectcode/86-Management%20Changes/feedTitle/GlobeNewswire%20-%20Management%20Changes",
+      "kind": "new_ceo"
+    },
+    {
+      "id": "globenewswire/11",
+      "label": "GlobeNewswire — Directors and Officers (subject 11)",
+      "url": "https://www.globenewswire.com/RssFeed/subjectcode/11-Directors%20and%20Officers/feedTitle/GlobeNewswire%20-%20Directors%20and%20Officers",
+      "kind": "exec_departure"
+    },
+    {
+      "id": "globenewswire/29",
+      "label": "GlobeNewswire — Partnerships (subject 29)",
+      "url": "https://www.globenewswire.com/RssFeed/subjectcode/29-Partnerships/feedTitle/GlobeNewswire%20-%20Partnerships",
+      "kind": null,
+      "candidate_kinds": ["erp_or_transformation_program", "expansion", "partnership"],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "id": "prn/vc",
+      "label": "PR Newswire — Venture Capital",
+      "url": "https://www.prnewswire.com/rss/financial-services-latest-news/venture-capital-list.rss",
+      "kind": "growth_round"
+    },
+    {
+      "id": "prn/financing",
+      "label": "PR Newswire — Financing Agreements",
+      "url": "https://www.prnewswire.com/rss/financial-services-latest-news/financing-agreements-list.rss",
+      "kind": "growth_round"
+    },
+    {
+      "id": "prn/m&a",
+      "label": "PR Newswire — Acquisitions, Mergers and Takeovers",
+      "url": "https://www.prnewswire.com/rss/financial-services-latest-news/acquisitions-mergers-and-takeovers-list.rss",
+      "kind": null,
+      "candidate_kinds": ["pe_platform", "pe_add_on", "carve_out"],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "id": "prn/personnel",
+      "label": "PR Newswire — Personnel Announcements",
+      "url": "https://www.prnewswire.com/rss/general-business-latest-news/personnel-announcements-list.rss",
+      "kind": null,
+      "candidate_kinds": ["new_ceo", "exec_departure"],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    }
+  ]
+}

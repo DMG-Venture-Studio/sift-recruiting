@@ -1,0 +1,131 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SEC EDGAR full-text search",
+    "version": "2026-09-07",
+    "description": "The two EDGAR queries this practice's source rules name, and nothing else.\n\nThis is a minimal, hand-written OpenAPI document over `efts.sec.gov`, in the shape `sift.mcp.connectors.compose_connectors` composes an `openapi` connector from (`FastMCP.from_openapi` takes an already-parsed document, not a URL). This repository has no `config.yaml` and no runtime dependency on the generator \u2014 `tools/render_scripts.py`'s rule, 'the generator is a source dependency of this repository, never a runtime one' \u2014 so `mcp/server.py` reads this document directly rather than importing `compose_connectors` to do it. The document is the artifact either path consumes; only the reader differs.\n\nWhy a document at all, rather than two URLs in code: the queries below are this practice's judgment about what EDGAR is being asked, and judgment belongs in a file someone can argue with, beside `skills/hiring-triggers/references/source-rules.md`, not inside a fetch call.",
+    "contact": {
+      "name": "The SEC requires a declared User-Agent carrying a real contact. It is read from $SIFT_RECRUITING_CONTACT and never written here \u2014 see the SIFT_RECRUITING_CONTACT header parameter below."
+    }
+  },
+  "servers": [
+    {
+      "url": "https://efts.sec.gov",
+      "description": "EDGAR full-text search. Free, no key. The SEC's stated ceiling is about ten requests a second; `mcp/server.py` paces to it and refuses rather than exceeding it."
+    }
+  ],
+  "x-sift-rate-limit": {
+    "requests_per_second": 10,
+    "source": "the spec's \u00a75.1 capture table, and the SEC's own fair-access statement",
+    "enforced_by": "mcp/server.py's _edgar_get \u2014 a minimum interval between calls, not a promise"
+  },
+  "x-sift-queries": {
+    "$comment": "The two declared queries. `kind` is read off skills/hiring-triggers/references/source-rules.md's `source` column, never decided here. A query with no unambiguous row emits `unclassified` plus its reason \u2014 never a guess.",
+    "form_d": {
+      "source": "edgar/form-d",
+      "forms": "D",
+      "kind": "growth_round",
+      "rule": "the source rules' first row names `edgar/form-d` on the `growth_round` kind, and names a Form D as one of that kind's two confirmation moves.",
+      "text_test": null
+    },
+    "officer_change": {
+      "source": "edgar/8-k",
+      "forms": "8-K",
+      "kind": null,
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "rule": "the source rules name `edgar/8-k` (Item 5.02) on the `exec_departure` row, and name the 8-K as the `new_ceo` row's confirmation move. Item 5.02 covers both an officer leaving and an officer being appointed, so the filing's own words decide which.",
+      "structural_test": {
+        "field": "items",
+        "requires": "5.02",
+        "note": "EDGAR returns each 8-K's declared item numbers in `_source.items`. A hit whose items omit 5.02 matched the phrase somewhere else in the document; it is emitted `unclassified` with that reason rather than dropped."
+      },
+      "text_test": {
+        "$comment": "EDGAR full-text search returns no snippet of the document body, so the test cannot be applied to a hit after the fact. It is applied BY EDGAR, as the query: each phrase below is matched against the filing's own text by the SEC's index, one request per phrase, and the hits are unioned per kind. A filing matched by both kinds said both things and is `unclassified` \u2014 never a coin flip.\n\nThe phrases are deliberately narrow. A loose test is worse than no test here: a wrong `new_ceo` builds a plausible target file, with plausible implied seats, for a company that is not hiring \u2014 the silent failure the source rules' entity-rule section is about. Measured 2026-09-07 over one week of 8-Ks: `\"was appointed\" \"Chief Executive Officer\"` returned AptarGroup's 8-K, which is a DIRECTOR appointment that merely mentions the title, so that conjunction was dropped for the three appointment phrases below. `\"as Chief Executive Officer\"` matched 31 filings including 'will continue as' and was dropped for the same reason.",
+        "exec_departure": [
+          "\"resigned\""
+        ],
+        "new_ceo": [
+          "\"appointed Chief Executive Officer\"",
+          "\"new Chief Executive Officer\""
+        ],
+        "$verified": "2026-09-07, by reading the filings each phrase returned over 2026-09-01..07 rather than trusting the counts. KEPT: '\"appointed Chief Executive Officer\"' -> Sprouts Farmers Market ('Chief Executive Officer Succession') and AETERNUM HEALTH ('employment agreement with ... as CEO of the Company'); '\"new Chief Executive Officer\"' -> Niki BioSolutions ('became the CEO ... of Niki BioSolutions'). Three of three real. DROPPED: '\"named Chief Executive Officer\"' returned MID PENN BANCORP, whose Item 5.02 appoints a DIRECTOR and mentions the title only in his biography; and '\"was appointed\" \"Chief Executive Officer\"' returned AptarGroup for the same reason. Full-text search matches the whole document, an appointee's bio included, so a phrase that can appear in a bio cannot be a test. Re-verify this list the same way before adding to it: read the filings, do not read the counts."
+      }
+    }
+  },
+  "paths": {
+    "/LATEST/search-index": {
+      "get": {
+        "operationId": "edgar_full_text_search",
+        "summary": "Full-text search over EDGAR filings, by form and date window.",
+        "description": "Returns Elasticsearch-shaped hits. Each `_source` carries `display_names` (the filer and its CIK), `file_date`, `form`, `adsh` (the accession number), `ciks`, and \u2014 for an 8-K \u2014 `items`, the filing's own declared item numbers. It carries no document text.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Free text. Quoted phrases are matched as phrases; two quoted phrases are ANDed. Supply one of the phrases from `x-sift-queries`, never an invented one."
+          },
+          {
+            "name": "forms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated form types, e.g. `D` or `8-K`."
+          },
+          {
+            "name": "startdt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inclusive start of the filing-date window, YYYY-MM-DD. Requires `enddt`."
+          },
+          {
+            "name": "enddt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inclusive end of the filing-date window, YYYY-MM-DD. Requires `startdt`."
+          },
+          {
+            "name": "User-Agent",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The SEC requires a User-Agent naming the caller and a real contact address. Its value is read from the $SIFT_RECRUITING_CONTACT environment variable and is never written into this repository \u2014 a hardcoded User-Agent is on #14's does-NOT-count list. With the variable unset, the connector refuses by name rather than sending an anonymous request the SEC is entitled to block."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hits, each of which becomes one event.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The SEC blocked the request \u2014 an absent or rejected User-Agent, or the request rate exceeded. Refused by name, never surfaced as a bare HTTP error."
+          }
+        }
+      }
+    }
+  }
+}

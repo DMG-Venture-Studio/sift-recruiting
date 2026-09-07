@@ -49,6 +49,33 @@ matters to you, it has to go in the note, deliberately.
 | `list_board_openings(board, slug)` | `board` ∈ greenhouse/ashby/lever/workday, and a slug | That employer's live postings | **You supply the employer.** This finds no companies. It is a reader for one board you already named. |
 | `check_posting_still_open(board, slug, posting_id)` | The above plus a posting id | Whether that posting is still listed | The authoritative liveness surface — trust it over any HTML you fetched yourself. |
 
+## Capture — three sources, one event vocabulary
+
+Added 2026-09-07. Every one returns `{source, kind, text, url, date}` and **none of them
+classifies**: `kind` is read off `skills/hiring-triggers/references/source-rules.md`, and a source
+that table gives several rows comes back `kind: "unclassified"` with `candidate_kinds` and the
+reason. Read the reason; it names the fork the table has already stated.
+
+| Tool | Takes | Returns | Refuses when | Will never tell you |
+|---|---|---|---|---|
+| `edgar_search(query, since="", until="", limit=50)` | `query` ∈ `form_d`, `officer_change`; a YYYY-MM-DD window, both dates or neither | Events. `form_d` → `growth_round`. `officer_change` → `exec_departure` / `new_ceo` / `unclassified`, plus `counts` | `$SIFT_RECRUITING_CONTACT` unset (the SEC requires a contact in the User-Agent); the SEC blocks or throttles; an undeclared `query` | What the filing SAYS. EDGAR full-text search returns no document body, so `text` is EDGAR's own metadata and the text test runs *as the query*, inside the SEC's index. Open the `url` to read it. |
+| `newswire_fetch(feeds=None, limit=20)` | Feed ids from `connectors/newswire.feeds.json`; all nine when omitted | Events, plus `feeds_read`, `refused_feeds`, `empty_feeds`, `counts`, `deduplicated` | `$SIFT_RECRUITING_CONTACT` unset; an unknown feed id | Whether a quiet result is a quiet market. **Read `refused_feeds` and `empty_feeds` first** — one wire down does not stop the others, and both lists are the difference between "nothing happened" and "we did not look". A wrong subject code answers 200 with no items, which is why an empty feed is named rather than silently contributing nothing. |
+| the `apollo_*` tools | see `bindings.json` | Apollo's own shapes, under this repository's namespace | The connector is unmounted (`$SIFT_RECRUITING_APOLLO` unset) | That a raise happened. Apollo **enriches a company already named**; it never detects one. |
+
+### Two things the capture surface will not do, by construction
+
+- **Apollo's reveal is not reachable.** `people_match` — the only step that spends at the reveal —
+  is not declared in `connectors/apollo.connector.json`, and the composition hides everything
+  undeclared. Not discouraged: absent.
+- **A funding filter is hidden, not ignored.** `apollo_org_lookup` offers three on Apollo's own
+  surface; all three are hidden with the reason on each. Detection of a raise is `edgar_search`
+  and `newswire_fetch`. If you find yourself wanting to ask Apollo which companies raised, that is
+  the correction talking to you.
+
+**One release in two feeds is one event.** It carries `sources` with every feed that ran it. If
+those feeds disagree about the kind, the event is `unclassified` and the reason says so — a second
+wire copy is not a second event, and the source rules say it is not a confirmation either.
+
 ## What you cannot do from here at all
 
 Name these plainly rather than approximating them:

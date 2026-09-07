@@ -1,37 +1,49 @@
 {
   "counterparty-source": {
     "tools": [
-      "apollo_people_match",
-      "apollo_mixed_people_api_search",
-      "apollo_contacts_create"
+      "apollo_people_search"
     ],
-    "notes": "Who to address at a target company. apollo_mixed_people_api_search finds candidates for a title/company brief; apollo_people_match enriches one named person; apollo_contacts_create turns an enriched person into a contact. That last step is not bookkeeping — only contacts can be sequenced, so an enrichment that stops short of it cannot be reached by the outreach-channel binding below.",
+    "notes": "Who to address at a target company. `apollo_people_search` (Apollo's people index, proxied under this repository's namespace) answers 'who holds this title at this domain' at 0 credits, returning person ids and the employer — never an email and never a phone. It is the same endpoint the record-source row names, carrying both capability tags, because finding companies by stack and finding the right seat at a named one are one endpoint with different arguments. THE REVEAL IS NOT BOUND HERE: `apollo_people_match` is the only step that spends at the reveal, and the connector declaration does not expose it at all, so an enrichment that would turn a person into a contact cannot be reached from this slot until `so-what`'s tier ruling opens it and adds it here deliberately.",
     "cost": {
-      "kind": "variable",
-      "unit": "credit",
-      "basis": "plan-dependent waterfall cascade per match; enriched people become contacts, and only contacts can be sequenced"
+      "kind": "free"
     }
   },
   "outreach-channel": {
     "tools": [
-      "apollo_sequences_create",
-      "apollo_emailer_campaigns_add_contact_ids"
+      "apollo_sequence_create",
+      "apollo_sequence_update",
+      "apollo_sequence_add_contacts"
     ],
-    "notes": "Sequences are created inactive. Creating one costs nothing and sends nothing; enrolling contacts (apollo_emailer_campaigns_add_contact_ids) is a separate act, confirmed by the operator each time, and irreversible once the first emails dispatch. The outreach floors in skills/recruiting-support/SKILL.md are the five numbered steps that end before enrollment.",
+    "notes": "Sequences are created inactive. Creating one costs nothing and sends nothing; enrolling contacts (`apollo_sequence_add_contacts`) is a separate act, confirmed by the operator each time, and irreversible once the first emails dispatch. The outreach floors in skills/recruiting-support/SKILL.md are the five numbered steps that end before enrollment. ONE-OFF EMAIL IS DECLARED AND DISABLED: `apollo_emailer_messages_send_now` carries `enabled: false` in connectors/apollo.connector.json with the spec's §9 reason — the tier is opt-in and waits on `so-what`'s tier ruling — so a skill resolving this slot finds sending named and off rather than absent, which are different facts.",
     "cost": {
       "kind": "free"
     }
   },
   "record-source": {
     "tools": [
-      "apollo_organizations_lookup",
-      "apollo_organizations_job_postings"
+      "edgar_search",
+      "newswire_fetch",
+      "apollo_people_search",
+      "apollo_job_postings",
+      "list_board_openings"
     ],
-    "notes": "Org-scoped 'watch these target companies' sweeps: look a company up, then read the postings Apollo holds for it. Complements the board APIs the repo's own MCP server carries (capability:record-source) and never replaces them — a posting this returns is still re-verified against the employer's own ATS endpoint before it enters the pool, because that is the surface the 2026-08-28 runs measured as authoritative.",
+    "notes": "Capture, in the order a motion uses it. `edgar_search` (Form D, 8-K Item 5.02) and `newswire_fetch` (nine GlobeNewswire and PR Newswire feeds) are this repository's own free tools and are where a `growth_round` is DETECTED — Apollo cannot detect a raise, only enrich a company already named (skills/hiring-triggers/references/source-rules.md). `apollo_people_search` is the free workhorse for 'which companies run this stack / are posting these titles'; `apollo_job_postings` reads one named org's postings at 1 credit a page. `list_board_openings` is the employer's own ATS, and a posting from any other row here is re-verified against it before it enters the pool, because that is the surface the 2026-08-28 runs measured as authoritative. THE PER-TOOL PRICE IS ON THE TOOL: the registry shape this file honours (`sift.bindings`) carries one cost model per slot, and this slot's tools genuinely differ, so the basis below names both and each served tool carries its own `cost:` tag — which is the rung the pack ladder actually reads (`sift/docs/pack_gen.py`: list this repository's tools and filter on `capability:` tags).",
     "cost": {
-      "kind": "per_call",
-      "amount": 1,
-      "unit": "credit"
+      "kind": "variable",
+      "unit": "credit",
+      "basis": "edgar_search, newswire_fetch, apollo_people_search and list_board_openings cost nothing; apollo_job_postings costs 1 credit per request. Measured against the paid key on 2026-09-07: a 100-result technology-filtered people-search moved the balance by 0."
+    }
+  },
+  "record-enrichment": {
+    "tools": [
+      "apollo_org_lookup",
+      "apollo_enrich"
+    ],
+    "notes": "Enrichment after the company is named, never before. `apollo_org_lookup` resolves a name or domain to an Apollo organization id, free — it is the id source `apollo_job_postings` requires, which refuses a guessed id. `apollo_enrich` fills stage, headcount, departmental headcount, growth, revenue and funding history for one domain at exactly 1 credit when found and 0 when not. THE FUNDING FILTERS ARE HIDDEN: `apollo_org_lookup` offers `latest_funding_date_range`, `latest_funding_amount_range` and `total_funding_range` on Apollo's own surface, and the connector declaration hides all three with the reason on each. Using them would be detection — asking a vendor's after-the-fact index which companies raised — which is the wire the 2026-09-03 verify-first pass moved to press and EDGAR. Detection is `edgar_search` and `newswire_fetch`; this slot enriches what they named.",
+    "cost": {
+      "kind": "variable",
+      "unit": "credit",
+      "basis": "apollo_org_lookup is free; apollo_enrich is 1 credit per successful match and 0 when not found. Measured against the paid key on 2026-09-07: one enrichment moved the balance by exactly 1."
     }
   }
 }
