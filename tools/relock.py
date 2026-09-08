@@ -20,12 +20,21 @@ directory absent from it — how `skills/hiring-triggers`, `skills/company-disco
 becoming load-bearing. It now walks `skills/*/` and reds by name on anything WINDOWS or EXCLUDED
 does not cover — the same "walk the tree, don't carry a list" shape as `sift/checks/
 agent_readable.py`, `served_acceptance.py` and `stale_citations.py` in the generator.
+
+#63: the hash walks *committed* content, not the working tree — `git ls-files` under a skill
+directory for the file list, `git show HEAD:<path>` for each blob's bytes — so an untracked file
+(a scratch note, a stray artifact) can never skew a stamp. PR #60 stamped `skills/coverage` against
+a tree that hashed differently once merged, because the old on-disk walk hashed whatever sat next
+to the tracked files at stamp time; nothing tied the stamp to a commit. A tree that is not a git
+checkout (a deployed image) falls back to the old on-disk walk and says so on stderr — the deployed
+check is the same check, not a weaker one.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -61,13 +70,51 @@ WINDOWS = {
 EXCLUDED: dict[str, str] = {}
 
 
-def directory_hash(path: Path) -> str:
-    """sha256 over every file under `path`, path-and-content, sorted — the generator's shape."""
+def _git(*args: str) -> subprocess.CompletedProcess[bytes]:
+    """Run git against ROOT; the caller decides what a non-zero exit means."""
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
+
+
+def _tracked_files(rel: str) -> list[str] | None:
+    """Git-relative paths tracked under `rel`, or None when ROOT is not a git checkout."""
+    result = _git("ls-files", "-z", "--", rel)
+    if result.returncode != 0:
+        return None
+    return [p for p in result.stdout.decode().split("\0") if p]
+
+
+def _directory_hash_on_disk(path: Path) -> str:
+    """sha256 over every file under `path`, path-and-content, sorted — the pre-#63 fallback shape."""
     digest = hashlib.sha256()
     for file in sorted(p for p in path.rglob("*") if p.is_file()):
         digest.update(str(file.relative_to(path)).encode())
         digest.update(file.read_bytes())
     return digest.hexdigest()
+
+
+def directory_hash(rel: str) -> str:
+    """sha256 over `rel`'s committed content: git ls-files + git show HEAD:<path>, sorted.
+
+    An untracked file under `rel` never reaches this digest, so it can never skew a stamp (#63).
+    Falls back to hashing the on-disk tree, noisily, when ROOT is not a git checkout.
+    """
+    tracked = _tracked_files(rel)
+    if tracked is None:
+        print(f"{rel}: not a git checkout — hashing on-disk content instead of HEAD", file=sys.stderr)
+        return _directory_hash_on_disk(ROOT / rel)
+
+    digest = hashlib.sha256()
+    prefix = f"{rel}/"
+    for git_path in sorted(tracked):
+        digest.update(git_path[len(prefix) :].encode())
+        digest.update(_git("show", f"HEAD:{git_path}").stdout)
+    return digest.hexdigest()
+
+
+def _dirty_files(rel: str) -> list[str]:
+    """Paths under `rel` with uncommitted changes, per `git status --porcelain`."""
+    result = _git("status", "--porcelain", "--", rel)
+    return [line[3:] for line in result.stdout.decode().splitlines() if line]
 
 
 def discovered_skills() -> list[str]:
@@ -92,8 +139,20 @@ def main() -> int:
             continue
 
         window = WINDOWS[rel]
-        current = directory_hash(ROOT / rel)
+        current = directory_hash(rel)
         entry = recorded.get(rel)
+
+        # A stamp is taken against a commit, never against a tree about to change: --refresh
+        # refuses to write a new stamp while `rel` has uncommitted changes, naming them (#63).
+        if refresh and (entry is None or entry["sha256"] != current):
+            dirty = _dirty_files(rel)
+            if dirty:
+                failed = True
+                if entry is not None:
+                    out[rel] = entry
+                for path in dirty:
+                    print(f"{rel}: refuses to stamp — uncommitted change at {path}")
+                continue
 
         if entry is None:
             # First time this directory is seen: stamped on sight, same as before #33. --refresh
