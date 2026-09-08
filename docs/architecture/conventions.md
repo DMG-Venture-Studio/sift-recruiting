@@ -158,7 +158,7 @@ whose lifetime is shorter than the change it exists to detect is not a store.** 
 above asks *when was this taken*; this asks *how long does it survive*, and on a wake-on-request
 deployment the two are different questions. `fly.toml` sets `auto_stop_machines = "stop"` with
 `min_machines_running = 0`, so anything held in process memory dies on every idle stop —
-`deploy.md:143-144` already ruled on exactly that for MCP sessions, measured rather than assumed,
+`deploy.md:162-163` already ruled on exactly that for MCP sessions, measured rather than assumed,
 which is why the server is `stateless_http=True`. A module-level dict holding "what the disk looked
 like last time" therefore answers only for changes that happened while the process happened to be
 awake, and the caller cannot see whether it was. Two more obligations follow from the same line, and
