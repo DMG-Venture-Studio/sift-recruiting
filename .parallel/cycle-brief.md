@@ -146,23 +146,25 @@ PR.
   ticket).
 - **#27 acceptance** last.
 
-## State as of 2026-09-08 afternoon (orchestrator)
-- **Waves 3–5 landed; the v2 acceptance run landed.** Wave 4: #18–#24. Wave 5: #25 (PR #64), #61
-  (PR #81, `make_judgment` + `exclude` + trace, contract 2.0.0), #62 (PR #96) and #86 (PR #93,
-  contract 2.1.0, the manifest served, `reload_inputs` with a caller-carried baseline), #95 (PR #92,
-  Apollo declared and not mounted, the owner's 2026-09-08 ruling). **#27 (PR #100) merged after a
-  theseus re-pass** — seven §11 conditions with an artifact per MET, two real targets, one fixture
-  quarantined; the deployed column stays open until the owner redeploys and seeds fixtures (the two
-  commands are in the report). The re-pass withdrew finding 11 (the tool returned the filing; the
-  run's cross-reference missed it) and the correction is in the record.
-- **Filed from #27's body and re-pass, one per ticket**: #101 #102 #103 #104 #106 #107 #108 #110
-  #111 (mech, agent-ready) and #105, #109 (judgment). #105 — one board read's `new_to_pool` credited
-  to every candidate in its scope — is the strongest and inverted the run's own condition 5.
-- **Bench (re-entry order)**: #105 and #102 first (the coverage number and the invisible postings);
-  then #101 #103 #106 #109; then #87–#91, #97, #98, #104, #107, #108, #110, #111, #65–#68, #71–#80,
-  #82–#84, #94. #55 is the practice's own call (a convention), not the owner's.
-- **Owner's actions outstanding**: remove the Apollo key from Doppler/Fly; redeploy and seed the
-  fixtures for #27's deployed column; the §11 elicitation sitting for the two synthetic profiles.
+## State as of 2026-09-08 evening (orchestrator)
+- **Cycle 10 (fresh-run readiness) landed in full**: #115 (#66, the rendered scripts re-rendered;
+  condition 7 provable), #119 (#114 #113, every served front door ≤ 120 lines, 36 references,
+  recruiting-support linked), #121 (#116 #118 #117 #112: `pool_stats` answers an empty practice
+  with `next`; the volume holds a clone that `reload_inputs` pulls; the synthetic profiles, the
+  acceptance targets and the ledger rows are gone, `profiles/matt-fili.json` kept; `pool_stats`
+  registers first). The fresh-start rehearsal went from twelve turns and no answer to seven turns
+  and the full first act, on the ticket's original task, twice.
+- **The owner's three actions to open the live test** are in `deploy.md` "Starting a fresh run":
+  a read-only deploy key as the Fly secret named there, `git clone` onto the volume at
+  `/data/repo`, `fly deploy`; then `served-sha.sh` for MATCH and one `reload_inputs` for
+  `pulled: true`.
+- **Bench (re-entry order)**: #124 (the served search-init skill still names the removed
+  fixtures directory — one file, first), #120 (dead links), #122 (conventions coordinates), #123
+  (the pool's field rules — judgment), #105 and #109 (judgment), then #101 #102 #103 #106; then
+  #87–#91, #97, #98, #104, #107, #108, #110, #111, #65–#68, #71–#80, #82–#84, #94. #55 stays
+  the practice's own call.
+- **Lane rule added (2026-09-08)**: an acceptance rehearsal runs the ticket's task text verbatim;
+  a changed task is a different test and proves a different claim (PR #121's re-pass).
 
 ## Restraint (cycle 8)
 - No live trial this cycle (owner's direction: pure focus); cycle 9 audits the wave-5 surface.
@@ -222,3 +224,5 @@ expected.
 - Return on the RETURN CONDITION — the diff clears your success predicate AND is off your
   does-NOT-count list — never on "I think it's done". When that holds and the PR is open and
   green: stop. The Stop hook records you.
+- **An acceptance rehearsal runs the ticket's own task text, verbatim.** Rewording the task — even to state a constraint the agent would otherwise discover — makes it a different test; put the ticket's text in the PR body beside the transcript.
+
