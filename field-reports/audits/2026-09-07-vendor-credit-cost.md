@@ -12,6 +12,11 @@ on this folder's contents the way `sift/checks/served_acceptance.py` does for th
 Before: 135 of 3,170 lead credits consumed (3,035 left).
 After: 136 consumed (3,034 left). Delta exactly 1.
 
+**Annotated 2026-09-07:** a later run the same day — the candidate-marketing lane's nine calls,
+every one on a `cost:free` surface — read the balance at 136 consumed before and 135 after, so the
+delta of exactly 1 this record measured was reversed on the meter afterwards. See
+`field-reports/audits/2026-09-07-candidate-marketing-run.md` for the full run.
+
 ## Calls
 
 | Call | Arguments | Declared cost (connectors/apollo.connector.json) | Charged |
