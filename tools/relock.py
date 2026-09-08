@@ -11,6 +11,14 @@ instead of silently. Run after any deliberate skill edit:
     uv run --script tools/relock.py            # verify: exits 2 naming any drifted skill
     uv run --script tools/relock.py --refresh  # re-stamp only the entries that drifted
 
+**It is also this repository's one gate, so it runs two checks that are not about the lock at
+all**, and a reader of the name alone would not expect either: `check_targets.main()`, the
+mechanical half of the target contract (#45's AC-3), and `check_registration_order()`, which reds
+on a served tool defined below `mcp/server.py`'s own reconciler (#112, convention C15). Both are
+run for the same stated reason — there is nowhere else that runs on every change — and both make
+this command exit 2 on a tree whose skills are all clean. Said here rather than left for someone
+to discover from a failure message about a file this tool's name does not mention.
+
 Staleness windows are per-skill (the #405 argument: sourcing content rots in days, elicitation
 holds for months) and checked here too — a stale-but-unchanged skill is named, not failed.
 
