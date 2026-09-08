@@ -12,6 +12,27 @@ server's `validate_record` checks what the rendered scripts require (a `narrativ
 matches its own three sources; the living-pool contract's `id`/`source_url`/`retrieved`/`verifier`/
 `closes` shapes) and names what it did not check.
 
+**Readers, so an edit here is not a silent break somewhere else** (convention C2, and C12 for the
+two that cross a directory boundary):
+
+- `../scripts/match.py` — reads `narrative` off every pool record and nothing else
+  (`TEXT_FIELD = 'narrative'`, `:82`); `id` is read only to name a record in a refusal (`:895`),
+  because the id a ranking reports comes from the FILE NAME. That is why the file-name rule above
+  is load-bearing rather than a convention.
+- `../scripts/verify.py` — the living-pool half: `id`, `source_url`, an ISO `retrieved`, and the
+  `verifier`/`closes` shapes. The served `validate_record` reaches this through it, so it cannot
+  drift from what the script accepts.
+- **`mcp/state_contract.json`'s `pool` block (#118) — the one COPY, and the one to check first.**
+  It carries this document's `required_fields` and its own `id_rule` sentence so a cold agent
+  reading `state://contract` off the wire learns the shape without fetching a skill. It is a copy
+  across a boundary the lock cannot see, and worse than the usual case: this file's directory
+  carries a 180-day staleness window, and `mcp/state_contract.json` lives outside `skills/` and so
+  carries **none at all** — `tools/relock.py` never hashes it. Nothing will ever tell you that
+  copy went stale. **Edit the required-field list here and edit that block in the same change.**
+- `../../posted-demand/` — the `poster` rule and the agency diversion, taken as the whole
+  authority rather than copied.
+- `pool/README.md` — names this file as the contract, and copies nothing from it.
+
 Two families of fields, and the split is the design:
 
 - **Narrative fields** feed the embedding. Write them as prose faithful to the source material —

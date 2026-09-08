@@ -15,11 +15,16 @@ and hands back the row it wrote.
 omission.** The owner ruled it on 2026-09-07: *the served surface owns no durable state; every
 served tool is read-only or pure compute.* The consuming agent owns its own working files — the
 judgments ledger included — appends the row this server hands it, and commits it in its own
-repository. What this machine may hold is the corpus and derived caches (embeddings, index,
-rankings), all rebuildable; none of it is owned state.
+repository. What this machine may hold is a CLONE of that repository at $RECRUITING_REPO_DIR
+(#118 — `reload_inputs` pulls it `--ff-only` and never pushes; the origin is the record and the
+clone is re-fetchable by cloning again), the derived caches beside it (embeddings, index,
+rankings), and on the deployed machine the read-only deploy key the pull authenticates with
+(/data/.ssh, put there by the operator, named in deploy.md). All of it is rebuildable; none of it
+is owned state.
 
-Directories come from $RECRUITING_POOL_DIR / $RECRUITING_BENCH_DIR and the matching contract from
-$RECRUITING_CONTRACT (the plugin manifest sets the pool to the plugin's own pool/).
+Directories come from $RECRUITING_REPO_DIR, or per-input $RECRUITING_POOL_DIR /
+$RECRUITING_BENCH_DIR where those are set, and the matching contract from $RECRUITING_CONTRACT
+(the plugin manifest sets the pool to the plugin's own pool/).
 $RECRUITING_JUDGMENTS names a ledger to READ as a declared input, never a file to write, and
 $RECRUITING_RANKINGS_DIR is where a ranking trace is cached.
 
@@ -77,6 +82,17 @@ sys.dont_write_bytecode = True
 INSTRUCTIONS = (
     "Ranks a pool of job descriptions against candidate profiles, and records human judgments "
     "about pairs.\n\n"
+    "STARTING FROM EMPTY \u2014 read this first, because it is the case this server used to leave "
+    "an agent to work out for itself. Your working files are YOURS and they live in YOUR OWN "
+    "CLONE of this practice's repository \u2014 profiles/, pool/, targets/, sourcing.jsonl, "
+    "judgments.jsonl \u2014 and this server reads a copy of them and writes nothing you own. On an "
+    "empty practice the first act is one candidate (run the elicitation playbook, write "
+    "profiles/<id>.json in your clone) or one role (a job description, checked with "
+    "validate_record, written as pool/<id>.json), then commit, push and call reload_inputs(); "
+    "pool_stats() returns that same list as `next`, so call it first and read what it says. If "
+    "you hold no file tools of your own you cannot start a run from here at all \u2014 say so and "
+    "ask whoever is driving you for a clone of this repository and a way to write in it, rather "
+    "than hunting this server for a file tool it does not have.\n\n"
     "Start with pool_stats(). It tells you how many records exist, which is the denominator on "
     "every claim you are about to make: a ranking is 'closest of the N on file', never 'best in "
     "the market'.\n\n"
@@ -101,14 +117,14 @@ INSTRUCTIONS = (
     "returns {'refused': <reason>} as a value, not an exception \u2014 check for that key.\n\n"
     "WHAT YOU MUST BRING IS PUBLISHED. Read the state://contract resource: `owned` is empty "
     "(this surface owns no durable state), `expected_from_agent` names every working file YOU own "
-    "\u2014 targets/, profiles/, sourcing.jsonl, judgments.jsonl, relationships.jsonl, "
+    "\u2014 pool/, profiles/, targets/, sourcing.jsonl, judgments.jsonl, relationships.jsonl, "
     "scoping/session.json \u2014 with the document that states each shape and which of its fields "
     "are the only copy of something, and which are a dated snapshot of somewhere else; and "
     "`derived` names what this "
-    "machine rebuilds and you should never carry. It is DESCRIPTIVE: there is no sync protocol and "
-    "no tool that pushes a file here. reload_inputs() re-reads those inputs from disk and reports "
-    "path, count and sha256 before and after with `changed`, so you can see whether a redeploy "
-    "landed \u2014 it refreshes nothing itself.\n\n"
+    "machine rebuilds and you should never carry. It is DESCRIPTIVE: nothing here pushes a file to "
+    "you and nothing here writes one for you. reload_inputs() is the other direction: it pulls "
+    "this machine's clone of your repository, re-reads every declared input, and reports path, "
+    "count and sha256 with `changed` \u2014 so commit, push, call it, and your file is here.\n\n"
     "NOTHING HERE WRITES ANYTHING YOU OWN, and that is deliberate: the served surface owns no "
     "durable state, so every tool is read-only or pure compute (owner's ruling, 2026-09-07). "
     "Ranking takes an optional `exclude` list of ids and returns a `trace_id`; make_judgment "
@@ -129,7 +145,14 @@ ranked a candidate against three fixtures on placeholder text and called the res
 Every paragraph here is one thing that trial got wrong, in the order it went wrong. The
 supply-your-own-text paragraph is shouted because it is a MISSING CAPABILITY, not a missing
 explanation: until a record getter exists, an honest caller cannot rank a record it cannot read,
-and this block is the only place that is said before the mistake."""
+and this block is the only place that is said before the mistake.
+
+The empty-start paragraph is the second trial's finding (2026-09-08, #116) and it comes first
+because it is the earliest thing to get wrong: that agent read all of the below, on a practice
+with nothing in it, and still spent half its turns hunting for a file tool because nothing had
+told it its files were its own and lived somewhere else. The same list is returned by
+`pool_stats` as `next`, which is the version an agent meets at the moment it matters; this is the
+version it meets before it calls anything."""
 
 mcp = FastMCP(
     "recruiting-match",
@@ -146,14 +169,66 @@ SCRIPTS = ROOT / "skills" / "recruiting-support" / "scripts"
 TIMEOUT = 600
 
 
+REPO_DIR_VAR = "RECRUITING_REPO_DIR"
+
+
+def _clone_root() -> Path | None:
+    """The working-files clone on this machine, or None when no clone is configured.
+
+    **The single reader of `$RECRUITING_REPO_DIR`.** `_repo_root` below collapses "no clone" into
+    `ROOT`, because every path resolver wants a path and not a maybe; `_pull` needs precisely the
+    bit that collapse throws away, and read the variable itself until the architecture review on
+    this change observed that a resolver with two readers is not a resolver. One reader, two
+    callers, and the collapse happens in exactly one of them.
+    """
+    root = os.environ.get(REPO_DIR_VAR)
+    return Path(root) if root else None
+
+
+def _repo_root() -> Path:
+    """Where this machine reads the practice's working files: the volume's clone, or this tree.
+
+    **The path a declared input has from its owner to its reader (#118).** Until this, every
+    working file resolved under `ROOT` — the deployed image at `/app` — or under a per-input
+    variable pointing at the volume, and a volume path could only be changed by an operator's
+    `fly ssh sftp put`. An agent that elicited a candidate, committed the profile and called
+    `reload_inputs` was told bench count 0, unchanged, forever: a declared input whose owner had
+    no way to reach its reader. `$RECRUITING_REPO_DIR` is that way — the machine holds a CLONE of
+    the practice's repository and `reload_inputs` pulls it (`_pull`, below).
+
+    Unset, nothing moves: this returns `ROOT`, which is what the plugin manifest's local stdio
+    session and every test has always read. Set, it is the root the whole working set resolves
+    under, so there is one variable to change rather than seven to keep in agreement.
+
+    This is NOT a change to who owns what. The clone is a copy of files the agent owns in its own
+    repository, re-fetchable by cloning again — the third category of the owner's 2026-09-07
+    ruling, the same shelf as the embedding cache and `/data/rankings`, not owned state that
+    appeared on the machine.
+    """
+    return _clone_root() or ROOT
+
+
+def _root_for(relative: str, env_var: str = "") -> Path:
+    """One declared input's path: its own variable when set, else `relative` under the working root.
+
+    The one resolver every reader in this file goes through, so "where does this machine read the
+    bench?" has one answer and not seven near-identical `os.environ.get` calls that drift apart
+    one at a time. The per-input variables still win when they are set, and that ordering is
+    load-bearing rather than defensive: they are what the plugin manifest points at a local
+    checkout with today, and what `fly.toml` states the deployed shape with.
+    """
+    override = os.environ.get(env_var) if env_var else None
+    return Path(override) if override else _repo_root() / relative
+
+
 def _pool_dir() -> Path:
     """The JD pool every tool reads — one source of truth with the CLI scripts."""
-    return Path(os.environ.get("RECRUITING_POOL_DIR", ROOT / "pool"))
+    return _root_for("pool", "RECRUITING_POOL_DIR")
 
 
 def _bench_dir() -> Path:
     """The candidate bench every tool reads."""
-    return Path(os.environ.get("RECRUITING_BENCH_DIR", ROOT / "profiles"))
+    return _root_for("profiles", "RECRUITING_BENCH_DIR")
 
 
 def _ledger() -> Path:
@@ -161,11 +236,13 @@ def _ledger() -> Path:
 
     Since the owner's 2026-09-07 ruling nothing served writes here: `pool_stats` and `gaps_report`
     read this path as a declared input, and `make_judgment` hands its row to the caller to append
-    in the caller's own repository. `$RECRUITING_JUDGMENTS` names a different declared input; the
-    deployed image and `fly.toml` set none, so the repository's own file under /app is what the
-    two readers read — and when there is none, they say so rather than reporting a quiet zero.
+    in the caller's own repository. `$RECRUITING_JUDGMENTS` names a different declared input; with
+    neither it nor `$RECRUITING_REPO_DIR` set this is the repository's own file beside this
+    server, and on the deployed machine it is the one inside the volume's clone, which the
+    practice fills by committing and pushing rows `make_judgment` handed it. When there is none,
+    both readers say so rather than reporting a quiet zero.
     """
-    return Path(os.environ.get("RECRUITING_JUDGMENTS", ROOT / "judgments.jsonl"))
+    return _root_for("judgments.jsonl", "RECRUITING_JUDGMENTS")
 
 
 def _rankings_dir() -> Path:
@@ -218,7 +295,22 @@ def _contract() -> Path:
 # the answer and false of the cache behind it. Kept true-to-the-answer, and the strain written
 # down here rather than left for a reader to find in `_write_trace`.
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}
-READ_ONLY_EXTERNAL = READ_ONLY | {"openWorldHint": True}  # reaches a third-party board API
+READ_ONLY_EXTERNAL = READ_ONLY | {"openWorldHint": True}  # reaches a host outside this machine
+#
+# HONESTY NOTE on readOnlyHint for `reload_inputs`, which since #118 runs `git pull --ff-only` in
+# the working-files clone before it reads. That is a write to this machine's disk, and it is
+# marked read-only anyway, by the same standard as the paragraph above: the hint says whether a
+# tool changes state the CALLER cares about, and the clone is a copy of files the caller already
+# owns and has already changed by pushing — pulling makes the copy agree with the original. What
+# the caller owns is untouched by construction (`--ff-only`, no push, no write back). Marking it
+# false would drop the second tool of a fresh run out of every read-only binding, which is not
+# what the field is for. `openWorldHint` IS newly true and is not a formality: this tool now
+# reaches github.com, which is a host `fly.toml`'s and `deploy.md`'s egress paragraphs both name.
+#
+# `idempotentHint` strains here the way it strains on a ranking trace: the first call of two
+# identical ones may move the clone and the second will not, so `commit_after` can differ between
+# them. Kept true-to-the-answer — the inputs a caller asked about are re-read either way — and the
+# strain written down here rather than left for a reader to find in `_pull`.
 # There is no append-only annotation any more, and its absence is the point. `record_judgment` was
 # this surface's one write until 2026-09-07, when the owner ruled: "The served surface owns no
 # durable state. Every served tool is read-only or pure compute." `make_judgment` replaced it as a
@@ -227,12 +319,35 @@ READ_ONLY_EXTERNAL = READ_ONLY | {"openWorldHint": True}  # reaches a third-part
 # now READ_ONLY or READ_ONLY_EXTERNAL, and a client can hold this whole server on a read-only
 # binding without losing a tool.
 
+
+def served(**registration):
+    """Mark a function as a served tool, carrying the annotations and tags it registers with.
+
+    Registration itself is deferred to `REGISTRATION_ORDER` at the foot of this file, and the
+    split is the whole of #112. FastMCP lists tools in the order they were registered and a cold
+    client reads that list top-down and calls the first thing it sees; before this, that order was
+    wherever a function happened to sit in a 2,200-line file, so the entry point the instructions
+    name (`pool_stats`) was fourth and `match_roles` — the one tool an empty practice cannot
+    answer at all — was first.
+
+    The order a client meets this practice is a decision about the front door, so it belongs in
+    one place that states it rather than in the accident of file layout, where inserting a
+    function silently rewrites it. The annotations stay here, on the function, because those are
+    facts about the tool rather than about the door.
+    """
+    def mark(fn):
+        fn.__served__ = registration
+        return fn
+    return mark
+
 # --- wave-5 declarations: what this hand-wired server states about the shape dmg-sift's
 # composition module (sift.mcp.composition.compose) would otherwise decide (#25) ----------------
 #
 # This server is the ADR-0004 promotion-time exception: no runtime dependency on `sift`, no
-# `build_server`, every tool below is a plain @mcp.tool function that either shells to a fresh
-# subprocess or reads a file fresh on every call. Nothing here is composed, so "declares the
+# `build_server`, every tool below is a plain function marked `@served` and registered by name in
+# `REGISTRATION_ORDER` at the foot of this file (#112 — it read "a plain @mcp.tool function" until
+# then), and each either shells to a fresh subprocess or reads a file fresh on every call. Nothing
+# here is composed, so "declares the
 # wave-5 shape" means stating it in this file's own terms rather than calling `compose()`:
 #
 # - LIFESPANS: none. The generator's `embeddings`/`records` steps exist to hold a model or a
@@ -624,7 +739,7 @@ def _load_trace(trace_id: str) -> dict:
 # written that way on purpose: a cold client then reads `{"type": "array", "default": []}` off the
 # served schema, which says "name the ids to leave out", where a nullable parameter would say
 # "or null", which means nothing to a caller.
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def match_roles(profile_json: str, k: int = 10, exclude: list[str] = []) -> dict:  # noqa: B006
     """Candidate → roles: rank the JD pool against a candidate profile (full JSON as a string).
 
@@ -662,7 +777,7 @@ def match_roles(profile_json: str, k: int = 10, exclude: list[str] = []) -> dict
     return payload
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def match_bench(jd_json: str, k: int = 10, exclude: list[str] = []) -> dict:  # noqa: B006
     """Role → bench: rank the candidate profiles against one JD (full JSON as a string).
 
@@ -796,7 +911,7 @@ def _machine_side(row: dict, report: dict) -> dict:
         ) from exc
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def make_judgment(
     trace_id: str, candidate_id: str, role_id: str, judgment: str, note: str = ""
 ) -> dict:
@@ -857,14 +972,118 @@ def _judgment_tallies(ledger: Path, counts: dict[str, int], two_sided: int) -> d
     return block
 
 
-@mcp.tool(annotations=READ_ONLY)
+# --- what an empty practice must say first (#116) ----------------------------------------------
+# The 2026-09-08 fresh-start trial: a cold agent holding only this server, on an empty pool and
+# bench, called `pool_stats`, got two zeros and `sectors_in_use: []`, read `state://contract` and
+# two skills, then spent six of its twelve turns asking for Bash, Read, Write and Glob — each
+# refused by its own harness — and hit the turn cap having named no first act. Everything it
+# needed was in prose it had already read. On an empty practice a tool is what an agent reaches
+# first, so the answer has to be a tool's to give.
+
+REPO_SENTENCE = (
+    "Your working files live in YOUR OWN CLONE of this practice's repository. This server reads a "
+    "copy of them and writes nothing you own."
+)
+ELICIT_ACT = (
+    "One candidate: run the elicitation playbook "
+    "(skill://recruiting-support/references/elicitation-playbook.md) and write the answers as "
+    "profiles/<id>.json in your clone. Nothing here elicits, and a category is never inferred "
+    "from a title or a resume."
+)
+LOAD_ACT = (
+    "One role: take a posting from list_board_openings(board, slug), a job description someone "
+    "hands you, or one you read on the web; check it with validate_record(); write it as "
+    "pool/<id>.json in your clone, against "
+    "skill://recruiting-support/references/jd-input-contract.md."
+)
+PUBLISH_ACT = (
+    "Commit and push what you wrote, then call reload_inputs() \N{EM DASH} that is what brings it "
+    "to this machine. Nothing you can call here moves a byte onto it."
+)
+THEN_RANK = (
+    "match_roles(profile_json) ranks the pool for one candidate; match_bench(jd_json) ranks the "
+    "bench for one role. Both take the whole record as JSON; neither fetches one for you."
+)
+NO_FILE_TOOLS = (
+    "If you hold no file tools you cannot do any of the above from here \N{EM DASH} say so, and "
+    "ask whoever is driving you for a clone of this repository and a way to write in it. Do not go "
+    "hunting for a file tool on this server: it has none, by design, and never will."
+)
+
+
+def _next_acts(pool_count: int, bench_count: int, pool_bad: int, bench_bad: int) -> list[str]:
+    """The first acts this practice's state allows, in order — `pool_stats`' `next` block.
+
+    **The unreadable counts are arguments because they change the answer, not the wording.** This
+    took two counts until the architecture review on this change: three unparseable files in the
+    pool read as `0 role(s) in the pool` and got `LOAD_ACT`, which is the wrong first act — the
+    roles are there and they do not parse. `pool_stats` says two lines up that a file it cannot
+    read is "named, never skipped"; `next` was skipping them.
+
+    Empty and filled are different answers, not the same answer with different numbers. On empty
+    this is a to-do list: what to write, where to write it, and what makes this machine read it.
+    On a filled practice it is the denominator every claim rests on ("the closest of the N on
+    file") plus the loop those counts allow. Short lines, because it is read as a checklist.
+
+    `NO_FILE_TOOLS` repeats what the instructions say before any call, deliberately: the
+    instructions are read once at connect, and this is returned at the moment an agent has just
+    learned there is nothing on file and is about to go looking for a way to fix that.
+    """
+    acts: list[str] = []
+    if pool_bad or bench_bad:
+        acts.append(
+            f"{pool_bad} file(s) in the pool and {bench_bad} on the bench DO NOT PARSE. They are "
+            "not in the counts below and nothing ranks them \N{EM DASH} `unreadable` above names "
+            "each one and the error it raised. Fix those first: a record that does not parse is a "
+            "record that is silently not there."
+        )
+    if pool_count and bench_count:
+        return acts + [
+            f"{pool_count} role(s) in the pool and {bench_count} profile(s) on the bench "
+            "\N{EM DASH} enough to rank.",
+            THEN_RANK,
+            f"Say the denominator out loud: a ranking is the closest of the {pool_count} role(s) "
+            "on file, never the best in the market.",
+            "make_judgment() shapes a judgment row against the trace_id a ranking returned and "
+            "hands it back; you append it to judgments.jsonl in your clone and commit it.",
+            REPO_SENTENCE,
+        ]
+    acts.append(
+        f"{pool_count} role(s) in the pool, {bench_count} profile(s) on the bench \N{EM DASH} a "
+        "first match needs at least one of each. In order:"
+    )
+    if not bench_count:
+        acts.append(ELICIT_ACT)
+    if not pool_count:
+        acts.append(LOAD_ACT)
+    acts += [PUBLISH_ACT, THEN_RANK, REPO_SENTENCE, NO_FILE_TOOLS]
+    return acts
+
+
+@served(annotations=READ_ONLY)
 def pool_stats() -> dict:
-    """What is on file: pool and bench counts, the sector vocabulary in use, ledger tallies.
+    """What is on file and what to do about it: counts, the sectors in use, ledger tallies, `next`.
+
+    **`next` is the answer an empty practice needs and the numbers alone never gave (#116).** Two
+    zeros say a first match is impossible and say nothing about what would make it possible, so
+    `next` carries the first acts in order — which skill elicits, which file to write, that the
+    file is written in YOUR OWN CLONE of this repository, and that `reload_inputs` is what brings
+    it here. On a filled practice it carries the denominator instead: a ranking is the closest of
+    the N on file. It is a list of short lines, meant to be read as a checklist and passed on.
 
     The judgments block reads a ledger this server does not own and never writes — the practice's
     own committed file. When there is none where it looks, the block says so rather than reporting
     a quiet zero: "no ledger here" and "nothing judged yet" are different answers, and on a
     deployed machine the first is the ordinary one (the image carries no ledger).
+
+    **`commit` dates the answer (#118).** Every count here is a reading of a working tree that is
+    now a clone this machine pulls, so "the closest of the N on file" is a claim about one commit
+    and nothing said which. It is the clone's `HEAD` when there is one to read. **Null is three
+    different facts, not one** — this server is reading its own tree rather than a checkout, or
+    `git` is not installed, or the read did not finish — and this tool does not try to tell them
+    apart: call `reload_inputs`, whose `pull` block names which. A null here is never "the tree is
+    fine and unnamed". Carry the commit beside any ranking you report: two callers behind one
+    bearer token share that tree, and the one who pulled last moved it.
 
     Staleness is deliberately absent and was not dropped quietly: it lives in `verify.py`, which
     reads this corpus's own `retrieved` key and reports both stale records and a suggested
@@ -913,12 +1132,17 @@ def pool_stats() -> dict:
                 if r.get("elicitation_status") != "elicited"
             ),
         },
+        "commit": _head(_repo_root()),
         "judgments": _judgment_tallies(ledger, counts, two_sided),
         "staleness": "not reported here — run verify.py, which reads this corpus's `retrieved` key",
+        "next": _next_acts(
+            len(pool["records"]), len(bench["records"]),
+            len(pool["unreadable"]), len(bench["unreadable"]),
+        ),
     }
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
     """Measure whether the pool ranking means anything for this profile — `calibrate.py`.
 
@@ -957,7 +1181,7 @@ def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
             return {"refused": str(exc)}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def gaps_report() -> dict:
     """Judgments that disagree with the marks, routed to proposed edits — the rendered gaps verb.
 
@@ -980,7 +1204,7 @@ def gaps_report() -> dict:
         return {"refused": str(exc)}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def validate_record(record_json: str) -> dict:
     """Check one document against what the rendered scripts require of it — and say what is left.
 
@@ -1057,7 +1281,7 @@ def _board_get(url: str) -> dict:
         raise RuntimeError(f"board API unreachable: {url} ({exc.reason})") from exc
 
 
-@mcp.tool(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+@served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def list_board_openings(board: str, slug: str) -> dict:
     """List a company board's open postings from the board's own API (greenhouse|ashby|lever).
 
@@ -1074,7 +1298,7 @@ def list_board_openings(board: str, slug: str) -> dict:
         return {"refused": str(exc)}
 
 
-@mcp.tool(tags={"capability:record-verifier", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+@served(tags={"capability:record-verifier", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
     """Confirm one posting is still live against the board's own API — the 21%-one-day-mortality
     lesson mechanized. OPEN / CLOSED / UNVERIFIABLE with evidence, never a guess from a fetch
@@ -1133,8 +1357,9 @@ CONTACT_VAR = "SIFT_RECRUITING_CONTACT"  # e.g. "sift-recruiting (you@example.co
 
 # EDGAR and the wires are gated on the variable above, and the deployed image sets it to nothing.
 # That is not incidental: deploy.md and fly.toml both promise that the machine holding the résumés
-# talks to three board hosts. Apollo carries no such gate at all (#95): it is off this machine by
-# construction — no mount, no variable, no credential — rather than by a note nobody enforces.
+# talks to three board hosts and, since #118, github.com — and nothing else. Apollo carries no
+# such gate at all (#95): it is off this machine by construction — no mount, no variable, no
+# credential — rather than by a note nobody enforces.
 
 
 def _contact() -> str:
@@ -1149,9 +1374,10 @@ def _contact() -> str:
             f"${CONTACT_VAR} is not set. The SEC requires a User-Agent naming a real contact, and "
             f"the press wires are read with the same one. Export it (e.g. "
             f'{CONTACT_VAR}="sift-recruiting (you@example.com)") and retry. The deployed image '
-            "sets no value, so these three destinations stay unreached there — but note that "
-            "deploy.md and fly.toml still describe intended egress as three board hosts and name "
-            "neither this variable nor efts.sec.gov, globenewswire.com and prnewswire.com."
+            "sets no value, so these three destinations stay unreached there. Setting it widens "
+            "this machine's egress: deploy.md and fly.toml declare four hosts \N{EM DASH} three "
+            "board APIs and github.com \N{EM DASH} and name this variable as what would add "
+            "efts.sec.gov, globenewswire.com and prnewswire.com to them."
         )
     return value
 
@@ -1260,7 +1486,7 @@ def _edgar_event(hit: dict, source: str, kind: str | None, **extra) -> dict:
     }
 
 
-@mcp.tool(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+@served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def edgar_search(query: str, since: str = "", until: str = "", limit: int = 50) -> dict:
     """Turn SEC EDGAR full-text search into events, for the two queries the source rules name.
 
@@ -1416,7 +1642,7 @@ def _merge_kind(feeds: list[dict]) -> tuple[str | None, list[str] | None, str | 
     return None, candidates, reason
 
 
-@mcp.tool(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+@served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def newswire_fetch(feeds: list[str] | None = None, limit: int = 200) -> dict:
     """Read the declared press-wire feeds and return their items as events.
 
@@ -1581,10 +1807,10 @@ PLAN_STALE = "plan_stale"
 
 def _sourcing_ledger() -> Path:
     """The sweep ledger every capture motion appends to — coverage_report's own surfaces.sourcing."""
-    return Path(os.environ.get(SOURCING_LEDGER_VAR, ROOT / "sourcing.jsonl"))
+    return _root_for("sourcing.jsonl", SOURCING_LEDGER_VAR)
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def coverage_report(
     candidate_id: str = "", window_days: int = 0, expected_thickness: int = 0
 ) -> dict:
@@ -1672,7 +1898,7 @@ def coverage_report(
     return payload
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def search_plan(candidate_id: str) -> dict:
     """One bench profile's own `search_plan` block — declares `surfaces.bench`.
 
@@ -1739,17 +1965,14 @@ def search_plan(candidate_id: str) -> dict:
 STATE_CONTRACT = ROOT / "mcp" / "state_contract.json"
 TOOLS_DIR = ROOT / "tools"
 
-# The JD corpus, reported by `reload_inputs` and deliberately absent from the manifest's
-# `expected_from_agent`. The generator's `Surfaces` has six blocks and no `pool` — the corpus is
-# what a repository INDEXES, not a working file its agent commits — so a seventh block invented
-# here would be this manifest claiming a shape the manifest it mirrors does not have. It is still an
-# input on disk that an operator seeds and can get wrong, which is the whole reason to report it.
-POOL_INPUT: dict[str, object] = {
-    "block": "pool",
-    "label": "the JD corpus — not an expected_from_agent block; see the manifest's `derived` rows",
-    "path": "pool/",
-    "is_dir": True,
-}
+# `pool` used to be carried here, in code, deliberately absent from the manifest: the generator's
+# `Surfaces` has six blocks and no `pool`, and a corpus is what a repository INDEXES rather than a
+# working file its agent commits. #118 moved it into the manifest, because that reasoning stopped
+# being true of this practice on the day the pool became something the agent writes: a job
+# description is a public posting, `pool/` is tracked in git, and the agent loads one as the
+# second act of a fresh run. The divergence from the shape this manifest mirrors is recorded in
+# `state_contract.json`'s own `_readme` rather than worked around in code, and `_declared_inputs`
+# below no longer carries a special case.
 
 # The four blocks whose readers already resolve their own path from an environment variable. A
 # report about a different file than the reader reads is worse than no report, so `reload_inputs`
@@ -1869,7 +2092,7 @@ def _load_manifest() -> dict:
 
 
 def _declared_inputs() -> list[dict]:
-    """The pool plus every `expected_from_agent` block, each with the path its reader reads.
+    """Every `expected_from_agent` block, each with the path its reader actually reads.
 
     This is the one list `reload_inputs` walks, and it is derived from the served manifest rather
     than kept beside it, so the two cannot drift the way a second hand-kept list would. The two
@@ -1881,7 +2104,7 @@ def _declared_inputs() -> list[dict]:
     - A resolver naming no block IS refused below, because that one cannot be derived away: it
       means this server re-reads a path the manifest never tells an agent it owns.
     """
-    entries = [dict(POOL_INPUT)]
+    entries = []
     for entry in _load_manifest()["expected_from_agent"]:
         entries.append({
             "block": entry.get("block", ""),
@@ -1906,7 +2129,7 @@ def _declared_inputs() -> list[dict]:
 def _input_path(entry: dict) -> Path:
     """Where `entry`'s block actually lives right now — the reader's own resolver, or the manifest."""
     resolver = _ENV_RESOLVERS.get(str(entry["block"]))
-    return resolver() if resolver else ROOT / str(entry["path"])
+    return resolver() if resolver else _root_for(str(entry["path"]))
 
 
 def _digest(data: bytes) -> str:
@@ -1943,12 +2166,12 @@ def _snapshot(entry: dict) -> dict:
     """One input as it is on disk right now: `present`, `count`, `sha256`, and `error` when unread.
 
     A path that is not there is `present: false` and never an error, because on a deployed machine
-    that is an ordinary state rather than a fault, and answering it with an exception would make the
-    ordinary look broken. Be precise about WHICH ordinary state, though, because the image and the
-    volume differ: `.dockerignore` keeps `profiles/` and `judgments.jsonl` out of the IMAGE, but
-    `Dockerfile`/`fly.toml` point `RECRUITING_BENCH_DIR` at `/data/profiles` and `deploy.md`'s
-    seeding step sftp-puts every profile there — so an absent bench means the seed has not been
-    run, while an absent ledger is the settled state `deploy.md` names two decisions for. A path
+    that is an ordinary state rather than a fault, and answering it with an exception would make
+    the ordinary look broken. Be precise about WHICH ordinary state, though. Since #118 every one
+    of these paths resolves inside the clone at `$RECRUITING_REPO_DIR`, so an absent input means
+    the practice has not written that file yet — a fresh run's ordinary state, and the one
+    `pool_stats`' `next` block is about — rather than a seeding step nobody ran. The reading only
+    changes when the pull could not run, and `reload_inputs`' `pull` block is what says so. A path
     that is there and cannot be READ is a third fact and says so in `error` with null counts,
     because a corrupt input reported as absent is a corrupt input nobody goes looking for.
     """
@@ -1960,6 +2183,133 @@ def _snapshot(entry: dict) -> dict:
         return _dir_snapshot(path) if entry["is_dir"] else _file_snapshot(path)
     except OSError as exc:
         return {"present": True, "count": None, "sha256": None, "error": str(exc)}
+
+
+PULL_TIMEOUT = 20  # seconds; a hung remote must become a named refusal, never a tool that hangs
+
+
+def _git(*args: str, cwd: Path) -> subprocess.CompletedProcess:
+    """One git command in `cwd`, time-boxed, never raising for a non-zero exit."""
+    return subprocess.run(  # noqa: S603 -- fixed argv, no shell, our own clone as cwd
+        ["git", "-C", str(cwd), *args],
+        capture_output=True, text=True, timeout=PULL_TIMEOUT, check=False,
+    )
+
+
+# `https://<user>:<token>@host/...`. git echoes a remote URL back in most of its failure messages,
+# and `_pull` publishes those messages to whoever holds the bearer token. `deploy.md` recommends
+# an SSH deploy key, which carries no secret in the URL, but the Dockerfile installs
+# `ca-certificates` so an operator MAY use an HTTPS remote — and the one who does should not
+# discover this by finding their token in a tool result. Redacted rather than refused: the message
+# is still the most useful thing we can hand back.
+_URL_CREDENTIAL = re.compile(r"(?<=://)[^/\s@]+(?=@)")
+
+
+def _said(run: subprocess.CompletedProcess) -> str:
+    """What git said, with any credential embedded in a remote URL removed."""
+    return _URL_CREDENTIAL.sub("<redacted>", (run.stderr or run.stdout).strip())[:1000]
+
+
+def _head(root: Path) -> str | None:
+    """The clone's current commit, or None when there is no clone this server can ask.
+
+    None covers three different facts — no checkout at that path, no `git` on the machine, and a
+    `rev-parse` that did not finish — and the caller's message names all three rather than
+    picking one, because guessing which would be a confident sentence about a machine nobody is
+    watching.
+    """
+    try:
+        run = _git("rev-parse", "HEAD", cwd=root)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return run.stdout.strip() or None
+
+
+def _pull() -> dict:
+    """Bring the working-files clone up to date, and REPORT the outcome rather than raise it.
+
+    **This is the half of #118 that closes the loop.** The agent writes a profile in its own
+    clone, commits, pushes; this pulls; `reload_inputs` re-reads what arrived. Before it, the
+    agent's own repository and this machine's disk were two trees with nothing between them.
+
+    Four properties, each earned by a way this can go wrong on a machine nobody is watching:
+
+    - **`--ff-only`.** This clone is a reader. A pull that would merge is a pull that would leave
+      a conflicted tree on a machine with no one at the keyboard, so it refuses instead and git's
+      own message says why.
+    - **It never raises.** Every failure — no `$RECRUITING_REPO_DIR`, not a checkout, no network,
+      no key, a non-fast-forward, no `git` on the machine, a remote that hangs — comes back as
+      `pull_error` and `pulled: false`, and the re-read still happens on whatever is on disk. A
+      stale read that says it is stale is worth more than an exception, because the counts and
+      digests are still true.
+    - **The reason is git's own sentence, not a re-classification of it.** git already names all
+      four ("Could not resolve host", "Permission denied (publickey)", "Not possible to
+      fast-forward", "detected dubious ownership"); a table here that mapped them to our own
+      words would be a second vocabulary to keep in step with git's, and the first message it
+      failed to match would read as an unknown error.
+    - **Time-boxed.** `auto_stop_machines` wakes this machine for one request; a remote that never
+      answers would hold that request open until the client gave up, and the caller would have no
+      idea which half was stuck.
+    """
+    path = _clone_root()
+    if path is None:
+        return {
+            "pulled": False,
+            "commit_before": None,
+            "commit_after": None,
+            "pull_error": (
+                f"no ${REPO_DIR_VAR} is set, so there is no clone to pull \N{EM DASH} this server is "
+                f"reading its own tree at {ROOT}. Everything below is what is on that disk now."
+            ),
+        }
+    before = _head(path)
+    if before is None:
+        return {
+            "pulled": False,
+            "commit_before": None,
+            "commit_after": None,
+            "pull_error": (
+                f"${REPO_DIR_VAR} is {path}, which this server could not read a commit from: "
+                "there is no clone there, or `git` is not installed on this machine, or the read "
+                "did not finish. Nothing was pulled; the counts below are whatever is on that "
+                "disk right now."
+            ),
+        }
+    try:
+        run = _git("pull", "--ff-only", cwd=path)
+    except subprocess.TimeoutExpired:
+        return {
+            "pulled": False,
+            "commit_before": before,
+            "commit_after": before,
+            "pull_error": (
+                f"the pull did not finish within {PULL_TIMEOUT}s and was stopped, so this read is "
+                "of the clone as it stood before it. Nothing on this machine is broken by that."
+            ),
+        }
+    except OSError as exc:
+        return {
+            "pulled": False,
+            "commit_before": before,
+            "commit_after": before,
+            "pull_error": (
+                f"git could not be run ({exc}), so this read is of the clone at {before[:12]}, "
+                "as it already stood. Nothing on this machine is broken by that."
+            ),
+        }
+    after = _head(path) or before
+    if run.returncode != 0:
+        said = _said(run) or f"git pull exited {run.returncode} with nothing to say"
+        return {
+            "pulled": False,
+            "commit_before": before,
+            "commit_after": after,
+            "pull_error": (
+                f"the pull did not run, so this read is of the clone at {after[:12]}, as it "
+                f"already stood. git said: {said}"
+            ),
+        }
+    return {"pulled": True, "commit_before": before, "commit_after": after}
 
 
 def _take_snapshots(entries: Sequence[dict]) -> tuple[dict[str, dict], str]:
@@ -2002,8 +2352,11 @@ def state_contract() -> dict:
     is what this machine rebuilds and you should never carry, each with the call that rebuilds it.
 
     **Descriptive only.** There is no sync protocol here and no tool that pushes a file to this
-    server, by the same ruling. Getting a changed file onto the machine is a redeploy — `deploy.md`
-    — and `reload_inputs` is how you see that it landed.
+    server, by the same ruling. Since #118 there is a path in the other direction, which is not the
+    same thing: the machine holds a CLONE of the practice's repository and `reload_inputs` pulls
+    it, so a file you commit and push arrives when you ask for it. Nothing here reaches back to
+    you, and a change to `skills/` or `mcp/` is still a redeploy — the clone carries working
+    files, never the code or the skills this server serves.
 
     The manifest is scanned for contact-shaped strings before anything from it is served — the
     same scan `tools/check_targets.py` runs over a target — and a hit refuses by JSON path without
@@ -2018,14 +2371,21 @@ def state_contract() -> dict:
         return {"refused": str(exc)}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY_EXTERNAL)
 def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
-    """Re-read every declared input from disk and report what it holds — and what moved, if you say.
+    """Pull the working-files clone, re-read every declared input, and say what moved.
 
-    **What this does NOT do: refresh the disk.** Nothing here fetches from git, from your machine,
-    or from anywhere else — the served surface owns no durable state and pushes nothing, so getting
-    a changed file onto this machine is a redeploy (`deploy.md`). This tool is the read that tells
-    you whether it landed.
+    **This is how a file you wrote reaches this machine (#118).** Write it in YOUR OWN CLONE of
+    this practice's repository, commit, push, then call this: when `$RECRUITING_REPO_DIR` names a
+    clone on this machine, this runs `git pull --ff-only` in it before re-reading, and the `pull`
+    block reports `commit_before`, `commit_after`, `pulled`, and — when it could not — the reason
+    in git's own words. No redeploy, no operator, no sftp.
+
+    **Still no push, and still no owned state.** Nothing here reaches back to you and nothing on
+    this machine is yours: the clone is a COPY of files you own in your own repository, and it is
+    re-fetchable by cloning again — the same shelf as the embedding cache and the ranking traces,
+    not state that moved house. A pull that fails is reported and the re-read happens anyway on
+    what is on disk, so a stale answer always says that it is stale.
 
     **You carry the baseline, exactly the way you carry `exclude` and a `trace_id`.** Call it with
     no arguments and you get `snapshot` — one entry per input, `present`/`count`/`sha256`. Hand that
@@ -2037,18 +2397,28 @@ def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
     destroyed by every idle stop — `fly.toml` stops this machine at zero — and re-taken at wake
     against whatever the disk held at that moment, so `changed: false` would mean "since some
     instant you cannot observe" while reading like "since your last look". Held by you, the window
-    is exactly the one you chose, and two identical calls give two identical answers.
+    is exactly the one you chose.
 
-    One row per input in `state://contract`'s `expected_from_agent`, plus the JD corpus. `count` is
-    `*.json` files for a directory, non-blank lines for a `.jsonl`, and 1 for any other file;
-    `sha256` covers file bytes, and for a directory the names as well as the bytes. `machine_path`
-    is where this machine reads it, which is not always where your repository keeps it — the
-    manifest's `path` is that one.
+    **What that argument does NOT buy you any more, said plainly (#118).** It used to end "two
+    identical calls give two identical answers", and that is now false: the first of two identical
+    calls may pull and the second will not, so the two differ in `commit_after` and possibly in
+    every row. Worse, the reason the baseline may not live here — one shared object, no per-caller
+    identity, the first caller consuming the change — is now true of the CLONE this pulls. Two
+    agents behind one bearer token share `/data/repo`, so one caller's `reload_inputs` moves the
+    tree another caller's `match_roles` is about to rank, and neither is told. The baseline you
+    carry still means exactly what it says about the inputs; it is not a lock, there is no lock,
+    and a practice that wants one wants a second machine rather than a second argument.
 
-    A path that is not there is `present: false` and never an error: the deployed IMAGE carries no
-    bench and no judgments ledger (`.dockerignore` keeps both out), though `deploy.md` seeds
-    `/data/profiles` onto the volume, so which of those you see depends on whether the seed was run.
-    A path that exists and cannot be read carries `error` with null counts instead.
+    One row per input in `state://contract`'s `expected_from_agent`. `count` is `*.json` files for
+    a directory, non-blank lines for a `.jsonl`, and 1 for any other file; `sha256` covers file
+    bytes, and for a directory the names as well as the bytes. `machine_path` is where this
+    machine reads it — under the clone when `$RECRUITING_REPO_DIR` is set, which is the deployed
+    shape — and the manifest's `path` is where your repository keeps it.
+
+    A path that is not there is `present: false` and never an error: on a fresh practice the pool
+    and the bench are genuinely empty and `pool_stats`' `next` says what to do about it. A path
+    that exists and cannot be read carries `error` with null counts instead — a corrupt input
+    reported as absent is a corrupt input nobody goes looking for.
 
     Honest limit, because a report is only as good as what reads it: `targets/`,
     `relationships.jsonl` and `scoping/session.json` are declared inputs of this PRACTICE that no
@@ -2056,11 +2426,12 @@ def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
     of those rows is a true fact about the machine and changes no served answer. `state://contract`
     is what says which is which.
     """
+    pull = _pull()
     try:
         entries = _declared_inputs()
         after, taken = _take_snapshots(entries)
     except Refused as exc:
-        return {"refused": str(exc)}
+        return {"refused": str(exc), "pull": pull}
     before, unknown = _prior(since, [entry["block"] for entry in entries])
     rows = []
     for entry in entries:
@@ -2078,6 +2449,7 @@ def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
     changed = [row["block"] for row in rows if row["changed"]]
     payload = {
         "reloaded_at": taken,
+        "pull": pull,
         "inputs": rows,
         "snapshot": after,
         "changed": changed,
@@ -2103,6 +2475,67 @@ def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
             "measured fact, not a default: every count and digest above was re-taken just now."
         )
     return payload
+
+
+# --- the order a cold client meets this practice (#112) ----------------------------------------
+# A client lists tools in registration order and the first one it reads is the first thing it
+# learns about this system. This tuple IS that order, and it is the fresh run's own shape: what is
+# on file, what moved since you looked, then the rank / judge / validate loop, then the four
+# capture surfaces, then the two readings over what capture wrote, then the two measurement verbs
+# a settled practice reaches for last. `@served` above carries each tool's annotations; this
+# carries the door.
+
+REGISTRATION_ORDER = (
+    pool_stats,  # the entry point the instructions name, and the only honest answer when empty
+    reload_inputs,  # what moved since your last look — the other half of "what is on file"
+    match_roles,
+    match_bench,
+    make_judgment,
+    validate_record,
+    list_board_openings,
+    check_posting_still_open,
+    edgar_search,
+    newswire_fetch,
+    coverage_report,
+    search_plan,
+    calibrate,
+    gaps_report,
+)
+
+
+def _register(order: Sequence) -> None:
+    """Register `order` on `mcp`, refusing at import when it and the marked tools disagree.
+
+    A function carrying `@served` and missing from the tuple would be a tool no client can call,
+    and nothing would say so — the silent skip this practice forbids of a dropped record, one
+    layer up. A name in the tuple that carries no `@served` would register without its
+    annotations, so a read-only binding would quietly lose it. Both are compared rather than
+    trusted, and the comparison walks this module rather than a second hand-kept list, the same
+    shape `tools/relock.py` took when it stopped iterating a list it could not see past.
+
+    **The walk is bounded by the CALL SITE, not by the tuple**, which is why the one call sits at
+    the very foot of this file rather than beside `REGISTRATION_ORDER`. `globals()` holds what has
+    been defined so far; called from just under the tuple, a `@served` function added anywhere
+    below would be in neither `marked` nor `listed` and *both halves of this guard would stay
+    silent* — a guard that goes quiet exactly when a tool is added is worse than none. Caught by
+    the architecture review on this change, and the reason C15 says the walk must cover the whole
+    module.
+    """
+    marked = {name for name, obj in globals().items() if hasattr(obj, "__served__")}
+    listed = [fn.__name__ for fn in order]
+    problems = []
+    if missing := sorted(marked - set(listed)):
+        problems.append(f"marked @served and never registered, so nothing can call them: {missing}")
+    if unmarked := sorted(set(listed) - marked):
+        problems.append(f"registered but not @served, so they carry no annotations: {unmarked}")
+    if twice := sorted({name for name in listed if listed.count(name) > 1}):
+        problems.append(f"registered more than once: {twice}")
+    if problems:
+        raise RuntimeError(
+            "REGISTRATION_ORDER does not match this file's served tools — " + "; ".join(problems)
+        )
+    for fn in order:
+        mcp.tool(**fn.__served__)(fn)
 
 
 # --- transport: stdio unless asked otherwise (the Fly deployment, 2026-09-01) ------------------
@@ -2204,6 +2637,12 @@ def _serve_http() -> None:
         # session worth keeping, and a woken machine answers the first request it is handed.
         stateless_http=True,
     )
+
+
+# Last statement in the module, deliberately: `_register` walks `globals()`, so everything it must
+# see has to be defined above it. See its docstring — placing this beside the tuple is what makes
+# the guard silent for the next tool anyone adds.
+_register(REGISTRATION_ORDER)
 
 
 if __name__ == "__main__":

@@ -263,3 +263,68 @@ the generator's rendered scripts. `mcp/server.py:1912`'s `_checker()` is the fir
 **different** contract (`tools/check_targets.py`, this repository's own, sharing `EMAIL_RE` and
 `PHONE_RE`), and it is what establishes that the unit is the contract: its reason to exist is not
 fragility but that a pattern must have exactly one home, and it says so on the line.
+
+## C15 — When definition order and registration order are deliberately different, one function reconciles them, and the reconciler's window must be the whole file
+
+A file may register its served surface in an order its own layout does not produce. That is
+legitimate and sometimes required: the order a cold client meets a practice is a decision about the
+front door, and encoding it in file layout puts it where nothing states it and where inserting a
+function silently rewrites it. What makes the split legal is not the order tuple — it is the
+**reconciler**: one function that compares *what is marked* against *what is listed* and refuses at
+import when they disagree, in both directions.
+
+Both directions, because they fail differently and both fail silently:
+
+- **Marked and not listed** — a tool that exists and nothing can call. This repository's signature
+  defect, wearing a passing import.
+- **Listed and not marked** — registered without its annotations, so a read-only binding quietly
+  loses it and the loss is invisible on both sides of the wire.
+
+Two obligations follow, and the second is the one that is easy to miss:
+
+1. **The marked side is a walk, not a second list** — C10, applied to the surface a client sees.
+   Enumerate the module; do not keep a register of the things you register.
+2. **The walk's window must be the whole file, and a `globals()` walk cannot have that
+   property.** `globals()` holds what has been defined *so far*, so the walk is bounded by where it
+   is called, not by the file. Anything below the call sits in neither set and both halves of the
+   check stay silent — C10's failure mode with none of C10's visibility, arriving at exactly the
+   moment someone adds a tool. Two things follow, and they are not the same thing:
+
+   - **Mitigation, at the call site:** the reconciler's one call is the **last statement in the
+     module**. That is checkable by eye and it is the most a `globals()` walk can do. It does not
+     close the class — code appended below it, or after an `if __name__` guard, is still outside —
+     so the call carries a comment saying it is a floor and not a fence.
+   - **Closure, one tier up:** the reconciliation that cannot be evaded is a **gate that reads the
+     source** — parse the module for the marker decorator and compare that set to the order
+     declaration. At the `tools/` tier, parsing a file costs nothing and is already the idiom;
+     inside the module it would mean import-time filesystem work, which this repository has removed
+     once by ruling. Until that gate exists, the residual is a recorded watch, never a closed
+     finding.
+
+A file with more than one registration mechanism states which the reconciler covers and which it
+does not — an uncovered mechanism is fine when it is named and a hazard when it is merely absent.
+
+Established deliberately 2026-09-08 (`cluster/fresh-run`, #112) rather than on three sightings,
+because `mcp/server.py`'s `served` / `REGISTRATION_ORDER` / `_register` is the first instance of this
+seam class in the tree and the next lane to copy it will copy the tuple, which is the half that is
+safe on its own only by accident. **Cited by name and not by line, deliberately:** this file is read
+against every future diff and a coordinate in it is stale on the next commit — which is exactly what
+happened to the three this convention was promoted with, inside the same cluster. Line numbers belong
+in `review-log.md`, where an entry is dated and its coordinates are true of the commit it names.
+
+**Obligation 2 amended the same day, at `60b343e`, and the tree is why.** As first written it said
+only "invoke the reconciler after every definition it is meant to see". The lane satisfied that
+exactly — the `_register(REGISTRATION_ORDER)` call is the last statement in the module, with a
+comment giving the reason — and the defect the obligation exists to prevent was still live:
+a `@served` function injected between that line and `if __name__` imports without a word. A rule that
+can be fully met and still leave its own defect standing is under-specified, so it now names the
+mitigation as a mitigation and says where the closure lives. Recorded rather than rewritten, on
+C13's precedent: the prescription's spirit is unchanged, its mechanics were wrong.
+**Both halves now have an instance, one commit after the amendment was written** (`0d2ec1f`):
+`mcp/server.py` carries the mitigation, and `tools/relock.py`'s `check_registration_order` is the
+closure — it parses the module, finds the reconciler's call, and reds on any marked function below
+it. **Its window is module top level, deliberately** (`6674567`): a marked function nested inside
+another function never executes at import and is not a ghost tool, so widening the walk would red on
+a correct shape. A closure states the window it covers — that is the same obligation this convention
+puts on a file with more than one registration mechanism, one tier out. Read that pair as the worked example of this convention. See `review-log.md` 2026-09-08, finding
+7 and the two addenda.

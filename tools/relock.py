@@ -11,6 +11,14 @@ instead of silently. Run after any deliberate skill edit:
     uv run --script tools/relock.py            # verify: exits 2 naming any drifted skill
     uv run --script tools/relock.py --refresh  # re-stamp only the entries that drifted
 
+**It is also this repository's one gate, so it runs two checks that are not about the lock at
+all**, and a reader of the name alone would not expect either: `check_targets.main()`, the
+mechanical half of the target contract (#45's AC-3), and `check_registration_order()`, which reds
+on a served tool defined below `mcp/server.py`'s own reconciler (#112, convention C15). Both are
+run for the same stated reason — there is nowhere else that runs on every change — and both make
+this command exit 2 on a tree whose skills are all clean. Said here rather than left for someone
+to discover from a failure message about a file this tool's name does not mention.
+
 Staleness windows are per-skill (the #405 argument: sourcing content rots in days, elicitation
 holds for months) and checked here too — a stale-but-unchanged skill is named, not failed.
 
@@ -32,6 +40,7 @@ check is the same check, not a weaker one.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import subprocess
@@ -125,6 +134,73 @@ def discovered_skills() -> list[str]:
     return sorted(f"skills/{p.name}" for p in SKILLS_ROOT.iterdir() if p.is_dir())
 
 
+SERVER = ROOT / "mcp" / "server.py"
+
+
+def check_registration_order() -> int:
+    """Red on a `@served` tool defined below `_register(...)`, which nothing else can catch.
+
+    **The two lines an import-time guard structurally cannot see (#112).** `mcp/server.py` splits
+    "what a tool is" from "where it sits in the door": functions carry `@served`, and a
+    `REGISTRATION_ORDER` tuple registers them in the order a cold client meets them. `_register`
+    reconciles the two at import by walking `globals()`, and that walk is bounded by its own call
+    site — so a `@served` function defined ABOVE the call is caught in both directions, and one
+    defined below it is in neither set and registers silently. Moving the call to the foot of the
+    module shrank that window from 121 lines to two; it cannot close it, because `globals()` at
+    line N cannot contain line N+1.
+
+    This closes it from outside, where the whole file is readable at once. `ast`, not a regex: a
+    decorator is a syntax fact and the parser already knows it. Convention C15's obligation 2.
+
+    **The window is the module's TOP LEVEL** (`tree.body`), and that limit is named here rather
+    than left as an absence, per C10: a `@served` function nested one block down below the call —
+    inside an `if` or a `try` at module scope — executes at import, lands in `globals()`, and
+    still prints "the door is complete". Measured, not assumed (canon-conformance, 2026-09-08).
+    Not widened, because the honest widening is not `ast.walk`: a `@served` nested inside another
+    FUNCTION never executes at import and is not a ghost tool at all, so walking everything would
+    red on a shape that is correct. `mcp/server.py` defines every tool at top level and a reviewer
+    can see that in one screen; if that ever stops being true, the fix is to walk module-level
+    blocks specifically rather than to walk everything.
+    """
+    try:
+        tree = ast.parse(SERVER.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError) as exc:
+        print(f"registration: NOT CHECKED — {SERVER} is unreadable: {exc}")
+        return 2
+
+    call = max(
+        (n.lineno for n in ast.walk(tree)
+         if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "_register"),
+        default=None,
+    )
+    if call is None:
+        print(f"registration: NOT CHECKED — no _register(...) call in {SERVER.name}; has the split moved?")
+        return 2
+
+    # Both node types, and the async one is not hypothetical: FastMCP serves async tools and this
+    # file already defines a top-level `async def`. Matching `FunctionDef` alone made an
+    # `@served async def` below the call invisible to BOTH guards — `_register`'s walk cannot see
+    # it for the same reason it misses the sync case, and this check skipped it by node type. A
+    # gate whose whole product is one sentence cannot afford a shape that makes that sentence
+    # false (architecture re-pass, 2026-09-08, measured: the async ghost printed "the door is
+    # complete" and exited 0).
+    late = [
+        node.name
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.lineno > call
+        and any(getattr(d.func, "id", None) == "served" for d in node.decorator_list if isinstance(d, ast.Call))
+    ]
+    if late:
+        print(
+            f"{SERVER.relative_to(ROOT)}: {late} carry @served below the _register(...) call at "
+            f"line {call}, so they register with nothing and no client can call them. _register's "
+            "own walk cannot see them — move them above the call."
+        )
+        return 2
+    print(f"{SERVER.relative_to(ROOT)}: no @served tool below _register(...) — the door is complete")
+    return 0
+
+
 def main() -> int:
     """Verify (default) or refresh the lock; a directory with no declared window reds by name."""
     refresh = "--refresh" in sys.argv
@@ -182,8 +258,11 @@ def main() -> int:
 
     # `targets/` is a corpus directory, not a skill, so the hash-and-window walk above never
     # touches it — this is the one gate the repository has, so it runs the mechanical target
-    # contract check too (#45's AC-3).
+    # contract check too (#45's AC-3), and since #112 the served-registration check below.
     if check_targets.main() != 0:
+        failed = True
+
+    if check_registration_order() != 0:
         failed = True
 
     return 2 if failed else 0

@@ -16,6 +16,29 @@ ranking backed any row, and all three are invisible to every downstream reader b
 in the response said so. That is not a bug in the service — each call did what it was told — it is
 what happens when a caller drives a write surface without its contract.
 
+## Starting from empty
+
+**Your working files are yours, and they live in your own clone of this practice's repository** —
+`profiles/`, `pool/`, `targets/`, `sourcing.jsonl`, `judgments.jsonl`. This server reads a copy of
+them and writes nothing you own. **On an empty practice the first act is one candidate or one
+role**: elicit a candidate with `../recruiting-support/references/elicitation-playbook.md` and
+write `profiles/<id>.json` in your clone, or take a job description — a posting from
+`list_board_openings`, one handed to you, one you read on the web — check it with
+`validate_record`, and write `pool/<id>.json`. **Without file tools of your own you cannot start a
+run from here at all**: say so and ask whoever is driving you for a clone of the repository and a
+way to write in it, rather than hunting this server for a file tool it does not have.
+
+The loop, in order:
+
+    pool_stats()          -> read its `next` block; it says this in the state you are actually in
+    elicit or load        -> profiles/<id>.json (the playbook) or pool/<id>.json (validate_record first)
+    commit and push       -> in YOUR clone; this is the only way a file reaches the machine
+    reload_inputs()       -> the machine pulls and re-reads; the row for your file says `changed`
+    match_roles / match_bench
+
+`search-init` (`skill://search-init/SKILL.md`) is what reads an elicited profile and derives the
+`search_plan` every sourcing motion needs; it starts *after* elicitation and never elicits.
+
 ## Step 0 — before your first call, answer these three
 
 Answer them from **your own** tool list, not from this document. This service cannot see what you

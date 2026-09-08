@@ -11,9 +11,14 @@ table, and a result nobody can re-run is a claim rather than a check.
 repository's contact shapes live (`mcp/server.py` states the one-home rule on the line), so a third
 pattern added there tightens this scan on its next run instead of leaving it green against a
 snapshot of the old two. What IS local is the walk: the tool walks `ROOT/targets` and this walks
-five roots, and the roots are the point of the scan. The crossing goes through the same adapter
-`planted-agency-diversion/check_planted.py` uses, so both artifacts in this run cross into that
-tool through one function.
+five roots, and the roots are the point of the scan.
+
+**The crossing is this file's own since 2026-09-08 (#117).** It used to go through
+`planted-agency-diversion/check_planted.py`, so that the run's two artifacts crossed into the tool
+through one function (C14). #117 removed the planted diversion and its checker — a fabricated
+company and its target are not something a fresh run should find in the tree — and there is one
+artifact left, so the shared adapter had nothing left to share. The contract it crossed is
+unchanged and stated below.
 
     uv run --script <this file>            # from the repository root
 """
@@ -22,7 +27,15 @@ import importlib.util
 import pathlib
 import sys
 
-ADAPTER = pathlib.Path(__file__).parent / "planted-agency-diversion" / "check_planted.py"
+# Everything below is resolved from THIS FILE, never from the caller's cwd. Both halves matter and
+# only fixing one is worse than fixing neither: the checker path resolved from the file while the
+# roots stayed relative would make a run from any other directory scan nothing, print
+# "contact-shaped strings found: 0", and exit 0 — a green that means the scan did not happen. That
+# is the shape of the defect this whole artifact exists to disprove, and it was live in this file
+# for the length of one commit (caught by canon-conformance on this change).
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+CHECKER = ROOT / "tools" / "check_targets.py"
+CONTRACT = ("EMAIL_RE", "PHONE_RE")
 
 # Importing the adapter would otherwise drop a `__pycache__` beside it — a write into the tree this
 # scan then walks, which the walk reports as unreadable and counts as a hit. `mcp/server.py` turns
@@ -31,16 +44,22 @@ ADAPTER = pathlib.Path(__file__).parent / "planted-agency-diversion" / "check_pl
 sys.dont_write_bytecode = True
 
 ROOTS = [
-    pathlib.Path("field-reports/2026-09-08-v2-acceptance"),
-    pathlib.Path("targets"),
-    pathlib.Path("pool"),
-    pathlib.Path("judgments.jsonl"),
-    pathlib.Path("sourcing.jsonl"),
+    ROOT / "field-reports/2026-09-08-v2-acceptance",
+    ROOT / "targets",
+    ROOT / "pool",
+    ROOT / "judgments.jsonl",
+    ROOT / "sourcing.jsonl",
 ]
 
 
 def files(roots):
-    """Every readable file under each root, roots that are themselves files included."""
+    """Every readable file under each root, roots that are themselves files included.
+
+    A root that is not there is announced rather than skipped, and since #117 that is an ordinary
+    state rather than a fault: `targets/` and `pool/` are legitimately empty on a fresh practice.
+    What is NOT ordinary is every root being absent at once, which is what a broken path
+    resolution looks like — `main` catches that case and refuses.
+    """
     for root in roots:
         if not root.exists():
             print(f"NOT SCANNED {root}: does not exist")  # never a silent skip
@@ -48,19 +67,42 @@ def files(roots):
         yield from sorted(p for p in ([root] if root.is_file() else root.rglob("*")) if p.is_file())
 
 
-def patterns(root: pathlib.Path):
-    """`(EMAIL_RE, PHONE_RE)` off `tools/check_targets.py`, through check_planted's adapter."""
-    spec = importlib.util.spec_from_file_location("check_planted", ADAPTER)
-    adapter = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(adapter)
-    checker = adapter.load_checker(root, "EMAIL_RE", "PHONE_RE")
+def patterns():
+    """`(EMAIL_RE, PHONE_RE)` off `tools/check_targets.py`, or refuse by name.
+
+    `importlib` rather than an import statement because that module is a PEP-723 single script at
+    a path no package covers. A missing or moved tool refuses here rather than raising a
+    `ModuleNotFoundError` out of the loader, which reads as this script being broken; a tool that
+    no longer provides the two names refuses too, because a scan that silently fell back to its
+    own copy of the patterns is the exact failure this crossing exists to prevent.
+    """
+    if not CHECKER.is_file():
+        raise SystemExit(f"08-contact-shape-scan: no checker at {CHECKER} — run this from the repository root")
+    spec = importlib.util.spec_from_file_location("check_targets", CHECKER)
+    checker = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(checker)
+    except ImportError as exc:  # the tool's own dependencies, not this script's
+        raise SystemExit(f"08-contact-shape-scan: {CHECKER} would not import: {exc}") from exc
+    missing = [name for name in CONTRACT if not hasattr(checker, name)]
+    if missing:
+        raise SystemExit(
+            f"08-contact-shape-scan: {CHECKER} no longer provides {missing}. Update this caller in "
+            f"the same change that renamed them; the contract crossed here is {CONTRACT}."
+        )
     return (("email", checker.EMAIL_RE), ("phone", checker.PHONE_RE))
 
 
 def main() -> int:
     """Print every contact-shaped string found, then the counts. Exit 2 on any hit."""
     hits, scanned = 0, 0
-    shapes = patterns(pathlib.Path.cwd())
+    if not any(root.exists() for root in ROOTS):
+        raise SystemExit(
+            f"08-contact-shape-scan: none of {[str(r) for r in ROOTS]} exists. A scan of nothing "
+            "reports zero hits and exits 0, which is indistinguishable from a clean tree — so it "
+            "refuses instead. Is this file still two directories below the repository root?"
+        )
+    shapes = patterns()
     for path in files(ROOTS):
         scanned += 1
         try:

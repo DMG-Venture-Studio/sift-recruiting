@@ -6,8 +6,19 @@
     "machine holds only the corpus and derived caches.",
     "",
     "DESCRIPTIVE. There is no sync protocol and no push tool (the ruling, verbatim). Nothing here",
-    "moves a byte onto this machine; a redeploy does that (deploy.md), and reload_inputs is how you",
-    "see that it landed.",
+    "moves a byte onto this machine and nothing here writes a file you own. Since #118 there is a",
+    "path in the other direction, which is not the same thing: the machine holds a CLONE of this",
+    "repository and reload_inputs pulls it, so a file you commit and push arrives when you ask for",
+    "it. A change to skills/ or mcp/ is still a redeploy — the clone carries working files, never",
+    "the served code.",
+    "",
+    "WHO OWNS THE CLONE, since it is state on a machine and this manifest's whole subject is",
+    "ownership: you do, and the origin is the record — the clone is re-fetchable by cloning again,",
+    "which is the same shelf as the embedding caches under `derived`. One property of it belongs",
+    "here rather than in a docstring, because it is a fact about SHARED state: everyone holding",
+    "this server's one bearer token shares that one clone, so another caller's reload_inputs can",
+    "move the tree under a ranking you are about to make. pool_stats returns `commit` so a",
+    "ranking can name the tree it read. There is no lock and this manifest does not imply one.",
     "",
     "READERS, so a rename here is not a silent break (convention C2):",
     "  - mcp/server.py `_load_manifest` — reads, shape-checks the three sections, and SCANS every string leaf for contact-shaped values, refusing by JSON path without repeating the value. Both readers below go through it, so neither can publish an unscanned byte of this file.",
@@ -44,12 +55,57 @@
     "  3. `_readme` is a top-level key `build_manifest` does not emit. It is the first thing a cold",
     "     agent reads off the wire, which is why it is here rather than in a comment JSON cannot",
     "     carry.",
+    "  4. `pool` IS A SEVENTH BLOCK, and the shape this mirrors has six. A corpus is what a",
+    "     repository INDEXES rather than a working file its agent commits, which is why it was",
+    "     carried in mcp/server.py and kept out of here until #118. It moved because that reasoning",
+    "     stopped being true of THIS practice: a job description is a public posting, so pool/ is",
+    "     tracked in git (only the *.embeddings.json caches beside it stay ignored), and loading one",
+    "     is the second act of a fresh run — the agent writes it, exactly like the six below. A",
+    "     reader written against the generator's manifest meets a block it does not recognise and",
+    "     reads every other block correctly. `derived`'s embedding-cache row still describes the",
+    "     cache BESIDE this directory; its `reason` is reworded in the same change to stop calling",
+    "     the corpus absent from this manifest.",
     "",
     "`schema` never restates a shape a file already states: it names the file, and the mechanical key",
     "list a checker enforces, and nothing else. Read the named document for the rules and reasons."
   ],
   "owned": [],
   "expected_from_agent": [
+    {
+      "block": "pool",
+      "label": "the JD corpus this practice ranks against — written by the agent, tracked in git",
+      "path": "pool/",
+      "is_dir": true,
+      "schema": {
+        "document": "skills/recruiting-support/references/jd-input-contract.md",
+        "checker": "the served `validate_record` tool — and it says what it did not check",
+        "examples": "skills/recruiting-support/assets/example-jds/",
+        "required_fields": [
+          "id",
+          "title",
+          "company",
+          "mandate",
+          "context",
+          "narrative",
+          "source_url",
+          "retrieved"
+        ],
+        "id_rule": "`<company-slug>--<role-slug>`, the company half derived exactly as target-contract.md's `id` row states so a company's target and its postings never fork onto two spellings. The file name is `<id>.json`.",
+        "note": "`narrative` is DERIVED — exactly '<title>. <mandate> <context>' — and must be rewritten whenever any of those three changes; `validate_record` names that by name and `match.py rank` refuses a record without it. The structured vocabulary (`company_type`, `company_stage`, `seniority`, `remote_posture`, `poster`, `fixture`) is stated only in the document and is read BY EYE: the check retired with the hand-built `validate` verb and has no rendered counterpart (dmg-sift #465). One rule is not a shape and cannot be checked from here: a record whose `poster` is `agency` is never written to this directory at all — it becomes an `agency_posting` event on the employer's target, or a named drop in the sweep report."
+      },
+      "fields": {
+        "rules_declared": false,
+        "owned": [],
+        "cached": [],
+        "read_never_stored": [],
+        "why": {
+          "owned": "C11 has not been applied to a pool record, and `rules_declared: false` is what says so rather than a guess dressed as a ruling. The split is real work and not obvious in either direction: `mandate` and `context` are prose this practice wrote from a posting, so once that posting closes they are the only copy in existence, while `title`, `company`, `location` and `comp_notes` are the posting's own words and `check_posting_still_open` is the surface that re-reads them — until the day it reports the posting closed and the whole record becomes unre-fetchable at once. That last property is what makes this block unlike `targets` and `bench`, and it is why the ruling belongs to someone applying C11 on purpose.",
+          "cached": "See above.",
+          "read_never_stored": "See above."
+        },
+        "rule": "Unapplied. `targets` and `bench` carry C11's split because #19 and #62 did that work for them; this block carries the mechanical contract above and says plainly that the ownership reading is missing, which is the honest state and not a gap this manifest may fill by guessing."
+      }
+    },
     {
       "block": "targets",
       "label": "surfaces.targets.dir",
@@ -313,7 +369,7 @@
     {
       "item": "the pool's embedding cache (`<pool>.embeddings.json`, and the bench's beside it)",
       "rebuild": "call match_roles or match_bench again — the next ranking re-embeds whatever is not cached",
-      "reason": "Vectors keyed to the embedding model currently in use, written as a SIBLING of the corpus directory. Stale the instant that model changes, so nothing outside a ranking should hold a copy. The corpus it is built from — the JD pool the operator seeds per `deploy.md` — is not on this manifest at all: it is the corpus this machine indexes, not a working file the agent commits."
+      "reason": "Vectors keyed to the embedding model currently in use, written as a SIBLING of the corpus directory rather than inside it, so a ranking never makes its own corpus look edited. Stale the instant that model changes, so nothing outside a ranking should hold a copy. The corpus itself is a different thing and IS on this manifest since #118 — `pool/`, first under expected_from_agent, written by the agent and tracked in git; only these caches beside it are `.gitignore`d."
     },
     {
       "item": "the in-memory pool index one ranking builds",

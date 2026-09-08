@@ -6,9 +6,17 @@
 # THE EGRESS COMPROMISE, SAID OUT LOUD
 #
 # This is one machine, and it is the machine that holds the résumés. It also talks to the
-# internet. Intended egress is three board hosts and nothing else:
+# internet. Intended egress is three board hosts and — since #118 — one git host:
 #
-#     boards-api.greenhouse.io      api.ashbyhq.com      api.lever.co
+#     boards-api.greenhouse.io      api.ashbyhq.com      api.lever.co      github.com
+#
+# GITHUB.COM IS NEW AND IT IS DELIBERATE. The volume holds a clone of this practice's repository
+# and reload_inputs runs `git pull --ff-only` in it, which is the only path a file the agent
+# commits has to the machine that reads it (#118 states the call and its falsifying scenario: if
+# this machine must stay zero-egress, one more host is one too many and the design is wrong). It
+# is READ-ONLY in both senses — a read-only deploy key, and a fast-forward-only pull that can
+# never write back — and it carries working files, never code: a change to skills/ or mcp/ is
+# still a redeploy.
 #
 # The model host is not on that list because the embedding model is baked into the image at
 # build time, and PyPI is not on it because every uv environment is warmed at build time and
@@ -27,7 +35,7 @@
 # connectors/apollo.connector.json stays only as the practice's declaration for the consuming
 # agent's own toolset part.
 #
-# So this machine's actual egress today is still the three board hosts above, by construction
+# So this machine's actual egress today is the three board hosts plus github.com, by construction
 # rather than by promise — same as the model host and PyPI. Setting SIFT_RECRUITING_CONTACT would
 # open EDGAR and the two press wires.
 #
@@ -49,6 +57,20 @@ primary_region = "iad"
 [build]
   dockerfile = "Dockerfile"
 
+# THE WORKING FILES ARE A CLONE ON THE VOLUME (#118). RECRUITING_REPO_DIR is the root every
+# declared input resolves under — targets/, profiles/, pool/, sourcing.jsonl, judgments.jsonl,
+# relationships.jsonl, scoping/session.json — and `reload_inputs` pulls it before it re-reads. The
+# pool and the bench are set explicitly beneath it as well: a per-input variable still wins over
+# the root, so stating them is how this file says what the deployed shape is without a reader
+# having to know that rule. RECRUITING_JUDGMENTS stays absent for the reason below, and is now
+# absent for a second one too — the ledger the practice commits is inside the clone, so the
+# default finds it without a variable.
+#
+# GIT_SSH_COMMAND is how the pull authenticates: a read-only deploy key the operator puts on the
+# volume once (deploy.md, "Starting a fresh run"), never in this repository and never in the
+# image. `IdentitiesOnly` so it cannot silently fall back to some other key, and an explicit
+# known_hosts so a first pull cannot be prompted at by a host key nobody is there to accept.
+#
 # The corpus and the derived caches point into the volume. RECRUITING_JUDGMENTS is gone (#61):
 # the owner ruled on 2026-09-07 that the served surface owns no durable state, so the judgments
 # ledger is the practice's own repository file and nothing served reads or writes the machine's.
@@ -61,9 +83,11 @@ primary_region = "iad"
 # variables are already set in the image; they are repeated here as the deployed shape, in the one
 # file an operator reads to see what this machine is.
 [env]
-  RECRUITING_POOL_DIR = "/data/pool"
-  RECRUITING_BENCH_DIR = "/data/profiles"
+  RECRUITING_REPO_DIR = "/data/repo"
+  RECRUITING_POOL_DIR = "/data/repo/pool"
+  RECRUITING_BENCH_DIR = "/data/repo/profiles"
   RECRUITING_RANKINGS_DIR = "/data/rankings"
+  GIT_SSH_COMMAND = "ssh -i /data/.ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/data/.ssh/known_hosts"
   MCP_TRANSPORT = "http"
   MCP_HOST = "0.0.0.0"
   MCP_PORT = "8080"
@@ -72,8 +96,12 @@ primary_region = "iad"
 # secret (`fly secrets set`), and the server refuses to start without it rather than serving the
 # corpus through an open door. See deploy.md for issuing and rotating it.
 
-# One volume, mounted where the state trees above point. Fly snapshots volumes daily on its own
-# and keeps them for `snapshot_retention` days; 7 is a week of daily restore points.
+# One volume, mounted where the state trees above point: /data/repo (the working-files clone),
+# /data/rankings (derived), and /data/.ssh (the deploy key and its known_hosts, put there once by
+# the operator). Fly snapshots volumes daily on its own and keeps them for `snapshot_retention`
+# days; 7 is a week of daily restore points. Note what a snapshot is worth now — the clone is a
+# copy of a repository whose origin is the real record, so a restore buys back a few commits of
+# convenience rather than the only copy of anything.
 [[mounts]]
   source = "sift_recruiting_data"
   destination = "/data"

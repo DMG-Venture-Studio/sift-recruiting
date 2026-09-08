@@ -25,9 +25,23 @@ here it is, and it is also written into `fly.toml` where an operator will meet i
 
 **The machine that holds the résumés is also the machine that talks to the internet.**
 
-Intended egress is three board hosts and nothing else — `boards-api.greenhouse.io`,
-`api.ashbyhq.com`, `api.lever.co`. Two things that would otherwise be on that list have been
-removed by construction rather than by promise:
+Intended egress is three board hosts and one git host — `boards-api.greenhouse.io`,
+`api.ashbyhq.com`, `api.lever.co`, and `github.com`.
+
+**`github.com` is new, since #118, and it is the line that design turns on.** The volume holds a
+clone of this practice's repository and `reload_inputs` runs `git pull --ff-only` in it, which is
+the only path a file the agent commits has to the machine that reads it. Before it, a declared
+input had no path from its owner to its reader at all: an agent could elicit a candidate, commit
+the profile, push, call `reload_inputs`, and be told bench count 0 forever, because the only thing
+that could change that disk was an operator's `fly ssh sftp put`. The reach is read-only in both
+senses — a read-only deploy key, and a fast-forward-only pull that can never write back — and it
+carries working files only: a change to `skills/` or `mcp/` is still a redeploy. #118 records the
+falsifying scenario in as many words: **if this machine must stay zero-egress, one more host is
+one too many and this design is wrong**; the alternative is push-on-commit through a redeploy
+carrying the files, which `.dockerignore` forbids for reasons that have not changed.
+
+Two things that would otherwise be on that list have been removed by construction rather than by
+promise:
 
 - **The model host.** The embedding model is baked into the image at build time, so no model is
   ever downloaded at run time.
@@ -59,9 +73,9 @@ read by the served Apollo skill (`skills/recruiting-service/references/apollo-to
 consuming agent's own toolset part knows what to call, by flat name — never mounted, proxied, or
 reached from this repository.
 
-So today's intended egress is the three board hosts above, by construction rather than by promise,
-the same way the model host and PyPI were removed. `api.apollo.io` is reached by the consuming
-agent's own declared part, from its own box, and is not on this machine's list.
+So today's intended egress is the three board hosts plus `github.com`, by construction rather
+than by promise, the same way the model host and PyPI were removed. `api.apollo.io` is reached by
+the consuming agent's own declared part, from its own box, and is not on this machine's list.
 
 **Two surfaces, and only one of them refuses.** Measured 2026-09-07 and re-confirmed 2026-09-08:
 the *vendor's hosted MCP*, `https://mcp.apollo.io/mcp`, which is what
@@ -89,7 +103,10 @@ wrong — they are scoped by default.) Full evidence and the ruling's record in
 **Everything else about that list is policy, not enforcement.** Fly has no built-in egress
 firewall, and nothing in this repository blocks a single outbound packet. A process on this
 machine that wanted to reach some other host could, and would not be stopped. Do not read the
-three-host list as a control; read it as a documented intention that the operator upholds.
+four-host list as a control; read it as a documented intention that the operator upholds. That
+applies to the git host as much as to the boards: nothing stops a process here pushing to
+`github.com` rather than pulling from it — what stops it is that the key on the volume is
+read-only, which is a property of the key and not of this machine.
 
 What buys real enforcement is the two-machine split this round deliberately defers — a
 zero-egress matcher holding the volume with the résumés, a boards-only sourcer holding nothing,
@@ -202,7 +219,9 @@ plain `docker build .` with no args — so always pass them explicitly:
       --build-arg GIT_SHA="$(git rev-parse HEAD)" \
       --build-arg GIT_BRANCH="$(git branch --show-current)"
 
-**4. Seed the volume** — it starts empty. See the next section.
+**4. Put the working-files clone on the volume** — it starts empty. See
+[Starting a fresh run](#starting-a-fresh-run), which is the normal path; "Seeding the volume"
+below it is the fallback for a machine with no git access.
 
 **5. Confirm the four things that matter.** The first three are the plan's own acceptance
 checks; run them in this order.
@@ -240,6 +259,14 @@ served from what it baked; editing a file in this repository changes nothing alr
 until `fly deploy` runs again. Repeat step 3 above with the new commit's SHA and branch, then
 check (d) — that is the whole redeploy.
 
+**A redeploy is NOT how a working file reaches the machine any more, and has not been since
+#118.** `targets/`, `profiles/`, `pool/`, `sourcing.jsonl`, `judgments.jsonl`,
+`relationships.jsonl` and `scoping/session.json` live in the clone at `$RECRUITING_REPO_DIR` and
+arrive by `git push` plus a `reload_inputs()` call — no deploy, no operator, no sftp. The split is
+worth holding in mind because the clone and the image are the same repository at two commits: the
+clone carries the working files and the image carries the code and the skills, and only the second
+of those needs you.
+
 `skills/deployment-audit/scripts/served-sha.sh` runs check (d) as a standing audit rather than a
 one-off: it compares `/health`'s reported SHA against `origin/main`'s head and says `MATCH` or
 `DRIFT` by name, so "are the served skills current?" never again needs guessing from `deploy.md`
@@ -247,31 +274,158 @@ or the image reference (which encodes no SHA either).
 
 ---
 
+## Starting a fresh run
+
+**This is the normal path since #118, and it replaces seeding as the way working files reach the
+machine.** The shape: the volume holds a **clone of this repository**, the agent writes into **its
+own** clone and pushes, and `reload_inputs()` pulls. Nothing between those two is an operator.
+
+Two halves. The first is yours and you do it once; the second is the agent's and it is the loop.
+
+### The owner's one-time actions
+
+**None of the commands below has been run — they are written for you, and this lane ran no `fly`
+command and set no secret.** Read them before pasting them.
+
+**1. A read-only deploy key for this repository.** Generate it locally, add the *public* half to
+this repository's deploy keys on GitHub **with write access off**, and put the *private* half into
+Fly as a secret. The private key never enters this repository and never enters the image.
+
+    ssh-keygen -t ed25519 -N '' -C 'sift-recruiting fly volume (read-only)' -f ~/.ssh/sift_recruiting_deploy
+    gh repo deploy-key add ~/.ssh/sift_recruiting_deploy.pub \
+        --repo DMG-Venture-Studio/sift-recruiting --title 'fly volume (read-only)'
+    fly secrets set SIFT_RECRUITING_DEPLOY_KEY="$(cat ~/.ssh/sift_recruiting_deploy)"
+
+`fly secrets set` restarts the machine. `fly secrets list` will show the name and a digest, never
+the value — which is the point, so keep the local copy until step 2 is done and then delete it.
+
+**2. Materialise the key on the volume, and clone.** The key has to be a *file* for `ssh -i` to
+use it, and it has to live on the volume rather than in the image, so this writes it once out of
+the secret Fly already holds. `fly.toml` points `$GIT_SSH_COMMAND` at both paths it creates.
+
+Open a shell on the machine and paste the script. `fly ssh console -C` with this much nested
+quoting is how an operator gets a mangled private key and a confusing failure three steps later:
+
+    fly ssh console
+
+    mkdir -p /data/.ssh && chmod 700 /data/.ssh
+    printf '%s\n' "$SIFT_RECRUITING_DEPLOY_KEY" > /data/.ssh/id_ed25519
+    chmod 600 /data/.ssh/id_ed25519
+    ssh-keyscan -t ed25519 github.com > /data/.ssh/known_hosts
+
+    ssh-keygen -y -f /data/.ssh/id_ed25519 > /dev/null && echo "the key survived"
+
+    export GIT_SSH_COMMAND="ssh -i /data/.ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/data/.ssh/known_hosts"
+    git clone git@github.com:DMG-Venture-Studio/sift-recruiting.git /data/repo
+
+The `ssh-keygen -y` line is the cheap check: it prints nothing and exits 0 if the private key
+survived the round trip out of the environment variable, and fails loudly if it did not. That
+round trip was checked locally on 2026-09-08 and is byte-identical; the `fly` half is yours to
+confirm. The `export` is for this shell only — the running server takes `$GIT_SSH_COMMAND` from
+`fly.toml`.
+
+**3. Deploy, because the image changed.** It installs `git` and `openssh-client` now, and its
+environment points every declared input under `/data/repo`. Step 3 of **First deploy**, unchanged:
+
+    fly deploy \
+      --build-arg GIT_SHA="$(git rev-parse HEAD)" \
+      --build-arg GIT_BRANCH="$(git branch --show-current)"
+
+**4. Confirm.** `skills/deployment-audit/scripts/served-sha.sh` says `MATCH` or `DRIFT` against
+`origin/main`'s head. Then call `reload_inputs` once and read its `pull` block: `pulled: true`
+with a `commit_after` is the whole confirmation, and any failure is named there in git's own words
+rather than swallowed.
+
+    curl -sS -X POST "$URL" -H 'Content-Type: application/json' \
+      -H 'Accept: application/json, text/event-stream' -H "Authorization: Bearer $TOKEN" \
+      -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"reload_inputs","arguments":{}}}'
+
+**Two refusals you may meet, both reported rather than raised.** `detected dubious ownership`
+means the clone's owner differs from the process's — `git config --global --add safe.directory
+/data/repo` inside `fly ssh console` settles it. `Diverging branches can't be fast-forwarded`
+means something wrote a commit into `/data/repo` that origin does not have; the clone is a reader,
+so the fix is to discard the local commit (`git -C /data/repo reset --hard origin/main`), not to
+merge it.
+
+### The agent's loop
+
+The agent needs four things, and a person has to give it all four: **its own clone** of this
+repository, an MCP config carrying the URL and the bearer key, its own file tools, and its own
+toolsets for anything this machine does not reach — Apollo especially, which lives with the agent
+by the 2026-09-08 ruling (#95) and never here.
+
+    pool_stats()            # read `next` — on an empty practice it names the first act
+    <elicit or load>        # profiles/<id>.json, or pool/<id>.json after validate_record()
+    git commit && git push  # in the AGENT's clone; this is the only path to the machine
+    reload_inputs()         # pulls, re-reads, and reports `changed` per input
+    match_roles / match_bench
+
+`reload_inputs` takes the `snapshot` from a previous call back as `since`, and then every row
+carries `before`, `after` and `changed`. The baseline is carried by the caller on purpose — this
+server cannot tell two holders of its bearer token apart, so a baseline held here would be
+consumed by whichever agent called first.
+
+### What this changes about the machine, said plainly
+
+- **It reaches `github.com`** (read-only, one deploy key, `--ff-only`). That is a fourth host on a
+  list that had three, and the egress section above is where that is argued.
+- **It does not reach back to you.** There is still no push tool and no served write; the clone is
+  a copy of files the agent owns, re-fetchable by cloning again.
+- **`.dockerignore` is unchanged, on purpose.** `pool/`, `profiles/` and `judgments.jsonl` stay
+  out of the image, and `pool/` being tracked in git now does not change that: what that file
+  keeps résumés out of is a **published image registry**. A private git host and a private volume
+  are not a registry, and the question of who may read them is answered by the deploy key and by
+  Fly, not by a build-context exclusion.
+- **`skills/` and `mcp/` are still served from the image.** The clone on the volume contains them
+  too, and nothing reads that copy — `SkillsDirectoryProvider` and every script path resolve
+  against `/app`. So a skill edit is still a redeploy, and `served-sha.sh` is still the thing that
+  tells you whether the served skills are current.
+
+---
+
 ## Seeding the volume
+
+**This is the fallback, not the path.** Since #118 the working files reach the machine as a git
+clone the server pulls — [Starting a fresh run](#starting-a-fresh-run), above. Use what follows
+when that is not available: a machine with no git access, a scratch deployment, or a one-off
+restore. Files put here by hand are outside the clone the readers now resolve under, so if you use
+this route you must also point the per-input variables at where you put them — otherwise the
+readers look inside `/data/repo` and honestly report nothing.
 
 The volume starts empty, and the image deliberately contains no corpus at all: `.dockerignore`
 excludes `pool/`, `profiles/`, `judgments.jsonl` and the `*.embeddings.json` files. That
 exclusion is load-bearing — a Docker build context is read off the filesystem, not off git, so
 without it a working copy's real pool would be baked into a published image layer. Résumés do
-not belong in a registry.
+not belong in a registry. `pool/` is tracked in git since #118 and that does not soften this: git
+here is a private repository read through a read-only deploy key, and a published image layer is
+a different audience with a different answer.
 
-**From the operator's connected copy** (the normal case). Create the directories, then push:
+**The paths below are inside the clone, and that is not cosmetic.** `fly.toml` points
+`RECRUITING_POOL_DIR` and `RECRUITING_BENCH_DIR` at `/data/repo/pool` and `/data/repo/profiles`
+since #118, so a file put at `/data/pool` is a file no reader on this machine opens. If you are
+seeding because there is no clone at all, `mkdir` will make one that is not a git checkout and
+`reload_inputs` will say so by name in `pull_error` on every call — which is honest, and still not
+what you want. Prefer "Starting a fresh run".
 
-    fly ssh console -C "mkdir -p /data/pool /data/profiles"
+**From the operator's connected copy.** Create the directories, then push:
 
-    for f in pool/*.json;     do fly ssh sftp put "$f" "/data/pool/$(basename "$f")";     done
-    for f in profiles/*.json; do fly ssh sftp put "$f" "/data/profiles/$(basename "$f")"; done
+    fly ssh console -C "mkdir -p /data/repo/pool /data/repo/profiles"
+
+    for f in pool/*.json;     do fly ssh sftp put "$f" "/data/repo/pool/$(basename "$f")";     done
+    for f in profiles/*.json; do fly ssh sftp put "$f" "/data/repo/profiles/$(basename "$f")"; done
 
 `fly ssh sftp shell` gives an interactive session if you would rather drive it by hand.
 
 **For a scratch deployment**, this repository's committed 3-and-1 example corpus is the fallback
-seed. Note where it actually lives: the three example roles are skill assets, not corpus, and
-`pool/` itself is gitignored.
+seed. Note where it actually lives: the three example roles are **skill assets, not corpus** — they
+live under `skills/recruiting-support/assets/example-jds/` and are marked `fixture`, so a ranking
+warns that it ranked them. `pool/` itself is tracked in git since #118 and is empty on a fresh
+practice, which is why the fallback still reaches for the assets rather than for it.
 
     for f in skills/recruiting-support/assets/example-jds/*.json; do
-        fly ssh sftp put "$f" "/data/pool/$(basename "$f")"
+        fly ssh sftp put "$f" "/data/repo/pool/$(basename "$f")"
     done
-    fly ssh sftp put profiles/matt-fili.json /data/profiles/matt-fili.json
+    fly ssh sftp put profiles/matt-fili.json /data/repo/profiles/matt-fili.json
 
 **The ledger is not seeded, and since #61 nothing served reads or writes one on this volume.** The
 owner ruled on 2026-09-07 that the served surface owns no durable state: `make_judgment` validates
@@ -279,30 +433,25 @@ a judgment against the ranking that produced it and *returns* the row, and the p
 to its own `judgments.jsonl` and commits it. Nothing served reads or writes `/data/judgments.jsonl`,
 and neither `Dockerfile` nor `fly.toml` sets `RECRUITING_JUDGMENTS` any more.
 
-**So say the consequence plainly, because it is the state of the deployed machine and not a
-temporary gap: this deployment reads no judgments ledger.** `pool_stats` reports it absent by name
-(`present: false` with a note) and `gaps_report` refuses by name. `_ledger()` falls back to the
-repository's own `judgments.jsonl` under `/app`, and `.dockerignore` excludes that file from the
-image the same way it excludes `pool/` and `profiles/` — so a redeploy cannot supply this input
-either, and nothing in this runbook pretends otherwise.
-
-**Two ways to change that, both decisions rather than steps, so neither is written as a command
-here.** Ship the practice's committed ledger inside the image (drop one line from `.dockerignore`
-— which puts practice data in a published image layer, the thing that file exists to prevent), or
-put a copy on the volume and point `$RECRUITING_JUDGMENTS` at it as a **read-only input** (which
-puts the ledger back on the machine the ruling just took it off, though nothing served would write
-it). #62's `reload_inputs` is the mid-session refresh for whichever input is declared; it does not
-decide this. Until someone decides, the readers honestly report that they have nothing to read.
+**That paragraph named an open decision, and #118 closed it.** It used to end "this deployment
+reads no judgments ledger", because the ledger reached the machine by no path at all and the two
+ways to change that were both bad — ship practice data in a published image layer, or put a copy
+on the volume that only an operator could ever update. Neither is needed now: the ledger the
+practice commits is inside the clone at `/data/repo/judgments.jsonl`, so `_ledger()`'s own default
+finds it and `$RECRUITING_JUDGMENTS` stays unset. `pool_stats` and `gaps_report` still report an
+absent ledger by name, which on a fresh practice is the true answer rather than a gap.
 
 An old `/data/judgments.jsonl` from before this change is inert — nothing reads it and nothing
 writes it. Take a snapshot, copy it into the practice's repository, then delete it.
 
-**Where the pool and the bench live is not settled here.** They stay on the volume in this change;
-whether résumés belong on the machine at all is #62's and the owner's, not this runbook's to
-answer.
+**Where the pool and the bench live IS settled now**, and by the same change: inside the clone,
+written by the agent, committed and pushed. Whether résumés belong on this machine at all is still
+the owner's question and not this runbook's — what changed is only that they arrive by git rather
+than by sftp, and that they are the agent's copy rather than the machine's.
 
-**What the volume holds now:** the corpus (`/data/pool`, `/data/profiles`), the embedding caches
-beside them, and `/data/rankings` — one JSON file per ranking, written by `match_roles` and
+**What the volume holds now:** the working-files clone (`/data/repo`, which is where the corpus
+and the bench live), the deploy key and its known_hosts (`/data/.ssh`), the embedding caches
+beside the corpus, and `/data/rankings` — one JSON file per ranking, written by `match_roles` and
 `match_bench` so a later `make_judgment` can validate a pair without ranking it again. Every one of
 those is derived and rebuildable; nothing prunes `/data/rankings` yet, so delete the directory to
 reclaim the space (the next ranking recreates what it needs) rather than treating it as state.
@@ -330,12 +479,17 @@ Then destroy the stale volume once the machine is running against the new one an
 reports what you expect. Take a manual snapshot before any restore, so the state you are
 abandoning is still recoverable if the restore turns out to be the wrong one.
 
-The corpus is what these snapshots are for now. The judgments ledger used to be — it was ground
-truth that existed nowhere else — and since #61 it lives in the practice's own repository under
-version control, which is a better home than a nightly volume snapshot: `train.py` still unlocks at
-thirty two-sided rows, but on the copy the practice committed. The pool and the bench can be
-re-seeded from the operator's copy, and `/data/rankings` and the embedding caches are derived, so
-what a restore really buys you is the corpus as of that day.
+**These snapshots are worth much less than they were, and that is progress.** The judgments
+ledger used to be ground truth that existed nowhere else; since #61 it lives in the practice's own
+repository under version control, which is a better home than a nightly volume snapshot
+(`train.py` still unlocks at thirty two-sided rows, but on the copy the practice committed). Since
+#118 the same is true of every other working file: `/data/repo` is a clone, and the origin is the
+record. `/data/rankings` and the embedding caches are derived. So what a restore buys back is a
+clone at an older commit — re-cloneable in a minute — plus `/data/.ssh`, which is re-materialised
+from the Fly secret in one command.
+
+The one thing a snapshot still protects is a file somebody put on this volume by hand and never
+committed anywhere, which is precisely the state the fresh-run shape exists to stop.
 
 ## Key rotation
 
@@ -385,6 +539,19 @@ this file) — *so most of this list is no longer open; it is kept as the record
 session itself could check without Fly access.* Whether route 1 was ever tried is not recorded
 anywhere this file's author could find; route 2, above, is what is actually deployed.
 
+**What #118 verified, and where** (2026-09-08, locally, against a bare repository and two clones —
+no Fly, no secret, no deploy):
+
+| # | Check | Result |
+|---|---|---|
+| 14 | every declared input resolves under `$RECRUITING_REPO_DIR` | 7 blocks, all under the clone; the per-input variables still win when set |
+| 15 | agent writes a profile, commits, pushes, calls `reload_inputs` | `pulled: true`, `commit_before` → `commit_after`, `changed: ["bench"]`, no redeploy (AC-1) |
+| 16 | the pull cannot run — no `$RECRUITING_REPO_DIR`, not a checkout, host unresolvable, diverged branches | each named in `pull_error`, `pulled: false`, and every input still counted and digested (AC-2) |
+
+**What #118 did NOT verify, and it is the operator's:** everything in "Starting a fresh run" —
+the deploy key, the clone onto the volume, the redeploy, and a pull over SSH from the machine.
+The commands are written; none has been run.
+
 ---
 
 ## Deliberately deferred
@@ -397,6 +564,9 @@ anywhere this file's author could find; route 2, above, is what is actually depl
   caches beside the corpus — writable without a chown dance at boot. (It used to say "the ledger";
   since #61 there is no ledger on the volume, and the smaller claim is the true one.) Worth doing
   properly when the split above happens.
+- **A retention or size policy for `/data/repo`.** The clone grows with the practice's history
+  and nothing prunes it, the same posture `/data/rankings` has and for the same reason: a window
+  is a decision nobody has made. A shallow clone is the obvious lever if it ever matters.
 - **Factory-side provisioning.** `fly.toml` and the `Dockerfile` live here, in the generated
   repository. Scoping Fly as a target — "launch to infrastructure" as an aspect of the CLI — is
   filed separately in dmg-sift, with this deployment as its worked example.
