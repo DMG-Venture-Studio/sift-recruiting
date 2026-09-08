@@ -151,6 +151,16 @@ def check_registration_order() -> int:
 
     This closes it from outside, where the whole file is readable at once. `ast`, not a regex: a
     decorator is a syntax fact and the parser already knows it. Convention C15's obligation 2.
+
+    **The window is the module's TOP LEVEL** (`tree.body`), and that limit is named here rather
+    than left as an absence, per C10: a `@served` function nested one block down below the call —
+    inside an `if` or a `try` at module scope — executes at import, lands in `globals()`, and
+    still prints "the door is complete". Measured, not assumed (canon-conformance, 2026-09-08).
+    Not widened, because the honest widening is not `ast.walk`: a `@served` nested inside another
+    FUNCTION never executes at import and is not a ghost tool at all, so walking everything would
+    red on a shape that is correct. `mcp/server.py` defines every tool at top level and a reviewer
+    can see that in one screen; if that ever stops being true, the fix is to walk module-level
+    blocks specifically rather than to walk everything.
     """
     try:
         tree = ast.parse(SERVER.read_text(encoding="utf-8"))
