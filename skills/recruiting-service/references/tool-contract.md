@@ -1,5 +1,10 @@
 # The served tools — input, output, refusal, and blind spot
 
+`contract.json` carries this practice's `version` — `1.1.0` as of #25, its first stated value
+(minor: `coverage_report` and `search_plan` added below, nothing removed). Bump it minor for an
+added tool or field, major for anything that changes what an existing one does, whenever this file
+changes with it.
+
 Count them live (`tools/list`) rather than trusting a number here — it has drifted before. As of
 this file's own last edit the count is 13, plus `vendor_*` when a host opts into Apollo (#16).
 
