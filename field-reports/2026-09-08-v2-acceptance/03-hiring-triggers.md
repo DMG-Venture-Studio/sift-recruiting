@@ -36,7 +36,9 @@ absence of evidence and is never reported as "no Form D for X".
 paragraph used to end "that limit is what sent the confirmation step to EDGAR's *company* search
 instead", and step 3 said `edgar_search` could not have found the confirming filing. Both were
 false. **`edgar_search` returned it**, in this run's own capture, in both the window call and the
-2026-09-08 daily call. What failed was the run's cross-reference over the capture: it matched the
+2026-09-08 daily call — full event bodies at `capture/edgar-form-d-events.json`, committed on the
+re-pass because the first version of this correction cited an accession and a URL the captures did
+not then carry. What failed was the run's cross-reference over the capture: it matched the
 first three tokens of each wire HEADLINE against filer names, so "BrightPlan Fuels Next" required a
 filer whose name contained the headline's verbs, and only a company named after its own press
 release could ever have matched. A sample is still a sample; a named company can be confirmed from
@@ -147,12 +149,17 @@ the rows is not this lane's to do.
   round, and its "Read More" resolves to `…/wp-content/uploads/2026/09/BCBio_SeriesA_PR_FINAL_09-08-26.pdf`
   on the company's own domain. **Rejected**: the PDF is the wire release word for word (the run
   fetched and read both). This is the Medici Brands shape with a better-looking page.
-- **Confirmation attempt 2, EDGAR** — zero full-text hits for "BrainChild Bio" on Form D, no
-  appearance in EDGAR's company search for Form D filers, and **no appearance in this run's own
-  400-filing sample** either. That third check is worth more than it looks: the same sample is now
-  known to contain BrightPlan's confirming filing, so it is a check that demonstrably works rather
-  than one that has never found anything. **Still absence of evidence:** Form D is due up to 15 days
-  after the first sale, so this is a re-check, not a settled negative.
+- **Confirmation attempt 2, EDGAR** — zero full-text hits for "BrainChild Bio" on Form D, and no
+  appearance in EDGAR's company search for Form D filers. **Those two carry the weight**: both are
+  population-complete for a named company.
+  A third check adds a little and settles nothing, and it is worth stating which check it is: a
+  **name search over the committed filer list** (`grep -ci brainchild` is 0), *not* the run's own
+  cross-reference — that is the check that failed on BrightPlan, and crediting the sample without
+  naming which check read it would borrow the broken one's reputation. And every sampled day
+  returned **exactly 100, the cap** (2026-09-02/03/04/08; the zero is a Saturday), so each day is
+  truncated by an unknown amount: containing one filer shows the sample is not empty of relevant
+  filers, never that absence from it means anything. **Still absence of evidence:** Form D is due up
+  to 15 days after the first sale, so this is a re-check, not a settled negative.
 - **`confirmed_by: null`, and the target is written and kept anyway.** The `so-what` fence refused
   it three hours later by name (`06a-so-what-fence.txt`). Confirming it is the research task.
 - **Board: null.** The careers page names no ATS; its "Job Postings" link is an in-page anchor and

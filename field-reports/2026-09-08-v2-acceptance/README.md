@@ -10,6 +10,7 @@ what one of its seven conditions names. Documentation, not a merge gate.
 | `03-hiring-triggers.md` | the capture / understand / QA / write record: nine feeds, every drop named, both confirmation attempts on both companies | 2 |
 | `capture/newswire_fetch-2026-09-08.json` | the `newswire_fetch` response verbatim. **Unrecoverable**: the feeds carry a rolling ~20-item window, so this run is gone from the capture surface within days | 2 |
 | `capture/edgar_search-2026-09-08.json` | the `edgar_search` calls — the `form_d` window and daily calls by count, and the 50 `officer_change` events in full | 2 |
+| `capture/edgar-form-d-events.json` | full event bodies for every `form_d` call — the window call and the five daily ones. Committed on the theseus re-pass so the correction it produced is checkable in one file rather than cited beyond what the other captures carry | 2 |
 | `capture/edgar-form-d-sample-filers.json` | the 400 Form D filer names sampled day by day. **BrightPlan Group, Inc. is in it** — this file is what falsified the run's original claim that `edgar_search` could not confirm the company, in the theseus re-pass on PR #100 | 2 |
 | `capture/brightplan-form-d-…fields.json` | the confirming Form D's own fields. The raw `primary_doc.xml` is deliberately **not** committed — it carries the issuer's telephone number in its address block, and `08` scans everything this run wrote against §11's contact-shape floor | 2 |
 | `capture/board-reads-2026-09-08.json` | the two `list_board_openings` responses in full, JD content included — the board state on the day, which the boards themselves will not preserve | 2, 4 |
@@ -28,7 +29,7 @@ what one of its seven conditions names. Documentation, not a merge gate.
 | `07b-verify-decay.txt` | `verify.py verify --pool targets --json`, the run that shows no decay section exists | 7 |
 | `07c-render-drift.txt` | `tools/render_scripts.py` in the generator's own environment: four rendered scripts drifted, `verify.py` among them. This is why condition 7 fails on a stale render rather than a missing feature | 7 |
 | `08-contact-shape-scan.py` | the scan itself, committed so the one does-NOT-count row backed by a number can be re-run rather than trusted. It takes its patterns from `tools/check_targets.py` rather than copying them, through the same adapter `check_planted.py` uses | the does-NOT-count list |
-| `08-contact-shape-scan.txt` | §11's contact-shape floor run over everything this run wrote: 38 files, 0 hits | the does-NOT-count list |
+| `08-contact-shape-scan.txt` | §11's contact-shape floor run over everything this run wrote: 39 files, 0 hits | the does-NOT-count list |
 | `mcpcall.py` | the direct stdio JSON-RPC client every served call above went through — one process, N `tools/call`, JSON out | all |
 
 ## How the served calls above were made — a record, not an instruction

@@ -2110,3 +2110,41 @@ the contact shapes have exactly one home again. W17 closed; W18, W19, W20, W21 s
 the two ledger findings (the four-site `postings_seen` finding in the order contract → checker →
 reader, and W21's missing top-level key check) are in the PR body for the lanes that own them. **Net
 effect on depth: neutral on module shape, positive at the store boundaries.**
+
+**Addendum 3, 2026-09-08 (`c36f2fc`).** A correction, not a fix, and it lands on one record this
+review read: `targets/brightplan.json:85-87`'s "how the Form D was found" note said `edgar_search`
+could not have found the filing and that the 400-filing sample held none of it. Both were false, the
+committed capture is what falsifies them, and the note now says so by name. Verified here:
+`targets/brightplan.json: clean`, scan 0 hits in 38 files, no `__pycache__`. No source file has
+changed at any commit on this branch, so nothing in the findings above moves.
+
+**Yes, it strengthens the `capture/` argument, and for a reason worth writing down rather than only
+agreeing with.** The entry above cleared that boundary on C11's test — *can the fact be re-fetched* —
+and the store paid out on a different property: the prose and the evidence are two independently
+written statements of the same fact in the same commit, so they can be checked **against each other**.
+That is falsifiability, not unrecoverability, and the two imply different lifetimes. A capture kept
+because the wire window rolls may be pruned once the fact is confirmed somewhere durable; a capture
+kept because it is what can contradict the report standing beside it must live exactly as long as
+that report does. C11's 2026-09-08 corollary is the rule that says so — a store's contract includes
+its lifetime — so **when W18's contract moves to `field-reports/README.md`, it states both reasons,
+and the lifetime follows from the second.** One honest note on this review's own behalf: the old
+`:88` note was internally coherent prose, this review read it and did not question it, and coherent
+prose is precisely what a committed capture defeats and what a second reader cannot. Same shape as
+the `__pycache__` in Addendum 2 — the artifact that catches its own record is worth more than the
+one that only holds it.
+
+**The footprint edit is the second-order effect of a Block, and it is C7's shape at the lane
+boundary.** `#27`'s declared `writes:` did not include `.dockerignore` when this review asked for a
+line in it, and `#55` declares the same file; the footprint now names it with a comment saying it was
+added after the fact and why (reported by the coordinator, not verified here — it lives in the
+ticket, not the tree). The general rule the episode states: **a review finding that reaches outside
+the lane's declared footprint creates a footprint edit, and that edit belongs in the same commit as
+the fix** — otherwise the cross-lane edge is a real coupling that the independence check finds at
+merge instead of at review, which is C7's "prose is not the guard" one altitude up. One sighting;
+recorded here rather than as a watch-item, because the mechanism that would catch it is not this
+repository's.
+
+**Standing verdict at `c36f2fc`: unchanged.** Neutral on module depth — no source file has changed on
+this branch at any commit — and **positive at the store boundaries**, now with the `capture/` boundary
+argued on falsifiability as well as unrecoverability. W17 closed; W18 (with the lifetime clause
+above), W19, W20 and W21 stand as recorded.

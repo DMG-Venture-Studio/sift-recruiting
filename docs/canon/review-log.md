@@ -1895,3 +1895,42 @@ conformant.**
   this is unavailable without `$SIFT_GENERATOR` and refuses with exit 2, which reads like a broken
   gate rather than an unrun one — this review misread it that way once. A re-render, and a line in
   the gate's refusal distinguishing "cannot check" from "checked and failed".
+
+**Addendum 3, 2026-09-08 (`c36f2fc`).** The theseus re-pass on PR #100 is right and the withdrawal
+is correctly made: `edgar_search`'s `form_d` query did return the confirming filer, the run's
+cross-reference matched wire-HEADLINE tokens against filer names and could only have matched a
+company named after its own press release, and the correction is written in four places each naming
+what it used to say rather than reading as though it were always so. Verified here:
+`capture/edgar-form-d-sample-filers.json` carries `"BrightPlan Group, Inc.  (CIK 0001859791) filed a
+D (items 06B) on 2026-09-08"`. The confirmation itself never moved — same accession, same facts, and
+`targets/brightplan.json`'s `confirmed_by` is unchanged — so what changed is a claim about a tool,
+which is the honest thing to correct and the easy thing to have left flattering. Declaring
+`.dockerignore` in `footprint.writes` after the fact, in a comment saying it was after the fact, is
+the right disposal of a file a review told the lane to touch. **Standing verdict at `c36f2fc`:
+conformant.** Two notes, neither blocking, both one clause:
+
+- **The correction cites more than the committed capture carries — the same shape as the error it
+  corrects.** `targets/brightplan.json`'s `evidence[2]` and `03-hiring-triggers.md` say the returned
+  event carries "this exact accession and this exact URL" and appears in
+  `capture/edgar_search-2026-09-08.json`. That file contains no occurrence of "BrightPlan" and no
+  accession: its `form_d` entries are call arguments and counts (`"events": 100`), not event bodies.
+  The filer list carries the name, CIK, form type and date — `grep -c 0001859791-26-000001` over it
+  is **0**, and the index URL is not there either. The conclusion is untouched (the filer line is
+  enough to show the tool returned it, and the by-hand search was a detour), but the warrant should
+  match what was committed: the capture evidences name/CIK/form/date, and the accession and index
+  URL come from the by-hand index and `capture/brightplan-form-d-…fields.json`. One clause.
+- **On the BrainChild strengthening: keep it, attribute it correctly, and do not let it lean.** The
+  record itself is right and untouched — `targets/brainchild-bio.json` rests on the EDGAR full-text
+  search and the company search, both population-complete for a named company, and that is where the
+  weight belongs. `03-hiring-triggers.md`'s new third check needs two words of care. First, the
+  thing now known to work is a **name search over the committed filer list** (re-run here:
+  `grep -ci brainchild` is 0), not the run's own cross-reference — the cross-reference is what
+  failed on BrightPlan, and crediting the sample without naming which check read it re-uses the
+  broken one's reputation. Second, every sampled day returned **exactly 100, the cap**
+  (2026-09-02/03/04/08; the 0 is a Saturday), so each day is truncated by an unknown amount:
+  containing one filer shows the sample is not empty of relevant filers, not that absence from it
+  means anything. "Worth more than it looks" is the half-step too far. The honest form is that the
+  absence was re-checked by name against the committed list rather than by the cross-reference above,
+  that the sample is capped and is not an enumeration, and that it therefore adds a little and
+  settles nothing — which is what the sentence's own "still absence of evidence" already says.
+
