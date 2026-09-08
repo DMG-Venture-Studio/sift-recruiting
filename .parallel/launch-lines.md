@@ -51,3 +51,14 @@ claude --model opus --dangerously-skip-permissions -n "lane-23-so-what" "You are
 
 ## Lane #25 wave-5 declarations — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/25-the-practice-s-served-side-declares-none
 claude --model sonnet --dangerously-skip-permissions -n "lane-25-declarations" "You are lane #25 in sift-recruiting. Read issue #25 and its handoff comments (the ticket is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — design nod before code, no side quests, no re-exploration, deploy nothing, return on the return condition, stop when the PR is open."
+
+## Re-entry after #614 / #39 closed — 2026-09-07 evening
+
+## Lane #54 run evidence — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/54-the-candidate-marketing-run-nine-free-ve
+claude --model sonnet --dangerously-skip-permissions -n "lane-54-run-evidence" "You are lane #54 in sift-recruiting. Read issue #54 and its handoff comment (the ticket plus the plan comment is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, make zero vendor calls, return on the return condition, stop when the PR is open."
+
+## Lane #56 nested cache check — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/56-a-buyer-s-name-title-and-apollo-id-are-r
+claude --model sonnet --dangerously-skip-permissions -n "lane-56-nested-cache-check" "You are lane #56 in sift-recruiting. Read issue #56 and its handoff comment (the ticket plus the plan comment is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, make zero vendor calls, return on the return condition, stop when the PR is open."
+
+## Lane #49 feed drop rate — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/49-a-feed-s-declared-kind-is-stamped-on-eve
+claude --model sonnet --dangerously-skip-permissions -n "lane-49-feed-drop-rate" "You are lane #49 in sift-recruiting. Read issue #49 and its handoff comment (the ticket plus the plan comment is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, make zero vendor calls, touch nothing in mcp/server.py, return on the return condition, stop when the PR is open."
