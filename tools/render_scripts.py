@@ -107,6 +107,15 @@ def _generator_config():
     return embedding, corpus, surfaces
 
 
+class CannotCheck(Exception):
+    """The generator is missing or will not import — this run answered nothing, drifted or not.
+
+    Kept distinct from "checked and drifted" (`main`'s own `drifted` list): a reviewer reading a
+    bare exit code must be able to tell "the gate did not run" from "the gate ran and failed"
+    (#66's second sighting) — `main` maps this to exit 3, drift to exit 2.
+    """
+
+
 def rendered() -> dict[str, str]:
     """The nine scripts, keyed by filename, exactly as the generator emits them.
 
@@ -119,7 +128,7 @@ def rendered() -> dict[str, str]:
     try:
         from sift.render.tiny_corpus_artifact import splice
     except ImportError as exc:  # pragma: no cover - the operator ran it the wrong way
-        raise SystemExit(
+        raise CannotCheck(
             f"cannot import the generator ({exc}). Run this inside the generator's own "
             f"environment:\n    uv run --project {GENERATOR} --no-sync python "
             "tools/render_scripts.py --write"
@@ -152,12 +161,21 @@ def rendered() -> dict[str, str]:
 
 
 def main() -> int:
-    """Verify (default) or write; a script that differs from its render is named, not silently kept."""
+    """Verify (default) or write; a script that differs from its render is named, not silently kept.
+
+    Exit 3 means this run could not check at all (no `$SIFT_GENERATOR`, or a generator that will
+    not import) — distinct from exit 2, "checked and found drift", so a reviewer or CI reading a
+    bare exit code cannot mistake an unrun gate for a failing one (#66's second sighting).
+    """
     write = "--write" in sys.argv
     if not (GENERATOR / "sift" / "render" / "tiny_corpus_artifact" / "splice.py").exists():
-        print(f"refused: no sift generator at {GENERATOR} — set $SIFT_GENERATOR", file=sys.stderr)
-        return 2
-    scripts = rendered()
+        print(f"cannot check: no sift generator at {GENERATOR} — set $SIFT_GENERATOR", file=sys.stderr)
+        return 3
+    try:
+        scripts = rendered()
+    except CannotCheck as exc:
+        print(f"cannot check: {exc}", file=sys.stderr)
+        return 3
     drifted = []
     for name, source in sorted(scripts.items()):
         path = SCRIPTS / name
