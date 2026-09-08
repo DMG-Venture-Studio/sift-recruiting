@@ -1,0 +1,21 @@
+# Building the buyer list
+
+For each buyer-bearing target, resolve the firm and ask who holds the deciding title there.
+
+1. **Resolve the firm's domain.** From the release itself first — it is free and it is the surface
+   the event already cites. Only when the release does not yield one, `vendor_org_lookup` (free).
+   Never `vendor_enrich` for this: 1 credit to learn a domain the press already printed.
+2. **Search by title at that domain**, `counterparty-source`, 0 credits. The title set per class is
+   `buyer-classes.md` — read it there, do not improvise titles at the keyboard.
+3. **Widen by seniority when the title pass is thin.** A title pass at a small firm returns one or
+   two people; the same domain by seniority returns the bench. Both are the same free endpoint. Say
+   which pass produced each row.
+
+**Read what comes back honestly.** The free surface returns `first_name`, a masked
+`last_name_obfuscated`, `title`, an `id`, and **availability flags** — `has_email`, `has_direct_phone`.
+Those flags say a reveal *could* return a value. **They are not values and they are not permission**:
+nothing here has an email or a phone, and this connector cannot get one.
+
+**A firm with no hit is a finding, not a blank.** Say the firm, the titles tried, and the domain — a
+sponsor whose talent lead is not in the vendor's index still exists, and that is a research task, not
+an absence of a buyer.

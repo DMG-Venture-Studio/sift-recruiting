@@ -1,0 +1,25 @@
+# What to sweep — read from each profile's `search_plan`
+
+Titles and boards are no longer a hand-kept section in this file — they come from each profile's
+own `search_plan.posted_demand` (`../../recruiting-support/references/candidate-profile-contract.md`),
+derived by `search-init` from the candidate's category and elicited preferences:
+
+```json
+"search_plan": {"posted_demand": {"titles": ["CIO", "Chief Information Officer", "SVP Technology"], "boards": "all"}}
+```
+
+- **Read every profile the sweep is being run for** (`profiles/*.json` when the operator means the
+  whole bench; the named candidate's file when the sweep is for one person) and pull its
+  `search_plan.posted_demand` block. `titles` is the query vocabulary; `boards` is either `"all"`
+  (no board restriction — hunt broadly) or a stated list to restrict to.
+- **A profile with no `search_plan` refuses this sweep by name.** Say exactly what is missing and
+  point the operator at `search-init` (#24) to derive one — do not invent titles or boards from the
+  profile's `market` or from this skill's own judgment. `search-init` is what turns a category and
+  elicited preferences into a plan; this skill only reads one.
+- **A `search_plan.written` date that predates the profile's `elicited` date is stale**, per the
+  same contract — the plan was derived from answers that have since changed. Say so and refuse the
+  same way, pointing at `search-init` to re-derive it, rather than sweeping on a plan that no longer
+  reflects what the candidate said.
+- **Sweeping for more than one profile at once unions their titles** and reports per-profile
+  `scope` on every `sourcing.jsonl` row (see `sourcing-jsonl.md`), so a query's origin is never lost
+  even when two candidates share a title.
