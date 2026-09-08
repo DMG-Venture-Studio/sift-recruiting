@@ -22,9 +22,10 @@ filename stem; the filename equals the slug `target-contract.md`'s `id` row deri
 every event's (source, kind) pair is a cell `source-rules.md`'s table actually places together;
 `decays` equals the latest (event date + that event's row's window); `implied_seats` carries exactly
 the four categories; a non-empty `implied_seats[category]` traces to an event kind that category's
-row in `categories.md` lists; every `postings_seen` row carries all four keys; a non-null `board`
-implies a non-empty `postings_seen`; a non-null cached field implies `retrieved` is present (C11's
-mechanical half); and no contact-shaped string appears anywhere in the record (spec §11's floor).
+row in `categories.md` lists; every `postings_seen` row carries all four keys; every `buyers` row
+carries its four keys and a non-empty `why`; a non-null `board` implies a non-empty `postings_seen`;
+a non-null cached field implies `retrieved` is present (C11's mechanical half); and no contact-shaped
+string appears anywhere in the record (spec §11's floor).
 
 What it never checks: whether a seat's sentence actually traces to its cell, whether `confirmed_by`
 is really the company's own surface, or whether the entity is the right one. That is judgment, and
@@ -53,6 +54,10 @@ ORIGINS_REQUIRING_EVENTS = {"trigger"}
 LEGAL_SUFFIXES = {"inc", "incorporated", "corp", "corporation", "llc", "ltd", "co", "plc", "llp", "lp"}
 
 POSTING_KEYS = {"posting_id", "title", "first_seen", "pool_id"}
+# The contract declares `buyers` as {name, title, apollo_id, why}. Checked for the same reason
+# postings_seen is: candidate-marketing (#21) made it a written surface, and a row missing `why`
+# is a buyer with no stated reason, which is the whole field's value gone silently.
+BUYER_KEYS = {"name", "title", "apollo_id", "why"}
 CACHED_FIELDS = ("domain", "sector", "company_type", "company_stage", "stack", "board")
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}")
@@ -227,6 +232,12 @@ def check_target(
     for i, posting in enumerate(target.get("postings_seen") or []):
         if set(posting) != POSTING_KEYS:
             problems.append(f"postings_seen[{i}] keys {sorted(posting)} are not exactly {sorted(POSTING_KEYS)}")
+
+    for i, buyer in enumerate(target.get("buyers") or []):
+        if set(buyer) != BUYER_KEYS:
+            problems.append(f"buyers[{i}] keys {sorted(buyer)} are not exactly {sorted(BUYER_KEYS)}")
+        elif not buyer.get("why"):
+            problems.append(f"buyers[{i}] has no `why` — a buyer with no stated reason is not a buyer")
 
     if target.get("board") is not None and not target.get("postings_seen"):
         problems.append("board is non-null but postings_seen is empty")
