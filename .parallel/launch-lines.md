@@ -43,3 +43,11 @@ claude --model sonnet --dangerously-skip-permissions -n "lane-46-misplaced-rules
 
 ## Lane #21 candidate-marketing — opus — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/21-candidate-marketing-supply-led-for-an-ov
 claude --model opus --dangerously-skip-permissions -n "lane-21-candidate-marketing" "You are lane #21 in sift-recruiting. Read issue #21 and its handoff comments (the ticket is the brief; the #31 ruling comment applies); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — design nod before code, no side quests, no re-exploration, spend no credit and reveal nothing, run canon-conformance and architecture-reviewer before the PR, return on the return condition, stop when the PR is open."
+
+## Re-entry after #53 — 2026-09-07
+
+## Lane #23 so-what — opus — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/23-so-what-one-candidate-target-or-posting-
+claude --model opus --dangerously-skip-permissions -n "lane-23-so-what" "You are lane #23 in sift-recruiting. Read issue #23 and its handoff comments (the ticket is the brief; the #31 ruling comment applies); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — design nod before code, no side quests, no re-exploration, reveal nothing, enrol nothing, send nothing, run canon-conformance and architecture-reviewer before the PR, return on the return condition, stop when the PR is open."
+
+## Lane #25 wave-5 declarations — Sonnet — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/25-the-practice-s-served-side-declares-none
+claude --model sonnet --dangerously-skip-permissions -n "lane-25-declarations" "You are lane #25 in sift-recruiting. Read issue #25 and its handoff comments (the ticket is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — design nod before code, no side quests, no re-exploration, deploy nothing, return on the return condition, stop when the PR is open."
