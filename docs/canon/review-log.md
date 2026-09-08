@@ -1464,3 +1464,52 @@ are sentences that are wrong about the machine, the mirror, or themselves; each 
   a second implementation of `sift.mcp.state_contract.build_manifest`'s output shape with no
   detector on either side. Accepted with the blast radius named above; fires the day the generator's
   manifest changes shape.
+
+### Addendum — 2026-09-08, at the final commit `b9a8b0c` (`ticket/62`, rebased onto `origin/main`)
+
+The verdict above was taken at `123a936`, before the fixes it asked for. **Both Blocks are closed by
+one change and the standing verdict at the commit that merges is conformant.**
+
+- **Block 1 (`idempotentHint` on a tool whose repeat call changed its own answer) and Block 2 (four
+  documents saying this server holds nothing across calls) had one cause, and it is deleted.**
+  `_SNAPSHOTS` / `_SNAPSHOT_LOCK` / `_SNAPSHOT_AT` / `_startup_snapshot` are gone. `reload_inputs`
+  now takes `since` — the `snapshot` object a previous call returned — and computes `before` /
+  `after` / `changed` against what the caller handed it. The architecture review reached the same
+  Block independently and named the seam: this file already established it for `exclude` and
+  `trace_id`, and the ruling itself priced carrying your own session state as acceptable. So the
+  annotation is honest (two identical calls now return byte-identical answers, shown in the PR
+  body), and the four standing statements are **true again** rather than carrying a qualifying
+  clause each — which is the better close, since a clause per site is four more sentences to keep
+  honest. AC-2 survives the change: a row appended to `judgments.jsonl` still reports
+  `count 2 → 3` and `changed: true`, now against a baseline the caller chose.
+- **Finding 1 (the proof could not see the third call) is answered by the same change.** The
+  evidence now runs the same `since` twice on both sides of the append, so the retry case the old
+  proof structurally could not reach is the case the new tool cannot get wrong.
+- **Concern 3 (the bench on a deployed machine)** — corrected in both docstrings: `.dockerignore`
+  keeps `profiles/` out of the **image**, but `Dockerfile`/`fly.toml` point `RECRUITING_BENCH_DIR`
+  at `/data/profiles` and `deploy.md` seeds it, so an absent bench means the seed has not been run,
+  where an absent ledger is the settled state.
+- **Concern 4 (the baseline's undisclosed lifetime)** — dissolved rather than documented: there is
+  no server-side baseline to have a lifetime.
+- **Concern 5 (an undated mirror)** — `_readme` now dates the mirror (read 2026-09-08 at dmg-sift
+  PR #642), says plainly that it is a C11 cache of a shape it does not own, and states that nothing
+  walks or re-verifies it because the file lives under `mcp/` rather than `skills/`.
+- **Concern 6 (a wrong account of its own divergence)** — corrected and completed: three `fields`
+  keys past `FieldRules`, not two (`read_never_stored`, `why`, `rule`), plus `_readme` itself, plus
+  the one neither review's first pass had priced — `schema` diverges by **type**, list vs dict,
+  from what the generator emits for `sourcing` and `judgments`.
+- **Concern 7 (a shape retyped where the citation was already there, and retyped wrong)** — the
+  `id_rule` is now a citation to `target-contract.md`'s rule and `check_targets.slugify`. The
+  finding is exact and was verified: the retype would have produced `medici-brands,` for
+  "Medici Brands, Inc." against the committed `medici-brands.json`.
+- **Note 9 (the ungrammatical clause)** taken in all three served places, `INSTRUCTIONS` included.
+  **Note 10 / architecture finding 5 (`_ENV_RESOLVERS` guarded one way)** — the docstring claimed a
+  two-directional refusal it did not have; it now says what is true, that one direction is
+  *eliminated by derivation* and only the other needs a check, and `tool-contract.md`'s published
+  refusal list is corrected to match (it had listed an impossible refusal and omitted two real ones
+  that arrived in `123a936`).
+- **Note 8 (the rows left the lock's staleness window)** stands, unfired and unfiled by this lane —
+  it is in the PR body for the orchestrator, per the standing rule that a lane files nothing.
+  `_readme` states the gap in the file itself so it is at least visible from the artifact.
+
+---

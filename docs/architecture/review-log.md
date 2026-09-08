@@ -1655,3 +1655,43 @@ half closed on `main` (#63); its write-under-`/app` half stays closed at the wri
   in this diff, so the prescribed citation now resolves through a pointer. The prescription is
   unchanged in spirit — cite the store's own contract row, never the convention number — and the
   correction says where the row now is.
+
+### Addendum — 2026-09-08, at the final commit `b9a8b0c` (`ticket/62`, rebased onto `origin/main`)
+
+The verdict above was taken at `123a936`. **The Block is closed by the deletion this review named,
+and the canon review reached the same Block independently from the annotation side.**
+
+- **Block 1 — `_SNAPSHOTS` is gone**, with `_SNAPSHOT_LOCK`, `_SNAPSHOT_AT`, `_startup_snapshot`
+  and its import-time call. This file again has no cross-call mutable state and no import-time
+  filesystem work, and the four statements listed in the finding are true rather than qualified.
+  The one departure from the minimal fix as written: the `before` column is **kept**, because the
+  ticket's AC-2 is stated in terms of `changed: true` and a lane does not drop an acceptance
+  criterion. It is kept the way this review's own alternative seam implies — `reload_inputs(since)`
+  takes the caller's previous `snapshot` — so `before` costs no server state, cannot be consumed by
+  another holder of the bearer token, and cannot be silently re-based by an idle stop. The
+  `deploy.md:143-144` measurement this finding cited is quoted in the section banner as the reason.
+- **Watch 7 (the manifest parsed twice, joining one read's entries to another read's snapshots)** —
+  `_take_snapshots(entries)` takes its list. The `KeyError` path out of a tool whose contract says a
+  refusal is a value is closed.
+- **Watch 9 (`_checker()` re-entered at every node)** — the walk is split so the adapter is crossed
+  once at the boundary.
+- **Watch 8 (`path` naming two facts)** — `reload_inputs` rows now say `machine_path`; the
+  manifest's `path` stays the repository-relative declaration, and both surfaces say which is which.
+- **Concern 2 (a new declaration with no Readers section)** — taken, and it sets the shape you noted
+  did not exist yet: `_readme` lists all five readers and states that `_declared_inputs` joins on
+  exactly `block`, `label`, `path`, `is_dir` while `schema` and `fields` are read by nothing.
+- **Concern 5 (published refusal list vs implementation)** — corrected in both directions.
+- **Concern 6 (the undisclosed `schema` type fork)** — disclosed in `_readme` as the divergence that
+  can bite silently, with the `list(entry["schema"])` example and the remedy (`row_keys`).
+- **Concern 3 (the rows left the lock's window) and Concern 4 (the `check_targets` detector this
+  move makes possible)** stand, unfired. Both need `tools/relock.py` or `tools/check_targets.py`,
+  which are outside this ticket's declared footprint; both are in the PR body for the orchestrator
+  with the fix shape you gave. So is the upstream `FieldRules` issue from your answer to question 4,
+  which a lane does not file.
+- **Your answers to questions 1, 3 and 5 are taken as written** — one adapter per contract (C14),
+  the derivation asymmetry is the better half and only the prose needed fixing, and the section
+  stays in `mcp/server.py` with `mcp/capture.py` still the recorded cut. **Question 2's deeper move**
+  (have `_contact_shaped_strings` return `(path, value)` pairs and let its call site format) is
+  recorded as the shape to take when either module next changes; it is out of footprint here.
+
+---
