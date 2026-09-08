@@ -173,12 +173,18 @@ board sweep and one for the ecosystem-surface read. Seven of the nine feed rows 
 meaning *nothing was dropped because nothing was read*, and `03-hiring-triggers.md` says so rather
 than leaving the distinction inside the number.
 
-**`verify.py` does not report a decay date.** `grep -c decays skills/recruiting-support/scripts/verify.py`
-is **0**. The rendered script here is the #412 render — liveness, archiving, staleness on
-`retrieved`, closing-soon on `closes` — and it reads pool records; run over `targets/` it returns
-six `UNVERIFIABLE` with *"record has no source_url to fetch"* and no decay section at all. The
-`decays` reader `target-contract.md` names (dmg-sift #509) has not been rendered into this
-repository. Two other things here *do* report a target's decay date — `tools/check_targets.py`
+**`verify.py` does not report a decay date, and the reason is a stale render rather than a missing
+feature.** `grep -c decays skills/recruiting-support/scripts/verify.py` is **0**, and run over
+`targets/` it returns six `UNVERIFIABLE` with *"record has no source_url to fetch"* and no decay
+section at all — but the generator's own `verify.py` render reads the key sixteen times, with a
+`DECAYS_DATE_KEY`, a parsed field on its record type and a decaying-soon report, every one cited to
+the same #509 `target-contract.md` cites. The contract is right about the tool and wrong about this
+copy of it. `tools/render_scripts.py`, run in the generator's own environment, exits 2 and names
+**four drifted scripts — `board.py`, `float.py`, `match.py` and `verify.py`** — against six that
+match (`07c-render-drift.txt`); this branch changed no file under `skills/`, so all four predate
+it. The repair is a re-render, not a
+build: one command, writing `skills/*/scripts/`, which is outside this ticket's declared footprint.
+Two other things here *do* report a target's decay date — `tools/check_targets.py`
 recomputes and checks it, and `skills/so-what/scripts/pairs.py` prints and acts on it
 (`decays 2027-03-02 (175d away)` for BrightPlan) — but **neither is `verify.py`**, so the condition
 is reported not met rather than substituted.

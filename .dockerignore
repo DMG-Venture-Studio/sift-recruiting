@@ -15,6 +15,10 @@ rankings/
 # they do not cover (#27, 2026-09-08). Nothing in the image reads this tree: every `field-reports`
 # string under `mcp/`, `tools/`, `Dockerfile` and `fly.toml` is a prose citation in a comment.
 field-reports/
+# Consequence, said out loud because eleven citations depend on it: `bindings.json` and six
+# served skill references cite `field-reports/...` paths as the evidence behind a claim, and
+# those resolved on the deployed machine until this line. They are REPOSITORY paths, never
+# image paths — a served reader follows one by reading the repository, not the container.
 
 # Local state, caches, and history that would only bloat the image.
 .git/

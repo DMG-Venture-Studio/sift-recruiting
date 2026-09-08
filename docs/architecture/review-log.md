@@ -1954,3 +1954,113 @@ importer and is recorded as W19 rather than promoted, because the rule already c
 new is the *unenforceability* under C9, which needs a third sighting before it is a line. Findings 5,
 6 and 8 are each a first sighting in a directory class this repository has had for exactly one commit;
 they are W17-W20 and will graduate or die on the triggers above.
+
+### Addendum — 2026-09-08, at `b48a420` (`ticket/27`, "fold in the two gate reviews")
+
+The entry above was taken at `45e9ee8`. **The Block is closed, four of the five Concerns are taken,
+and the two that are not are correctly out of footprint and correctly framed for the orchestrator.**
+Re-verified against the tree rather than against the report: `check_targets.py` clean on six,
+`check_planted.py` clean on the renamed record, `08-contact-shape-scan.py` 0 hits in 37 files, exit 0
+on all three.
+
+- **Block 1 — closed, and closed with its reason on the lines.** `.dockerignore:12-17` adds
+  `field-reports/` under a comment that prices both halves ("a capture of `list_board_openings(content=true)`
+  is thirty full JD bodies, and a `pool/` record committed here as an artifact is a `pool/` record —
+  both are exactly what the four lines above exist to keep out of a registry, at a path they do not
+  cover"). The "nothing in the image reads this tree" claim was re-checked here independently and
+  holds: every `field-reports` string under `mcp/`, `tools/`, `Dockerfile` and `fly.toml` is prose in
+  a comment. That the exclusion now carries the *class* of thing it excludes, not just the path, is
+  what makes it more than a sixth line in a hand-kept list.
+- **Concern 5 — taken, and the README now carries the structural reason rather than only the
+  ethical one.** `git mv` to `planted-agency-diversion/planted-target/`, all three prose citations
+  followed (`04-posted-demand.md:105-106`, `planted-agency-diversion/README.md:21,48`), and
+  `README.md:21-24` states *why* the name matters: `check_targets.py` bounds itself by path, so a
+  second directory of that name would make trust a property of the path prefix. That sentence is the
+  finding, written where the next person to plant something will read it.
+- **Concern 4 — taken in the half that is in footprint, and the out-of-footprint half is left in the
+  right place.** `check_planted.py:5-20` now names the contract it crosses with both signatures,
+  says the second symbol is private and why it is named rather than reimplemented ("a second parser
+  of `source-rules.md` and `categories.md` is the drift this repository files as a class"), says why
+  `importlib` rather than an import statement, and records the `--dir` reasoning where the next
+  reader of *this* script hits it. `load_checker` (`:29-46`) refuses by name on a missing tool,
+  catches `ImportError` from the tool's own dependencies, and checks both symbols still exist rather
+  than raising `AttributeError` — which is the piece `_checker()` does not have and is a better
+  adapter than the one C14 was promoted on. The underscore stays for the lane that owns `tools/`.
+- **Concerns 6 and 7 — taken.** The dead, misnamed `ROOT` is gone; `mcpcall.py:11-13` refuses `$REPO`
+  by name. Both docstring and README now say the file is committed as evidence, that it pins
+  `protocolVersion: 2025-06-18` in a tree `relock.py` does not hash, and that the second run needing
+  a client is the one that moves it to `tools/` — so W18's trigger is written into the artifact
+  itself. `README.md:32` is retitled "How the served calls above were made — a record, not an
+  instruction", which is the demotion the finding asked for.
+- **Concern 8 — taken, and it produced the one new finding below.** `08-contact-shape-scan.py` is
+  committed beside its output; the output opens with the command and closes with `exit=0`. The script
+  is better than the finding asked for: `:35` prints `NOT SCANNED <root>: does not exist` rather than
+  skipping silently, and `:48` counts an unreadable file as a hit ("unread is not clean"). Its
+  five-root `ROOTS` list (`:22-28`) is hand-kept, which is C10's shape — accepted here because the
+  scan's scope is *what this run wrote*, a per-run fact, and the file is a record rather than a
+  standing gate. **It becomes C10's defect the day it is copied into one.**
+- **Concerns 2 and 3 — not fixed, correctly.** All four sites are `skills/so-what/scripts/pairs.py`,
+  `tools/check_targets.py` and `target-contract.md`, none of which is in this ticket's `writes:`.
+
+**New finding — Concern, C14 and the one-home rule it was promoted on.**
+`08-contact-shape-scan.py:19-20` re-declares `EMAIL` and `PHONE` as literal copies of
+`tools/check_targets.py:67-68`, and `:9-10` states the reason: *"restated here rather than imported:
+that tool walks `ROOT/targets` and this walks five roots, and the point of the scan is the roots."*
+The reason is true and it argues the wrong half. **Which roots** and **which patterns** are two
+separable concerns and the script collapsed them: keeping the five-root walk local is right, and it
+does not require a second copy of the two regexes. Before this commit the patterns had exactly two
+sites and one home — `check_targets.py` defines them, `mcp/server.py:1815` reaches them through
+`_checker()`, and `mcp/server.py:1772` states the rule verbatim on the line ("`EMAIL_RE` and
+`PHONE_RE` must have exactly one home. A pattern that is loosened for the target checker and not for
+the served manifest is the shape of a leak"). This is the first copy since that rule was written, and
+it lands in the artifact whose whole job is to be re-runnable — so a third contact pattern added to
+`check_targets.py` leaves this evidence green against the old two and says nothing. The §11 floor
+claim is then weaker than it reads: 0 hits *against a snapshot of the patterns*, not against the
+practice's floor. **Fix, and the adapter is already written in the sibling file:** take the two
+patterns from the tool the way `check_planted.py` takes `check_target` — `load_checker(root)` exists,
+is docstring'd, and refuses by name — and keep `ROOTS` and the walk local. In footprint, six lines.
+Not a Block: the patterns are byte-identical today and the run's number is true today.
+
+**Two notes, sub-watch.** (a) `README.md:29`'s new row has two cells in a three-column table, so the
+`08-contact-shape-scan.py` row renders without its condition column. (b) `warmth` was removed from
+both new targets on the canon Block — structurally the right call and this review agrees for its own
+reason: `pairs.py:311` reads warmth from `read_warmth(relationships, …)` at render time, so the key
+was C11's third case (a live surface answers it, so it is not written at all) and no reader loses
+anything. Worth recording is *how it survived to review*: `check_targets.py` pins the key set of a
+`postings_seen` row and of a `buyers` row exactly, and pins **no top-level key set at all** — which is
+the same gap that lets `planted: true` / `planted_note` through unvalidated in either direction
+(finding 5's second half). Two sightings, one commit apart, on one missing check. Recorded as W21.
+
+**On the coordinator's question — frame findings 2 and 3 to the orchestrator as one finding with four
+sites, not four findings, and say which site must move first.** They share a root cause:
+`postings_seen` is defined against an ATS board (`target-contract.md:188`, "the board API's own id"),
+and the contract has **no declared shape for a posting seen on a surface no API can re-verify**.
+Everything else is that absence surfacing — the slug in `posting_id`, the branch keyed on
+`board.slug` at `pairs.py:314`, the two-reason `or` at `:407`, the one-directional red at
+`check_targets.py:263-264`. Splitting them invites a lane to take the cheapest one, and the cheapest
+one is actively harmful on its own: **add the inverse red to `check_targets.py` while the contract
+still has no legal value for the case, and `brightplan.json` — an honest record — goes red with no
+way to become green.** The order is contract, then checker, then reader.
+
+### Standing verdict at `b48a420`
+
+**The Block is closed and the diff is now a clean run record.** The verdict above changes in one
+direction: `.dockerignore` no longer has a hole the diff drove 300K through, the quarantine is named
+for what it is, and both new runnables refuse by name instead of raising. What is left is one
+six-line copy of two regexes in the newest artifact and two ledger findings sitting in the PR body
+for the lanes that own them. Net effect on depth: neutral on module shape (still no source file
+changed) and **positive at the store boundaries**, which is where the original verdict was negative —
+the fixes moved the exclusions and the names, not the code.
+
+### Watch-items added at this addendum
+
+- **W21 — `tools/check_targets.py` validates the key set of a `postings_seen` row and of a `buyers`
+  row exactly, and validates no top-level key set at all.** Two sightings one commit apart:
+  `planted`/`planted_note` on a target that passes clean (by design, and nothing would red if it
+  moved into the real store), and `warmth`, a `read_never_stored` field that reached architecture
+  review written into two records. **Trigger: the third undeclared or forbidden top-level key found
+  by eye rather than by the gate** — at which point the check is four lines against
+  `state_contract.json` → `targets` → `fields`, which is finding 4 of the `ticket/62` entry already
+  waiting to be taken and would close both at once.
+- **W17 closed** by `.dockerignore:12-17`. **W18, W19, W20 stand**, unchanged; W18's trigger is now
+  written into `mcpcall.py`'s own docstring, which is the cheapest place it could live.

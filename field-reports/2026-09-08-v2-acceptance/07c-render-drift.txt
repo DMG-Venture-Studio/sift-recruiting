@@ -1,0 +1,14 @@
+$ SIFT_GENERATOR=~/Documents/fili/sift uv run --project ~/Documents/fili/sift --no-sync python tools/render_scripts.py
+
+4 script(s) differ from what the generator emits: board.py, float.py, match.py, verify.py. Re-render with --write; never hand-edit them.
+board.py: DRIFTED — differs from its render
+calibrate.py: matches its render (30873d4dc18e)
+coverage.py: matches its render (f39d7b274be6)
+float.py: DRIFTED — differs from its render
+gaps.py: matches its render (89d337e1675f)
+match.py: DRIFTED — differs from its render
+record.py: matches its render (a333df21a815)
+track.py: matches its render (ae721129e765)
+train.py: matches its render (943496ff25c5)
+verify.py: DRIFTED — differs from its render
+exit=2

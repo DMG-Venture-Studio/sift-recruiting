@@ -62,9 +62,35 @@ is stated rather than left in the number.
 Every target comes back `UNVERIFIABLE` with *"record has no source_url to fetch"*, and **there is no
 decay section at all**. `grep -c decays skills/recruiting-support/scripts/verify.py` is **0**: the
 rendered script in this repository is the #412 render — liveness, archiving, staleness on
-`retrieved`, closing-soon on `closes`, cadence — and it reads pool records. The `decays` reader
-`target-contract.md` names (*"The merged `verify.py` reads this key by name (dmg-sift #509)"*) is a
-different render, and `tools/render_scripts.py` has not brought it here.
+`retrieved`, closing-soon on `closes`, cadence — and it reads pool records.
+
+**But the reader exists, and this repository carries a stale render of it.** `decays` appears
+sixteen times in the generator's own `sift/render/tiny_corpus_artifact/verify.py` — a
+`DECAYS_DATE_KEY` constant, a parsed `decays` field on its record type, and a decaying-soon report —
+every one cited to **#509**, the same ticket `target-contract.md` cites when it says *"The merged
+`verify.py` reads this key by name"*. The contract is right about the tool and wrong about this copy
+of it.
+
+**`tools/render_scripts.py` says so, and it is the gate this run could not read at first.** Run bare
+it refuses for want of `$SIFT_GENERATOR`; run in the generator's own environment it exits 2:
+
+```
+$ SIFT_GENERATOR=~/Documents/fili/sift uv run --project ~/Documents/fili/sift --no-sync \
+      python tools/render_scripts.py
+4 script(s) differ from what the generator emits: board.py, float.py, match.py, verify.py.
+Re-render with --write; never hand-edit them.
+```
+
+Four drifted (`board.py`, `float.py`, `match.py`, `verify.py`) against six clean; the full output is
+`07c-render-drift.txt`.
+
+**This branch changed no file under `skills/`** — `git diff origin/main...HEAD -- skills/` is empty
+— so all four predate it.
+
+So condition 7's third clause fails on a **stale render, not a missing feature**, which is a
+different repair and a different ticket. Whether `render_scripts.py --write` closes it is one
+command and one re-run of `07b`; it writes `skills/*/scripts/`, outside this ticket's declared
+footprint, so it is not run here.
 
 **Two things in this repository do report a target's decay date, and neither is `verify.py`:**
 

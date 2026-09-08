@@ -1778,3 +1778,95 @@ records and artifacts rather than in the files that own them.
   written to the real `targets/`.
 - **W6** — retention on `/data/rankings`, still unfiled; this run added a `match_roles` trace
   (`3c63fc3d0e423418`) to the pile and cites it from a committed artifact.
+
+### Addendum — 2026-09-08, at `b48a420` (`ticket/27`)
+
+The verdict above was taken at `45e9ee8`. **Both Blocks are closed, four of the five other findings
+in the lane's footprint are closed, and the standing verdict at `b48a420` is conformant.** Two
+corrections to the entry above are mine, not the lane's, and are recorded here rather than edited
+into the findings.
+
+- **Block 1 (a planted target confirming itself) is closed.** `confirmed_by` is `null` on
+  `field-reports/2026-09-08-v2-acceptance/planted-agency-diversion/planted-target/northwind-health-systems.json`
+  (directory renamed from `targets/`, on the architecture review's finding — one fewer path whose
+  prefix implies trust). The `evidence[]` note now states three things and settles only two: the
+  `agency_posting` row names no confirmation move, pointing the field at the event's own URL would
+  have rendered `confirmed at <its own event>` through `pairs.py`'s `confirmed=bool(...)`, and — left
+  open in the record, in the PR body for the orchestrator — that this leaves an `agency_posting`
+  target unshowable by a fence written for press events. That is the right disposal: the record
+  states the consequence and does not decide a contract from inside itself. `check_planted.py` clean.
+- **Block 2 (stored `warmth`) is closed.** `grep -rn '"warmth"' targets/ field-reports/` returns
+  nothing; all three records dropped the key.
+- **Concern 4 is closed and was correctly diagnosed.** `targets/brainchild-bio.json` now carries the
+  reason both cells are empty — the round's lead is an undisclosed private family fund, so there is
+  no buyer to hang a `buyers[].why` on, and finding it is a research task beside confirming the
+  event. The artifact's claim and the record now agree.
+- **Concern 6 is closed.** `sourcing.jsonl` is sixteen rows; re-checked by hand — nine keys on every
+  row, no disposition exceeding `returned`, `query` carrying each feed's declared kind per
+  `hiring-triggers/SKILL.md:275`. The seven added rows read `excluded: 0` and
+  `03-hiring-triggers.md` now says what that zero means (nothing dropped because nothing was read),
+  which is the distinction the omission was protecting. `05c`'s hiring-triggers slice moves from
+  2/488 to 2/625 and the drop-heavy flags stay on the two feeds that were actually read item by
+  item; candidate readings are unchanged, correctly, because the added rows carry `scope: []`.
+- **Concern 7 is closed.** `pool/betterhelp--full-stack-software-engineer.json` carries one gate in
+  `{name, field, requires}` form and an `evidence[]` note saying why the other bullets are not gates
+  — experience claims with no value a profile field could hold. That is the contract's shape and the
+  right reading of it.
+- **Notes 8, 9 and 11 are closed.** `08-contact-shape-scan.py` is committed and re-run here: 37
+  files, 0 hits, exit 0, with the command and the exit code now at the top of its output file. The
+  report's card-2 sentence names the `buyers[]` row (`:156-159`) and condition 6's mark reads "MET —
+  the reveal clause vacuous". `targets/betterhelp.json` is three lines instead of 105 and its stale
+  note now records that the graduation ran on 2026-09-08 with `first_seen` untouched.
+
+**Correction 1 — finding 3 above is wrong on its central claim, and the lane's read is right.** The
+confirmation conjunction *is* written canon, at `skills/hiring-triggers/SKILL.md:128-133`, and it
+names this exact case: "a company newsroom that republishes the funding release verbatim, word for
+word, is the company's own domain and still confirms nothing". This run applied a written rule, not
+a stricter unwritten one. I read `source-rules.md` and `target-contract.md` in full and only the
+honesty-rules and report sections of that `SKILL.md` — the miss is mine. **Downgraded to a Note, and
+what survives is narrower and still real:** `source-rules.md` declares itself the file where each
+row states "what move confirms it", and the `growth_round` cell (`:20`) carries only "Not a second
+wire copy of the same release". The strong form lives in one skill's Step 3; the two other motions
+that write `targets/` (`company-discovery`, `candidate-marketing`) read the row. The passage names
+its own failure mode — "two operators checking only the domain will read the same newsroom and reach
+opposite answers" — which is the argument for the carry-back being a one-line clause in the cell.
+Placement, not absence, and not a lane's edit to make.
+
+**Correction 2 — a gate I reported as run did not run.** "`tools/render_scripts.py` bare — no
+rendered script has drifted" in the entry above is wrong: the exit code I read was `tail`'s, not the
+script's. Run properly it exits 2 with `refused: no sift generator at … — set $SIFT_GENERATOR`. The
+tool refuses by name rather than reporting a clean tree it did not inspect, which is the right
+behaviour; **the render-drift gate is simply not available in this worktree** and no claim about
+script drift should be read out of this review. Nothing in either commit touches
+`skills/*/scripts/`, so nothing turns on it here. Gates that did run at `b48a420`:
+`tools/check_targets.py` clean on six, `tools/relock.py` exit 0, `check_planted.py` clean,
+`08-contact-shape-scan.py` 0 hits in 37 files.
+
+**Concerns 5 and 10 stand, unfixed, and that is the correct call.** Both are edits to `skills/` or
+`tools/`, outside this ticket's declared `writes:` footprint, and the lane standing rules forbid doc
+reconciliation from a lane. For the orchestrator, unchanged: (5) one line in `target-contract.md`'s
+`postings_seen` row for the null-board case, so `posting_id` as a careers-page slug is decided once
+rather than per record; (10) three sentences that say `coverage.py` is not rendered when it is —
+`skills/coverage/SKILL.md:4` and `:30-33`, `posted-demand/references/agency-domains.md:94`,
+`posted-demand/SKILL.md:166`. Finding 3's carry-back joins them as a third one-liner.
+
+**One new Note, created by the architecture Block's fix and priced by neither review.**
+`.dockerignore` now excludes `field-reports/`, which is right — the artifacts hold thirty full JD
+bodies and a `pool/` record, and `COPY . /app` would have baked them into a published layer. The
+consequence: `bindings.json:6,9,35,47` and six served skill references cite `field-reports/…` paths
+as the evidence behind their claims (the vendor-credit measurement, the Apollo ruling's own
+record), and those citations resolved on the deployed machine before this commit and do not now.
+The fix is a sentence, not a re-inclusion: say in `deploy.md` or beside the new `.dockerignore` line
+that a `field-reports/` citation is a repository path and never an image path. In the PR body, not
+from this lane.
+
+**Residual, one line:** `field-reports/2026-09-08-v2-acceptance/README.md:26` still says
+"the nine sourcing rows" where the report and `07-ledger-and-verify.md:45` now say sixteen.
+
+**Standing verdict at `b48a420`: conformant.** The two records that asserted what the canon reserves
+now say what is true — a target that cannot confirm itself says so and leaves the question it opens
+to the contract, and no target stores a reading the manifest says is read at render time. What the
+run did well at `45e9ee8` it still does: a confirmation accepted on a regulator's surface for a
+stated reason, a confirmation refused the same day that fenced a target out of `so-what`, a planted
+diversion quarantined and labelled past what the brief asked, and seven conditions each naming an
+artifact that says what the row claims.

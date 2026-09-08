@@ -23,10 +23,11 @@ what one of its seven conditions names. Documentation, not a merge gate.
 | `06a-so-what-fence.txt` | `pairs.py` for all three fixtures — which targets may be shown, which are refused by name, which branch serves which category | 6 |
 | `06b-so-what-cards.md` | the three cards | 6 |
 | `06c-match_roles-trace-3c63fc3d0e423418.json` | the ranking behind card 1, with its trace id, spread and warnings | 6, 7 |
-| `07-ledger-and-verify.md` | the three judgment rows, the nine sourcing rows, and why `verify.py` does not report a decay date | 7 |
+| `07-ledger-and-verify.md` | the three judgment rows, the sixteen sourcing rows, and why `verify.py` does not report a decay date | 7 |
 | `07a-make_judgment-row.json` | the served `make_judgment` response verbatim — the row this repository appended and committed | 7 |
 | `07b-verify-decay.txt` | `verify.py verify --pool targets --json`, the run that shows no decay section exists | 7 |
-| `08-contact-shape-scan.py` | the scan itself, committed so the one does-NOT-count row backed by a number can be re-run rather than trusted |
+| `07c-render-drift.txt` | `tools/render_scripts.py` in the generator's own environment: four rendered scripts drifted, `verify.py` among them. This is why condition 7 fails on a stale render rather than a missing feature | 7 |
+| `08-contact-shape-scan.py` | the scan itself, committed so the one does-NOT-count row backed by a number can be re-run rather than trusted. It takes its patterns from `tools/check_targets.py` rather than copying them, through the same adapter `check_planted.py` uses | the does-NOT-count list |
 | `08-contact-shape-scan.txt` | §11's contact-shape floor run over everything this run wrote: 37 files, 0 hits | the does-NOT-count list |
 | `mcpcall.py` | the direct stdio JSON-RPC client every served call above went through — one process, N `tools/call`, JSON out | all |
 
