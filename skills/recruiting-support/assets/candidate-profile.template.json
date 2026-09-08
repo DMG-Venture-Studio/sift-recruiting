@@ -20,9 +20,21 @@
   "category": [
     "<one or more of: ic, functional_leader, executive, over_market_executive \u2014 elicited in the playbook's step 0, never read off the resume; see references/categories.md>"
   ],
+  "titles": [
+    "<seat names this person would be posted under, elicited, never lifted from a r\u00e9sum\u00e9>"
+  ],
+  "stack": [
+    "<named technologies, elicited; null for a category categories.md marks with no stack (executive, over_market_executive)>"
+  ],
   "elicitation_notes": {
     "category": {
       "answer_literal": "<what the candidate actually said when asked what shape of seat they want>"
+    },
+    "titles": {
+      "answer_literal": "<what the candidate actually said when asked what seat names they'd want to be posted under>"
+    },
+    "stack": {
+      "answer_literal": "<what the candidate actually said when asked which named technologies; omit for a category with no stack>"
     }
   },
   "elicited": "<ISO date of the elicitation conversation>",

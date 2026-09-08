@@ -43,6 +43,17 @@ Record the answer as a list, with what they actually said in
 `elicitation_notes.category.answer_literal`. Two categories is common and correct — write both, and
 both configurations apply. Refusing to pick one is not indecision, it is the answer.
 
+Right after the category, ask the two questions every sourcing motion downstream reads "from the
+profile" (`categories.md`'s table):
+
+4. **"What seat names would you want to be posted under?"** — `titles`, a list, in their words
+   (`elicitation_notes.titles.answer_literal`). `posted-demand` reads this for every category.
+5. **"What named technologies?"** — asked only when the category has a stack at all
+   (`categories.md` marks `executive` and `over_market_executive` with none); `stack`, a list, or
+   `null` when the category carries none, with `elicitation_notes.stack.answer_literal`.
+   `company-discovery` reads this, and it is the one cell the `ic` row requires — an `ic` profile
+   with no `stack` is what makes `search-init` refuse rather than plan.
+
 **A category is not a filter.** Nothing is excluded from a ranking for being the wrong category; it
 configures what each sourcing motion asks and what counts as confirmation. Say that if the candidate
 asks — people hear "category" and think "bucket you will not show me things outside of."
@@ -126,6 +137,10 @@ Fill `assets/candidate-profile.template.json`:
 - `category` — the list from step 0, with the candidate's own words in
   `elicitation_notes.category.answer_literal`. It is the one field nothing downstream can recover:
   a plan derived from a guessed category is wrong in a way that looks fine.
+- `titles` — the seat names, a list, with `elicitation_notes.titles.answer_literal`. Nothing
+  downstream can recover a guess here either: `search-init` reads it for `posted_demand.titles`.
+- `stack` — the named technologies, a list, or `null` for a category with none, with
+  `elicitation_notes.stack.answer_literal`. `search-init` reads it for `company_discovery.stack`.
 - `answer_literal` fields — where the template asks for them, keep the candidate's actual words.
   Two months later, "they said PE felt like a meat grinder" beats `company_type: corporate`.
 

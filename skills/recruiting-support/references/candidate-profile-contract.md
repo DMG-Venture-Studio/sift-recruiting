@@ -59,6 +59,27 @@ been asked yet. `contract.json` therefore declares `category` **not required** �
 `search-init`'s, which refuses to write a plan without one and says "run the playbook's category
 step", rather than the record writer's.
 
+## `titles` and `stack` — elicited, read by name in `categories.md`'s table
+
+Two flat fields, written **only** by the playbook's category step (they are asked right after
+`category`, because the category decides whether `stack` is asked at all) — elicited, never lifted
+from a résumé, like every other field on this page:
+
+- **`titles`** — the seat names this person would be posted under, a list of strings, with
+  `elicitation_notes.titles.answer_literal` carrying what they actually said. `posted-demand` reads
+  it (`categories.md`'s `posted-demand` column, every row: "from the profile"); `search-init`
+  derives it into `search_plan.posted_demand.titles`.
+- **`stack`** — the named technologies, a list of strings, `null` for a category `categories.md`
+  marks with no stack (`executive`, `over_market_executive`), with
+  `elicitation_notes.stack.answer_literal` carrying what they actually said. `company-discovery`
+  reads it (`categories.md`'s `company-discovery` column); `search-init` derives it into
+  `search_plan.company_discovery.stack`, and it is the one cell the `ic` row marks **required**.
+
+Both are declared under `contract.json`'s `query_fields` beside `category`, so `validate_record`
+sees a wrong shape by name rather than silently accepting one. A profile with a `category` and no
+`titles`/`stack` is the same real, un-asked state `category` alone can be — `search-init` is what
+refuses on the gap, naming the playbook step, not the record writer.
+
 ## `search_plan` — derived by `search-init`, never hand-edited
 
 The per-candidate configuration of the motions: the category's three properties, and what each
