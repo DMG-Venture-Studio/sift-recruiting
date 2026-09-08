@@ -54,138 +54,18 @@ the candidate has said it may, recorded in `elicitation_notes` in their words. N
 buyer they have not agreed to be shown to is the one irreversible act in this motion, and it happens
 before any tool is involved.
 
-## Step 1 — read the plan: which buyer classes, and which comp facts
+## The rest of the run, in order
 
-Two blocks off the candidate's `search_plan.candidate_marketing`
-(`../recruiting-support/references/candidate-profile-contract.md`):
-
-| Block | What it decides |
-|---|---|
-| `buyers` | Which of the eight classes this candidate's brief is aimed at. The vocabulary and what each class decides: `references/buyer-classes.md`. |
-| `comp_structure` | Which comp facts the brief **must state** — `cash_floor_stated`, `equity_appetite_stated`. |
-
-And one answer that is not on the plan at all: the playbook asks every executive whether they want to
-**run it or govern it**, and records it in `elicitation_notes`. It re-weights which classes lead — the
-table is in `references/buyer-classes.md`. Read it before ordering the list, and where the answer was
-not asked, say so rather than assuming they want to operate.
-
-**`comp_structure` is not decoration and it is not optional.** An over-market executive's whole
-problem is that the number is above the market's posted range, so a brief that omits it wastes the
-buyer's hour and the candidate's. Each flag it sets true is a fact the brief states with its
-provenance — the candidate's own words — or explicitly reports as **not asked**, which is a research
-task and says so. Never estimate one.
-
-A profile marked `elicited` with no `search_plan` is what makes `search-init` run; a plan whose
-`written` predates the `elicited` date is stale by name. Say which you got.
-
-## Step 2 — read the targets: which ones hand off a buyer
-
-Read `targets/*.json` and keep the ones whose events name a buyer for **this candidate's category**.
-
-**Where the hand-off is stated, and why it is not `implied_seats`.** A `growth_round` target's
-`implied_seats.over_market_executive` is `[]` — and that empty list is this motion's entry point, not
-a gap. The row states a *buyer* in that cell rather than a seat, so the target carries the hand-off in
-`buyers[].why` instead (`../hiring-triggers/references/target-contract.md`). A reader that built a
-card from `implied_seats[category]` alone would silently drop the pair; you read `buyers` and the
-row's cell together.
-
-**Buyer-bearing is read off `source-rules.md`'s cell for the category, never assumed from the kind** —
-and which kinds carry a cell, which carry none, and what to do in each case is the `seeded by` column
-and the gap section of `references/buyer-classes.md`. Read them there. Where the two tables disagree
-this skill reads what each says and resolves nothing, and every crossing is named in that section
-rather than settled here.
-
-**An unconfirmed target's buyers may be filled and may never be named in a brief.** `confirmed_by:
-null` is a research state (`../hiring-triggers/SKILL.md`'s honesty rules): filling `buyers` is
-research and costs nothing; showing that buyer to anyone is what the rule forbids. Both halves hold at
-once — fill it, and keep it out of the brief.
-
-**When nothing on file is buyer-bearing** (AC-2): say so plainly, **write nothing**, and propose the
-trigger motion by name — `hiring-triggers` over the financing feeds and Form D
-(`newswire_fetch(['globenewswire/financing','prn/financing','prn/vc'])`, `edgar_search(query="form_d")`).
-A bench holding only an `exec_departure` target and a `discovery` target is exactly this case. Do not
-manufacture a buyer from a target that names none.
-
-## Step 3 — build the buyer list
-
-For each buyer-bearing target, resolve the firm and ask who holds the deciding title there.
-
-1. **Resolve the firm's domain.** From the release itself first — it is free and it is the surface
-   the event already cites. Only when the release does not yield one, `vendor_org_lookup` (free).
-   Never `vendor_enrich` for this: 1 credit to learn a domain the press already printed.
-2. **Search by title at that domain**, `counterparty-source`, 0 credits. The title set per class is
-   `references/buyer-classes.md` — read it there, do not improvise titles at the keyboard.
-3. **Widen by seniority when the title pass is thin.** A title pass at a small firm returns one or
-   two people; the same domain by seniority returns the bench. Both are the same free endpoint. Say
-   which pass produced each row.
-
-**Read what comes back honestly.** The free surface returns `first_name`, a masked
-`last_name_obfuscated`, `title`, an `id`, and **availability flags** — `has_email`, `has_direct_phone`.
-Those flags say a reveal *could* return a value. **They are not values and they are not permission**:
-nothing here has an email or a phone, and this connector cannot get one.
-
-**A firm with no hit is a finding, not a blank.** Say the firm, the titles tried, and the domain — a
-sponsor whose talent lead is not in the vendor's index still exists, and that is a research task, not
-an absence of a buyer.
-
-## Step 4 — stash the buyers on the target
-
-Write `buyers[]` per `../hiring-triggers/references/target-contract.md`: `{name, title, apollo_id,
-why}`, and re-read the record against that contract by eye before saving.
-
-- **`name` is written verbatim as the free surface returned it, masking included** — `"Dan Wi***s"`.
-  A masked name is not a resolved one, and writing it unmasked-looking is the kind of quiet
-  fabrication this practice does not do. `apollo_id` is the durable locator; resolving the name is a
-  reveal, which is not exposed.
-- **`why` is this record's own judgment and it is owned.** Which class this person is, which event
-  seeded them, and what makes them the decider — not re-fetchable, so it is written once and
-  carefully.
-- **`name`, `title` and `apollo_id` are a dated cache.** Delete them and the same free search at the
-  same domain returns them; people change seats, so writing them refreshes `retrieved` on the target
-  and nothing presents them as current afterwards.
-- **Where that line is drawn is the contract's call, not this skill's**
-  (`../hiring-triggers/references/target-contract.md` — a writer inherits the line rather than
-  re-deciding it). **And the contract is currently silent about two of these three fields**: its
-  owned/cached table places `buyers[].why` under Owned and places `name`, `title` and `apollo_id` in
-  neither column. The reading above is what this motion applies in the meantime; **the silence is a
-  gap in the contract and is reported as one**, never resolved from inside a writer.
-- **A target that already carries a seeded `buyers` row is filled, never duplicated.** The seed is
-  `{name: null, title: "talent or operating partner, <firm>", apollo_id: null, why: "..."}` — match on
-  the firm named in `title`, fill `name` and `apollo_id`, and **keep the seed's `why`**, extending it
-  rather than replacing it. Two rows for one person splits the reasoning in half.
-- **No contact detail ever reaches this file.** `tools/check_targets.py` walks every string leaf for
-  an email or phone shape and reds by name; that check is the floor, not the standard.
-
-Then re-stamp the lock: `uv run --script tools/relock.py --refresh`, which also runs the target
-checker. Both must exit 0.
-
-## Step 5 — write the brief
-
-**`references/brief-shape.md` is the authority** — `role-brief`'s six framing rules inverted, element
-by element, with the provenance rule per claim and the self-review pass to run before delivering.
-Read it before drafting a word.
-
-**No brief has been written from these rules yet, and that file says so in its closing section.**
-`role-brief` earns its rules from one real document; this skill has none, because the fixture profile
-its acceptance run needs is elicited by the owner and does not exist. The rules are stated against the
-profile contract and the parent skill's real example. Know that going in — you are the first reader,
-not the second. The four things it will not let you skip:
-
-1. **One named reader and one decision.** Sean Im, Operating Partner at Delta-v Capital — not "the
-   sponsor". The decision is always the same one and it is small on purpose: *take a call about this
-   person.* Not hire, not interview, not open a search.
-2. **A thesis about the candidate, not the market.** The one fact no line of their history shows,
-   converted into the buyer's first move.
-3. **The uncomfortable fact, unburied** — and for an over-market executive it is usually the number.
-   State it in the same paragraph and the same register as the recommendation.
-4. **Provenance on every claim** (AC-3). A claim about the candidate cites their profile field or the
-   conversation that produced it; a claim about the buyer's side cites the target's own evidence. A
-   claim that can source neither is not written — it becomes an explicit question for the reader.
-
-**The brief is a document, not a record.** Nothing writes it into a store, the same way `role-brief`
-writes nothing: layout and delivery are a separate concern, chosen per hand-off. What persists from
-this motion is `buyers[]` on the target and, once the buyer answers, a row in the ledger through
-`record.py`.
+1. **Read the plan** — which buyer classes, and which comp facts. `references/reading-the-plan.md`.
+2. **Read the targets** — which ones hand off a buyer, read strictly off `source-rules.md`'s cell for
+   the category, never assumed from the kind. When nothing on file is buyer-bearing, write nothing
+   and propose `hiring-triggers` by name. `references/reading-the-targets.md`.
+3. **Build the buyer list** — resolve the firm's domain, then search by title at zero credits.
+   `references/building-the-buyer-list.md`.
+4. **Stash the buyers on the target**, then re-stamp the lock (`uv run --script tools/relock.py
+   --refresh`) before moving on. `references/stashing-buyers.md`.
+5. **Write the brief** — `references/brief-shape.md` is the authority; read it before drafting a
+   word. `references/writing-the-brief.md`.
 
 ## Honesty rules
 
@@ -205,20 +85,12 @@ this motion is `buyers[]` on the target and, once the buyer answers, a row in th
 - **Say what you did not check** — a firm with no hit, a title set that returned nothing, a plan you
   read stale.
 
-## After the run — the report
+## Read next
 
-1. **Who this ran for**: the candidate, their category, whether `over_market_executive` was elicited
-   or read off the plan, and whether naming is permitted.
-2. **The buyer classes the plan named**, and which of them any target on file could seat.
-3. **Targets read, and which were buyer-bearing** — with the ones excluded for stating no buyer for
-   this category named, so `source-rules.md` gains a cell or an explicit decision not to have one.
-4. **The buyer list**: per firm, the titles searched, the pass that found each row, and the firms that
-   returned nothing.
-5. **Targets whose `confirmed_by` is null**, named — filled, and deliberately absent from the brief.
-6. **Credits: stated before, measured after.** This motion's number is zero, and it is reported as a
-   measurement, not as a claim.
-7. **The brief**, plus one line of what it rests on: the elicitation date, the target evidence behind
-   the buyer's own side, and anything the reader was asked to settle themselves.
-
-Then `so-what` takes the pair and the floors decide what may be sent; `coverage` reads whether the
-window turned up what this practice expected.
+- **`references/buyer-classes.md`** — the eight buyer classes, their titles, the operate-vs-govern
+  re-weighting, and the `seeded by` gap section. Read before Step 1.
+- **`references/reading-the-plan.md`**, **`references/reading-the-targets.md`**,
+  **`references/building-the-buyer-list.md`**, **`references/stashing-buyers.md`** — read each in
+  order, as its step comes up.
+- **`references/brief-shape.md`** and **`references/writing-the-brief.md`** — read before Step 5.
+- **`references/report.md`** — what to say after the run, before handing off to `so-what`.

@@ -1,6 +1,6 @@
 {
   "skills/candidate-marketing": {
-    "sha256": "e7771a1ec3e94eac73607d01b98b810d7997c8b63037bcc81d47385a532dd89e",
+    "sha256": "fe80ef2e15eea936583b05e50491f957b59bb635b7ad2e69ba4cd0528a060ad7",
     "verified": "2026-09-08",
     "stale_after_days": 30
   },
@@ -15,18 +15,18 @@
     "stale_after_days": 30
   },
   "skills/deployment-audit": {
-    "sha256": "122dad47a2c6e4f7d9a1852527028f16073d957b91cfb0359b75ae4276467082",
+    "sha256": "aab1bfa835167953cc829b6b0d41719540221a6ed4ccb5e85127ea1ab76c39fb",
     "verified": "2026-09-08",
     "stale_after_days": 90
   },
   "skills/hiring-triggers": {
-    "sha256": "05936f26f0f7a49fe51ef07258641a24310bd0c318445e77dbfd22fed6ff465f",
+    "sha256": "38d94804b855af6b2a74c495b283a346811a19c06085b461599ec76c2b8736c7",
     "verified": "2026-09-08",
     "stale_after_days": 14
   },
   "skills/posted-demand": {
-    "sha256": "e79ce6a4836ac9eaffb16458f54b181b795f05b07360a7d6591509572fbb261e",
-    "verified": "2026-09-07",
+    "sha256": "49aec3d044a9f9063b27fd6bb4cb97c90523e06f7c723cf454368c07cc9f5a2d",
+    "verified": "2026-09-08",
     "stale_after_days": 14
   },
   "skills/recruiting-service": {
@@ -35,22 +35,22 @@
     "stale_after_days": 90
   },
   "skills/recruiting-support": {
-    "sha256": "168bc9f6e94ee9eaeda1cb72ab3c747b6444a7e1b6372d2cc38f941316444c64",
+    "sha256": "ed25ccb217ccb17e8cd3def8ce7b35069699e8d0018e48782590d7a4c93198f4",
     "verified": "2026-09-08",
     "stale_after_days": 180
   },
   "skills/role-brief": {
-    "sha256": "16244ab986973892afebe7bf8013412b70e10e10c6766c5044c73165b5c49959",
-    "verified": "2026-09-01",
+    "sha256": "f939e2c14f5bb04fc24b4849e5b654e1fc4a797aca82e045157887226be5a219",
+    "verified": "2026-09-08",
     "stale_after_days": 180
   },
   "skills/search-init": {
-    "sha256": "b456fffb9ecea934c500a16cb769446f32b46b87296132ac8684fa2e87914a74",
+    "sha256": "5ff21c8f56959caa89b13fb617e6b265c747d231b1de371fbd704c9d1389421a",
     "verified": "2026-09-08",
     "stale_after_days": 90
   },
   "skills/so-what": {
-    "sha256": "30ec5222f362bf6896e140cc3a4db7ef497d0f619c8f150f0af9af86c3b245b5",
+    "sha256": "08bfc32d7dd35cf0b407c330cb2cc6f0d89d8e1398d04d56cebf875ad47f6c77",
     "verified": "2026-09-08",
     "stale_after_days": 30
   }
