@@ -3,6 +3,14 @@
 The report is the file beside this directory: `../2026-09-08-v2-acceptance.md`. Everything here is
 what one of its seven conditions names. Documentation, not a merge gate.
 
+**The run's working files were reset on 2026-09-08 (#117), and this report is their record.** The
+three fixture profiles, the six targets, sixteen sourcing rows and five judgment rows are gone
+from the practice's own tree so that a fresh run starts on nothing rather than on the evidence of
+the last one; what they held is in the artifacts below and in the report itself, which is why the
+reset duplicates nothing. Two paths named in these artifacts therefore no longer exist —
+`profiles/fixtures/` and this directory's own `planted-agency-diversion/` — and every command
+transcript that names them is a record of what was run on the day, not an instruction to re-run.
+
 | file | what it is | condition |
 |---|---|---|
 | `01-search-init-derive.txt` | `plan.py derive --profiles profiles/fixtures --dry-run --force` — three plans, their thicknesses, how each was arrived at, and the two gaps named | 1 |
@@ -16,7 +24,7 @@ what one of its seven conditions names. Documentation, not a merge gate.
 | `capture/board-reads-2026-09-08.json` | the two `list_board_openings` responses in full, JD content included — the board state on the day, which the boards themselves will not preserve | 2, 4 |
 | `04-posted-demand.md` | the sweep record: slot resolution and the missing rung, thirty postings read, the one that graduated, and the planted diversion | 4 |
 | `pool-record--betterhelp--full-stack-software-engineer.json` | the one new pool record, committed here because `pool/` is gitignored | 4 |
-| `planted-agency-diversion/` | the planted agency posting, its README saying nothing in it is real, the target the diversion wrote, and the checker that was run against it | 4 |
+| ~~`planted-agency-diversion/`~~ | **removed 2026-09-08 (#117)** — the planted agency posting, the target the diversion wrote, and the checker run against it. A fabricated company with a target file is not something a fresh run should find in this tree, however loudly its README said so. `04-posted-demand.md` is the surviving record of the diversion, including the checker's `clean` output verbatim | 4 |
 | `05-coverage.md` | both readings, the scope-credit defect, and the drop-heavy signal the served tool does not carry | 5 |
 | `05a-coverage-real-ledger.json` | served `coverage_report`, all three fixtures, this run's own ledger | 5 |
 | `05b-coverage-example-ledger.json` | served `coverage_report` against the `coverage` skill's shipped example ledger — the pair §11 names | 5 |
@@ -28,7 +36,7 @@ what one of its seven conditions names. Documentation, not a merge gate.
 | `07a-make_judgment-row.json` | the served `make_judgment` response verbatim — the row this repository appended and committed | 7 |
 | `07b-verify-decay.txt` | `verify.py verify --pool targets --json`, the run that shows no decay section exists | 7 |
 | `07c-render-drift.txt` | `tools/render_scripts.py` in the generator's own environment: four rendered scripts drifted, `verify.py` among them. This is why condition 7 fails on a stale render rather than a missing feature | 7 |
-| `08-contact-shape-scan.py` | the scan itself, committed so the one does-NOT-count row backed by a number can be re-run rather than trusted. It takes its patterns from `tools/check_targets.py` rather than copying them, through the same adapter `check_planted.py` uses | the does-NOT-count list |
+| `08-contact-shape-scan.py` | the scan itself, committed so the one does-NOT-count row backed by a number can be re-run rather than trusted. It takes its patterns from `tools/check_targets.py` rather than copying them — through its own crossing since 2026-09-08, because the adapter it shared with `check_planted.py` went with that file and one artifact cannot share one | the does-NOT-count list |
 | `08-contact-shape-scan.txt` | §11's contact-shape floor run over everything this run wrote: 39 files, 0 hits | the does-NOT-count list |
 | `mcpcall.py` | the direct stdio JSON-RPC client every served call above went through — one process, N `tools/call`, JSON out | all |
 

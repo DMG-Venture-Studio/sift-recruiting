@@ -11,9 +11,14 @@ table, and a result nobody can re-run is a claim rather than a check.
 repository's contact shapes live (`mcp/server.py` states the one-home rule on the line), so a third
 pattern added there tightens this scan on its next run instead of leaving it green against a
 snapshot of the old two. What IS local is the walk: the tool walks `ROOT/targets` and this walks
-five roots, and the roots are the point of the scan. The crossing goes through the same adapter
-`planted-agency-diversion/check_planted.py` uses, so both artifacts in this run cross into that
-tool through one function.
+five roots, and the roots are the point of the scan.
+
+**The crossing is this file's own since 2026-09-08 (#117).** It used to go through
+`planted-agency-diversion/check_planted.py`, so that the run's two artifacts crossed into the tool
+through one function (C14). #117 removed the planted diversion and its checker — a fabricated
+company and its target are not something a fresh run should find in the tree — and there is one
+artifact left, so the shared adapter had nothing left to share. The contract it crossed is
+unchanged and stated below.
 
     uv run --script <this file>            # from the repository root
 """
@@ -22,7 +27,11 @@ import importlib.util
 import pathlib
 import sys
 
-ADAPTER = pathlib.Path(__file__).parent / "planted-agency-diversion" / "check_planted.py"
+# Repository-root-relative, resolved from this file rather than from the caller's cwd: this
+# script is run from the repository root by its own usage line, and a path that quietly depends on
+# that is a path that breaks the first time someone runs it from anywhere else.
+CHECKER = pathlib.Path(__file__).resolve().parents[2] / "tools" / "check_targets.py"
+CONTRACT = ("EMAIL_RE", "PHONE_RE")
 
 # Importing the adapter would otherwise drop a `__pycache__` beside it — a write into the tree this
 # scan then walks, which the walk reports as unreadable and counts as a hit. `mcp/server.py` turns
@@ -48,19 +57,36 @@ def files(roots):
         yield from sorted(p for p in ([root] if root.is_file() else root.rglob("*")) if p.is_file())
 
 
-def patterns(root: pathlib.Path):
-    """`(EMAIL_RE, PHONE_RE)` off `tools/check_targets.py`, through check_planted's adapter."""
-    spec = importlib.util.spec_from_file_location("check_planted", ADAPTER)
-    adapter = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(adapter)
-    checker = adapter.load_checker(root, "EMAIL_RE", "PHONE_RE")
+def patterns():
+    """`(EMAIL_RE, PHONE_RE)` off `tools/check_targets.py`, or refuse by name.
+
+    `importlib` rather than an import statement because that module is a PEP-723 single script at
+    a path no package covers. A missing or moved tool refuses here rather than raising a
+    `ModuleNotFoundError` out of the loader, which reads as this script being broken; a tool that
+    no longer provides the two names refuses too, because a scan that silently fell back to its
+    own copy of the patterns is the exact failure this crossing exists to prevent.
+    """
+    if not CHECKER.is_file():
+        raise SystemExit(f"08-contact-shape-scan: no checker at {CHECKER} — run this from the repository root")
+    spec = importlib.util.spec_from_file_location("check_targets", CHECKER)
+    checker = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(checker)
+    except ImportError as exc:  # the tool's own dependencies, not this script's
+        raise SystemExit(f"08-contact-shape-scan: {CHECKER} would not import: {exc}") from exc
+    missing = [name for name in CONTRACT if not hasattr(checker, name)]
+    if missing:
+        raise SystemExit(
+            f"08-contact-shape-scan: {CHECKER} no longer provides {missing}. Update this caller in "
+            f"the same change that renamed them; the contract crossed here is {CONTRACT}."
+        )
     return (("email", checker.EMAIL_RE), ("phone", checker.PHONE_RE))
 
 
 def main() -> int:
     """Print every contact-shaped string found, then the counts. Exit 2 on any hit."""
     hits, scanned = 0, 0
-    shapes = patterns(pathlib.Path.cwd())
+    shapes = patterns()
     for path in files(ROOTS):
         scanned += 1
         try:

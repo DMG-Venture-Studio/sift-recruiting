@@ -282,7 +282,18 @@ def main() -> int:
         return 2
 
     failed = False
-    for path in sorted(TARGETS.glob("*.json")):
+    targets = sorted(TARGETS.glob("*.json"))
+    # An empty practice is a legitimate green and must not be a silent one: this walk printed
+    # nothing and exited 0 before #117, which reads identically to "checked six and all clean" in
+    # `relock.py`'s output, where this runs. Green for want of a target and green for having
+    # checked one are different facts and now say so. Missing and empty are the same fact here —
+    # git does not track an empty directory — so they are reported as one rather than split into a
+    # distinction nobody can act on.
+    if not targets:
+        print(f"{TARGETS.relative_to(ROOT)}/: no targets on disk — nothing to check, and that is a pass")
+        return 0
+
+    for path in targets:
         problems = check_target(path, source_kinds, decay_windows, category_kinds)
         rel = path.relative_to(ROOT)
         if problems:
