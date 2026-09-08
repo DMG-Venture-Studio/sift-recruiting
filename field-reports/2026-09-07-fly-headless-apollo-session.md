@@ -1,7 +1,13 @@
 # Can a Fly machine hold an authorized Apollo session headlessly?
 
-Field report, 2026-09-07. Research for #34, the one validation the owner asked for before #31's
-ruling is treated as final. Everything below was run today; every URL was read today.
+Field report, 2026-09-07, **completed 2026-09-08**. Research for #34, the one validation the owner
+asked for before #31's ruling is treated as final.
+
+> **Read Part 5 first if you only read one thing.** On 2026-09-08 the owner supplied a scoped Apollo
+> API key through a Doppler → Fly sync, and the last open leg was run. **The deployed production
+> machine called Apollo headlessly and got `200` at zero credits.** A headless path does not merely
+> exist in documentation — it is now the deployed state of `sift-recruiting`. Everything in Parts
+> 1–4 stands as measured; the recommendation at the end has been rewritten around the new fact.
 
 **The answer has two halves, and an earlier draft of this report got the second one wrong.**
 
@@ -21,18 +27,17 @@ documentation directs headless agents to it. All four capability surfaces this r
 exist there. So a Fly machine *can* reach Apollo unattended — through a surface this repository did
 not declare and this lane did not initially think to test.
 
-**Recommendation: #31's ruling should stand, but it must be re-decided on its real grounds.** The
-ruling was made on the premise that no headless path exists. That premise is false. The ruling is
-still defensible — arguably more so — but for a different and better reason: the headless path
-requires putting a **static, long-lived, frequently master-scoped** Apollo credential on the machine
-that holds the résumés, which is a materially worse security posture than the current per-user OAuth
-model, and it would break the egress promise `deploy.md` and `fly.toml` both make. That is a
-decision the owner is *choosing*, not a constraint the vendor imposes — and it should be recorded
-as a choice. See [Recommendation](#recommendation) for what changes on which tickets.
+**Half two is no longer documentation — it is measured, and it is deployed.** On 2026-09-08 a scoped
+Apollo API key reached `api.apollo.io/api/v1/mixed_people/api_search` with `200` and 30,261 matches
+at zero credits, first from this workstation under `doppler run` and then **from production machine
+`83e220f77d6668` itself**. The hosted MCP rejected the same key with `401 invalid_token`, which
+closes half one on its decisive test. Full commands and outputs in Part 5.
 
-**One leg is still unmeasured.** The REST path is documented, not yet proven here: no Apollo API key
-was available to this lane. Until it is run, half two rests on Apollo's docs plus one secondary
-source, and this report says so rather than pretending otherwise.
+**Recommendation: #31's ruling has been overtaken by events and needs re-issuing, not re-arguing.**
+It said "no token on the machine." A token is now on the machine, deployed and used, by the owner's
+explicit decision taken with the consequences in front of him. The live questions are no longer
+"is it possible" but the ones AC-2 of #31 always pointed at: storage, rotation, attribution, and
+which surface the connector declares. See [Recommendation](#recommendation).
 
 ---
 
@@ -356,6 +361,101 @@ they are wrong the connector needs only a credential rather than repointing); an
 Fly secret — the experiment #34 actually asked for, on the credential that might work. No key was
 available to this lane.
 
+## Part 5 — the leg that was owed, run 2026-09-08
+
+Part 4 closed by naming what was still owed: the REST path, live. The owner supplied it — a **scoped**
+Apollo API key (Apollo's default; not a master key), delivered through a **Doppler → Fly sync** onto
+the `sift-recruiting` app rather than pasted into a transcript. The key's value never entered this
+lane's output at any point; every command below either ran under `doppler run` or read the key from
+the machine's own injected environment.
+
+### The owner's three commands, run on his workstation
+
+1. `GET api.apollo.io/api/v1/auth/health` with `x-api-key` → **`200`**, `{"healthy":true,"is_logged_in":true}`.
+   The key is live.
+2. `POST mcp.apollo.io/mcp` with `Authorization: Bearer <api-key>` → **`401`**,
+   `www-authenticate: Bearer realm="Apollo.io", error="invalid_token"`, body
+   `{"error":"Unauthorized: Invalid or expired access token for one of [initialize]"}`.
+   **This is the decisive test for half one.** The hosted MCP does not accept an API key. It is
+   OAuth or nothing, exactly as Part 2 measured and Apollo's docs say. The connector cannot stay
+   pointed at `mcp.apollo.io/mcp` and merely gain a credential.
+3. `POST api.apollo.io/api/v1/mixed_people/search` → **deprecated**, `SEARCH.ROUTING.LEGACY_PEOPLE_SEARCH_DEPRECATED`.
+   That was an error in this lane's instructions: the live endpoint is `mixed_people/api_search`,
+   which is what the connector's own transform key (`apollo_mixed_people_api_search`) already names.
+
+### The corrected call, from this workstation, under `doppler run`
+
+`doppler run --project sift-dev --config dev -- ./rest-probe.sh`, which reads `$APOLLO_API_KEY` from
+the injected environment and never prints it:
+
+    ### key injected: 22 chars, value not shown
+    ### R1  POST /api/v1/mixed_people/api_search   (0 credits)
+    HTTP 200
+    total_entries: 30261
+    returned: 3
+      - Manu | Ka***a | Hire Rightt - Executive Search & HR Advisory | Global Director -Sales/Talent
+      - Jon | La***n | Italent Middle East | Director
+      - Rehnuma | Ch***y | Fifth Alliance Global Trading Ltd. | Managing Director Business Development
+    LEAKED contact fields: none
+
+Identical to what the operator's OAuth session returned in Part 3 — same people, same masking, no
+email, no phone. Apollo's reference confirms the shape: `POST /api/v1/mixed_people/api_search`,
+**0 credits**, *"This endpoint doesn't return email addresses or phone numbers."*
+
+### And then from the deployed machine itself
+
+The owner chose the real app over a throwaway, having been shown that it restarts production and
+contradicts the egress statement. Recorded because that was a deliberate call, not a default.
+
+    $ fly secrets deploy -a sift-recruiting          # 6 staged secrets; rolling restart
+    ✔ Machine 83e220f77d6668 [app] update succeeded
+
+    $ fly secrets list -a sift-recruiting
+     SIFT_RECRUITING_MCP_TOKEN │ fa6da488b21c9be1 │ Deployed
+     APOLLO_API_KEY            │ 54ec3eaa43ec1230 │ Deployed
+     FLY_API_TOKEN             │ 4be481968ab42a1f │ Deployed
+     DOPPLER_PROJECT/CONFIG/ENVIRONMENT                │ Deployed
+
+Then, on the machine, reading the key from its own environment:
+
+    ### machine=83e220f77d6668 region=iad utc=2026-09-08T14:40:41Z
+    ### APOLLO_API_KEY present: True (22 chars, value not shown)
+    ### HTTP 200
+    total_entries: 30261
+      - Manu | Ka***a | Hire Rightt - Executive Search & HR Advisory
+      - Jon | La***n | Italent Middle East
+      - Rehnuma | Ch***y | Fifth Alliance Global Trading Ltd.
+    LEAKED contact fields: none
+
+**That is AC-1, answered on the exact machine the ticket named.** The deployed practice — the machine
+holding the résumés — reached an Apollo surface headlessly, with no human, no browser, and no OAuth.
+
+### Credits, and production health
+
+    before:  lead_credit  consumed 135  left_over 3035
+    after:   lead_credit  consumed 135  left_over 3035
+
+Zero, across both REST searches. And the restart broke nothing — checked from outside afterwards:
+
+    a. no token  → HTTP 401  {"error": "a bearer token is required"}
+    b. with token→ HTTP 200  initialize handshake returns
+
+### What Part 5 changes
+
+- **"For how long does a stored session last" is answered, and the answer is different in kind.**
+  There is no session to expire. A static `x-api-key` has no `expires_in`; it lives until someone
+  deletes or regenerates it in Apollo's console. The OAuth-lifetime question that Parts 1–4 could not
+  measure turns out to be the wrong question for the path that actually works.
+- **The security argument this report made against the headless path is weaker than stated.** Part 4
+  and an earlier `deploy.md` sentence called such keys "often master-scoped… blast radius is the
+  whole Apollo account." That was inference and it was wrong. Apollo keys are **scoped by default** —
+  its own guidance is *"Use a scoped key limited to the endpoints your integration calls, and create
+  a master key only when an endpoint requires one"* — and the key used here is scoped. The real
+  residual cost is narrower: the key is static, long-lived, and **account-level rather than
+  per-user**, so no Apollo call from this deployment can be attributed to a person. That is the same
+  blind spot `skills/deployment-audit/SKILL.md` documents for `/mcp` callers, now extended to the
+  vendor.
+
 ## What this establishes, and what it does not
 
 **Established:**
@@ -404,48 +504,114 @@ available to this lane.
 
 ---
 
-## Recommendation
+## Recommendation — ruled 2026-09-08
 
-**Keep #31's outcome; replace its reason.** The ruling of 2026-09-07 — Apollo calls run from the
-operator's session, the served declaration is how a skill knows the surface, no token on the machine
-— should stand. But it was ruled on the premise that a headless path does not exist, and that
-premise is false. Re-record it as a choice, on the grounds that actually hold:
+**The third shape: Apollo as a declared toolset part on the consuming agent's own machine.
+sift-recruiting holds no Apollo credential and mounts Apollo by no transport.** The owner ruled it
+after this lane put the fork to the agent's owner (Tower / mpc-desk) in a cross-session exchange on
+2026-09-08; Tower can express it today and prefers it.
 
-- **The credential is the problem, not the plumbing.** A headless path costs a static, long-lived,
-  frequently master-scoped Apollo key living on the machine that holds the résumés. Apollo's REST
-  reference notes many endpoints require a master key "that grants access to every endpoint" —
-  so the blast radius of that key is the whole account, not the four declared surfaces. The current
-  per-user OAuth model is scoped to what the authorizing user can do. That is a real security
-  argument and it survives the correction; "it is impossible" does not.
-- **It would break a promise already made in writing.** `deploy.md` and `fly.toml` both say "Apollo
-  is not on that list at all". Adding it is a deliberate amendment to the egress statement the owner
-  asked to have said out loud, not a config change.
+**The shape.** sift-recruiting keeps the DECLARATION — `connectors/apollo.connector.json`'s surfaces,
+tags, cost, hidden funding filters and refusals — and ships a served SKILL that tells the consuming
+agent how to use them per motion. The Apollo REST connector lives on the agent's box as a Tower
+`toolset` part: a manifest, a stdio MCP script wrapping the REST routes as tools, `[secrets] keys`
+naming the key, `[surfaces]` naming the routes, one egress-provider row for `api.apollo.io`. Tower
+resolves the key from its fleet's Doppler project at takeoff, lands it as an owner-only file,
+compiles the host into the machine's network policy from outside before any code lands, and its
+acceptance leg makes one harmless call before the agent enters service. Skills name tools by flat
+name — the sift skill says "call `apollo_people_search`" and the agent finds the part's tool.
+`bindings.json` stays the indirection (`record-source.tools: ["apollo_people_search"]`) so a vendor
+change is one edit there.
 
-Consequences, restated:
+**Why it wins**, in Tower's words: "every tool call and every return an agent makes sits on its
+journal row under the agent's own leg id, so an Apollo search made by mpc-desk is attributed,
+priced, and readable — while a search made through sift's served MCP is one anonymous request
+behind a shared bearer." And it keeps the matcher a matcher — the owner's ruling of 2026-09-04.
 
-- **#31's AC-2 now fires, conditionally.** It reads "WHEN the headless path is chosen, THEN the
-  token's storage and rotation SHALL be its own ticket." The path exists, so if it is ever chosen,
-  that ticket is owed — and a static `x-api-key` is a friendlier thing to store and rotate than an
-  OAuth refresh token: no exchange loop, rotation is mint-new-then-revoke-old in Apollo's console,
-  and it is the shape a secrets manager syncs natively (Doppler's Fly.io sync, for instance, pushes
-  name/value pairs into a Fly app's secrets continuously — though Doppler's own rotation covers a
-  fixed provider list that does not include Apollo, so rotation would stay manual).
-- **#25's opt-in is a live option again, not a foreclosed one.** It should be recorded as declined
-  for the reasons above rather than as impossible.
-- **`deploy.md` says so** — the sentence alongside this report, satisfying #34's AC-2, states the
-  narrow truth (the hosted MCP cannot be held headlessly) and names the choice being made about the
-  REST surface.
-- **`connectors/apollo.connector.json:5` and `mcp/server.py:1223` need correcting** — both assert
-  there is no key. There is; it is on another surface. A one-line fix on #16's files, for whoever
-  owns them.
-- `mcp/server.py`'s `$SIFT_RECRUITING_APOLLO` gate and its named refusal remain correct behaviour
-  and should stay; only the *reason* in the refusal text is overstated.
+**The owner's one requirement, verbatim, because it sizes Tower's part:** "we need to do spend or
+write stuff, that's the whole point of the agent… generate a sequence for this candidate, should I
+send it through apollo or want me to CC you on the email?" and "it should be broader (atomic and
+composable tools). for things that are candidate or hiring manager facing… there's just HITL." So
+the key is write-capable and the agent has the atomic toolset. Tower's floor — a write-capable
+credential never meets untrusted input without a gate — is then met by an approval hold at the
+action (enrich, `sequence_add_contacts`, `email_send` held as pending review; reads flow), the
+Apollo analogue of Tower's existing mail hold. Tower sized it the same day: **the atomic
+toolset about a day; the mechanical hold two to three days on top.** The declaration side already
+exists — a plan declares one `[[hitl]]` row per action with a mode (`auto` / `gate` / `propose`), a
+stated `wait`, and a stated `on_timeout`; silence never means yes; `propose` is exactly "send via
+Apollo or CC you?". The gap is vendor-specific: for mail the vendor holds the message, but Apollo
+holds nothing (an enrich spends on call, `add_contacts` dispatches on call), so the hold must be
+Tower's own — deferred-tool approval compiled from the rows, the held call written to the journal
+row and put to the approver over mail, resume by hail, expiry by the fleet clock (roadmap item 14;
+the first cut voids a held call on the next hail and says so on the row). Credit cost on the row is
+a second, later gap (item 13). **Tower's sequencing, put to the owner:** the part ships first with
+the reads live and the write tools declared but gated; **no write-capable key is bound to the
+agent's box until the hold exists**, because a write-capable credential with no gate is the floor's
+exact case. The practice's declaration already carries
+the tiers (`sequence_create` free and INACTIVE; `add_contacts` operator-confirmed; `email_send`
+declared and disabled), so the tier map is not new work.
 
----
+**What this dissolves — all five of the items an earlier draft listed:**
+
+1. Rotation on sift — gone; the key is never on sift. Per-agent-key rotation is Tower's.
+2. Connector repoint — gone; sift mounts nothing. `mount_apollo()` and the OAuth handshake it
+   exists for (`mcp/server.py:1127-1230`) delete.
+3. `$SIFT_RECRUITING_APOLLO` — deletes with the mount.
+4. #25 — the declaration changes role (below); the served skill is new.
+5. `fly.toml:15` — true again once the key comes off the box.
+
+**Two things the ruling changes on this side, for the implementing ticket:**
+
+- `connectors/apollo.connector.json` changes ROLE: from "what `mcp/server.py` mounts" to "the
+  practice's declaration of the vendor surface a consumer's part implements." Nothing mounts it. Its
+  `enabled: false` rows stop meaning "sift doesn't serve this" and start meaning "held for a human
+  before it acts" — the field should be renamed to say what it now means.
+- The served skill is a NEW KIND for this repo. The existing precedent
+  (`skills/recruiting-service/SKILL.md:10`, "no view of your tools") is a negative declaration; this
+  one names the consumer's tools. It is honest only because Tower's tool names are flat and unique
+  across parts.
+
+**Three details, confirmed by the owner 2026-09-08** after Tower's reasons were put to him:
+
+- Secret name: **`TOWER_APOLLO_API_KEY`**, in `tarmac-dev/dev`. Tower declares one name per part and
+  its push gate refuses a part whose declared key is missing from the fleet's project.
+- **Minted fresh**, not moved: no credential crosses a project boundary — `sift-dev` is the matcher's.
+  The key on `sift-recruiting` today is removed and deleted; the owner mints mpc-desk's in Apollo,
+  scoped read-only to `mixed_people/api_search` plus the health route the live proof calls, and
+  places it via stdin.
+- Sequencing: **reads now, writes behind the hold, and the hold pulled ahead** of Tower's roadmap
+  items 12–14. No write-capable key is bound to the agent's box until the hold exists. The owner's
+  HITL requirement is thereby met mechanically — a `propose` row — not by the agent's judgment.
+
+**Immediate actions — done 2026-09-08 by the owner, verified by this lane at ~15:55Z:**
+`APOLLO_API_KEY` is absent from the `sift-dev/dev` Doppler config (0 matches) and from
+`sift-recruiting`'s Fly secrets (0 matches; the five remaining are the MCP bearer, `FLY_API_TOKEN`
+and the three `DOPPLER_*` rows). The machine restarted at `15:52:06Z` and then auto-stopped, as the
+topology intends; this lane's outside-in health check woke it (disclosed per the audit skill): `401`
+unauthenticated, `200` with the bearer. `fly.toml:15` — "Apollo is not on it at all" — is true again
+without an edit. The owner attests the broad key is deleted in Apollo and `TOWER_APOLLO_API_KEY` is
+minted and placed in `tarmac-dev/dev`; neither is verifiable from this lane's credentials.
+Remaining:
+`deploy.md`'s egress section amended in this change to say so; two tickets — sift side (declaration
+role change, `mount_apollo()` deletion, the served Apollo skill, bindings naming — mech-tier) and
+Tower side (the toolset part, theirs, queued on their board waiting on this ruling).
 
 ## Disclosure — what this lane did, and what it touched
 
 Per `skills/deployment-audit/SKILL.md`'s contamination rule.
+
+**2026-09-08 — production actions, taken on the owner's explicit instruction.** These are not
+read-only and they are in the machine's log:
+
+- `fly secrets deploy -a sift-recruiting` at ~14:40:00Z — a rolling restart of machine
+  `83e220f77d6668`, deploying all six staged secrets at once (`APOLLO_API_KEY`, `FLY_API_TOKEN`,
+  `SIFT_RECRUITING_MCP_TOKEN` — digest unchanged, not rotated — and the three `DOPPLER_*` values).
+- `fly ssh console -a sift-recruiting -C ...` at 14:40:41Z — wrote `/tmp/p.py`, ran it, removed it.
+  Nothing on `/data` was read or written.
+- Two outside-in `POST /mcp` requests afterwards to confirm the restart broke nothing (401 without
+  the token, 200 with).
+- The owner was shown, before any of this, that it restarts production and contradicts the egress
+  statement, and chose the real machine over a throwaway. Recorded as a decision, not a default.
 
 **Against the production app `sift-recruiting`:** read-only only — `fly status`, `fly machine list`,
 `fly secrets list` (names and digests; no value was read). Nothing was started, deployed, or
