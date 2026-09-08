@@ -31,6 +31,12 @@
         "over_market_executive"
       ]
     },
+    "titles": {
+      "required": false
+    },
+    "stack": {
+      "required": false
+    },
     "search_plan": {
       "required": false,
       "shape": {
