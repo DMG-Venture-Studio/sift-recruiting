@@ -1089,7 +1089,7 @@ and all four targets clean). The audit grep this diff introduces was also run ag
    readers now have no way to get one.** `deploy.md:258-262` says `pool_stats` and `gaps_report` read
    the repository's own file under `/app`, that `.dockerignore` excludes it from the image, and that
    `gaps_report` "refuses by name until an operator supplies one as a declared input. That is the
-   honest state, not a gap: a redeploy is what refreshes an input." Given `.dockerignore:12`
+   honest state, not a gap: a redeploy is what refreshes an input." Given `.dockerignore:9`
    (`judgments.jsonl`), a redeploy can never refresh *this* input — the two halves of that sentence
    contradict each other. The only remaining knob is `$RECRUITING_JUDGMENTS`, which `mcp/server.py:152`
    describes as a legitimate "different declared input" while `fly.toml:53-54` frames its presence as
@@ -1220,3 +1220,34 @@ conformant.
   an allowed derived cache and stops there; how long a copy of résumé prose lives on the egress
   machine is a decision nothing in the record has made. Three files say "a retention window is a
   decision, not a default" and none of them files it.
+
+
+### Addendum — 2026-09-07, at the final commit `57fd048` (`ticket/61`, rebased onto `origin/main`)
+
+The verdict above was taken at `81aeb55`, before the fixes it asked for. Both Blocks are closed and
+the standing verdict at the commit that merges is **conformant**.
+
+- **Block 1 — the audit check that could not fail.** `skills/deployment-audit/SKILL.md` now states
+  the invariant as it really is ("no served write to anything a caller owns"; the corpus's own
+  derived caches and the ranking trace are the named exceptions) and checks it in **two** greps —
+  in-process file handles, and the `_run(...)` / `--ledger` argv paths where every durable write
+  this server ever made actually went. It carries the negative control this finding supplied: run
+  the argv grep against `8b149c2:mcp/server.py` and it fires on `record --ledger str(_ledger())`
+  (`:418`), while the file-handle grep on that same tree comes back clean — three hits, all inside
+  `TemporaryDirectory` blocks. Both halves were run as documented before this addendum was written.
+- **Block 2 — the served bundle naming the removed tool.** `skills/recruiting-service/SKILL.md:3`'s
+  routing `description` and `references/silent-success.md` §1-§3 now name `make_judgment`; §1 keeps
+  the 2026-09-04 audit finding as history with a dated line saying #61 closed it, because the row it
+  describes is still reachable at the `record.py` CLI where a human chooses it deliberately. The
+  `skills/recruiting-service` stamp is re-taken over the corrected content, so the re-attestation is
+  honest.
+- **Findings 3, 5 and 7 (false sentences) are corrected**, and finding 3's correction is the one
+  this addendum's own docs commit finishes: a trace lives as long as the volume does — in
+  `mcp/server.py`, in the refusal a caller reads, and in `tool-contract.md`. **Finding 4** is
+  answered by saying it once: `deploy.md` and `tool-contract.md` now state that the deployed machine
+  reads no ledger, that `.dockerignore:9` means a redeploy cannot supply one, and that the two ways
+  to change that are decisions rather than steps. **Findings 6 and 8** are one clause each, taken.
+  **Finding 9** (the `fly.toml` widening) is declared in the PR body, with the two skill files this
+  addendum's Block 2 fix also put outside the declared footprint.
+- **W6 stands, unfired and unfiled by this lane** — retention on `/data/rankings` is in the PR body
+  for the orchestrator, per the standing rule that a lane files nothing.

@@ -47,8 +47,13 @@ request body.
 machine under that id — the query record, every ranked row *before* the cut to `k`, `ranked_from`,
 the model, and the exclusions — and `make_judgment` reads the machine's side of your judgment out of
 it rather than ranking again. So the row you get records the ranking you were actually looking at,
-including a row below your `k` cut. A trace is a derived cache: a redeploy clears them, and the
-refusal says so rather than pretending the id was malformed.
+including a row below your `k` cut. A trace is a derived cache, and it lives exactly as long as the
+storage this server was given: on the deployed machine that is the volume (`fly.toml:64` points
+`$RECRUITING_RANKINGS_DIR` at `/data/rankings`, and `:75-79` mounts the volume there), so a trace
+**survives a redeploy** — a redeploy replaces the machine's rootfs, not its volume. Locally it is a
+temporary directory and does not survive a reboot. Either way the trace can simply be gone, and
+`make_judgment` refuses by name rather than pretending the id was malformed: rank again and judge
+against the new one.
 
 ### `warnings` — read them, and pass them on
 
@@ -73,11 +78,17 @@ in your own words — a warning absorbed silently is the same as one that never 
 |---|---|---|---|---|
 | `make_judgment(trace_id, candidate_id, role_id, judgment, note="")` | The `trace_id` a ranking returned, the pair, a judgment word, free-text note | `record` (the finished `judgments.jsonl` row), `append_to`, `scope`/`binding`, and `ranked_at` (when that ranking ran) | The trace id is not one this server minted or is not on this machine; the query side is not the id the trace ranked for; the pair is not a row that ranking produced (and it says so if you excluded it); anything `record.py` itself refuses — the judgment word, the date, the ledger contract, or either id missing from bench/pool, naming the side, the id, the directory and how many records were in it | Whether you actually appended the row. **Nothing here writes: if you do not append it, nobody recorded it**, and the next `pool_stats` will not know either way |
 
-**You append it.** `record` is one JSON line for your own repository's `judgments.jsonl`; write it,
-commit it, and the server sees it only when its inputs are refreshed (a redeploy today; #62's
-`reload_inputs` mid-session). The row schema is `candidate, role, judgment, note, recorded, machine`
-— shaped by `record.py` itself against a scratch file that is deleted before the call returns, so it
-is byte-for-byte the line the CLI would have appended.
+**You append it.** `record` is one JSON line for your own repository's `judgments.jsonl`; write it
+and commit it. The row schema is `candidate, role, judgment, note, recorded, machine` — shaped by
+`record.py` itself against a scratch file that is deleted before the call returns, so it is
+byte-for-byte the line the CLI would have appended.
+
+**Do not expect the server to read it back.** A redeploy cannot supply this input: `.dockerignore:9`
+keeps `judgments.jsonl` out of the build context, the same way it keeps `pool/` and `profiles/` out,
+so the deployed machine reads no ledger at all — `pool_stats` reports it absent by name and
+`gaps_report` refuses by name. `deploy.md`'s seeding section states that plainly and names the two
+ways to change it, both of which are decisions about practice data on a machine rather than steps to
+run. #62's `reload_inputs` refreshes whichever input is declared; it does not decide this one.
 
 **`unlisted` is not a parameter any more, and cannot be.** The machine's side comes out of the
 trace, so a pair in a trace always has one; a pair outside a trace is refused rather than recorded

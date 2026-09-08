@@ -1268,3 +1268,42 @@ subprocess seam produces, and is the single place a reader learns the second con
 Withheld from `conventions.md` only because this lane's instruction restricted the write to this log;
 it is stated here in full so the next pass can promote it verbatim without re-deriving the three
 occurrences.
+
+
+### Addendum — 2026-09-07, at the final commit `57fd048` (`ticket/61`, rebased onto `origin/main`)
+
+The verdict above was taken at `81aeb55`. The Block is closed and the standing verdict at the commit
+that merges is **net deepening, and the front door now points at the shape the server actually
+serves**.
+
+- **Block — the published tool list.** `skills/recruiting-service/SKILL.md:3` and
+  `references/silent-success.md` §1-§3 name `make_judgment`; the `skills/recruiting-service` stamp is
+  re-taken over the corrected content. The sub-point is taken too: `_bindings_name_check` no longer
+  cites `_dangling_reference`, and now names the delegation that replaced it.
+- **Finding 2 — the coupling leak, taken as the seam move it asked for.** One `_rendered(name)`
+  adapter now serves all three in-process imports of a rendered sibling: it inserts `SCRIPTS` once
+  rather than per call, absorbs `ImportError` into `Refused` — the same shape `_run` gives a
+  subprocess failure — and carries the docstring naming the second, unversioned contract this file
+  has with the rendered scripts. `validate_record` and `coverage_report` were converted with it and
+  both absorb that refusal at their own boundary. **The promotion this entry withheld now describes
+  the tree**: three occurrences became one adapter, so the convention can be promoted verbatim
+  against a passing example. (Its number collides with the C13 that landed on `main` from #23; the
+  next free number is the one to use.)
+- **Finding 3 — the cache that could take the answer down.** `_write_trace` returns `""` and a named
+  warning when the trace cannot be written; the ranking still returns. Proven against an unwritable
+  `$RECRUITING_RANKINGS_DIR`, output in the PR body.
+- **Finding 5 — the widened report.** `_rank_full` returns `(report, excluded, unmatched)`;
+  `match.py`'s report is stored in the trace exactly as the script produced it, with this server's
+  own facts beside it at the trace's top level, and `_trace_row` reads `excluded` — what happened —
+  rather than the caller's request.
+- **Findings 4 and 6 — the citations and the unread field.** `_id_of` states where it diverges from
+  `corpus_ids` instead of claiming to be it; `_record_id` is inlined; `_write_trace` names each
+  field's reader (`make_judgment` for four, the deployment audit for `query`, `k` and `created`) and
+  `skills/deployment-audit/SKILL.md` names them from its side, so C12.1's obligation is paid in both
+  directions; the retention sentence now lives at `_rankings_dir()`, the store's contract, and the
+  two deployment files point at it rather than restating it.
+- **Watches 7, 8, 9 and W1 stand as recorded**, and W13 with them — `tools/relock.py` has since
+  landed #63's fix on `main` (it hashes committed content now), which closes the lock half of that
+  watch; the write-under-`/app` half is closed at the writer by `sys.dont_write_bytecode`.
+  Watch 9's stale paragraph (`target-contract.md:213-218`) is out of this lane's footprint and is in
+  the PR body for the orchestrator.
