@@ -17,3 +17,9 @@ two one typo apart.
 
 `plan.py derive` writes a real `search_plan` onto these, and that is the point: the plan a fixture
 carries is the artifact AC-1 reads.
+
+**Reading them through the served surface.** `mcp/server.py` takes its bench from
+`$RECRUITING_BENCH_DIR`, so `RECRUITING_BENCH_DIR=profiles/fixtures` is how §11's served half is
+exercised against these three — that is how this change proved the `search_plan` tool's three
+refusals (`not_elicited`, `plan_missing`, `plan_stale`) and the plan that turns it green. The
+default stays `profiles/`, so nothing here is on the bench unless someone says so out loud.

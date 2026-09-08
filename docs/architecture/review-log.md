@@ -719,3 +719,207 @@ stands** and remains W12's first occurrence: the decay reasoning is still stated
 script that enforces it, in `SKILL.md`, `card-shape.md` and `pairs.py`.
 
 Verified by the theseus re-pass before merge.
+
+---
+
+## 2026-09-07 — `ticket/24` @ ab72961 vs `origin/main`
+
+"search-init: derive, orchestrate and re-plan a candidate's `search_plan` (#24)" — wave 4's
+entrant, and the first skill in the tree whose scripts directory holds more than one module.
+
+### Modules touched
+
+| Module | Change | Couples to |
+|---|---|---|
+| `skills/search-init/scripts/categories.py` | new (282) | `recruiting-support/references/categories.md` (whole table, positionally); `contract.json` `query_fields.search_plan.shape` + `query_fields.category.vocabulary`; `ROOT = parents[3]` |
+| `skills/search-init/scripts/derive.py` | new (337) | `categories.py` (`FromProfile`); `references/replan-moves.md` (read on a module-global default path); `coverage`'s JSON payload keys by literal; `mcp/server.py:1307-1309`'s three state words, restated |
+| `skills/search-init/scripts/plan.py` | new (294) | both siblings, by alias and by five named imports; `profiles/` I/O; `read_coverage.py report --json`'s payload |
+| `skills/search-init/references/replan-moves.md` | new (59) | `read_coverage.py:133-139`'s `CoverageReading` members, copied; `categories.md`'s motion-block cell names, joined unchecked |
+| `skills/search-init/SKILL.md` | new (182) | four `../` citations into two skill directories, each stating what it takes |
+| `profiles/fixtures/*.json` | new (3) | introduce two top-level profile fields (`titles`, `stack`) that no contract declares |
+| `tools/relock.py` | +3 (`WINDOWS`) | walk already covers the directory; entry is 90d, argued on the line |
+
+Dependency direction is one-way and clean: nothing in `mcp/`, `tools/` or a sibling skill imports
+any of the three; `categories.py` imports stdlib only; the edge to `skills/coverage` is a JSON file
+passed on the command line rather than a code import, which is the right adapter for a 30d module
+read by a 90d one.
+
+### Findings
+
+1. **Block — C10/C1: `PROFILE_SOURCE` is a hand-kept list of the table cells the code knows how to
+   fill, and a cell outside it goes null in silence.** `derive.py:40`, consumed at `:115-118`.
+   Reproduced: adding a `from the profile` cell for `company_discovery.stage` to `categories.md`
+   yields `"stage": null` in the written plan and the gap line *"priya-backend-ic.json carries no
+   None"*, exit 0. That is exactly the failure this script's existence is argued on
+   (`SKILL.md:4`: "a five-block table lookup done by hand produces a plausible wrong plan rather
+   than an error") reproduced by the script itself, and it is C10's shape — a check carrying a list
+   of the things it checks — inside the module whose sibling's docstring says no cell of the table
+   is retyped. The key space is wrong as well: `:115` keys on the last dotted segment, so
+   `posted_demand.titles` and any future `<motion>.titles` collide with nothing said. Minimal fix:
+   `_resolve` raises `PlanError` naming the cell when `PROFILE_SOURCE` has no entry — one branch,
+   and it must land whatever is decided about where the map lives.
+2. **Block — C3: the refusal contract does not survive the declarations, at six sites.** Four
+   reproduced against copied trees:
+   - `plan.py:238` — a malformed `--coverage-json` raises `JSONDecodeError` out of `main`, one
+     screen below `_read_profile:79-85`, which guards the identical read correctly.
+   - `categories.py:107,118` — a malformed or absent `contract.json` raises `JSONDecodeError`;
+     `:221` — an absent `categories.md` raises `FileNotFoundError`. Both are caught nowhere.
+   - `derive.py:262` — an absent `replan-moves.md` raises `FileNotFoundError`.
+   - `derive.py:295` — `replan-moves.md` naming a cell `categories.md` has no column for raises
+     `KeyError: 'nonesuch'`. Also C8: an unchecked name join between two declarations.
+   - `derive.py:319` and `plan.py:222` — a coverage payload missing `grouped_by`, `name`,
+     `excluded` or `returned` raises `KeyError`.
+   Same class as the first review's finding 2 and #23's finding 3. The tool's stated interface is a
+   named refusal and exit 2 (`plan.py:259, 288-290`); it honours that for every profile input and
+   for none of the four declaration inputs.
+3. **Concern — C12.3/C8: the reading names cross a 30d→90d window boundary as a copy, and the join
+   is unchecked, so a rename reads as a deliberate no-op.** `replan-moves.md:19-22` copies all four
+   members of `read_coverage.py:133-139`'s `CoverageReading` into its own first column.
+   `derive.py:322-323` reports an unrecognised reading in the identical words used for `HEALTHY`'s
+   declared no-op — reproduced, byte-identical: `no block is widened for HEALTHY` beside `no block
+   is widened for SOURCE_DRIED_UP`, plan unchanged, exit 0. `replan-moves.md:8-13` argues C12
+   carefully and correctly for the reading→*sentence*, then copies the reading→*name*, which is the
+   join key and therefore the one copy that had to be checked. Fix: refuse on a reading the moves
+   table does not name — one branch at `derive.py:322` — so a declared no-op stays a note and an
+   unknown reading becomes a refusal.
+4. **Concern — seam misplacement: `derive.py` is a second declaration reader and its own docstring
+   says it is not.** `derive.py:5` states "Reads no file and writes none"; `:29` holds a
+   module-global path, `:259-273` reads and positionally parses `replan-moves.md`, and `:314` calls
+   it with no argument, so `plan.py` cannot inject it. `plan.py:55` defines the same constant and
+   never uses it. `read_replan_moves`'s row split (`:261-265`) is a verbatim copy of
+   `categories.py:98-102` — the fifth instance of this repository's table-row idiom, and the first
+   one that is a copy of a function in the same directory. Fix: move `read_replan_moves` into
+   `categories.py`, where it is the same class of job and gets `_table_rows` for free, and pass the
+   moves table into `replan` the way `table` and `counts` are already passed. That makes the
+   docstring true and makes `replan` refutable without a bench, which is the split's whole claim.
+5. **Concern — coupling leak: the multi-category thickness rule is implemented in the algebra and
+   restated in the printer.** `plan.py:128-139` (`_thickness_from`) reaches into
+   `table[name].properties["market_thickness"]` — `categories.py`'s internal dict layout, reached
+   from the verbs module without importing the type — and re-derives in prose what
+   `derive.py:154-156` decided in code. Two modules must now change together for one reason: change
+   the merge and the sentence lies with nothing failing. Fix: `derive_plan` returns the provenance
+   beside `gaps`; `plan.py` prints it.
+6. **Concern — C2/C12.1: both declarations this skill reads gain a reader and neither names it, for
+   the third consecutive diff.** `categories.md` has no Readers section at all and is now read by
+   three modules (`check_targets.py:113`, `mcp/server.py`'s prose list, `categories.py`);
+   `check_targets.py:16` already says so ("which neither doc names yet") and nothing has acted on it.
+   `candidate-profile-contract.md` names `search-init` the skill (`:59,62,88,91`) but no script, and
+   does not declare `titles` or `stack` as top-level fields at all — they exist only on the three
+   new fixtures, and `derive.py:40` joins to them. #45 filed this, #23's finding 6 filed it again
+   out of footprint, and this diff is the third. The edit is one line per file and it is inside
+   *this* footprint by any reading, because this diff is what makes the citation load-bearing.
+   **C2 sharpened this pass** — see below.
+7. **Watch — PEP-723 headers on two modules that are not entry points.** `categories.py:1-4`,
+   `derive.py:1-4`. In this tree `# /// script` is the marker for `uv run --script`, and
+   `SKILL.md:116` names only `plan.py`. A dependency ever declared in an imported module's block is
+   silently ignored by the run that imports it; all three are `dependencies = []` today, so this is
+   latent. First occurrence of a multi-file skill scripts directory. **Trigger: the second one, or
+   the first non-empty `dependencies` list in a module that is imported rather than run.**
+8. **Watch — W10 reappears, twice, once dead.** `categories.py:39` and `plan.py:54` both compute
+   `ROOT = Path(__file__).resolve().parents[3]`; `plan.py:54` and `:55` are both unused. #23's
+   addendum recorded W10's substance as gone, on the fix "the module now takes both stores and the
+   contract as required arguments like its siblings, encoding no repo layout". This is occurrence 2
+   of a skill script encoding the repository layout, and the first where the encoding is dead code.
+9. **Watch — W11's count is six of eleven.** `.claude-plugin/plugin.json`'s `skills` array still
+   lists five directories; `search-init` is the sixth consecutive skill to land outside it. Out of
+   footprint, unchanged in substance from #23's finding 7.
+10. **Watch — `skills-lock.json`'s new entry is stamped `verified: 2026-09-08` on a commit dated
+    `2026-09-07`.** A stamp dated ahead of its own content commit starts the 90-day window a day
+    early and makes `relock.py`'s "Nd old" arithmetic report a negative age as clean. One entry, one
+    day; it matters only because `relock.py` is C7's named mechanism in this repository.
+    **Trigger: a second forward-dated stamp, or any window where the drift is more than a day.**
+
+### Checked and cleared — not findings
+
+- **The three-way split is a real seam, not depth-free layering, and the lane's own question
+  resolves in its favour.** `categories.py`'s interface is three functions over a 282-line body that
+  absorbs the entire positional-parse-plus-contract-join problem, and the absorption is proved:
+  renaming `categories.md`'s `demand visibility` header refuses by name against `contract.json`'s
+  declared key, and editing the thickness word-to-count table without the row's own
+  `expected_thickness` refuses naming both — verified on copied trees. Nothing above that module
+  knows a column index exists. `derive_plan`'s interface (`profile, table, counts, today, label ->
+  (plan, gaps)`) is the narrowest in the diff over its widest body. Both pass the deletion test in
+  the strong direction: inline the reader and the verbs module grows regex column-matching; inline
+  the algebra and the widening becomes unrefutable without a bench on disk, which in a repository
+  with no test suite is the only refutation there is. The proportion is right — two deep modules and
+  a thin verbs shell, not one deep module cut into three shallow ones. Findings 4 and 5 are two
+  concerns that crossed the wrong seam, not evidence against the seams.
+- **`derive.py` importing `FromProfile` from `categories.py` is the correct direction.** The type is
+  produced by the reader and consumed by the algebra, so the import follows the data; the inverse —
+  the algebra owning the sentinel — would make the declaration reader depend on its consumer, which
+  is the direction that would be a leak. It earns the dependency by being a value type rather than a
+  marker: `.text`, `.levels` and `.required` (`categories.py:66-78`) are what stop `derive.py`
+  re-parsing cell prose. The one thing running backwards is `derive.py:96`, where the algebra
+  *constructs* a `FromProfile` by joining two cells' words with `categories.md`'s own `·` separator —
+  the same character `categories.py:161` splits on. That is the declaration's formatting convention
+  flowing up through the adapter. Fix if it grows: a `merge` classmethod on the type, in
+  `categories.py`.
+- **The `algebra.` / `table_reader.` alias style is the good half of the coupling surface and should
+  be the convention.** Thirteen names cross `plan.py`'s import block: two module aliases (8 call
+  sites, each of which reads as "which module answers this"), two error types, and four key
+  constants. The aliases and the error types are right. The four constants are the leak: `PLAN_KEY`,
+  `CATEGORY_KEY`, `COVERAGE_KEY` and `ELICITED_KEY` are *declaration* names living in the algebra
+  rather than the declaration reader, and `derive.py:36`'s own comment admits it ("contract.json's
+  own key for the reading column"). Under the diff's stated split they belong in `categories.py`, or
+  better are read off the shape the reader already returns. Too small for a Concern on its own;
+  recorded because it is C1 at one remove. `plan.py:191`'s `runs: motion != COVERAGE_KEY` is *not*
+  part of it — a fifth motion column would default to `runs: True`, which is the honest default.
+- **The C12 prose is the best-shaped instance in the tree, and finding 3 is the one gap in it.**
+  `SKILL.md:168-182` states what it takes from each of the six things it cites, one clause each
+  ("takes the whole authority", "takes the shape", "takes the entry condition and nothing else",
+  "takes the reading and prints that skill's own move string"); `replan-moves.md:8-13` names the
+  window arithmetic (30d vs 90d) as the reason it declines a copy, and `:57-59` names its one reader.
+  That is C12.1-3 executed deliberately rather than discovered in review, which no prior diff has
+  done. It is worth naming precisely because the one thing that slipped through — the reading
+  *names*, finding 3 — is the copy the argument's own logic condemns.
+- **The fixture subdirectory is the correct seam and the reasoning is verified.** `mcp/server.py:285`
+  and `:458` both glob `*.json` non-recursively, so `profiles/fixtures/` cannot be listed by a served
+  tool, exactly as `profiles/fixtures/README.md:12-16` claims; `profiles/` is already in
+  `.dockerignore`, so the new directory reproduces neither C10.3 nor C11's exposure. A `--fixtures`
+  flag on the real bench would indeed have put the two one typo apart.
+- **`relock.py` is untouched as a walk and the 90d window is argued correctly.** The `WINDOWS`
+  addition is the declared-window half of C10's inverted check, not a return to the hand-kept list;
+  `uv run --script tools/relock.py` reports all eleven directories clean. 90 sits correctly between
+  `recruiting-support`'s 180 and `coverage`'s 30, and it is set by the citation with the shortest
+  window, which is what a per-directory window must be set by.
+- **C9 is untouched.** Nothing in the diff modifies `mcp/server.py`. The three state words
+  `not_elicited` / `plan_missing` / `plan_stale` are now implemented twice — `mcp/server.py:1307-1309`
+  and `derive.py:242-252`, the latter with two of the three as bare literals rather than named
+  constants — but the duplication is forced by the single-file decision and is the shape C9 reserves.
+  Not raised: `candidate-profile-contract.md:88` is the prose both read from, and finding 6's fix
+  (name both readers on that line) is the whole available mitigation without reopening C9.
+- **W9's cut stays reserved, and its count is now five.** `categories.py:91-102` is the second
+  positional parser of `categories.md`'s table and `derive.py:261-265` the first of
+  `replan-moves.md`'s, bringing the repository to five parsers of one idiom
+  (`server::_source_map_check`, `check_targets::_source_kind_map`/`_decay_windows`,
+  `check_targets::_category_trigger_kinds`, and these two). The cut W9 reserved — a shared parser
+  extracted out of `mcp/server.py` — is still blocked by C9 and this diff gives no new reason to
+  force it. The *within-directory* copy is free to fix and is finding 4.
+
+### Verdict
+
+Net **deepening**, with the split's own rule broken in two places. The diff cuts two seams this
+repository has needed since `read_coverage.py` — a declaration reader that absorbs the positional
+parse completely, and a plan algebra that can be refuted without a bench — and it proves the first
+one works by refusing correctly on two different table edits. What it does not do is hold its own
+line: the second declaration reader landed in the algebra (4), the derivation's provenance landed in
+the printer (5), and the three joins that were left as code literals rather than read off a
+declaration — the profile-field map (1), the moves-to-cells join (2), the reading-name join (3) —
+are precisely and only where the module goes silent instead of red. Every fix is a branch or a move,
+none is a rewrite.
+
+### Watch-items carried forward
+
+W1-W6, W8, W9, W11, W12 stand as recorded. W7 remains promoted (C12). W10, recorded as resolved in
+#23's addendum, has **re-fired** — finding 8. New:
+
+- **W13 — a PEP-723 `# /// script` header on a module that is imported, never run.** Occurrence 1:
+  `categories.py:1-4`, `derive.py:1-4`, the first multi-file skill scripts directory in the tree.
+  Finding 7 carries the trigger.
+- **W14 — a stamp in `skills-lock.json` dated ahead of the commit it stamps.** Occurrence 1:
+  `skills/search-init`, `verified: 2026-09-08` on `ab72961` (2026-09-07). Finding 10.
+
+**Sharpened this pass:** C2 gains a corollary on *when* the reader-naming obligation lands, on three
+consecutive filings that all deferred it as out of footprint (#45's W9 mitigation, #23's finding 6,
+this diff's finding 6). The rule was already stated; what was missing was that a one-line edit to
+the cited file is inside the footprint of the diff that adds the reader.

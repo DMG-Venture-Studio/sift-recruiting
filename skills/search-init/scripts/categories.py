@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = []
-# ///
 """categories.py — the reader for `categories.md`'s table, and nothing else.
 
 `search-init`'s whole derivation is a table lookup: four category rows x three properties x five
@@ -39,6 +35,16 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[3]
 CATEGORIES_DOC = ROOT / "skills" / "recruiting-support" / "references" / "categories.md"
 CONTRACT = ROOT / "contract.json"
+
+# The names the two declarations use for a profile's own fields and for the plan's blocks. They
+# are `candidate-profile-contract.md`'s and `contract.json`'s words, so they live with the reader
+# of those files rather than in the algebra that happens to branch on them.
+PLAN_KEY = "search_plan"
+CATEGORY_KEY = "category"
+ELICITED_KEY = "elicited"
+STATUS_KEY = "elicitation_status"
+ELICITED_VALUE = "elicited"
+COVERAGE_KEY = "coverage"  # contract.json's own key for the reading column; the four before it run
 
 CATEGORY_COLUMN = "category"  # the table's first column; the only header not named by the contract
 DATE_KEY = "written"  # the one plan key no column states; `plan.py` stamps it from the run's date
@@ -102,9 +108,25 @@ def _table_rows(text: str, *, pipes: int) -> list[list[str]]:
     ]
 
 
+def _declaration(path: Path) -> Any:
+    """One JSON declaration, or a refusal by name (C3: parse errors are inputs like any other)."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise CategoryTableError(f"cannot read the declaration at {path}: {exc}") from exc
+
+
+def _prose(path: Path) -> str:
+    """One prose declaration's text, or a refusal by name — an absent file is an input too."""
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise CategoryTableError(f"cannot read the declaration at {path}: {exc}") from exc
+
+
 def plan_shape(contract: Path = CONTRACT) -> dict[str, Any]:
     """`contract.json`'s `query_fields.search_plan.shape`: the plan's schema, read not copied."""
-    raw = json.loads(contract.read_text(encoding="utf-8"))
+    raw = _declaration(contract)
     shape = raw.get("query_fields", {}).get("search_plan", {}).get("shape")
     if not isinstance(shape, dict) or not shape:
         raise CategoryTableError(
@@ -115,7 +137,7 @@ def plan_shape(contract: Path = CONTRACT) -> dict[str, Any]:
 
 def category_vocabulary(contract: Path = CONTRACT) -> tuple[str, ...]:
     """The four category values from `contract.json` — the enum `categories.md` says it checks."""
-    raw = json.loads(contract.read_text(encoding="utf-8"))
+    raw = _declaration(contract)
     values = raw.get("query_fields", {}).get("category", {}).get("vocabulary")
     if not isinstance(values, list) or not values:
         raise CategoryTableError(f"{contract} declares no query_fields.category.vocabulary")
@@ -218,7 +240,7 @@ def read_table(
     contract declares has no row, or when a row's own `expected_thickness` disagrees with what the
     word-to-count table maps its thickness to.
     """
-    text = doc.read_text(encoding="utf-8")
+    text = _prose(doc)
     shape, vocabulary = plan_shape(contract), category_vocabulary(contract)
     counts = thickness_map(text, tuple(shape["market_thickness"]["vocabulary"]), doc)
     columns = [key for key in shape if key != DATE_KEY]
@@ -280,3 +302,87 @@ def _check_thickness_agrees(
                 f"expected_thickness {stated}, but the word-to-count table maps {word!r} to "
                 f"{counts[word]} — one of the two was edited and the other was not"
             )
+
+
+# --- replan-moves.md: this skill's own declaration, read the same way ---------------------------
+
+REPLAN_MOVES = Path(__file__).resolve().parent.parent / "references" / "replan-moves.md"
+MOVES_PIPES = 4  # its table is three columns; SKILL.md's tables are not, so they cannot collide
+_READING_RE = re.compile(r"`([A-Z_]+)`")
+_PROPERTY_RE = re.compile(r"`([a-z_]+)`")
+_DOTTED_RE = re.compile(r"`([a-z0-9_]+\.[a-z0-9_]+)`")
+
+
+@dataclass(frozen=True)
+class ReplanRules:
+    """`replan-moves.md`'s two tables: what a reading widens, and what a widening may not outrun."""
+
+    moves: dict[str, tuple[str, ...]]
+    constraints: dict[str, str]
+
+
+def read_replan_rules(
+    columns: set[str], properties: set[str], path: Path = REPLAN_MOVES
+) -> ReplanRules:
+    """Both of `replan-moves.md`'s tables, name-joined against `categories.md` (C8)."""
+    return ReplanRules(
+        moves=read_replan_moves(columns, path),
+        constraints=read_widen_constraints(columns, properties, path),
+    )
+
+
+def read_replan_moves(
+    columns: set[str], path: Path = REPLAN_MOVES
+) -> dict[str, tuple[str, ...]]:
+    """`replan-moves.md`'s table: reading -> the dotted plan paths that reading widens.
+
+    `columns` is what `read_table` found in `categories.md`, and the join between the two files is
+    checked here rather than left to fail at a `KeyError` deep in the widening (C8: a registry may
+    name things that do not exist yet, but the *name join* must be checked). A reading whose cell
+    is empty maps to an empty tuple — a declared no-op, which is a different fact from a reading
+    this file does not name at all, and `derive.py` reports them differently.
+    """
+    rows = _table_rows(_prose(path), pipes=MOVES_PIPES)
+    moves = {
+        match.group(1): tuple(_DOTTED_RE.findall(row[2]))
+        for row in rows
+        if (match := _READING_RE.search(row[1]))
+    }
+    if not moves:
+        raise CategoryTableError(f"{path} states no reading -> blocks table; nothing can re-plan")
+    unknown = {
+        dotted for paths in moves.values() for dotted in paths
+        if dotted.split(".", 1)[0] not in columns
+    }
+    if unknown:
+        raise CategoryTableError(
+            f"{path} widens {sorted(unknown)}, and categories.md has no column for that motion "
+            f"(its motion columns are {sorted(columns)}) — the two declarations disagree"
+        )
+    return moves
+
+
+def read_widen_constraints(
+    columns: set[str], properties: set[str], path: Path = REPLAN_MOVES
+) -> dict[str, str]:
+    """`replan-moves.md`'s second table: block -> the property a widening of it may not outrun.
+
+    `categories.md` states that `buyer` and `candidate_marketing.buyers` "agree by construction";
+    since no reading widens `buyer`, an unconstrained `buyers` widening breaks that agreement. The
+    pairing is domain judgment, so it is declared in `replan-moves.md` and read here — never a list
+    of class names in code. Both halves of each row are name-joined against `categories.md` (C8).
+    """
+    rows = _table_rows(_prose(path), pipes=MOVES_PIPES)
+    found = {
+        dotted.group(1): prop.group(1)
+        for row in rows
+        if (dotted := _DOTTED_RE.search(row[1])) and (prop := _PROPERTY_RE.search(row[2]))
+    }
+    for dotted, prop in found.items():
+        if dotted.split(".", 1)[0] not in columns or prop not in properties:
+            raise CategoryTableError(
+                f"{path} constrains {dotted!r} by {prop!r}, and categories.md declares "
+                f"motions {sorted(columns)} and properties {sorted(properties)} \N{EM DASH} "
+                "the two declarations disagree"
+            )
+    return found

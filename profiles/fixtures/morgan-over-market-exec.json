@@ -40,7 +40,12 @@
       "answer_literal": "the number is the problem — nothing posted is going to print it, and I would still take the right seat"
     },
     "comp_structure": {
-      "answer_literal": "there is a cash floor and I will say it out loud; above it I would rather have the equity, but it has to be written down"
+      "cash_floor_stated": {
+        "answer_literal": "there is a cash floor and I will say it out loud — I am not going to waste anyone's afternoon pretending otherwise"
+      },
+      "equity_appetite_stated": {
+        "answer_literal": "above the floor I would rather have the equity, but it has to be written down before I am in the room"
+      }
     },
     "board_versus_operator": "operator, 'for one more hold'",
     "founder_ambitions": "asked; answer was 'not this cycle'"

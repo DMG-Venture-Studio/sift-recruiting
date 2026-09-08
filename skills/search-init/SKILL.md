@@ -50,9 +50,18 @@ a function the size of someone else's division. A plan derived from a guessed ca
 way that looks fine — the elicitation playbook's own words — which is why the refusal is a feature
 and not a gap.
 
-A fourth refusal comes from the contract rather than from this skill: a plan missing something
-`contract.json` declares **required** (`posted_demand.titles`, most often) is refused with the
-violation by dotted path. See "What checks the plan", below.
+Two more refusals come from the declarations rather than from this skill, and both name the field
+to add:
+
+- **`plan_invalid`** — the derived plan is missing something `contract.json` declares **required**.
+  `posted_demand.titles` is the standing case, and the refusal says why it cannot simply be added:
+  **`candidate-profile-contract.md` declares no `titles` and no `stack` field**, yet `categories.md`
+  fills both cells "from the profile". Until those two are declared there, in the template and in
+  the playbook's *Recording it* list, the only profiles this skill can plan are ones carrying fields
+  no contract names. That is filed as this change's headline finding, not worked around here.
+- **A `**required**` cell with nothing to fill it** — the `ic` row marks `company_discovery.stack`
+  required, so an `ic` profile with no stack refuses rather than planning a company-discovery motion
+  that has nothing to invert.
 
 ## The derivation
 
@@ -63,9 +72,11 @@ five motion blocks per category row, plus the word-to-count map that turns `mark
 and you have edited the plan.
 
 Three scripts, one job each, so the judgment can be read without the plumbing:
-`scripts/categories.py` reads the declarations (`categories.md`'s table and `contract.json`'s
-shape); `scripts/derive.py` is the plan algebra — profile in, plan out, every refusal, the widening
-— and touches no file; `scripts/plan.py` is the three verbs that open, stamp, print and write.
+`scripts/categories.py` reads **every** declaration — `categories.md`'s table, `contract.json`'s
+shape, and `references/replan-moves.md` — and refuses by name when one of them is unreadable, has
+moved, or disagrees with another; `scripts/derive.py` is the plan algebra (profile in, plan out,
+every refusal, the widening) and opens no file at all; `scripts/plan.py` is the three verbs that
+open, stamp, print and write.
 
 Three rules the table states and the script applies:
 
@@ -75,6 +86,12 @@ Three rules the table states and the script applies:
   disappoint is the one to set expectations against.
 - **`expected_thickness` comes from the word, not from a row.** Two rows state 8 and 1, and for a
   candidate carrying both, neither is the answer; the word-to-count table is.
+- **A flag block is a claim about what the candidate *said*, so it comes from the elicitation
+  record.** The row names which comp facts this category's brief must state; whether the person
+  actually stated one is the profile's to say, at `elicitation_notes.comp_structure.<flag>`, in
+  their words. A flag the profile does not record is written **false** and named as a gap — which
+  is what makes `candidate-marketing`'s "or explicitly reports as *not asked*" branch reachable.
+  A `true` taken from the row's default would assert an elicitation that never happened.
 - **A cell that says "from the profile" reads the profile and never composes.** `titles`, `sectors`
   and `stack` come off the candidate's own file. Where the profile carries none, the plan states
   `null` and the run **names the gap in the table's own words** rather than inventing a title from a
@@ -104,9 +121,26 @@ which ones run — `categories.md` is explicit, and its worked case is why: a ne
 `posted-demand` for an over-market executive **is the finding**. A motion skipped produces no rows,
 and no rows is indistinguishable from a market nobody looked at.
 
-**The coverage reading is reported per candidate, not looked up on request.** That is the point of
-§4.1's "so a headless or Cowork consumer sees *Laravel keyword yield collapsed, company-first is
-next* without remembering to look."
+**The coverage reading is reported per candidate, not looked up on request.** Pass
+`--ledger sourcing.jsonl` and each candidate's block is followed by its reading and `coverage`'s own
+move:
+
+```
+priya-backend-ic.json:
+  ...
+     coverage: [motion=posted-demand] SOURCE_EXHAUSTED — widen to company-discovery for this stack, add boards
+dana-enterprise-cio.json:
+     coverage: no sourcing.jsonl rows are scoped to dana-enterprise-cio — nothing has swept for them
+               yet. Not the same thing as NOTHING_POSTED.
+```
+
+That is §4.1's "so a headless or Cowork consumer sees *Laravel keyword yield collapsed,
+company-first is next* **without remembering to look**". The reading is `skills/coverage`'s, taken
+by running its own script — this skill re-implements none of that arithmetic and prints the move
+string that skill emits (C12: the edge is crossed by running the sibling, never by copying it).
+Without `--ledger` the sweep says the reading was not read rather than implying `HEALTHY`. A
+candidate whose plan is missing or stale is named and the verb exits 2: a refusal is not a clean
+sweep.
 
 ## Re-planning from a reading
 
@@ -124,10 +158,26 @@ from that skill's own JSON rather than restated here (convention C12: `skills/co
 
 In short: `SOURCE_EXHAUSTED` widens where companies come from; `THIN_MARKET` widens the trigger
 kinds and the buyer classes; `NOTHING_POSTED` **rewrites nothing** and says so plainly, naming
-`candidate-marketing`; `HEALTHY` changes nothing. A `drop-heavy` feed is not a reading and never
+`candidate-marketing`; `HEALTHY` changes nothing. A reading that file does not name **refuses** —
+an empty cell there is a decision, and a reading nobody wrote a move for is two skills disagreeing,
+which must not read as the same thing. A `drop-heavy` feed is not a reading and never
 re-plans — its move belongs to `../hiring-triggers/references/source-rules.md`. Every rewrite stamps
 a fresh `written`; a run that changes nothing does not, so a plan never looks freshly derived when
 nothing was decided.
+
+## What this derivation does *not* do
+
+`categories.md` says a plan "starts from this row and overrides from the candidate's own elicited
+answers". What is built is the row, plus the cells the table itself marks profile-sourced
+(`titles`, `sectors`, `stack`) and the flag block above. **There is no general override mechanism**
+— a candidate who elicited a narrower stage appetite than their row's default does not get a
+narrower `company_discovery.stage`, and nothing says so on the plan. Stated here rather than left
+for a reader to infer from a plan that looks fully derived.
+
+`derive` also does not re-derive a plan that is already fresh: `written` is the date the answers
+were planned from, and re-stamping it on an unchanged plan makes every plan look freshly derived
+and quietly resets the staleness the served tool refuses on. `--force` re-derives anyway, for the
+case that needs it — `categories.md` itself changed.
 
 ## What checks the plan
 

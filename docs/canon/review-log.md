@@ -649,3 +649,298 @@ Verified by the theseus re-pass before merge. Standing verdict on this merge: **
 - **W7** — the tier ladder is a practice policy with no home on disk since §4.7's `config.yaml` was
   declined. Today it lives in one prose table whose evidence column reports a different fact. When
   `sequence_inactive` is first opted into, decide where the opt-in is recorded.
+
+---
+
+## 2026-09-07 — `ticket/24` @ ab72961 vs `origin/main` (ef8fc0e)
+
+"search-init: derive, orchestrate and re-plan a candidate's `search_plan` (#24)" — wave 4's entrant,
+and the first skill that writes onto a profile.
+
+### Decisions read in full
+
+Recruiting v2 spec §4.1, §8, §11, §12.4
+(`~/Documents/fili/sift/docs/field-reports/2026-09-03-recruiting-v2-spec.md:271-284, 479-500,
+571-600, 602-620`) · `skills/recruiting-support/references/categories.md` (the whole table, the
+three properties, the word-to-count map, the multi-category rule, the elicited-never-inferred rule) ·
+`skills/recruiting-support/references/candidate-profile-contract.md` (Required, preferences and
+their flat statements, `category`, the `search_plan` shape, the stale-by-name rule, the
+`query_fields`-is-inert paragraph) · `skills/recruiting-support/references/elicitation-playbook.md`
+(step 0 and "Recording it") · `skills/coverage/SKILL.md:80-98` and `scripts/read_coverage.py` ·
+`skills/candidate-marketing/references/buyer-classes.md` and `SKILL.md:196-201` ·
+`skills/company-discovery/SKILL.md:20-25` · `skills/recruiting-support/scripts/verify.py` ·
+`contract.json` · `docs/architecture/conventions.md` C1, C2, C3, C7, C10, C12, C13 · the owner's
+state-ownership ruling on #13 · the lane handoff and design nod on #24 ·
+`~/Documents/fili/sift/CLAUDE.md`.
+
+Gates run, not re-reported: `python3 tools/relock.py` exits 0 on the committed tree — all eleven
+skill directories clean, `skills/search-init` at 0d against its new 90-day window, and
+`check_targets.main()` clean on all four targets as its last step. `mcp/`, `connectors/` and
+`bindings.json` are untouched, so the #13 ruling holds structurally: every write in this diff goes
+to the filesystem from the agent's own session and nothing served gains a write.
+
+**Not re-reported because `docs/architecture/review-log.md`'s entry for this same commit already
+carries them**: `PROFILE_SOURCE` as a hand-kept list whose miss goes null in silence (its finding 1);
+the six C3 sites where a malformed declaration raises instead of refusing (its finding 2); the copied
+`CoverageReading` names and the unknown-reading-reads-as-a-declared-no-op join (its finding 3); and
+`categories.md`/`candidate-profile-contract.md` naming no reader (its finding 6, and the C2 corollary
+it promoted). Findings 3 and 6 below are the **domain** halves of that ground and are stated only
+where the mechanical fix does not cover them.
+
+### Findings
+
+1. **Block — a re-plan hands an `ic` seven buyer classes the `ic` row deliberately does not name,
+   and one the record refuses to hand anybody.** `references/replan-moves.md:21` maps `THIN_MARKET`
+   to `candidate_marketing.buyers`, and `scripts/derive.py:302` widens it to the union across every
+   row. Reproduced on the shipped IC fixture: `["hiring_managers"]` becomes all eight classes,
+   including `carve_out_boards` and `retained_search_firms`. Three decisions say no.
+   `buyer-classes.md:22-25` — "the `ic` row names a single class, and **that is the point rather than
+   an oversight**", with the reason spelled out. `candidate-marketing/SKILL.md:198` — "Never invent a
+   buyer for a target whose row states none. Report the gap" — and `buyer-classes.md:64-70` is that
+   file refusing to paper over exactly the `carve_out_boards` case this widening writes.
+   `categories.md:52-54` — the `buyer` property and `candidate_marketing.buyers` "agree by
+   construction"; after the widening priya's `buyer` is still `["ta_team", "hiring_manager"]` while
+   her `buyers` carries `pe_operating_partners`, `vc_talent_partners` and `post_round_ceos`, and
+   `replan-moves.md` does not widen `buyer`, so the plan is internally inconsistent against a rule
+   `categories.md` states and nothing reds. This is the disguised form: a fence honoured in the
+   derivation and reached through the re-plan side path. **Fix:** either bound the widening of
+   `candidate_marketing.buyers` to the classes the candidate's own `buyer` property authorises, or
+   drop that path from the `THIN_MARKET` row and report the gap for the operator. Crossing the
+   category's buyer row is a **new decision** — if it is wanted, it belongs as a ruling on
+   `categories.md`/`buyer-classes.md` that also says what happens to `buyer`, not as a union in code.
+
+2. **Block — `comp_structure` is asserted from a table default onto a candidate who was never
+   asked, and the one honest state downstream reserves becomes unreachable.**
+   `scripts/derive.py:158-166` takes `comp_structure` off the category row like any other cell (it
+   is not a "from the profile" cell, so the profile is never consulted), which writes
+   `"cash_floor_stated": true` onto `profiles/fixtures/dana-enterprise-cio.json:104-106` — a fixture
+   whose `elicitation_notes` (`:38-45`) records no comp answer at all. Downstream that flag does not
+   mean "this category usually has one": `candidate-marketing/references/brief-shape.md:78-83` —
+   "The cash number below which this person does not move, **in their own words** … Each is elicited
+   or it is **not asked**, and 'not asked' is what the brief writes" — and
+   `candidate-marketing/SKILL.md:199-200` repeats it as a never-rule. `elicitation-playbook.md:100-104`
+   names both flags as elicited answers by name. Because `derive` takes the row for every `executive`
+   and every `over_market_executive`, the plan can never say "not asked", so the brief's honest
+   branch is dead code and its dishonest one is the default. **Fix:** read `comp_structure` from the
+   profile with the row as the *ceiling* of which flags are relevant, and omit a flag with no
+   elicited answer; drop `cash_floor_stated` from `dana-enterprise-cio.json` (morgan's is honest —
+   `:42-44` carries the answer). The root is a cross-file disagreement between `categories.md`'s row
+   cell and the playbook, and this diff is what makes it load-bearing, so name it the way the
+   `ticket/45` and `ticket/21` entries name theirs rather than resolving it in code.
+
+3. **Block — the entrant cannot plan a profile the playbook writes; only this lane's own fixtures
+   work.** `scripts/derive.py:40` joins `posted_demand.titles` to a top-level `titles` field and
+   `company_discovery.stack` to a top-level `stack`. Neither field exists in
+   `candidate-profile-contract.md` (the self-declared "authority on the shape", `:4`), in
+   `assets/candidate-profile.template.json`, or in `elicitation-playbook.md`'s "Recording it" list
+   (`:116-130`). Reproduced: take `profiles/matt-fili.json`, give it the one thing it lacks
+   (`category`), and `plan.py derive` refuses —
+   `plan_invalid: missing required field 'search_plan.posted_demand.titles'`. So
+   `elicitation-playbook.md:132-135` ("a profile marked `elicitation_status: elicited` with a
+   `category` and no `search_plan` is exactly what makes `search-init` run") is false as shipped,
+   and §8's arrow from the playbook to `search-init` closes only for the three files this lane
+   authored. The refusal also names the *plan* path rather than the missing *profile* field, so the
+   operator is told the derivation produced a bad plan when the truth is the profile is missing a
+   field nothing ever asked for. **Fix:** declare `titles` and `stack` on
+   `candidate-profile-contract.md` and in the playbook's recording list and the template (one row
+   each), and make the refusal name the profile field. The architecture entry's finding 1 fixes the
+   mechanism; this is the canon half, and it is what makes AC-1's evidence hold for anything beyond
+   the fixtures.
+
+4. **Concern — `categories.md`'s `**required**` is read and then spent on a verb.**
+   `scripts/categories.py:75-78` parses the `ic` row's `stack`: **required** marker into
+   `FromProfile.required`, and `scripts/derive.py:118-125` uses it only to choose between the words
+   "requires" and "reads" in a gap line. An `ic` profile with no `stack` gets a written plan with
+   `"stack": null` and exit 0 — verified. The #24 design nod says the opposite in its own worked
+   example ("`company_discovery.stack` <- the profile's own stack (**REQUIRED for ic; refuses if
+   absent**)"), and the handoff says it too. `contract.json` declares `company_discovery.stack` with
+   `{}`, so the shape walk does not catch it either. **Fix:** refuse when a cell the row marks
+   required resolves to null, or amend the nod on the issue to say the marker produces a named gap
+   rather than a refusal. One of the two is wrong today and a reader cannot tell which.
+
+5. **Concern — §4.1's second orchestration clause is not implemented and `SKILL.md` says it is.**
+   Spec §4.1: search-init "reports the coverage reading per candidate so a headless or Cowork
+   consumer sees *Laravel keyword yield collapsed, company-first is next* **without remembering to
+   look**." `SKILL.md:107-109` asserts that property verbatim. What `plan.py sweep --dry-run`
+   actually prints for step 5 is the plan's `coverage` **block** (`window_days`,
+   `expected_thickness`) — not a reading; the reading requires the operator to remember to run
+   `read_coverage.py report --json` once per candidate and hand the file to `replan`
+   (`SKILL.md:120-127`). The sweep verb takes no `--ledger`. Nothing here spends or runs a motion —
+   `coverage` writes nothing and this skill's own step 5 already marks it "read", not "run" — so
+   composing it is available. **Fix:** give `sweep` an optional `--ledger` and print the reading per
+   candidate, or replace the assertion at `:107` with what the skill does and name the ticket that
+   closes it. Asserting the §4.1 property while shipping the "remember to look" shape is the claim
+   ahead of the delivering fact.
+
+6. **Concern — this diff makes a canon sentence false, in a file whose own clause obliges the
+   edit.** `candidate-profile-contract.md:116` reads "**Nothing in this repository runs that check
+   today, and this file will say so until it does.**" `scripts/derive.py:174-223` now runs the
+   `search_plan` half of exactly that check at derive time, in that paragraph's own worked wording,
+   and `scripts/derive.py:75-80` runs the `category` half against the same declaration's vocabulary.
+   `SKILL.md:143-147` says so out loud. The claim in the design nod is verified — this repo's
+   rendered `verify.py` reads only `FIELDS_KEY = 'fields'` (`:63`, `read_field_rules:614-636`), is
+   flat (`_checked_field_rule:639-654` knows `required` and `vocabulary` and no nested `shape`), and
+   `validate_record:272` is the pool-record admission gate; `contract.json` carries no `fields`
+   block at all, so routing through it would have checked nothing. The departure is right. What is
+   missing is the one clause the cited file demands in return. **Fix:** name `plan.py`/`derive.py`
+   as the reader that runs the `search_plan` half at derive time, and keep the sentence true for
+   what is still unchecked — a plan already sitting on disk, hand-edited, is read by nothing.
+
+7. **Concern — `derive` re-stamps `written` on a plan it did not change, against this skill's own
+   absolute claim.** `plan.py:104-125` derives for every profile in the directory and never consults
+   `algebra.plan_state`, so a bench-wide run rewrites `written` to the run's date even when the
+   derived plan is byte-identical. Verified: a fixture at `written: 2026-09-08` re-derived with
+   `--today 2026-11-30` comes back `2026-11-30` with nothing else changed. `SKILL.md:128-130` states
+   the opposite as a property of the skill — "a run that changes nothing does not, so **a plan never
+   looks freshly derived when nothing was decided**" — and `references/replan-moves.md:16` argues it
+   as the reason `HEALTHY` rewrites nothing. `written` is the field the stale-by-name rule turns on
+   (`candidate-profile-contract.md:87-89`) and the field the served `plan_stale` refusal reads
+   (`mcp/server.py:1446`), so churning it is not cosmetic: it is the freshness signal of the record.
+   **Fix:** in `cmd_derive`, compare against the existing plan and skip the write (and the stamp)
+   when only `written` would differ — the same discipline `replan` already implements at
+   `derive.py:335-336`.
+
+8. **Concern — the "overrides from the candidate's own elicited answers" half of the derivation is
+   absent, and nothing says so.** `categories.md:19-21` — "`search-init` starts from this row and
+   **overrides from the candidate's own elicited answers** — the row is where a plan begins, never
+   where it has to end" — and `candidate-profile-contract.md:78-81` — "It comes from `category`
+   **plus the elicited preferences**, through the defaults in `categories.md`". What ships overrides
+   from the profile for exactly the three cells the table marks "from the profile"
+   (`derive.py:40`); every other cell is the row verbatim. An `executive` who elicits a stage
+   appetite of `established` only (`dana-enterprise-cio.json:17-22`) still gets
+   `stage: [growth, hypergrowth, established, turnaround]`, including the turnaround her own
+   `answer_literal` refuses by name. `SKILL.md` describes the shipped behaviour accurately but never
+   discloses the gap against the two files it cites as authorities. **Fix:** the `ticket/21`
+   precedent — one clause at the skill's entry point saying the plan is the category row plus three
+   profile-sourced cells today, and that reconciling the remaining cells with the elicited
+   preferences is not done. Finding 2 is the sharpest live instance of this same gap.
+
+9. **Note — a fixture that teaches the wrong preference shape.**
+   `profiles/fixtures/priya-backend-ic.json:6-15` records `dimension: seniority`,
+   `kind: ordinal_within`, `value: ["vp", "vp"]` against `answer_literal: "senior or staff — I do
+   not want to manage people yet"`. The scale is `vp → evp_svp → c_suite`
+   (`candidate-profile-contract.md:29-31`), which has no IC band, so the band recorded is not the
+   answer stated — a senior/staff IC filed as a VP is the one thing `categories.md:91-95`'s
+   elicited-not-inferred paragraph uses as its worked example of getting a person wrong. There is
+   also no flat `seniority` beside it, which `candidate-profile-contract.md:35-38` requires ("each
+   preference **twice, in agreement**"); the other two fixtures do state both halves. Fixtures get
+   copied. **Fix:** drop the preference (the scale cannot hold the answer, and
+   `candidate-profile-contract.md:32-34` blesses recording nothing over recording a fence post) or
+   record it on a dimension that can, and add the flat field.
+
+10. **Note — the widening reaches past a per-category judgment `categories.md` states, and the
+    reading that authorises it lives only in the citing skill.** `references/replan-moves.md:27-29`
+    rules that widening means "the union across every row of `categories.md`'s table", so a
+    `SOURCE_EXHAUSTED` re-plan gives the Laravel IC `stage: turnaround` and
+    `headcount: 10000,50000` — verified. `categories.md:60-62` says those band edges are "**this
+    practice's**, chosen for the size of company each category actually gets hired into", which is
+    a per-category judgment the union discards. `replan-moves.md` argues its reading well and states
+    it as this skill's own; it is nonetheless a decision the cited file never foresaw, recorded on
+    one side of the edge only. **Fix:** one line in `categories.md` saying the row is a starting
+    band and a coverage-driven re-plan may take the union — then the two files agree and
+    `replan-moves.md` is reading a decision rather than making one.
+
+11. **Note — the fixture directory is right and its cost is undisclosed.** The subdirectory call is
+    correct and verified (`mcp/server.py:285,458` glob `*.json` non-recursively; `profiles/` is
+    already in `.dockerignore`). But spec §11 puts the three archetypes in
+    `@sift-recruiting/profiles/`, and its steps 5 and 7 read them **through the served surface**
+    (`coverage_report`, `search_plan`), which now cannot see them without
+    `RECRUITING_BENCH_DIR=profiles/fixtures` (`mcp/server.py:117`). Nothing in
+    `profiles/fixtures/README.md` or `SKILL.md:158-162` names that variable, and `SKILL.md:160`'s
+    "can never be listed by a served tool" is a default rather than a fence, since the same variable
+    lifts it. **Fix:** one line in the fixtures README naming `RECRUITING_BENCH_DIR` as how the §11
+    acceptance run reaches them, and soften "never" to "not on the default bench".
+
+12. **Note — `sweep` reports a refusal and exits 0.** `plan.py:198-212` returns 0 unconditionally,
+    including when every profile comes back `plan_missing` or `plan_stale`; `derive` returns 2 on
+    the same class of outcome (`:164`). For the headless consumer §4.1 exists to serve, the exit
+    code is the reading. **Fix:** return 2 when any run carries `refused`, matching `derive`.
+
+13. **Note (deferred, architecture's beat) — C13.** `SKILL.md:78,132`,
+    `references/replan-moves.md:9,57` and `scripts/categories.py:11,20,28` cite `C1`, `C2`, `C7` and
+    `C12` by number from inside a skill directory, which is the altitude C13 was promoted one ticket
+    ago to close. Recorded here only so the count is visible; the fix shape belongs to
+    `docs/architecture/review-log.md`.
+
+### Held and honoured
+
+**Nothing is inferred that the record says must be elicited, with one exception, and it is finding
+2.** The three refusals land in spec §4.1's own order and in its own words, `category_missing`
+points at the playbook's step 0 by file and step number, and `profiles/matt-fili.json` stays the
+real refusal case with no plan written onto it — verified by running the bare bench. A cell that
+names the profile is resolved from the profile or stated `null` with the gap named **in the table's
+own words**, never composed from a neighbouring field; the level check (`SVP/EVP`, `VP/Head/Director`)
+reports a mismatch rather than manufacturing a title. `widen` refuses by name to widen a cell any row
+fills from the profile (`derive.py:295-300`), which is the same rule applied from the other end and
+is the best-judged line in the diff.
+
+**The derivation is the table and not a copy of it.** No cell is retyped: the columns are joined to
+`contract.json`'s declared shape keys and the header is matched on its own words, so renaming
+`demand visibility` refuses by name and reordering the header columns refuses rather than reading
+the wrong column — both reproduced on copied trees. The word-to-count map is read from
+`categories.md`'s own two-column table, which `categories.md:69-72` says is the only place it lives,
+and every row's `expected_thickness` is cross-checked against it. The multi-category rule is the
+file's own: union of the visibility and buyer lists, the broader per-motion lists, and the
+**thinner** thickness — taken as the smaller count rather than through an ordering nobody stated —
+with `expected_thickness` re-derived from the resulting word rather than merged from two rows that
+say 8 and 1. `_thickness_from` reports which of the two paths produced the word, which is AC-1's
+"and says so" landing as a fact rather than a claim.
+
+**Nothing runs a motion and nothing spends.** `sweep` without `--dry-run` refuses with §4.1's
+sentence and names the four skills that do the running; every motion appears for every candidate,
+including `posted-demand` for the over-market executive, which is `categories.md:30-36`'s worked
+case honoured rather than optimised away. `drop_heavy` is surfaced by name and explicitly re-plans
+nothing, routing to `source-rules.md` — `skills/coverage/SKILL.md:96-102`'s "not a fifth reading"
+rule read correctly across the directory boundary. `NOTHING_POSTED` deliberately rewrites nothing
+and says why, which is the reading whose honest move is a sentence and not a wider query.
+
+**The C12 posture on `skills/coverage` is the best-shaped in the tree.** No reading→move sentence is
+copied; `derive.py:321` prints the string out of that skill's own `--json` payload, and both
+`SKILL.md:131-134` and `replan-moves.md:8-13` state the window arithmetic (30d against 90d) as the
+reason. `replan-moves.md:57-59` names its one reader. The gap is the reading *names*, which the
+architecture entry's finding 3 owns.
+
+**The #13 ruling holds structurally.** `mcp/`, `connectors/` and `bindings.json` are untouched;
+every write is a filesystem write from the agent's session onto a working file the server reads as
+a declared input. The `written`-cannot-predate-`elicited` check is implemented against the same
+string comparison the served tool uses (`plan.py:64-69` against `mcp/server.py:1446`) and is kept
+even though the code argues it is unreachable, which is the right posture for "cannot happen".
+The fixtures each carry `"fixture": true` and an `elicitation_notes.fixture` line naming them
+synthetic and dated, and they reuse the two candidate ids
+`skills/coverage/assets/example-sourcing.jsonl` already scopes to, so AC-3 composes against the
+ledger that skill ships rather than a new one.
+
+### Verdict
+
+**Not yet conformant — three Blocks.** The spine is right and much of it is better than the record
+asked for: the table is read and never copied, the header join refuses rather than mis-reads, the
+elicited-never-inferred rule is applied in both directions, the refusals are §4.1's own words, and
+nothing runs, spends or writes through the server. The three Blocks are all the same family — a
+value the record says must come from the person arriving from somewhere else. A re-plan hands an
+`ic` seven buyer classes `buyer-classes.md` says by name are not hers; `comp_structure` asserts a
+cash floor for a candidate who was never asked, which makes the brief's "not asked" branch
+unreachable; and the two profile fields the whole derivation joins to are declared in no contract,
+so the skill plans the fixtures this lane wrote and refuses the profile the playbook produces.
+Findings 1 and 2 are a few lines each. Finding 3 is three rows in three canon files.
+
+### Watch-items carried forward
+
+- **W8** — `search_plan` is now a record class with a contract, one writer and a checker that runs
+  only at write time. A plan hand-edited on disk afterwards is read by nothing until the wave-5
+  rebuild renders `query_fields`' real reader. Fourth occurrence of W2's family ("a record class
+  with a contract and no checker"), and the first where the writer ships its own checker and the
+  gap is only the after-the-fact read.
+- **W9** — the elicited-answer-versus-row-default line (findings 2 and 8) is not `search-init`'s to
+  draw alone: `categories.md` calls its cells defaults, the playbook and `brief-shape.md` call two
+  of the same cells elicited answers. Draw it once, in `categories.md`, before a second motion reads
+  a row default as something the candidate said. #46 owns the file.
+
+**Re-verified 2026-09-07, working tree.** The lane was folding the architecture entry's findings in
+while this review ran (`categories.py` gained `_declaration`/`_prose` refusals for C3; `derive.py`'s
+`PROFILE_SOURCE` moved to whole-dotted-path keys and now refuses an unnamed cell). All three Blocks
+and findings 4 and 7 above were re-run against that working tree and reproduce unchanged: the
+`THIN_MARKET` re-plan still returns all eight buyer classes for the IC fixture,
+`dana-enterprise-cio.json` still carries `cash_floor_stated: true` with no comp answer behind it,
+`matt-fili.json` plus a category still refuses `plan_invalid: missing required field
+'search_plan.posted_demand.titles'`, an `ic` with no `stack` still writes a plan and exits 0, and a
+no-op `derive` still re-stamps `written`. They are orthogonal to the mechanical fixes.

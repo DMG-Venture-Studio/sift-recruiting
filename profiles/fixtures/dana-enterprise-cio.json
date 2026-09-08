@@ -102,7 +102,7 @@
         "retained_search_firms"
       ],
       "comp_structure": {
-        "cash_floor_stated": true
+        "cash_floor_stated": false
       }
     },
     "coverage": {

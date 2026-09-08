@@ -35,6 +35,18 @@ When one file is read by two functions for two unrelated slices — a transport 
 judgment table there — that is a seam smell: two concerns are sharing a filename. Split the file
 or accept it explicitly in the review log.
 
+**Corollary, added 2026-09-07 (`ticket/24`): the naming lands in the diff that adds the reader.**
+The obligation above is one line in the cited file, and one line is inside every footprint — a diff
+large enough to add a reader is large enough to say so where the declaration lives. Three
+consecutive reviews deferred it instead, each time as "pre-existing and out of footprint" (#45's W9
+mitigation, #23's finding 6, #24's finding 6), and the result is `categories.md`: no Readers section
+at all, three readers, and `check_targets.py:16` carrying a note that says so
+("a second reader of both tables' column order, which neither doc names yet") that nothing has ever
+acted on. Deferring is what makes the count grow; the fix does not get cheaper by waiting. The same
+line covers the second half — a declaration must also **declare the fields a reader joins to**:
+`derive.py:40` joins to top-level profile `titles` and `stack` that
+`candidate-profile-contract.md` does not declare anywhere.
+
 ## C3 — The refusal contract survives the declaration
 
 A tool whose interface promises `{"refused": <reason>}` as a value, never an exception, must
