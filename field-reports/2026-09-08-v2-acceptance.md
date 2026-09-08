@@ -68,12 +68,19 @@ from `prn/vc` on 2026-09-08.
 The confirmation is the part worth reading, because the obvious surface failed. BrightPlan's own
 newsroom carries the release **word for word from the wire**, and the wire is bylined SOURCE
 BrightPlan — one surface, not two, and the second half of the source rules' conjunction fails. The
-row's other confirmation move is a Form D on EDGAR, and `edgar_search` could not find it (the tool
-caps at 100 hits and does not paginate). EDGAR's **company search** did:
+row's other confirmation move is a Form D on EDGAR — and `edgar_search` had already returned it that
+morning, in this run's own capture, in both the window call and the 2026-09-08 daily call:
 **accession `0001859791-26-000001`, filed 2026-09-08 by BrightPlan Group, Inc., CIK 0001859791**,
 stating a **$20,000,000 offering with $13,750,000 sold**, a date of first sale of **2026-09-03**, and
 Jennifer Krusius among the related persons as a Director. That is a regulator-controlled surface
 adding facts the release does not carry. **Confirmed.**
+
+*(Corrected 2026-09-08 by the theseus re-pass on PR #100: this paragraph said `edgar_search` could
+not find the filing and that EDGAR's company search was needed. The capture committed as this run's
+evidence contains the filing, so the claim was false against the artifact beside it. The run's
+cross-reference matched wire-headline tokens against filer names and could not have matched. The
+confirmation itself is unchanged — same accession, same facts — and it is now known to have been
+reachable through the declared tool with no by-hand step.)*
 
 The event date was corrected off the filing — 2026-09-03, not the wire's 2026-09-08 — which moved
 `decays` to **2027-03-02**. `implied_seats` carries all four category keys, every entry traceable to

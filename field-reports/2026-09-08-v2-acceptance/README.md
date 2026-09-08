@@ -10,7 +10,7 @@ what one of its seven conditions names. Documentation, not a merge gate.
 | `03-hiring-triggers.md` | the capture / understand / QA / write record: nine feeds, every drop named, both confirmation attempts on both companies | 2 |
 | `capture/newswire_fetch-2026-09-08.json` | the `newswire_fetch` response verbatim. **Unrecoverable**: the feeds carry a rolling ~20-item window, so this run is gone from the capture surface within days | 2 |
 | `capture/edgar_search-2026-09-08.json` | the `edgar_search` calls — the `form_d` window and daily calls by count, and the 50 `officer_change` events in full | 2 |
-| `capture/edgar-form-d-sample-filers.json` | the 400 Form D filer names sampled day by day, kept because "BrightPlan is not in this sample" is the claim that sent the confirmation to EDGAR's company search | 2 |
+| `capture/edgar-form-d-sample-filers.json` | the 400 Form D filer names sampled day by day. **BrightPlan Group, Inc. is in it** — this file is what falsified the run's original claim that `edgar_search` could not confirm the company, in the theseus re-pass on PR #100 | 2 |
 | `capture/brightplan-form-d-…fields.json` | the confirming Form D's own fields. The raw `primary_doc.xml` is deliberately **not** committed — it carries the issuer's telephone number in its address block, and `08` scans everything this run wrote against §11's contact-shape floor | 2 |
 | `capture/board-reads-2026-09-08.json` | the two `list_board_openings` responses in full, JD content included — the board state on the day, which the boards themselves will not preserve | 2, 4 |
 | `04-posted-demand.md` | the sweep record: slot resolution and the missing rung, thirty postings read, the one that graduated, and the planted diversion | 4 |

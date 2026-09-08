@@ -30,8 +30,17 @@ holiday). `officer_change` over the same window: 50 events — `exec_departure` 
 
 **The 100-hit cap is the reason the EDGAR half of this run is a sample and says so.** 400 filings
 across five days is nowhere near enumeration of Form D volume, so absence of a filer in it is
-absence of evidence and is never reported as "no Form D for X". That limit is what sent the
-confirmation step to EDGAR's *company* search instead — see step 3.
+absence of evidence and is never reported as "no Form D for X".
+
+**What does NOT follow from the cap — corrected 2026-09-08 by the theseus re-pass on PR #100.** This
+paragraph used to end "that limit is what sent the confirmation step to EDGAR's *company* search
+instead", and step 3 said `edgar_search` could not have found the confirming filing. Both were
+false. **`edgar_search` returned it**, in this run's own capture, in both the window call and the
+2026-09-08 daily call. What failed was the run's cross-reference over the capture: it matched the
+first three tokens of each wire HEADLINE against filer names, so "BrightPlan Fuels Next" required a
+filer whose name contained the headline's verbs, and only a company named after its own press
+release could ever have matched. A sample is still a sample; a named company can be confirmed from
+one.
 
 **Two feeds were read item by item; seven were captured and not, and all nine have a row.** The
 run worked `globenewswire/financing` and `prn/vc` — the two the week's PE-or-growth-round item had
@@ -99,12 +108,16 @@ the rows is not this lane's to do.
   exists and carries the round. **Rejected**: its text is the PR Newswire item word for word, and
   the wire item is bylined SOURCE BrightPlan. One surface, not two. The conjunction's domain half
   passes and its independence half fails.
-- **Confirmation attempt 2, EDGAR** — the `growth_round` row names a Form D as a confirmation move
-  in its own right. `edgar_search`'s `form_d` query could not have found it (the 400-filing sample
-  contains no BrightPlan), so EDGAR's **company search** was run by hand:
-  `browse-edgar?action=getcompany&company=brightplan&type=D`. Four Form Ds on file; the newest is
-  **accession `0001859791-26-000001`, filed 2026-09-08 by BrightPlan Group, Inc., CIK 0001859791,
-  Item 06b**. It states what the release does not — a **$20,000,000 equity offering, $13,750,000
+- **Confirmation attempt 2, EDGAR — and the tool had already returned it.** The `growth_round` row
+  names a Form D as a confirmation move in its own right, and `edgar_search(query='form_d')` had
+  captured it that morning: the event *"BrightPlan Group, Inc. (CIK 0001859791) filed a D (items
+  06B) on 2026-09-08"*, carrying **accession `0001859791-26-000001`** and its index URL, present in
+  both the 2026-09-01..2026-09-08 window call and the 2026-09-08 daily call. The run did not see it
+  and ran EDGAR's company search by hand instead
+  (`browse-edgar?action=getcompany&company=brightplan&type=D`, four Form Ds on file), which returned
+  **the same accession**. The by-hand step was a detour caused by the broken cross-reference above,
+  not a gap in the tool — corrected here rather than left as the flattering version. The filing is
+  Item 06b, filed 2026-09-08 by BrightPlan Group, Inc., CIK 0001859791. It states what the release does not — a **$20,000,000 equity offering, $13,750,000
   sold, $6,250,000 remaining, date of first sale 2026-09-03** — and independently lists **Jennifer
   Krusius** among the related persons as a Director, which the release said would happen. That is a
   regulator-controlled surface adding an independent statement of the fact. **Confirmed.**
@@ -134,9 +147,12 @@ the rows is not this lane's to do.
   round, and its "Read More" resolves to `…/wp-content/uploads/2026/09/BCBio_SeriesA_PR_FINAL_09-08-26.pdf`
   on the company's own domain. **Rejected**: the PDF is the wire release word for word (the run
   fetched and read both). This is the Medici Brands shape with a better-looking page.
-- **Confirmation attempt 2, EDGAR** — zero full-text hits for "BrainChild Bio" on Form D, and the
-  company does not appear in EDGAR's company search for Form D filers. **Absence of evidence:**
-  Form D is due up to 15 days after the first sale, so this is a re-check, not a settled negative.
+- **Confirmation attempt 2, EDGAR** — zero full-text hits for "BrainChild Bio" on Form D, no
+  appearance in EDGAR's company search for Form D filers, and **no appearance in this run's own
+  400-filing sample** either. That third check is worth more than it looks: the same sample is now
+  known to contain BrightPlan's confirming filing, so it is a check that demonstrably works rather
+  than one that has never found anything. **Still absence of evidence:** Form D is due up to 15 days
+  after the first sale, so this is a re-check, not a settled negative.
 - **`confirmed_by: null`, and the target is written and kept anyway.** The `so-what` fence refused
   it three hours later by name (`06a-so-what-fence.txt`). Confirming it is the research task.
 - **Board: null.** The careers page names no ATS; its "Job Postings" link is an in-page anchor and
