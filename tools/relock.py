@@ -48,7 +48,9 @@ WINDOWS = {
     "skills/hiring-triggers": 14,  # source-rules.md is now what the connectors read their kinds from; rots in weeks (spec §12.4)
     "skills/company-discovery": 14,  # ecosystem-surfaces.md's named programs get renamed; rots in weeks (spec §12.4)
     "skills/posted-demand": 14,  # agency-domains.md's live list; rots in weeks (spec §12.4)
-    "skills/coverage": 30,  # vendors the factory's coverage.py as an interim; re-check against #25
+    "skills/coverage": 30,  # vendors the factory's coverage.py as an interim; #25 rendered the real
+    # script (skills/recruiting-support/scripts/coverage.py) for the served coverage_report tool but
+    # left this skill's own CLI wrapper as-is on the owner's ruling — see the #25 PR's finding
     "skills/candidate-marketing": 30,  # buyer-classes.md's firm-side titles drift slower than a feed (14d) and this is not framing-only (180d)
 }
 

@@ -1,4 +1,12 @@
-# The nine tools — input, output, refusal, and blind spot
+# The served tools — input, output, refusal, and blind spot
+
+`contract.json` carries this practice's `version` — `1.1.0` as of #25, its first stated value
+(minor: `coverage_report` and `search_plan` added below, nothing removed). Bump it minor for an
+added tool or field, major for anything that changes what an existing one does, whenever this file
+changes with it.
+
+Count them live (`tools/list`) rather than trusting a number here — it has drifted before. As of
+this file's own last edit the count is 13, plus `vendor_*` when a host opts into Apollo (#16).
 
 Every tool is pure request/response. The server is **stateless** (`stateless_http=True`), so nothing
 you send is remembered between calls, and there is no session to build up.
@@ -13,6 +21,8 @@ you send is remembered between calls, and there is no session to build up.
 | `calibrate(profile_json, ablate_terms="")` | A profile, optional terms to ablate | What the ranking is actually keying on | As above | Whether the thing it keys on is the thing you meant. |
 | `gaps_report()` | — | What the ledger's judgments imply is missing | — | Anything about `unlisted` rows — it excludes them by design. |
 | `validate_record(record_json)` | A **role** record | What conformed, and **what it did not check** | Malformed JSON | Whether a *profile* conforms — it does not check profiles. Read the "did not check" list; it is the honest half of the answer. |
+| `coverage_report(candidate_id="", window_days=0, expected_thickness=0)` | `candidate_id` alone (reads that candidate's own `search_plan.coverage`), or `window_days`+`expected_thickness` with no `candidate_id` (whole-practice) | The factory's reading over `sourcing.jsonl` per source and motion — thickness, yield trend, one of HEALTHY/SOURCE_EXHAUSTED/THIN_MARKET/NOTHING_POSTED — plus `scope`/`binding` | No `sourcing.jsonl` yet; a `candidate_id` with no bench profile, or one with no `search_plan.coverage`; neither a candidate nor both numbers | What to do about a reading — that is the `coverage` skill's own domain judgment (spec §4.6), never this tool's. |
+| `search_plan(candidate_id)` | A candidate id | That candidate's own `search_plan` block (`contract.json`'s `query_fields.search_plan` schema), plus `scope`/`binding` | `not_elicited` (playbook never run), `plan_missing` (elicited, no plan — run search-init #24), `plan_stale` (`written` predates `elicited`); an unknown candidate | Whether the plan is still the right one for this market — only that it is not stale by its own dates. |
 
 ### `warnings` — read them, and pass them on
 
@@ -35,12 +45,16 @@ in your own words — a warning absorbed silently is the same as one that never 
 
 | Tool | Takes | Returns | Refuses when | Will never tell you |
 |---|---|---|---|---|
-| `record_judgment(candidate_id, role_id, judgment, note="", unlisted=False)` | Two ids, a judgment word, free-text note | The ledger row that landed | Either id missing from bench/pool, naming the side, the id, the directory and how many records were in it. **Today the `unlisted` path skips this entirely — sift-recruiting#8 fixes it, undeployed as of 2026-09-04.** | That the row you just wrote is one `gaps` and `train` will exclude (`unlisted=True`), or that the candidate was never elicited |
+| `record_judgment(candidate_id, role_id, judgment, note="", unlisted=False)` | Two ids, a judgment word, free-text note | The ledger row that landed, plus `scope`/`binding` (see below) | Either id missing from bench/pool, naming the side, the id, the directory and how many records were in it. **Today the `unlisted` path skips this entirely — sift-recruiting#8 fixes it, undeployed as of 2026-09-04.** | That the row you just wrote is one `gaps` and `train` will exclude (`unlisted=True`), or that the candidate was never elicited |
 
-The row schema is `candidate, role, judgment, note, recorded, machine` plus `unlisted` when set.
-**`recorded` is an ISO date, not a timestamp** — day granularity, supplied by the caller. There is
-**no author field and no session field**: the ledger cannot say who wrote a row. If provenance
-matters to you, it has to go in the note, deliberately.
+The row schema is `candidate, role, judgment, note, recorded, machine` plus `unlisted` when set —
+that is what lands in `judgments.jsonl`. **The tool's *response* additionally carries `scope`
+(`candidate:<candidate_id>`) and `binding` (`"local"`)** on success only, never on a refusal —
+wave 5's scope-and-provenance stamp (#25), mirrored on the response because the ledger's own
+schema is the generator's file, not this repository's to change. **`recorded` is an ISO date, not
+a timestamp** — day granularity, supplied by the caller. There is **no author field and no session
+field on the ledger row itself**: it cannot say who wrote a row. If provenance matters to you, it
+has to go in the note, deliberately.
 
 ## Outward — two tools, and they discover nothing
 
@@ -92,6 +106,28 @@ Name these plainly rather than approximating them:
 - **Learn who called before you.** Stateless, no author fields, and one shared bearer token with no
   per-client identity — the server cannot distinguish two callers at all.
 
+## What wave 5 declares here, and what it does not (#25)
+
+The generator's `sift.mcp.composition.compose` gained lifespans, a scope-and-provenance
+middleware, a skills provider and four target/coverage/plan tools gated on `surfaces.*` blocks.
+This server is still the ADR-0004 hand-wired exception — no runtime `sift` dependency, no
+`build_server` — so it states the same shape in its own terms rather than calling `compose()`:
+
+- **Lifespans: none.** Nothing here holds a model or a connection open across calls; every tool
+  re-reads its inputs fresh. Declared explicitly rather than left to look unimplemented.
+- **Scope rule:** the `candidate_id` argument, `"bench"` as the session default when a call
+  carries none — mirrored as the `scope`/`binding` stamp described in the provenance row above.
+- **Skills root:** `skills/`, served one directory per skill. Count it live
+  (`resources/list`) — as of this file's own last edit that is **nine** `SKILL.md`/`_manifest`
+  pairs, not the seven an earlier note expected; wave 4 landed more skills than that note knew.
+- **`surfaces.sourcing` → `coverage_report`, `surfaces.bench` → `search_plan`.**
+  **`surfaces.targets` is deliberately not declared** — `list_targets`/`upsert_target` stay
+  unserved. `targets/` stays written by skills through the filesystem, and `record_judgment`
+  stays the surface's one write (chair's ruling 2026-09-07,
+  `../../hiring-triggers/references/target-contract.md:212-218`; convention C11,
+  `../../../docs/architecture/conventions.md`). A served `make_judgment` replacing
+  `record_judgment` is filed as its own ticket, not this one's.
+
 ## What is arriving, and when — do not design around today's gaps
 
 Four served-side capabilities are **factory work** (`@sift/mcp/`, spec §7), not this repository's.
@@ -103,7 +139,7 @@ which half you are standing on today:
 |---|---|---|
 | **Typed, actionable errors** | A tool failure can surface as a dropped SSE stream, which you cannot reason about. Treat any transport drop as *unknown outcome*, never as failure — the write may have landed. | Machinery already exists factory-side (`errors.Refusal` subclasses fastmcp's `ToolError` and reaches the client verbatim). The gap is that this hand-wired server lets exceptions bubble. Wave 5. |
 | **Request logging** (client address + tool name) | None. Uvicorn's default access log only, whose source address is always the platform proxy. Nothing can attribute a call. | New `on_call_tool` middleware, factory-side. Net-new. Wave 5. |
-| **Row provenance** (server timestamp + caller identity) | No author, no session; `recorded` is a caller-supplied ISO **date**. If provenance matters, put it in the note deliberately. | Middleware supplies who-and-when per call; the ledger writes those two server-owned fields. Net-new. Wave 5. |
+| **Row provenance** (server timestamp + caller identity) | No author, no session; `recorded` is a caller-supplied ISO **date**. `record_judgment`'s *response* (never the ledger row) now carries a `scope`/`binding` stamp (`candidate:<id>` / `"local"`) — #25's hand-wired mirror of the factory's scope-and-provenance shape, on the response only. | Middleware supplies who-and-when per call; the ledger writes those two server-owned fields. Net-new. Wave 5. |
 | **Per-agent tokens** | One shared bearer, no scopes, no expiry, no issuer. Every holder is the same principal. | Net-new and the largest of the four. Until it lands, the honest "who" is *holder of the shared bearer at server clock* — better than nothing, not an identity. |
 
 The practical consequence for you today: **you are the provenance.** Say in your own output which

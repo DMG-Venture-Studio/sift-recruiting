@@ -33,10 +33,25 @@ never establish **who**. Say that plainly at the top of any finding; it is usual
    `$SIFT_RECRUITING_MCP_TOKEN` and wakes a stopped machine, same as any real caller's request —
    no SSH session, nothing to disclose beyond the one request. Run this before trusting any other
    finding: an audit of a drifted image is an audit of the wrong code.
-3. **Read the code before the data.** What a tool *can* do bounds what any caller can have done. The
-   tool surface is nine tools; `../recruiting-service/references/tool-contract.md` has them.
-4. **Volume last, and only if you must.** `scripts/volume-inventory.sh` starts the machine, reads,
+3. **Read the code before the data.** What a tool *can* do bounds what any caller can have done.
+   `../recruiting-service/references/tool-contract.md` has the served tools — count them live
+   (`tools/list`) rather than trusting a number here. `record_judgment` is still the surface's one
+   write; a served `make_judgment` replacing it is filed as its own ticket, not landed.
+4. **Served skills match the lock.** `resources/list` should carry one `SKILL.md` + one `_manifest`
+   pair per directory under `skills/` (nine as of this file's own last edit — count it live, the
+   same "trust the walk, not a number" rule as `tools/relock.py`), and each `SKILL.md`'s content
+   should match what `skills-lock.json` has stamped. A served skill that disagrees with the lock is
+   a deploy running stale content; a lock entry with no served resource is a skill nothing can read
+   at all.
+5. **Volume last, and only if you must.** `scripts/volume-inventory.sh` starts the machine, reads,
    and stops it. That is a production action — see the contamination warning below.
+
+**What wave 5 declares here (#25):** no composed lifespans (nothing on this server holds state
+across calls); the scope rule is the `candidate_id` argument, `"bench"` as the session default;
+`surfaces.sourcing` → `coverage_report` and `surfaces.bench` → `search_plan` are declared,
+`surfaces.targets` deliberately is not, so `list_targets`/`upsert_target` are never on the tool
+list to audit. See `../recruiting-service/references/tool-contract.md`'s own wave-5 section for
+the full statement.
 
 ## Contamination — you are in the evidence now
 
