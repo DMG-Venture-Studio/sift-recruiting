@@ -1078,8 +1078,11 @@ def pool_stats() -> dict:
 
     **`commit` dates the answer (#118).** Every count here is a reading of a working tree that is
     now a clone this machine pulls, so "the closest of the N on file" is a claim about one commit
-    and nothing said which. It is the clone's `HEAD`, or null when this server is reading its own
-    tree rather than a checkout. Carry it beside any ranking you report: two callers behind one
+    and nothing said which. It is the clone's `HEAD` when there is one to read. **Null is three
+    different facts, not one** — this server is reading its own tree rather than a checkout, or
+    `git` is not installed, or the read did not finish — and this tool does not try to tell them
+    apart: call `reload_inputs`, whose `pull` block names which. A null here is never "the tree is
+    fine and unnamed". Carry the commit beside any ranking you report: two callers behind one
     bearer token share that tree, and the one who pulled last moved it.
 
     Staleness is deliberately absent and was not dropped quietly: it lives in `verify.py`, which

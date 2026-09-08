@@ -2209,3 +2209,110 @@ tree, re-checked. This verdict is at `fd8ad31` and a fresh addendum is owed at t
   change to that skill should take it.
 - **W6 (still open)** — retention on `/data/rankings`, now joined by `/data/repo`
   (`deploy.md:558-560` names the second and defers it with its reason).
+
+### Addendum — 2026-09-08, at the final commit `60b343e` (`cluster/fresh-run`)
+
+The verdict above was taken at `fd8ad31`. **Both Blocks are closed, all seven Concerns in the
+lane's footprint are closed, and the standing verdict at `60b343e` is conformant.** Two commits did
+it — `337b467` (architecture findings) and `ba9bac8` (these), plus `60b343e`'s lock re-stamp. Every
+close below is measured at `60b343e`, not read off the commit message.
+
+- **Block 1 is closed, and the fix is better than the one I asked for.** "two identical calls give
+  two identical answers" is gone from both `mcp/server.py:2400-2408` and
+  `skills/recruiting-service/references/tool-contract.md:154-162`. I asked for the sentence to be
+  corrected; both places instead state the sharp version — the first of two identical calls may
+  move the clone, *and* the paragraph's own no-per-caller-identity argument is now true of
+  `/data/repo` itself, so one caller's `reload_inputs` moves the tree another's `match_roles` is
+  about to rank. Both close on the honest ceiling rather than a hedge: *"it is not a lock, there is
+  no lock, and a practice that needs one needs a second machine rather than a second argument."*
+  `mcp/state_contract.json:15-21`'s new **WHO OWNS THE CLONE** paragraph puts the shared-state fact
+  at the store, which is where C11's corollary says it belongs, and not in a docstring.
+- **Block 2 is closed.** `pool/` leads the owned-files list at `mcp/server.py:120` and
+  `tool-contract.md:98-99`. Verified live: the manifest serves seven blocks and the two prose lists
+  now name all seven.
+- **Concern 3 is closed, and re-proved.** `pool_stats` returns `commit`
+  (`mcp/server.py:1132`), with the paragraph at `:1079-1083` on why a denominator needs a date.
+  Measured against a real origin: `commit` reads `7b06f78` before a push, `61ddf7c` after
+  `reload_inputs` pulled, matching that call's `commit_after`. The denominator is now traceable to
+  a tree.
+- **Concerns 4, 5 and 6 are closed.** `_contact()`'s served refusal (`mcp/server.py:1370-1378`) and
+  the comment above it (`:1355-1358`) now say four hosts and stop claiming `deploy.md`/`fly.toml` name neither the
+  variable nor the three capture destinations — both do (`deploy.md:65`, `fly.toml:30,39`). The
+  seeding fallback leads with the warning that a file at `/data/pool` is a file no reader opens and
+  its commands target `/data/repo/…` (`deploy.md:403-428`). `grep` for the "gitignored" claim over
+  live prose returns nothing but the two review logs and the demo README below. The module
+  docstring (`mcp/server.py:18-23`) now names the clone and `/data/.ssh`.
+- **Concern 7 is closed and the fix is the right shape.** `ROOTS` resolve from the file
+  (`08-contact-shape-scan.py:46-52`) and `main` refuses outright when every root is missing
+  (`:100-104`) rather than reporting a clean tree — the two halves, not one. Run from the repository
+  root and from an unrelated directory: 30 files, 0 hits, exit 0 both times.
+- **Concern 8 is closed.** `_register(REGISTRATION_ORDER)` is now the last statement in the module
+  (`mcp/server.py:2643`, with `if __name__` at `:2646`); no `@served` appears below it, verified by
+  scan. The docstring at `:2514-2520` and the comment at `:2640-2642` both state why the call site
+  bounds the walk.
+- **Concern 9 is closed well.** `tool-contract.md:9-17` now tests **what a caller must change**
+  rather than what the server does, and names #118 as the case that forced the precision, with the
+  old wording quoted and the disagreement stated rather than smoothed over.
+- **The credential note is closed, and it was the one exposure rather than a stale sentence.**
+  `_said()` (`mcp/server.py:2205`) strips URL userinfo before any git message is published.
+  Verified on four synthetic messages including two credentials in one string and an
+  `ssh://user@host` — all redacted — and on the scp-style `git@github.com:` remote, correctly left
+  alone. End to end with a real `https://bot:<token>@nonexistent.invalid` remote: `pull_error`
+  names the host, `pulled: false`, all seven inputs still counted, and the token appears nowhere in
+  the payload.
+- **AC-1 and AC-2 re-proved at `60b343e`**, not carried over: push → `pulled: true`,
+  `commit_before` → `commit_after`, `changed: ["bench"]`; unresolvable host → git's own sentence in
+  `pull_error` with the clone's commit named, every input still counted and digested. Tool order,
+  count and annotations unchanged (`pool_stats` first, 14 tools, `reload_inputs`
+  `readOnlyHint=True openWorldHint=True`). `tools/relock.py` exit 0; `tools/check_targets.py` exit
+  0 on the empty directory.
+
+**The two I asked about are correctly not acted on, and neither blocks.**
+
+- **The unapplied-C11 ticket for `pool`** was a Note and stays one. Filing it from a lane would
+  break a standing rule to satisfy a Note, and the substantive obligation is already met: the block
+  declares `rules_declared: false` with a `why` that names the hard case, and
+  `tool-contract.md:102-103` publishes what that flag means. A one-line hand-off in the PR body is
+  the right disposal. The PR is not open yet, so that line is still owed rather than done.
+- **`demos/stateful-board/README.md:13`** stays a Note. It is out of every footprint in this
+  cluster, and the sentence went from false to merely vacuous — the copy it describes still
+  happened; only its reason evaporated. It should ride the same PR-body line, not become a second
+  ticket.
+
+**Three things the two fix commits introduced, all new since `fd8ad31`, none blocking.**
+
+1. **Concern — a standing convention that is false about the tree in the commit that wrote it, with
+   three drifted coordinates.** `docs/architecture/conventions.md:299-300` closes C15 with *"The
+   instance conforms to obligation 1 and not to obligation 2."* `337b467` is the commit that
+   promoted C15 **and** the commit that moved `_register` to the foot of the file, so the instance
+   conformed to obligation 2 at that commit and conforms at `60b343e` — verified: nothing `@served`
+   sits below `:2643`. C15's three coordinates are also wrong at HEAD: `mcp/server.py:305` is
+   inside the `readOnlyHint` honesty note, `:2398` and `:2416` are docstring lines; the real ones
+   are `:323` (`served`), `:2486` (`REGISTRATION_ORDER`), `:2504` (`def _register`). This is
+   `CLAUDE.md`'s #340 class — recorded coordinates that have drifted, so the thing described cannot
+   be re-verified — landing in the file whose own contract line is that a reader can check a diff
+   against it *"without asking the author what was meant"*, and it is the tier every future review
+   holds. **Fix:** one sentence and three numbers. It is the architecture reviewer's file, so the
+   fix is theirs, not this lane's.
+2. **Note — the `_readme` lost a paragraph break.** `mcp/state_contract.json:67-68`: the `""`
+   element that separated numbered item 4 from the closing `schema` sentence was consumed by the
+   item-4 rewrite, so the two now run together in the first thing a cold agent reads off the wire.
+   One `""` element.
+3. **Note — `pool_stats`' `commit` collapses three facts into one null and the docstring picks
+   one.** `mcp/server.py:1081-1082` says null means *"this server is reading its own tree rather
+   than a checkout"*, but `_head`'s own docstring (`:2213-2217`, added in the same pair of commits)
+   says None covers three facts — no checkout, no `git`, a `rev-parse` that did not finish — *"and
+   the caller's message names all three rather than picking one, because guessing which would be a
+   confident sentence about a machine nobody is watching."* `_pull` honours that; `pool_stats` does
+   not, so a `git` that timed out on a machine with a real clone reads as "you are reading your own
+   tree." **Fix:** one clause pointing at `reload_inputs`' `pull` block as what distinguishes them.
+
+**Standing verdict at `60b343e`: conformant.** The two sentences a client reads before it acts now
+say what is true, and the harder half of Block 1 — that the argument for holding the baseline
+yourself no longer holds for the tree that baseline is about — is stated at the store, in the
+docstring and in the served reference rather than left for a second agent to discover by ranking
+against a tree someone else moved. The denominator is dated, the scan cannot pass by not running,
+the registration guard covers the file it guards, and the one real exposure the review turned up —
+a credential echoed back through `pull_error` — is closed with a redaction proven on the message
+git actually emits. What remains is one sentence and three line numbers in the architecture
+reviewer's own conventions file, and two Notes for the PR body.

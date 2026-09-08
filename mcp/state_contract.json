@@ -65,6 +65,7 @@
     "     reads every other block correctly. `derived`'s embedding-cache row still describes the",
     "     cache BESIDE this directory; its `reason` is reworded in the same change to stop calling",
     "     the corpus absent from this manifest.",
+    "",
     "`schema` never restates a shape a file already states: it names the file, and the mechanical key",
     "list a checker enforces, and nothing else. Read the named document for the rules and reasons."
   ],
