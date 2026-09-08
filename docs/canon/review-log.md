@@ -1002,3 +1002,221 @@ with the same edit; it is in the same finding.
 
 Standing verdict on this merge: **conformant on the three Blocks that were this lane's to fix;
 Block 3 open and filed, and it is the orchestrator's one-move edit rather than this lane's.**
+## 2026-09-07 — `ticket/61` @ 81aeb55 vs `origin/main` (8b149c2)
+
+"make_judgment replaces record_judgment; ranking takes an exclude list and returns a trace (#61)"
+
+### Decisions read in full
+
+The owner's ruling on state ownership, 2026-09-07, verbatim as the first comment on issue #13 (the
+principle sentence, the surface clause, the ADR-0007 addendum, the stated known cost of the
+exclusion list) · issue #61's body (AC-1/AC-2/AC-3, the `footprint.writes` block) and its lane
+handoff (the five steps, the success predicate, the does-NOT-count list) ·
+`docs/architecture/conventions.md` C11 (a store owns what cannot be re-fetched; everything else is a
+dated cache) and C12 (a citation across skill directories is a dependency the lock cannot see) ·
+`mcp/server.py` in full, including the ADR-0004 promotion-time exception as `:204-231` states it ·
+`skills/recruiting-service/SKILL.md`, its `references/tool-contract.md` and
+`references/silent-success.md` · `skills/deployment-audit/SKILL.md` ·
+`skills/recruiting-support/scripts/match.py` (`embedding_cache_path` `:1104`, the cache write
+`:1209-1210`, `cmd_rank` `:1947`, `machine_snapshot`/`snapshot_dict`) and `record.py`
+(`UnknownRecordId` `:275-291`, `_sides_from_args` `:462`, `cmd_record` `:481`) · `Dockerfile`,
+`fly.toml`, `.dockerignore`, `deploy.md`.
+
+Gates run, not re-reported: `python3 tools/relock.py` exits 0 on the committed tree (all nine skills
+and all four targets clean). The audit grep this diff introduces was also run against
+`origin/main`'s `mcp/server.py` — see finding 1, where its result is the evidence.
+
+### Findings
+
+1. **Block — the new deployment-audit check certifies an invariant it structurally cannot see, and
+   would have certified the tree this ticket exists to fix.** `skills/deployment-audit/SKILL.md:38-49`
+   turns "no served write at all" into "one grep rather than a reading"
+   (`write_text|open\(.*['"]w|copyfile|symlink` over `mcp/server.py`) and declares that a hit naming
+   "a path under `/app`, the pool, the bench, a ledger" is the finding. Run that grep against
+   `origin/main`'s `mcp/server.py` — the tree where `record_judgment` appended to
+   `/data/judgments.jsonl` on every call — and it returns three hits, all three inside
+   `tempfile.TemporaryDirectory()` blocks. By this file's own rule an auditor would have reported no
+   served write on the exact surface #61 was filed to remove. The reason is structural and general:
+   every write this server has ever made to a durable path was made by a **subprocess**, through an
+   argv path (`_run("record.py", "--ledger", str(_ledger()), ...)`), which no file-handle grep over
+   `mcp/server.py` can see. The same blindness is live in this diff: `mcp/server.py:180-186` states
+   out loud that the ranking tools write `<pool>.embeddings.json` beside the pool
+   (`match.py:1104-1112`, `:1209-1210`, `:1947`), which is a write naming *the pool* — the case
+   `:47` calls a regression — and it produces no grep hit. **Fix:** state the invariant as it is
+   ("no served write outside the corpus's own derived caches and the ranking trace") and point the
+   check at where writes actually live: every `_run(...)` call's path arguments, plus
+   `$RECRUITING_JUDGMENTS`/`$RECRUITING_POOL_DIR` resolution. C10's shape, applied to a checker this
+   diff is authoring rather than one it inherited.
+
+2. **Block — the served skill bundle still routes a cold caller to `record_judgment`, in the
+   directory this diff re-stamped.** AC-3 makes the server answer that no such tool exists; the
+   skills served beside it answer otherwise, and `INSTRUCTIONS` (`mcp/server.py:109`) tells every
+   caller to read `skill://recruiting-service/SKILL.md` **first**. That file's frontmatter
+   `description` (`skills/recruiting-service/SKILL.md:3`) — the one line an agent reads before it
+   decides to load anything — lists `record_judgment` among the tools this skill governs.
+   `SKILL.md:77-78` then sends the reader to `references/silent-success.md` "before any write", whose
+   §1 (`silent-success.md:13-40`) documents `record_judgment(unlisted=True)` as **live behaviour on
+   `sift-recruiting.fly.dev`**, cites `mcp/server.py:170` for a code path that no longer exists, and
+   describes as pending a fix (`sift-recruiting#8`) that #61 has just made unreachable; `:67` names
+   `record_judgment`'s `note` as the only writable free-text field on the surface, and `:99` says
+   "`record_judgment` drives `record.py`". `skills-lock.json:32-35` re-verifies
+   `skills/recruiting-service` at the new hash, so the gate is green over the contradiction — C12's
+   exact failure mode, one directory rather than across two. **Fix:** rename the three live
+   references to `make_judgment`, and add one dated line to `silent-success.md` §1 saying #61 removed
+   the tool and made `unlisted` unreachable from this surface (the *finding* is still true history
+   and worth keeping — it is the "status: live" framing that is now false); while there,
+   `SKILL.md:79` still says "all nine tools" where `tool-contract.md:18` says 13, pre-existing. Then
+   `python3 tools/relock.py --refresh`.
+
+3. **Concern — "a redeploy clears them" is false, and it is told to the caller in a refusal.**
+   `mcp/server.py:527` and the refusal text at `:541` — which a caller reads verbatim — plus
+   `tool-contract.md:50` all state that a trace does not survive a redeploy. `fly.toml:75-79` mounts
+   the volume `sift_recruiting_data` at `/data` with `snapshot_retention = 7`, and
+   `RECRUITING_RANKINGS_DIR = "/data/rankings"` (`:64`). A Fly redeploy replaces the machine's
+   rootfs, not its volume: traces persist across every deploy, and are additionally captured into
+   daily volume snapshots kept for seven days. Each trace carries the whole query record and every
+   ranked row (`mcp/server.py:488-518`; `deployment-audit/SKILL.md:75-77` says so plainly) — for
+   `match_roles` that is a candidate profile, `narrative` included. Nothing prunes the directory
+   (`Dockerfile:30-32`, `fly.toml:55-56`, `deploy.md:273`), and all three places say a retention
+   window "is a decision, not a default" without routing that decision anywhere. The C11 reading is
+   right — a trace is a dated, rebuildable cache and the ruling names `rankings` as allowed — but
+   how long copies of résumé prose accumulate on the machine the README's egress paragraph is about
+   is **a new decision the record never foresaw**. **Fix:** correct the three sentences to "a trace
+   lives as long as the volume does", and file the retention window as a ticket or a dated design
+   seed rather than leaving it as a comment in three infrastructure files. Carried as W6.
+
+4. **Concern — the ledger-as-declared-input story is told three incompatible ways, and the deployed
+   readers now have no way to get one.** `deploy.md:258-262` says `pool_stats` and `gaps_report` read
+   the repository's own file under `/app`, that `.dockerignore` excludes it from the image, and that
+   `gaps_report` "refuses by name until an operator supplies one as a declared input. That is the
+   honest state, not a gap: a redeploy is what refreshes an input." Given `.dockerignore:12`
+   (`judgments.jsonl`), a redeploy can never refresh *this* input — the two halves of that sentence
+   contradict each other. The only remaining knob is `$RECRUITING_JUDGMENTS`, which `mcp/server.py:152`
+   describes as a legitimate "different declared input" while `fly.toml:53-54` frames its presence as
+   the hazard ("a variable left here would keep the volume's ledger wired to the readers"). Net
+   effect on the deployed machine: `gaps_report` permanently refused, `pool_stats`'s judgment tallies
+   permanently `present: false`, and no documented procedure to change that. The refusal itself is
+   honest (`_judgment_tallies` `:744-758` is a genuinely good "which kind of empty" answer, and
+   `gaps.py:375-378` refuses by name, so `tool-contract.md:31`'s new refusal cell is true) — the
+   defect is the runbook promising a remedy it does not give. **Fix:** pick one story and say it
+   once — either "the deployed machine reads no ledger until #62's `reload_inputs`; do not re-add the
+   variable", or the two steps that actually supply one (sftp the practice's committed file onto the
+   volume, point `RECRUITING_JUDGMENTS` at it as a read-only input) with a line saying why that is
+   not the ledger coming back.
+
+5. **Concern — `mcp/server.py:166-167` claims no served tool opens a file under `/app` for writing,
+   and the same file states the opposite twenty lines later.** `_rankings_dir`'s docstring justifies
+   the temp-directory default with "so a local stdio session writes nothing into this repository and
+   no served tool opens a file under `/app` for writing at all." With the plugin manifest's pool
+   (`_pool_dir()` default `ROOT / "pool"`, `:139`), a served `match_roles` makes `match.py` write
+   `<repo>/pool.embeddings.json` — beside the directory, `match.py:1104-1112` — and the repository
+   already carries `profiles.embeddings.json` at its root as standing evidence of exactly that. The
+   honesty note at `:180-186` says this correctly. The write is permitted by the ruling (embeddings
+   are the named derived cache), so this is a false sentence, not a false design. **Fix:** narrow the
+   clause to what the default actually buys ("no trace is written into this repository") and let the
+   honesty note keep the embedding-cache statement it already makes.
+
+6. **Note — the two ranking tools keep `idempotentHint: True` while every call now mints a new
+   artifact.** `READ_ONLY` (`mcp/server.py:191`) is applied unchanged to `match_roles`/`match_bench`,
+   which now write a fresh `secrets.token_hex(8)` trace file per call (`:496-518`). The honesty note
+   at `:180-190` was carefully rewritten to defend `readOnlyHint` against the trace and says nothing
+   about idempotence, which under the protocol's own wording ("repeated calls have no additional
+   effect") is the hint the trace actually strains. **Fix:** one clause in that note, or drop
+   `idempotentHint` for the two ranking tools.
+
+7. **Note — `deploy.md:361-362` still justifies running as root with "keeps the ledger writable".**
+   There is no ledger on the volume any more. The true reason is now `/data/rankings` and the
+   embedding caches, which is a smaller claim and worth making accurately in the one file an operator
+   reads for the machine's shape.
+
+8. **Note — `record.py`'s refusal offers a served caller a flag it cannot use.** When a trace row's
+   id has left the corpus between ranking and judging, `_shaped_row` (`mcp/server.py:667-698`)
+   surfaces `record.py`'s `UnknownRecordId` verbatim, whose tail reads "check the id, or record this
+   pair with `--unlisted` to write the human's side only" (`record.py:288-290`). `_trace_row`'s own
+   docstring (`:621-625`) and `tool-contract.md:82-85` both state — correctly — that `unlisted` is
+   not reachable from here. The rendered script is rightly untouched (a non-goal); the fix is one
+   clause in `tool-contract.md`'s refusal cell saying the flag named in that message is a CLI-only
+   remedy.
+
+9. **Note — `fly.toml` is edited outside the declared footprint.** Issue #61's `footprint.writes`
+   and the handoff's widening ("`Dockerfile` and `deploy.md` (step 4); nothing else writes them now")
+   do not include it. The edit is *necessary* and the diff explains why in the file itself
+   (`fly.toml:53-54`: `[env]` overrides the image's `ENV` at run time, so leaving the variable there
+   would have kept the volume's ledger wired no matter what the `Dockerfile` said) — leaving it out
+   would have made the change untrue on the deployed machine. Recorded so the widening is declared in
+   the PR body rather than discovered in the diff.
+
+### Held and honoured
+
+The ruling's surface clause is implemented as written, and the four does-NOT-count lines all hold.
+The machine's side of a judgment comes out of the trace via `rendered.machine_snapshot(row,
+ranked_from, model)` (`mcp/server.py:728-730`) — there is no re-rank inside `make_judgment`, and no
+`--snapshot` call survives. `unlisted` is not a parameter, is never passed to `record.py`, and
+`_trace_row:621-625` gives the structural reason rather than a rule: a row in a trace always has a
+machine side, so the escape has nothing to escape from. No flag keeps `record_judgment` reachable —
+the tool is gone from the module, not gated. No rendered script under
+`skills/recruiting-support/scripts/` is touched, and `relock.py` confirms it. The bench and the pool
+stay on the volume, with `deploy.md:266-268` saying in one line that where they live is #62's and
+the owner's — exactly what the handoff asked for.
+
+`exclude` is removal, not filtering: `_pool_without` (`:387-419`) hands `match.py` a directory that
+does not contain the excluded records, so `k` and `ranked_from` count what is left and
+`provenance_note` says "still in play after your N exclusion(s)" (`:464-476`). It symlinks rather
+than copies, so no résumé is duplicated, and it copies the pool's embedding cache in beside the
+stand-in so the remaining records are not re-embedded. An exclusion that matched nothing is a
+warning, not silence (`_exclusion_warnings`, `:442-452`) — the "no silent skips" floor applied to
+the caller's own argument, which is the failure this feature would otherwise have shipped with.
+`_id_of` (`:373-385`) answers with the filename stem for a file that will not parse, so an
+unreadable record stays in the pool where `match.py` reports it nonconforming rather than being
+dropped by a reader that could not read it.
+
+`sys.dont_write_bytecode = True` (`:54-59`) is the sharpest thing in the diff: the in-process import
+of a rendered sibling would otherwise drop a `__pycache__` into a skill directory and turn a served
+call into a `skills-lock.json` red on a tree nobody edited. It is set process-wide, before any
+import of `match`/`verify`/`coverage`, and the comment says why. `_match_module()` imports a vendored
+rendered sibling, not `sift`, so ADR-0004's promotion-time exception (`:204-206`) is intact; `match.py`
+carries only module-level constants (`:69-111`), instantiates no model at import, and `server.py`'s
+own PEP-723 block already pins `fastembed` and `numpy` in the same ranges, so the wave-5 "LIFESPANS:
+none" declaration (`:209-212`) survives the new import.
+
+The honesty floors on the new surface are met where it counts. `INSTRUCTIONS` (`:100-107`) states the
+cost the ruling told this repository to state explicitly — carry your judged ids into the next call,
+and a row you do not append is a row nobody recorded — and `tool-contract.md:74` puts "whether you
+actually appended the row" in the *will never tell you* column, which is the right column.
+`make_judgment` returns `ranked_at` off the trace so a judgment made today against a week-old
+ranking shows the week (`:736-741`), and the trace itself is dated at write time (`:506`) — C11's
+"a cache with no date is worse than no cache", honoured. `_load_trace` (`:520-543`) checks the id
+shape before joining it to a path, so a caller-chosen filename is refused as a bad id rather than
+opened. The `record.py` scratch-file device is the honest answer to "what would land": it is the CLI
+that shapes the row, `--candidates`/`--roles` are passed on every call, and `record.py:275-291`
+really does name the side, the id, the directory and the record count, so `_shaped_row`'s and
+`tool-contract.md:74`'s claims about that refusal are true. `contract.json`'s `2.0.0` is a correct
+major under `tool-contract.md`'s own stated rule, and nothing in the tree reads that key, so the
+bump breaks no ranking.
+
+`gaps_report`'s and `pool_stats`'s new prose is honest about what a reader cannot see (rows made and
+not yet appended), and `_judgment_tallies` distinguishes "no ledger here" from "nothing judged yet"
+rather than reporting a quiet zero. `deployment-audit/SKILL.md:71-80` is right about what the
+provenance question becomes — a commit in the practice's repository, where an author and a date
+exist — and right that a trace is evidence of *what* was ranked and still not of *who* asked.
+
+### Verdict
+
+**Not yet conformant — two Blocks, and neither is in the mechanism.** The surface the owner ruled
+for is built correctly: no re-rank, no `unlisted` from a caller, no flag holding the old tool open,
+no rendered script edited, the trace dated and rebuildable, the exclusion cost stated rather than
+hidden. Both Blocks are the tree still telling callers the old story. Finding 2 is the load-bearing
+one — the first file every agent is told to read still lists `record_judgment`, and the reference it
+is sent to next describes that tool's `unlisted` failure mode as live production behaviour, inside a
+skill directory this diff re-stamped as verified. Finding 1 is the same defect one layer up: the
+audit that is supposed to catch a returning write ships a check that returns "no served write" on
+`main`, where the write was. Fix those two and settle findings 3-5's sentences, and this is
+conformant.
+
+### Watch-items carried forward
+
+- **W6** — retention on `/data/rankings`. Traces are unpruned, survive redeploys, land in seven days
+  of volume snapshots, and each one carries a whole candidate profile. The ruling names `rankings` as
+  an allowed derived cache and stops there; how long a copy of résumé prose lives on the egress
+  machine is a decision nothing in the record has made. Three files say "a retention window is a
+  decision, not a default" and none of them files it.

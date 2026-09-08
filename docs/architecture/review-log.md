@@ -726,6 +726,10 @@ Verified by the theseus re-pass before merge.
 
 "search-init: derive, orchestrate and re-plan a candidate's `search_plan` (#24)" — wave 4's
 entrant, and the first skill in the tree whose scripts directory holds more than one module.
+## 2026-09-07 — `ticket/61` @ 81aeb55 vs `origin/main`
+
+"make_judgment replaces record_judgment; ranking takes an exclude list and returns a trace (#61)" —
+the owner's 2026-09-07 state-ownership ruling applied to the served surface, judgment tier.
 
 ### Modules touched
 
@@ -976,3 +980,291 @@ rows, ranked as the change's headline finding alongside canon-conformance's Bloc
 same edit. **W14** stands as recorded.
 
 Verified against the shipped commit by re-running all eleven guards; every one fires.
+| `mcp/server.py` | 1574 → 1901 (+327; 555 lines touched) | new in-process import of the rendered `match.py` (`_match_module:360-370` → `embedding_cache_path`, `machine_snapshot`, `snapshot_dict`, `MatchContractError`) — a **second** contract with a file this repository may not edit, beside the documented CLI one `_run:246-259` drives; `record.py record` against a scratch ledger (`_shaped_row:667-699`); `$RECRUITING_RANKINGS_DIR` as a new written store (`_write_trace:488-517`); process-wide `sys.dont_write_bytecode` (`:73`) |
+| ranking / judgment block | `:356-742` (~390 lines), six new helpers on two effect classes | shares `_run`, `Refused`, `SCRIPTS`, `_pool_dir`, `_bench_dir`, `_contract`, `_record_path`, `_held`, `_candidate_scope` with the rest of the file — **not** a seam (contrast W1's capture block, three shared names) |
+| `$RECRUITING_RANKINGS_DIR` (`/data/rankings`) | new state directory, one JSON per ranking, unpruned | written by `_write_trace` only; read by `_load_trace:520-545`; its retention sentence lives in `Dockerfile:29-31` and `fly.toml:55-56`, **not** at `_rankings_dir():158-168`; read in prose by `skills/deployment-audit/SKILL.md` |
+| `Dockerfile`, `fly.toml` | `RECRUITING_JUDGMENTS` out, `RECRUITING_RANKINGS_DIR` in | fly's `[env]` overrides the image's, and the diff says so on the line — the coupling is stated where it bites |
+| `contract.json` | `1.1.0` → `2.0.0` | `tool-contract.md:3` states the bump and what made it major |
+| `skills/recruiting-service/references/tool-contract.md` | +93 | the served surface, restated accurately and in full |
+| `skills/deployment-audit/SKILL.md` | +38 | a grep over `mcp/server.py` plus a **hand-kept allowlist of permitted write sites** in that file |
+| `skills-lock.json` | `recruiting-service` and `deployment-audit` re-stamped, `verified: 2026-09-08` | `tools/relock.py`'s per-directory hash — which went green over two files in `recruiting-service/` that this diff falsified and did not touch (finding 1) |
+
+Not touched and now stale: `skills/recruiting-service/SKILL.md:3`,
+`skills/recruiting-service/references/silent-success.md:13,35,67,99`,
+`skills/hiring-triggers/references/target-contract.md:213-218`.
+
+### Findings
+
+1. **Block — C7 + `ticket/19` finding 6(b), realised. The surface's own front door names a tool that
+   no longer exists, and the one mechanical detector was re-stamped green over it in the same
+   commit.** `skills/recruiting-service/SKILL.md:3` — the `description` frontmatter, which is the
+   routing surface a cold agent reads *before* it loads anything — still says "Use BEFORE calling
+   any recruiting-match tool (match_roles, match_bench, **record_judgment**, ...)". A caller that
+   routes on that line calls a tool the server does not serve. `references/silent-success.md` is
+   worse than stale: `:13` is a section titled "`record_judgment(unlisted=True)` writes a row every
+   reader excludes", `:35` and `:99` describe its write path, `:67` sends a candidate's material to
+   "`record_judgment`'s `note`". `unlisted` is not reachable from the network any more and the
+   commit message says so. `tool-contract.md` **is** correct and thorough — but it is read after the
+   skill is loaded, not before, so the accurate file cannot rescue the routing one.
+   The shape half, and the reason this is a Block rather than a canon note: `skills-lock.json`
+   re-stamped `skills/recruiting-service` to a new hash with `verified: 2026-09-08` in this same
+   commit. That is `ticket/19` finding 6(b) happening for real — "`--refresh` re-stamps **every**
+   drifted entry in one run, so a false positive on a skill nobody opened converts into a false
+   `verified` date on it" — except here it is not a false positive but a true one, and the
+   re-attestation covers two files whose content the diff falsified. The detector's interface is
+   "this directory's reviewed content is unchanged since `verified`"; its implementation is "these
+   bytes"; the gap swallowed two files. Minimal fix: the `description` line, and
+   `silent-success.md` §1's premise; the re-stamp is then honest. Neither half is a rewrite. (#63
+   is filed against the stamp mechanism; this is the content it stamped, which #63 does not cover.)
+   Sub-point, same class, inside the file: `_bindings_name_check`'s docstring (`mcp/server.py:1477`)
+   still cites `_dangling_reference` — "This repository already refuses a ledger row whose ids
+   resolve to nothing (`_dangling_reference`)" — a function **this diff deleted**. The claim it
+   makes is still true (`_shaped_row` delegates the same check to `record.py`); the name is not.
+
+2. **Concern — coupling leak, third occurrence, and the pattern earns a convention.** There are now
+   three in-process imports of a rendered sibling in this file: `validate_record`'s inline
+   `sys.path.insert` + `import verify` (`:910-911`), `_coverage_module` (`:1644-1648`), and
+   `_match_module` (`:360-370`). Two-adapters-real became three, and the third does something the
+   first two did not: it puts the pattern on the **hot path** (`_pool_without:403` on every
+   `exclude`d ranking, `make_judgment:724` on every judgment) and lets a provider fault flow **up**.
+   Three live consequences:
+   - `sys.path.insert(0, str(SCRIPTS))` runs per call, unguarded, in all three (`:367`, `:911`,
+     `:1646`). On a long-lived HTTP server `sys.path` now grows one entry per ranking, forever.
+   - `make_judgment:724` calls `_match_module()` **outside** the `try` that produces
+     `{"refused": ...}`, and the `except (Refused, rendered.MatchContractError)` at `:733` cannot
+     even be evaluated if that import failed. A missing or broken `match.py` surfaces as a traceback
+     from a tool whose contract says a refusal is a value, not an exception. Same hole one layer
+     down: an `ImportError` out of `_pool_without:403` escapes `match_roles:571-574`'s `except
+     Refused`. The subprocess seam already absorbs exactly this — `_run:255-257` turns any script
+     failure into `Refused` — so the in-process seam is the only adapter in the file that lets the
+     provider's quirks travel upward instead of absorbing them down.
+   - Nothing names the fact that this file now holds **two** contracts with a generated artifact it
+     may not edit: the CLI the skill documents, and an unversioned Python API
+     (`embedding_cache_path`, `machine_snapshot`, `snapshot_dict`, `MatchContractError`). A
+     regeneration that renames any of the four reds `skills-lock.json` (coarse but real) and nothing
+     else.
+   Minimal fix, one function, and it is a seam move rather than a rewrite: `_rendered(name)` that
+   inserts `SCRIPTS` once, wraps `ImportError` in `Refused`, and carries the docstring naming the
+   second contract. The three existing helpers become one-line calls. **Promotion earned — see the
+   bottom of this entry.**
+
+3. **Concern — C11 asserted in a comment, contradicted by the control flow: a derived cache is
+   load-bearing for a result it only caches.** `_rankings_dir():158-168` and the honesty note at
+   `:182-190` both argue that a trace is rebuildable and therefore not state the caller cares about
+   — the reason the ranking tools keep `readOnlyHint: True`. But `match_roles:583` and
+   `match_bench:611` call `_write_trace` **after** the `except Refused` block has closed, so an
+   unwritable `$RECRUITING_RANKINGS_DIR` (a full volume, a wrong mount, a stdio session under a
+   read-only `TMPDIR`) destroys a ranking that already succeeded, as an `OSError` rather than as a
+   refusal or a warning. A cache whose failure takes the answer with it is not a cache. Minimal fix:
+   `_write_trace` answers `""` and appends one warning on failure; the ranking still returns, and
+   `_load_trace`'s refusal already tells a caller what to do with a trace that is not there.
+
+4. **Concern — C1 between code and code: one rule, three implementations, and the newest cites an
+   authority it diverges from.** "What id does this file carry" is now answered by
+   `_record_path:341-352` (id→path), `_id_of:373-384` (path→id) and `_record_id:483-485` (object→id)
+   — three statements of `record.py::corpus_ids:202-219`'s rule, in one file, 140 lines apart.
+   `_id_of`'s docstring says it is "the rule `record.py`'s `corpus_ids` applies, in the path-to-id
+   direction"; it is not. `corpus_ids` **skips** a file it cannot parse and names it in `skipped`
+   (no silent drop); `_id_of` gives it its filename stem, which is a different rule with a different
+   consequence — a stem-named unparseable file becomes excludable by `exclude`. `_record_path`
+   agrees with `corpus_ids` and disagrees with `_id_of`, in the same file, on the same question.
+   The extension is defensible and its reasoning is written on the line; the citation is not.
+   Minimal fix and it is the same fix as finding 2: with `_rendered("record")` in hand, `_id_of` is
+   `corpus_ids`'s own answer or explicitly one clause more than it; `_record_path` scans over
+   `_id_of` instead of restating it; `_record_id` inlines at its one call site (`:507`).
+
+5. **Concern — depth regression: the interface "`match.py rank --json`, verbatim" widened toward the
+   implementation, and the trace persists the widened object.** `_rank_full:437-438` writes
+   `excluded` and `exclude_unmatched` **into** the report dict the rendered script produced, and
+   `_write_trace:511` stores that augmented object under `"report"`. From `:438` on, "the report"
+   means two different things depending on which side of that line a reader is standing, and
+   `make_judgment:728-731` reads `ranked_from`/`model` off it as though it were still the script's.
+   The three-tuple that would have kept them apart already exists — `_pool_without:418` returns
+   exactly `(dir, removed, unmatched)` — and is flattened one frame later.
+   Same finding's second half: the exclusion fact is now stored twice at two altitudes.
+   `trace["exclude"]` (`:510`, what the caller asked for) and `trace["report"]["excluded"]` /
+   `["exclude_unmatched"]` (what actually happened); `_trace_row:657` reads the outer one to say
+   "You excluded it from that ranking", where the inner one is the field that knows. Minimal fix:
+   `_rank_full` returns `(report, excluded, unmatched)`; the trace and the payload carry the
+   server's own facts beside the script's report, at the altitude `exclude` already sits at.
+
+6. **Concern — C2 + C12.1: the store's writer states a reason for a field that is not the field's
+   reader, and one field has no reader at all.** `_write_trace:489-497` justifies every stored key
+   as "everything `make_judgment` needs to build the machine's side of a judgment without ranking
+   again". Two of the seven are not that. `k` (`:509`) is read by nothing, anywhere, in code or in
+   prose — a declaration read by nothing, which is this repository's signature defect in data form.
+   `query` (`:508`) is not read by `make_judgment` either (it reads `query_id`), and it **does** have
+   a reader — in another skill directory: `skills/deployment-audit/SKILL.md` ("A trace under
+   `/data/rankings` carries the query record and every ranked row, so it is evidence a ranking
+   happened and what it saw"). That is C12.1's obligation unpaid, and it costs more than usual here,
+   because `query` on a `match_roles` trace is a **whole candidate profile** written unpruned to the
+   machine `deploy.md` calls the one holding the résumés, justified in its writer by a sentence that
+   is not why it is there. Minimal fix, two lines: `_write_trace`'s docstring names the audit as
+   `query`'s reader; `k` is dropped, or given the reader it obviously wants — `_trace_row:659-663`
+   refuses a row below the cut with "is not in trace X", when the trace knows it was ranked and knows
+   the caller was not shown it, and "that row was below your k of 10" is the honest refusal.
+   Related, same store, C11's last clause and C1 together: the retention decision — "nothing prunes
+   it yet; a retention window is a decision, not a default" — is written in `Dockerfile:29-31` **and**
+   `fly.toml:55-56`, and not at `_rankings_dir():158-168`, which is the store's contract and the one
+   place a reader of the code will look. One writer exists, so the store's contract correctly stays
+   in the module (one-adapter-hypothetical); the sentence moves into it and the two deployment files
+   point at it rather than restating it.
+
+7. **Watch — a served tool name persisted into a cached artifact.** `DIRECTIONS:480` is
+   `("match_roles", "match_bench")` — tool names — where the thing actually being distinguished is
+   which corpus was the query side. `_write_trace` persists the string, `_trace_row:626-636` maps it
+   back, and `:645-647` replays it into refusal prose ("call `{direction}` for this pair"). Rename
+   either ranking tool and every trace on the volume answers by naming a tool that does not exist,
+   with nothing joining the two — C8's shape one layer down, on data instead of on a registry. Not
+   worth an abstraction today; traces are ephemeral and a rename is a major bump. **Trigger: a third
+   ranking direction, or the first rename of a ranking tool.**
+
+8. **Watch — the audit's write-site allowlist is not local to the writes it permits.**
+   `skills/deployment-audit/SKILL.md` now carries the grep that proves the no-write property and an
+   enumeration of the sites permitted to hit it: "Every hit must be inside a
+   `tempfile.TemporaryDirectory()` block ... or in `_write_trace`". Two of the three new hits —
+   `_pool_without:406` (`mkdir`), `:414` (`symlink_to`), `:417` (`copyfile`) — are inside a function
+   that takes `tmp` as a **parameter**, so their safety is only checkable one frame up, at
+   `_rank_full:429-432`. The allowlist is also a list of code sites in a 90-day-window skill
+   directory the lock cannot join to `mcp/server.py` (C12.3's arithmetic). Cheap mitigations exist
+   (name the guarantee at the hit, or have the skill say "or takes a `tmp: Path` from one").
+   **Trigger: the first write site added to `mcp/server.py` that the skill's enumeration does not
+   name** — at which point the grep still passes and the reading is wrong, which is the failure mode
+   the skill exists to prevent.
+
+9. **Watch, fired, out of this lane's footprint — a self-declared staleness trigger written in only
+   one direction.** `skills/hiring-triggers/references/target-contract.md:213-218` says: "The ruling
+   this contract depends on is that the surface stays read-only apart from the ledger append (chair,
+   2026-09-07) ... Nothing mechanical enforces it yet; **if `tool-contract.md` ever lists a second
+   write, this paragraph is the one that went stale.**" This diff removed the append. The paragraph
+   is stale and the trigger it wrote for itself did not fire, because it anticipated the surface
+   growing a write and not losing its only one. This is `ticket/19` finding 4 for the third time
+   (an edge document asserting a property of `mcp/server.py`); the fix is one clause, and the ticket
+   forbids this lane from touching it, so it is filed rather than done. The general lesson, worth a
+   line when a fourth occurrence lands: **a staleness trigger stated as an inequality in one
+   direction is half a trigger.**
+
+### Checked and cleared — not findings
+
+- **The pure/effectful decomposition is right, and it is depth rather than surface. This is the
+  answer to the lane's own first question.** The split is by *effect class*, not by line count, and
+  it is what makes the trace possible at all. Write side: `_rank_full` (subprocess) → `_cut` (pure)
+  → `_write_trace` (filesystem), two call sites each; separating `_cut` is precisely what lets
+  `_write_trace` receive the **uncut** report while the caller gets `k` rows, which the old
+  single `_rank` could not have done without returning two things. Read side is the same trio
+  mirrored: `_load_trace` (filesystem) → `_trace_row` (pure) → `_shaped_row` (subprocess), one call
+  site each. The deletion test on the read-side three passes on locality, not on reuse: inlining
+  them gives `make_judgment` a ~90-line body mixing three effect classes and five distinct refusal
+  vocabularies. Six helpers is not too many for one idea when the idea crosses six effect
+  boundaries. The one genuine over-cut is `_record_id` (finding 4), and it is over-cut for being a
+  third statement of a rule, not for being small. `_exclusion_warnings:442-451` is a one-call-site
+  pure helper inside another pure helper and would ordinarily fail the deletion test — it is cleared
+  on family consistency instead: `_profile_warnings` and `_fixture_warnings` already establish "one
+  named generator per warning kind" in this file, and a third that broke the pattern would cost more
+  than the indirection does.
+- **The best structural move in the diff, and it should be said out loud: a check was deleted by
+  delegating it downward.** `_dangling_reference` — 25 lines of the server restating "both ids must
+  resolve, naming the side, the id, the directory and the count" — is gone, and `_shaped_row:679-681`
+  passes `--candidates`/`--roles` on **every** call so `record.py` makes the same refusal from the
+  one place that owns it (verified against `record.py:276-291`, which names side, id, source and
+  count exactly as the server's docstring claims). That is an adapter absorbing a rule downward
+  instead of mirroring it, and it is C1 done right between two code modules. `_shaped_row`'s own
+  shape is the same virtue: a pure interface (five arguments → one row) over a body that runs the
+  real CLI against a scratch ledger in a `TemporaryDirectory`. Deletion test passes decisively —
+  inlining it loses the only honest answer to "what would land", which is to let the script land it.
+- **The exclusion mechanism is at the right layer, given the constraint.** The rendered scripts take
+  a directory and this repository may not edit them, so "do not rank these ids" can only mean "hand
+  them a directory without them" — symlinks, so no résumé is copied. The alternative seam (rank
+  everything, drop rows after) was rejected for the right reason: it would make `k` and `ranked_from`
+  lie, and `_cut:465-473` spends four lines making the denominator say which it is. Reaching into
+  `match.py` for `embedding_cache_path` rather than restating "beside the directory, never inside
+  it" is the correct direction of coupling (finding 2 is about the *importer*, not about this).
+  One cost, priced but not stated anywhere: the cache copy is **one-way** (`:415-417`), so vectors
+  computed during an excluded ranking die with the temp directory, and `exclude` is the tool
+  contract's *recommended steady-state call shape*. A pool that has grown re-embeds on every excluded
+  call and never warms the real cache. One line in `_rank_full` copies it back, and the write is
+  already inside the honesty note's permitted set.
+- **`sys.dont_write_bytecode = True` (`:73`) is the right lever at the right level, with one caveat
+  worth writing down.** The guarantee it defends ("no served call writes under `/app`") is
+  process-wide, so a process-wide flag is the matching altitude, and Python offers no per-directory
+  one. Verified safe: nothing in the repository imports `mcp/server.py` as a module, so no importer
+  is surprised by a flag flipped at import time; and the rendered scripts are fully self-contained
+  (each carries its own `parse_mark` — seven copies, the generator's doing, not this repository's),
+  so a `uv run --script` subprocess writes no `__pycache__` either and the hole really is closed.
+  The caveat: this is the **second** mitigation applied at the writer for a defect the log already
+  located at the detector. `ticket/19` finding 6 ruled that `tools/relock.py:63-69`'s
+  `directory_hash` walking `rglob("*")` over bytes-on-disk is the depth regression — "the lock's
+  interface is 'this skill's reviewed content is unchanged' and its implementation is 'these bytes'"
+  — and prescribed hashing tracked content. It still walks `rglob("*")`. Suppressing writers one at a
+  time works until the writer is something this repository does not control. Not this lane's file;
+  recorded as still open.
+- **`READ_ONLY` on `make_judgment` is honest.** It is pure: the only file it opens for writing is a
+  scratch ledger inside a `TemporaryDirectory` that `record.py` writes and `:696` reads back.
+  `idempotentHint: True` now holds where `record_judgment`'s `APPEND_ONLY` correctly said it did not.
+  Deleting `APPEND_ONLY` rather than leaving it unused is the right call and the comment that
+  replaced it (`:191-198`) explains the absence, which is the harder and better half.
+- **Dependency direction holds, and the store did not acquire an owner.** No core module imports the
+  server; the server imports rendered siblings and never the reverse; `$RECRUITING_RANKINGS_DIR` has
+  exactly one writer and one reader, both in this file, so C11's "a store written by several modules
+  needs a contract that sits in none of them" does not bite — the contract correctly stays at
+  `_rankings_dir()` (finding 6's last paragraph is about what is *missing* from it, not about where
+  it lives). The net effect on state ownership is the ruling's: the served surface stopped owning
+  the ledger and acquired only a rebuildable cache.
+- **`exclude: list[str] = []` with `# noqa: B006` (`:555`, `:588`).** Verified never mutated —
+  `_pool_without:404` builds a `set`, `_write_trace:510` copies with `list()`. The reason is argued
+  on the line in terms of what a cold client reads off the served schema, which is the right
+  justification for a lint suppression: an interface argument, not a style one. Lint tier regardless
+  — dmg-code-quality's sensor, not this review's.
+- **`_load_trace:531-535` validates the id shape before joining it to a path.** Sixteen hex,
+  `fullmatch`, 64 bits from `secrets.token_hex(8)`. A caller-chosen string never becomes a filename.
+  Correct, and worth naming because the same file's `_record_path` takes caller ids and resolves them
+  by scanning contents rather than by joining — both are the safe shape, arrived at two ways.
+
+### Verdict
+
+Net **deepening, with the surface's front door left pointing at the old shape**. The two structural
+moves that matter both cut the right way: a 25-line restatement of the dangling-id rule was deleted
+by delegating it to the module that owns it, and the ranking/judgment path was split by effect class
+so that the pure middle could hand the same ranking to two consumers — the caller's `k` rows and the
+trace a later judgment is validated against. That split is depth, not indirection, and it is what
+made a pure `make_judgment` possible at all. What the diff does not pay for is the coupling the new
+shape bought: a second, unversioned contract with a rendered artifact this repository may not edit,
+reached by a third copy of an import helper that inserts `sys.path` per call and absorbs none of its
+own faults; a derived cache that can take a successful ranking down with it; and a published tool
+list — the `description` a cold agent routes on — that still names the tool this commit removed,
+under a lock stamp refreshed in the same breath.
+
+### Watch-items carried forward
+
+W2-W5, W8, W9, W10 stand as recorded. W6 remains fired and ticketed. W7 is C12.
+
+- **W1 — fired twice over, and the recorded cut is still the right one; do not change it.**
+  `mcp/server.py` is 1901 lines (1574 on `main`; W1's trigger was "past ~1400", which had already
+  gone by). The 390 lines this diff adds at `:356-742` are **not** a second candidate seam: they
+  share nine names with the rest of the file (`_run`, `Refused`, `SCRIPTS`, `_pool_dir`,
+  `_bench_dir`, `_contract`, `_record_path`, `_held`, `_candidate_scope`), where W1's capture block
+  shares three. The growth is in the **core**, which strengthens rather than weakens the case for
+  taking W1's recorded `mcp/capture.py` cut when it is taken. C9 governs: recorded, not cut, and
+  not by this lane.
+- **W11** — a trace persists a served tool name (`DIRECTIONS:480`) and replays it into refusal prose.
+  Finding 7's trigger.
+- **W12** — the deployment-audit skill holds a hand-kept allowlist of `mcp/server.py`'s permitted
+  write sites, across a directory boundary the lock cannot join, and two of the three new sites are
+  only checkable one frame up. Finding 8's trigger.
+- **W13** — `tools/relock.py:63-69` still hashes `rglob("*")`. Second mitigation-at-the-writer landed
+  this pass (`sys.dont_write_bytecode`); the detector is unchanged since `ticket/19` finding 6.
+  **Trigger for treating it as a Block rather than a carried watch: a third writer suppressed instead
+  of the walk being scoped, or the first `--refresh` that re-stamps a directory whose content a
+  reviewer did not read** — which finding 1 is, one commit early.
+
+**Promotion earned this pass, and withheld: C13 — "a rendered sibling has two contracts; the
+in-process one gets exactly one adapter."** Three occurrences, all in `mcp/server.py`:
+`validate_record`'s inline `import verify` (`:910-911`), `_coverage_module` (`:1644-1648`), and
+`_match_module` (`:360-370`). The rule the three share, stated so a diff can be checked against it:
+*a generated artifact consumed both as a CLI and as an imported module is being reached through two
+interfaces, and the second one — unversioned, undocumented, and not this repository's to edit — gets
+one named adapter that inserts the path once, absorbs `ImportError` into the same refusal the
+subprocess seam produces, and is the single place a reader learns the second contract exists.*
+Withheld from `conventions.md` only because this lane's instruction restricted the write to this log;
+it is stated here in full so the next pass can promote it verbatim without re-deriving the three
+occurrences.

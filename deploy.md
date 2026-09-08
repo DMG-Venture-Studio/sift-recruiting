@@ -251,17 +251,29 @@ seed. Note where it actually lives: the three example roles are skill assets, no
     done
     fly ssh sftp put profiles/matt-fili.json /data/profiles/matt-fili.json
 
-**The ledger is not seeded, and since #61 nothing served reads or writes one on this volume.** The owner ruled on
-2026-09-07 that the served surface owns no durable state: `make_judgment` validates a judgment
-against the ranking that produced it and *returns* the row, and the practice appends it to its own
-`judgments.jsonl` and commits it. Nothing served reads or writes `/data/judgments.jsonl`, and
-neither `Dockerfile` nor `fly.toml` sets `RECRUITING_JUDGMENTS` any more, so `pool_stats` and
-`gaps_report` read the repository's own file under `/app` — which `.dockerignore` excludes from the
-image, so on a deployed machine `pool_stats` reports the ledger absent by name and `gaps_report`
-refuses by name until an operator supplies one as a declared input. That is the honest state, not
-a gap: a redeploy is what refreshes an input, and #62's `reload_inputs` is what will refresh it
-mid-session. An old `/data/judgments.jsonl` from before this change is now inert — take a snapshot,
-then delete it once you have copied it into the practice's repository.
+**The ledger is not seeded, and since #61 nothing served reads or writes one on this volume.** The
+owner ruled on 2026-09-07 that the served surface owns no durable state: `make_judgment` validates
+a judgment against the ranking that produced it and *returns* the row, and the practice appends it
+to its own `judgments.jsonl` and commits it. Nothing served reads or writes `/data/judgments.jsonl`,
+and neither `Dockerfile` nor `fly.toml` sets `RECRUITING_JUDGMENTS` any more.
+
+**So say the consequence plainly, because it is the state of the deployed machine and not a
+temporary gap: this deployment reads no judgments ledger.** `pool_stats` reports it absent by name
+(`present: false` with a note) and `gaps_report` refuses by name. `_ledger()` falls back to the
+repository's own `judgments.jsonl` under `/app`, and `.dockerignore` excludes that file from the
+image the same way it excludes `pool/` and `profiles/` — so a redeploy cannot supply this input
+either, and nothing in this runbook pretends otherwise.
+
+**Two ways to change that, both decisions rather than steps, so neither is written as a command
+here.** Ship the practice's committed ledger inside the image (drop one line from `.dockerignore`
+— which puts practice data in a published image layer, the thing that file exists to prevent), or
+put a copy on the volume and point `$RECRUITING_JUDGMENTS` at it as a **read-only input** (which
+puts the ledger back on the machine the ruling just took it off, though nothing served would write
+it). #62's `reload_inputs` is the mid-session refresh for whichever input is declared; it does not
+decide this. Until someone decides, the readers honestly report that they have nothing to read.
+
+An old `/data/judgments.jsonl` from before this change is inert — nothing reads it and nothing
+writes it. Take a snapshot, copy it into the practice's repository, then delete it.
 
 **Where the pool and the bench live is not settled here.** They stay on the volume in this change;
 whether résumés belong on the machine at all is #62's and the owner's, not this runbook's to
@@ -359,7 +371,9 @@ anywhere this file's author could find; route 2, above, is what is actually depl
 - **The two-machine split** — a zero-egress matcher and a boards-only sourcer on a private
   network. This round is one machine by the owner's decision.
 - **Running as a non-root user.** The container runs as root, which matches the ownership of a
-  Fly volume mount and keeps the ledger writable without a chown dance at boot. Worth doing
+  Fly volume mount and keeps the volume's derived caches — `/data/rankings` and the embedding
+  caches beside the corpus — writable without a chown dance at boot. (It used to say "the ledger";
+  since #61 there is no ledger on the volume, and the smaller claim is the true one.) Worth doing
   properly when the split above happens.
 - **Factory-side provisioning.** `fly.toml` and the `Dockerfile` live here, in the generated
   repository. Scoping Fly as a target — "launch to infrastructure" as an aspect of the CLI — is

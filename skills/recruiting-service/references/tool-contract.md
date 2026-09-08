@@ -82,7 +82,10 @@ is byte-for-byte the line the CLI would have appended.
 **`unlisted` is not a parameter any more, and cannot be.** The machine's side comes out of the
 trace, so a pair in a trace always has one; a pair outside a trace is refused rather than recorded
 without one. The deliberate off-corpus note stays available to a human at `record.py`, where it is
-attributable to a person.
+attributable to a person. **One wrinkle worth knowing before you read a refusal literally:** when an
+id has left the corpus between the ranking and the judgment, the message you get is `record.py`'s
+own, and its last clause offers `--unlisted` as a remedy. That flag is the CLI's, not this
+surface's — from here the remedy is to admit the record and rank again.
 
 **The response's own fields.** `scope` (`candidate:<candidate_id>`) and `binding` (`"local"`) are
 wave 5's scope-and-provenance stamp (#25), on success only, never on a refusal. `ranked_at` is the
