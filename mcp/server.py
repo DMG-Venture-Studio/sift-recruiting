@@ -77,6 +77,17 @@ sys.dont_write_bytecode = True
 INSTRUCTIONS = (
     "Ranks a pool of job descriptions against candidate profiles, and records human judgments "
     "about pairs.\n\n"
+    "STARTING FROM EMPTY \u2014 read this first, because it is the case this server used to leave "
+    "an agent to work out for itself. Your working files are YOURS and they live in YOUR OWN "
+    "CLONE of this practice's repository \u2014 profiles/, pool/, targets/, sourcing.jsonl, "
+    "judgments.jsonl \u2014 and this server reads a copy of them and writes nothing you own. On an "
+    "empty practice the first act is one candidate (run the elicitation playbook, write "
+    "profiles/<id>.json in your clone) or one role (a job description, checked with "
+    "validate_record, written as pool/<id>.json), then commit, push and call reload_inputs(); "
+    "pool_stats() returns that same list as `next`, so call it first and read what it says. If "
+    "you hold no file tools of your own you cannot start a run from here at all \u2014 say so and "
+    "ask whoever is driving you for a clone of this repository and a way to write in it, rather "
+    "than hunting this server for a file tool it does not have.\n\n"
     "Start with pool_stats(). It tells you how many records exist, which is the denominator on "
     "every claim you are about to make: a ranking is 'closest of the N on file', never 'best in "
     "the market'.\n\n"
@@ -129,7 +140,14 @@ ranked a candidate against three fixtures on placeholder text and called the res
 Every paragraph here is one thing that trial got wrong, in the order it went wrong. The
 supply-your-own-text paragraph is shouted because it is a MISSING CAPABILITY, not a missing
 explanation: until a record getter exists, an honest caller cannot rank a record it cannot read,
-and this block is the only place that is said before the mistake."""
+and this block is the only place that is said before the mistake.
+
+The empty-start paragraph is the second trial's finding (2026-09-08, #116) and it comes first
+because it is the earliest thing to get wrong: that agent read all of the below, on a practice
+with nothing in it, and still spent half its turns hunting for a file tool because nothing had
+told it its files were its own and lived somewhere else. The same list is returned by
+`pool_stats` as `next`, which is the version an agent meets at the moment it matters; this is the
+version it meets before it calls anything."""
 
 mcp = FastMCP(
     "recruiting-match",
@@ -878,9 +896,90 @@ def _judgment_tallies(ledger: Path, counts: dict[str, int], two_sided: int) -> d
     return block
 
 
+# --- what an empty practice must say first (#116) ----------------------------------------------
+# The 2026-09-08 fresh-start trial: a cold agent holding only this server, on an empty pool and
+# bench, called `pool_stats`, got two zeros and `sectors_in_use: []`, read `state://contract` and
+# two skills, then spent six of its twelve turns asking for Bash, Read, Write and Glob — each
+# refused by its own harness — and hit the turn cap having named no first act. Everything it
+# needed was in prose it had already read. On an empty practice a tool is what an agent reaches
+# first, so the answer has to be a tool's to give.
+
+REPO_SENTENCE = (
+    "Your working files live in YOUR OWN CLONE of this practice's repository. This server reads a "
+    "copy of them and writes nothing you own."
+)
+ELICIT_ACT = (
+    "One candidate: run the elicitation playbook "
+    "(skill://recruiting-support/references/elicitation-playbook.md) and write the answers as "
+    "profiles/<id>.json in your clone. Nothing here elicits, and a category is never inferred "
+    "from a title or a resume."
+)
+LOAD_ACT = (
+    "One role: take a posting from list_board_openings(board, slug), a job description someone "
+    "hands you, or one you read on the web; check it with validate_record(); write it as "
+    "pool/<id>.json in your clone, against "
+    "skill://recruiting-support/references/jd-input-contract.md."
+)
+PUBLISH_ACT = (
+    "Commit and push what you wrote, then call reload_inputs() \N{EM DASH} that is what brings it "
+    "to this machine. Nothing you can call here moves a byte onto it."
+)
+THEN_RANK = (
+    "match_roles(profile_json) ranks the pool for one candidate; match_bench(jd_json) ranks the "
+    "bench for one role. Both take the whole record as JSON; neither fetches one for you."
+)
+NO_FILE_TOOLS = (
+    "If you hold no file tools you cannot do any of the above from here \N{EM DASH} say so, and ask "
+    "whoever is driving you for a clone of this repository and a way to write in it. Do not go "
+    "hunting for a file tool on this server: it has none, by design, and never will."
+)
+
+
+def _next_acts(pool_count: int, bench_count: int) -> list[str]:
+    """The first acts this practice's state allows, in order — `pool_stats`' `next` block.
+
+    Empty and filled are different answers, not the same answer with different numbers. On empty
+    this is a to-do list: what to write, where to write it, and what makes this machine read it.
+    On a filled practice it is the denominator every claim rests on ("the closest of the N on
+    file") plus the loop those counts allow. Short lines, because it is read as a checklist.
+
+    `NO_FILE_TOOLS` repeats what the instructions say before any call, deliberately: the
+    instructions are read once at connect, and this is returned at the moment an agent has just
+    learned there is nothing on file and is about to go looking for a way to fix that.
+    """
+    if pool_count and bench_count:
+        return [
+            f"{pool_count} role(s) in the pool and {bench_count} profile(s) on the bench "
+            "\N{EM DASH} enough to rank.",
+            THEN_RANK,
+            f"Say the denominator out loud: a ranking is the closest of the {pool_count} role(s) "
+            "on file, never the best in the market.",
+            "make_judgment() shapes a judgment row against the trace_id a ranking returned and "
+            "hands it back; you append it to judgments.jsonl in your clone and commit it.",
+            REPO_SENTENCE,
+        ]
+    acts = [
+        f"{pool_count} role(s) in the pool, {bench_count} profile(s) on the bench \N{EM DASH} a "
+        "first match needs at least one of each. In order:"
+    ]
+    if not bench_count:
+        acts.append(ELICIT_ACT)
+    if not pool_count:
+        acts.append(LOAD_ACT)
+    acts += [PUBLISH_ACT, THEN_RANK, REPO_SENTENCE, NO_FILE_TOOLS]
+    return acts
+
+
 @served(annotations=READ_ONLY)
 def pool_stats() -> dict:
-    """What is on file: pool and bench counts, the sector vocabulary in use, ledger tallies.
+    """What is on file, and what to do about it: counts, the sector vocabulary, ledger tallies, `next`.
+
+    **`next` is the answer an empty practice needs and the numbers alone never gave (#116).** Two
+    zeros say a first match is impossible and say nothing about what would make it possible, so
+    `next` carries the first acts in order — which skill elicits, which file to write, that the
+    file is written in YOUR OWN CLONE of this repository, and that `reload_inputs` is what brings
+    it here. On a filled practice it carries the denominator instead: a ranking is the closest of
+    the N on file. It is a list of short lines, meant to be read as a checklist and passed on.
 
     The judgments block reads a ledger this server does not own and never writes — the practice's
     own committed file. When there is none where it looks, the block says so rather than reporting
@@ -936,6 +1035,7 @@ def pool_stats() -> dict:
         },
         "judgments": _judgment_tallies(ledger, counts, two_sided),
         "staleness": "not reported here — run verify.py, which reads this corpus's `retrieved` key",
+        "next": _next_acts(len(pool["records"]), len(bench["records"])),
     }
 
 
