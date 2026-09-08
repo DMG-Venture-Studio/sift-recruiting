@@ -11,7 +11,8 @@
 #   3. UV_OFFLINE, so any gap in (2) fails loudly instead of quietly reaching for PyPI in prod.
 #
 # No corpus data is baked. See .dockerignore: the pool, the bench, the ledger and the computed
-# embeddings are all excluded from the build context, and /data supplies them at run time.
+# embeddings are all excluded from the build context, and /data supplies them at run time — since
+# #118 as a git clone the machine pulls, rather than as files an operator sftp-puts.
 
 FROM ghcr.io/astral-sh/uv:0.9.30-python3.11-bookworm-slim
 
@@ -33,9 +34,14 @@ ARG GIT_BRANCH=unknown
 # set: contract.json is authored practice knowledge that ships with the code, the same reason the
 # skills are not on the volume, so the server's own default finds it here.
 #
-# Where the pool and the bench live is NOT settled by this change — that is #62's and the owner's.
-ENV RECRUITING_POOL_DIR=/data/pool \
-    RECRUITING_BENCH_DIR=/data/profiles \
+# Since #118 the working files are not seeded onto the volume at all: the volume holds a CLONE of
+# this repository at RECRUITING_REPO_DIR, the agent commits and pushes into its own clone, and
+# reload_inputs pulls. So the pool and the bench point INSIDE that clone. Both are set explicitly
+# beside it rather than left to fall out of it, because a per-input variable still wins over the
+# root and the deployed shape should be readable without knowing that rule.
+ENV RECRUITING_REPO_DIR=/data/repo \
+    RECRUITING_POOL_DIR=/data/repo/pool \
+    RECRUITING_BENCH_DIR=/data/repo/profiles \
     RECRUITING_RANKINGS_DIR=/data/rankings \
     MCP_TRANSPORT=http \
     MCP_HOST=0.0.0.0 \
@@ -46,6 +52,15 @@ ENV RECRUITING_POOL_DIR=/data/pool \
     PYTHONUNBUFFERED=1 \
     GIT_SHA=$GIT_SHA \
     GIT_BRANCH=$GIT_BRANCH
+
+# git, for the one thing on this machine that uses it: reload_inputs runs `git pull --ff-only` in
+# the working-files clone on /data before it re-reads (#118). openssh-client because the clone is
+# reached with a read-only deploy key over SSH, and ca-certificates so an HTTPS remote works too
+# if an operator prefers one. This is a run-time dependency, so it is installed before UV_OFFLINE
+# below — that flag is about uv and PyPI and constrains nothing here.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git openssh-client ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY . /app
@@ -74,8 +89,11 @@ RUN MCP_TRANSPORT=warm-the-cache uv run --script mcp/server.py 2>&1 | grep -q 'i
 # machine's runtime egress surface entirely; it restricts nothing else — see deploy.md.
 ENV UV_OFFLINE=1
 
-# The volume's mountpoint. Fly mounts over this; it exists so the image also runs without one,
-# in which case the tools honestly report an empty pool rather than failing to start.
+# The volume's mountpoint. Fly mounts over this; it exists so the image also runs without one, in
+# which case every declared input resolves under /data/repo, nothing is there, and the tools
+# honestly report an empty practice rather than failing to start — `pool_stats`' `next` block is
+# what an agent gets in that state, and it is the right answer for a machine with no clone yet as
+# well as for a practice with nothing in it. `reload_inputs` names the missing clone in `pull`.
 RUN mkdir -p /data
 
 EXPOSE 8080

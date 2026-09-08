@@ -1,4 +1,10 @@
-pool/
+# `pool/` used to be the first line here, and it left on 2026-09-08 (#118). The corpus is tracked
+# now, because it is the second thing a fresh run writes: the agent loads a job description into
+# its own clone, commits, pushes, and `reload_inputs` pulls it onto the machine. A job description
+# is a public posting, so git is the right home for one. The `*.embeddings.json` caches beside the
+# pool stay ignored — they are derived, keyed to one embedding model, and stale the instant it
+# changes. `.dockerignore` still keeps `pool/` and `profiles/` out of the published image, and
+# that is a different question with a different answer: see the note at the top of that file.
 __pycache__/
 .venv/
 *.embeddings.json

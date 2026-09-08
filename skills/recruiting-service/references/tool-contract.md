@@ -1,7 +1,9 @@
 # The served tools — input, output, refusal, and blind spot
 
-`contract.json` carries this practice's `version` — **`2.1.0` as of #62** (minor: one tool,
-`reload_inputs`, and one resource, `state://contract`, added; nothing existing changed). `2.0.0` was
+`contract.json` carries this practice's `version` — **`2.2.0` as of #118** (minor: `reload_inputs`
+gained a `pull` block and now pulls the working-files clone before it reads; `pool_stats` gained
+`next`; the manifest gained a seventh block, `pool`. Every existing field means what it meant).
+`2.1.0` was #62 (one tool, `reload_inputs`, and one resource, `state://contract`, added). `2.0.0` was
 #61's major: `record_judgment` **removed** and `make_judgment` in its place, and the two ranking
 tools taking an `exclude` list and returning a `trace_id`; `1.1.0` was #25's, which only added two
 tools. Bump it minor for an added tool or field, major for anything that changes what an existing
@@ -27,7 +29,7 @@ you send is remembered between calls, and there is no session to build up.
 
 | Tool | Takes | Returns | Refuses when | Will never tell you |
 |---|---|---|---|---|
-| `pool_stats()` | — | Corpus counts, the vocabulary actually in use, and the judgment tallies of whatever ledger is declared as an input (`present: false` and a note when there is none — a deployed machine carries no ledger) | — | Whether the corpus is *representative*. Counts are not coverage. |
+| `pool_stats()` | — | Corpus counts, the vocabulary actually in use, the judgment tallies of whatever ledger is declared as an input (`present: false` and a note when there is none), and **`next`** — short lines saying what this state allows: on an empty practice the first acts in order and where to write the files (your own clone), on a filled one the denominator every claim rests on | — | Whether the corpus is *representative*. Counts are not coverage, and `next` is a first act, not a plan. |
 | `match_roles(profile_json, k=10, exclude=[])` | A whole candidate profile as a JSON string; `exclude` names pool ids to leave out (the roles you have already judged this session) | `match.py rank --json`: rows with score, tier, marks, `gated_out`, model, `ranked_from`, `provenance_note`, **`warnings`**, plus **`trace_id`**, `excluded` and `exclude_unmatched` | Pool empty or absent; the record carries no `narrative` | That a better role exists off-corpus. Rank 1 of N is closest of N *still in play* — the excluded ones were never ranked. |
 | `match_bench(jd_json, k=10, exclude=[])` | A whole role record as a JSON string; `exclude` names bench ids | Same shape, bench side | Same | Same — and note marks are computed record-against-query, so which side you rank from changes what can fire. |
 | `calibrate(profile_json, ablate_terms="")` | A profile, optional terms to ablate | What the ranking is actually keying on | As above | Whether the thing it keys on is the thing you meant. |
@@ -35,7 +37,7 @@ you send is remembered between calls, and there is no session to build up.
 | `validate_record(record_json)` | A **role** record | What conformed, and **what it did not check** | Malformed JSON | Whether a *profile* conforms — it does not check profiles. Read the "did not check" list; it is the honest half of the answer. |
 | `coverage_report(candidate_id="", window_days=0, expected_thickness=0)` | `candidate_id` alone (reads that candidate's own `search_plan.coverage`), or `window_days`+`expected_thickness` with no `candidate_id` (whole-practice) | The factory's reading over `sourcing.jsonl` per source and motion — thickness, yield trend, one of HEALTHY/SOURCE_EXHAUSTED/THIN_MARKET/NOTHING_POSTED — plus `scope`/`binding` | No `sourcing.jsonl` yet; a `candidate_id` with no bench profile, or one with no `search_plan.coverage`; neither a candidate nor both numbers | What to do about a reading — that is the `coverage` skill's own domain judgment (spec §4.6), never this tool's. |
 | `search_plan(candidate_id)` | A candidate id | That candidate's own `search_plan` block (`contract.json`'s `query_fields.search_plan` schema), plus `scope`/`binding` | `not_elicited` (playbook never run), `plan_missing` (elicited, no plan — run search-init #24), `plan_stale` (`written` predates `elicited`); an unknown candidate | Whether the plan is still the right one for this market — only that it is not stale by its own dates. |
-| `reload_inputs(since={})` | Optionally the `snapshot` object a previous call returned | One row per declared input — the six blocks in `state://contract`'s `expected_from_agent` plus the JD corpus — each with `machine_path`, `is_dir`, `after` (`present`, `count`, `sha256`) and, when you passed `since`, `before` and `changed`; plus `reloaded_at`, the `snapshot` to carry, the `changed` block list, and `unknown_blocks` for any name in `since` this server declares no input for | The manifest cannot be read, is not an object, is missing a section, has a section typed as anything but a list of objects, declares a non-empty `owned`, or omits a block this server resolves a path for | **Whether this machine is current with your repository.** It compares the disk against the baseline *you* supplied, nothing more. A file you committed an hour ago and have not redeployed shows `changed: false`, correctly. Only the served SHA answers currency. |
+| `reload_inputs(since={})` | Optionally the `snapshot` object a previous call returned | A **`pull`** block (`pulled`, `commit_before`, `commit_after`, and `pull_error` when it could not) and one row per declared input — the seven blocks in `state://contract`'s `expected_from_agent` — each with `machine_path`, `is_dir`, `after` (`present`, `count`, `sha256`) and, when you passed `since`, `before` and `changed`; plus `reloaded_at`, the `snapshot` to carry, the `changed` block list, and `unknown_blocks` for any name in `since` this server declares no input for | The manifest cannot be read, is not an object, is missing a section, has a section typed as anything but a list of objects, declares a non-empty `owned`, or omits a block this server resolves a path for. **A pull that fails never refuses the call** — it is reported in `pull_error` and the re-read happens anyway | **Whether the SERVED CODE is current.** It pulls and re-reads your working files, so a file you pushed a minute ago shows `changed: true`; a change to `skills/` or `mcp/` still needs a redeploy, and only the served SHA answers that. |
 
 ### `exclude` and `trace_id` — the two halves of a session you carry yourself
 
@@ -100,13 +102,16 @@ two:
 `../../hiring-triggers/references/target-contract.md` until #62; that file cites this manifest and no
 longer states them, so there is one home rather than one per contract document (dmg-sift#609, #59).
 
-**Descriptive only, and this is the part to plan around.** There is no sync protocol and no tool that
-pushes a file to this server — the same ruling. The manifest tells you what shape to bring; getting
-a changed file onto the machine is a redeploy (`../../../deploy.md`), and `reload_inputs` is how you
-see that it landed. A `expected_from_agent` entry is **not** a promise that a tool here reads that
-block: `targets`, `relationships` and `scoping_session` have no reader on this served surface at all
-today — the skills read them through the filesystem — and the manifest is where you find out which
-is which before you build on one.
+**Descriptive only, and this is the part to plan around.** There is no sync protocol and no tool
+that pushes a file to this server — the same ruling. Since #118 there is a path in the other
+direction, which is not the same thing: the machine holds a **clone** of your repository and
+`reload_inputs` **pulls** it, so a file you commit and push arrives when you ask for it. Nothing
+here reaches back to you, nothing here writes a file you own, and a change to `skills/` or `mcp/`
+is still a redeploy (`../../../deploy.md`) — the clone carries working files, never served code. A
+`expected_from_agent` entry is **not** a promise that a tool here reads that block: `targets`,
+`relationships` and `scoping_session` have no reader on this served surface at all today — the
+skills read them through the filesystem — and the manifest is where you find out which is which
+before you build on one.
 
 **The manifest is scanned before anything from it is served — this resource and
 `reload_inputs` both.** Every string leaf goes through the same contact-shape patterns
@@ -117,7 +122,15 @@ until the theseus re-pass on PR #96 found that the scan sat at one of the two ca
 of field names should never trip it; the scan is what makes that a checked fact rather than a
 confident sentence.
 
-### `reload_inputs` — you carry the baseline, the same way you carry `exclude`
+### `reload_inputs` — it pulls, then reads; you carry the baseline
+
+**The loop it closes (#118).** Write in your own clone, `git commit`, `git push`, call this. It
+runs `git pull --ff-only` in the machine's clone at `$RECRUITING_REPO_DIR` and then re-reads every
+declared input, so the `pull` block's `commit_before` → `commit_after` and the row's `changed` are
+the two halves of one answer. **A pull that cannot run is reported, never raised**: no clone
+configured, not a checkout, no network, no key, diverged branches — each comes back in
+`pull_error` in git's own words with `pulled: false`, and the counts and digests below it are
+still true of the disk. A stale read that says it is stale beats an exception.
 
 Call it with no arguments and you get `snapshot`: one entry per declared input, `present` / `count`
 / `sha256`. **Hand that same object back as `since` on your next call** and every row also carries
@@ -145,12 +158,14 @@ and commit it. The row schema is `candidate, role, judgment, note, recorded, mac
 `record.py` itself against a scratch file that is deleted before the call returns, so it is
 byte-for-byte the line the CLI would have appended.
 
-**Do not expect the server to read it back.** A redeploy cannot supply this input: `.dockerignore:9`
-keeps `judgments.jsonl` out of the build context, the same way it keeps `pool/` and `profiles/` out,
-so the deployed machine reads no ledger at all — `pool_stats` reports it absent by name and
-`gaps_report` refuses by name. `deploy.md`'s seeding section states that plainly and names the two
-ways to change it, both of which are decisions about practice data on a machine rather than steps to
-run. #62's `reload_inputs` refreshes whichever input is declared; it does not decide this one.
+**The server reads it back once you push it, and not before (#118).** That paragraph used to end
+"a redeploy cannot supply this input", and it was true: `.dockerignore` keeps `judgments.jsonl` out
+of the build context, so the deployed machine read no ledger at all. It reads one now — the ledger
+inside the clone at `$RECRUITING_REPO_DIR` — which is the file you appended the row to and pushed.
+`.dockerignore` is unchanged and still right: what it keeps practice data out of is a published
+image registry, and a private repository read through a read-only deploy key is a different
+audience. Until you push, `pool_stats` reports the ledger absent by name and `gaps_report` refuses
+by name, which is the true answer and not a gap.
 
 **`unlisted` is not a parameter any more, and cannot be.** The machine's side comes out of the
 trace, so a pair in a trace always has one; a pair outside a trace is refused rather than recorded
@@ -214,10 +229,10 @@ Name these plainly rather than approximating them:
 - **Append a judgment, or anything else.** `make_judgment` hands you the row; the file it belongs
   in is yours. Nothing served here writes any file you own — that is the 2026-09-07 ruling, not a
   gap waiting to be filled.
-- **Push a file to this machine, or make it fetch one.** `state://contract` describes what it
-  expects and `reload_inputs` reports what it currently sees; neither moves a byte onto the disk.
-  The manifest is descriptive by the same ruling — no sync protocol, no push tool. A redeploy is
-  the move (`../../../deploy.md`).
+- **Push a file to this machine.** There is no sync protocol and no push tool, by the same ruling.
+  What you CAN do since #118 is make it fetch: `reload_inputs` pulls the machine's clone of your
+  repository, so the move is `git push` and then that call, never a transfer through this surface.
+  A change to `skills/` or `mcp/` is a redeploy and nothing else (`../../../deploy.md`).
 - **Source, discover or search for roles.** There is no crawler. See the SKILL's own section.
 - **Learn who called before you.** Stateless, no author fields, and one shared bearer token with no
   per-client identity — the server cannot distinguish two callers at all.
