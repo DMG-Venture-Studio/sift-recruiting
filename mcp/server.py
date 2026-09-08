@@ -1100,20 +1100,26 @@ def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
     }
 
 
-# --- capture: EDGAR, the press wires, and Apollo become events (#14 #15 #16) -------------------
+# --- capture: EDGAR and the press wires become events; Apollo is declared, never reached
+# (#14 #15 #16, #95) -----------------------------------------------------------------------------
 # Three outside sources, one event vocabulary: {source, kind, text, url, date}. EDGAR and the
-# wires are fetch tools over declarations in connectors/; Apollo is a proxied connector whose
-# declaration is a `sift.config.models.Connector` verbatim.
+# wires are fetch tools over declarations in connectors/. Apollo is declared the same way
+# (connectors/apollo.connector.json is a `sift.config.models.Connector` verbatim) but this server
+# reaches it by NO PATH: the owner ruled 2026-09-08 that Apollo I/O lives with the consuming agent,
+# as its own toolset part on its own machine holding its own key
+# (field-reports/2026-09-07-fly-headless-apollo-session.md, "Recommendation"). This repository
+# keeps the declaration for that part to read and for the served Apollo skill
+# (skills/recruiting-service/references/apollo-toolset.md) to cite; nothing here mounts it,
+# proxies it, or holds a credential for it.
 #
-# Why fetch tools rather than three composed OpenAPI connectors: a transform can rename,
-# re-describe, tag, hide and disable a tool, and it CANNOT reshape a response
+# Why fetch tools rather than a composed OpenAPI connector for EDGAR and the wires: a transform can
+# rename, re-describe, tag, hide and disable a tool, and it CANNOT reshape a response
 # (`ToolTransformConfig` carries name/description/tags/enabled/arguments and nothing else). A
 # composed OpenAPI connector over EDGAR therefore returns EDGAR's Elasticsearch JSON, and over a
 # wire returns RSS XML — neither is an event, and the kind test has nowhere to run. So the shape
 # of the DECLARATION stays the generator's (connectors/edgar.openapi.json is the document
-# `FastMCP.from_openapi` takes; connectors/apollo.connector.json is a Connector) and this
-# repository reads it, because this repository has no config.yaml and no runtime dependency on
-# the generator — tools/render_scripts.py's standing rule.
+# `FastMCP.from_openapi` takes) and this repository reads it, because this repository has no
+# config.yaml and no runtime dependency on the generator — tools/render_scripts.py's standing rule.
 #
 # NOTHING HERE CLASSIFIES. Every kind, and every refusal to name one, is read off
 # skills/hiring-triggers/references/source-rules.md. A source the table gives more than one row
@@ -1124,14 +1130,11 @@ def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
 
 CONNECTORS = ROOT / "connectors"
 CONTACT_VAR = "SIFT_RECRUITING_CONTACT"  # e.g. "sift-recruiting (you@example.com)" — never a secret
-APOLLO_VAR = "SIFT_RECRUITING_APOLLO"  # set on a host holding an authorized Apollo session
-MOUNT_TIMEOUT_SECONDS = 20  # a stalled connector never delays a transport by more than this
 
-# Every capture surface is gated on the variable it declares, and the deployed image sets none of
-# them. That is not incidental: deploy.md and fly.toml both promise that the machine holding the
-# résumés talks to three board hosts and that "Apollo is not on it at all". Gating the mount on a
-# variable keeps that promise by construction, the same way the baked model and UV_OFFLINE=1
-# already remove the model host and PyPI, rather than by a note nobody enforces.
+# EDGAR and the wires are gated on the variable above, and the deployed image sets it to nothing.
+# That is not incidental: deploy.md and fly.toml both promise that the machine holding the résumés
+# talks to three board hosts. Apollo carries no such gate at all (#95): it is off this machine by
+# construction — no mount, no variable, no credential — rather than by a note nobody enforces.
 
 
 def _contact() -> str:
@@ -1507,7 +1510,12 @@ def _kind_counts(events: list[dict]) -> dict[str, int]:
     return dict(sorted(counts.items()))
 
 
-# --- Apollo, as a proxied connector (#16) ------------------------------------------------------
+# --- source-map validation: EDGAR and newswire kinds against source-rules.md -------------------
+# Apollo mounts nothing here (#95, deleted with mount_apollo()) — see the capture banner above —
+# so there is no local mount left to validate bindings.json's Apollo row against; the check that
+# did that, `_bindings_name_check`, is deleted with it. Bindings are `sift-recruiting`'s to keep
+# honest against the connector's own transforms directly, by eye, until dmg-sift's `provided_by`
+# field lands and a reader can check it mechanically again.
 
 
 def _source_map_check() -> list[str]:
@@ -1559,168 +1567,6 @@ def _source_map_check() -> list[str]:
             )
         ]
     return []
-
-
-def _bindings_name_check() -> list[str]:
-    """Every bound tool name — in `bindings.json`'s structured rows and in prose everywhere else —
-    must be one this declaration actually serves.
-
-    `bindings.json` is rung (a) of the slot-resolution ladder — an operator's stated intent — so it
-    rightly names tools that only exist once the connector is mounted. What it must not do is name
-    one that will never exist: the served name is `connector.id` + `_` + the transform's `name`,
-    joined by a convention that lives inside fastmcp's `mount()`, so renaming a transform silently
-    points four registry rows at nothing. This repository already refuses a judgment whose ids
-    resolve to nothing (`_shaped_row` hands both directories to `record.py` on every call); the
-    registry is owed the same courtesy. Reported,
-    never raised: a stale registry row is a thing to fix, not a reason to refuse to serve.
-
-    Extended (#33) past `bindings.json`'s own `tools` lists to the prose a reader resolves a name
-    from before ever opening the registry: `bindings.json`'s own `notes`/`basis` strings,
-    `skills/hiring-triggers/references/source-rules.md`, and `docs/architecture/conventions.md`.
-    `apollo_` was this connector's id before the #16 rename to `vendor`, so `apollo_<transform>` is
-    a name that has never been servable under any mount — a leftover, not a reveal-tool mention
-    (those are the raw upstream ids, e.g. `apollo_people_match`, a different shape entirely).
-    """
-    try:
-        declared = _declaration("apollo.connector.json")["connector"]
-        registry = json.loads((ROOT / "bindings.json").read_text(encoding="utf-8"))
-    except (RuntimeError, OSError, ValueError, KeyError) as exc:
-        return [f"bindings: NOT CHECKED against the Apollo declaration — {exc}"]
-    prefix = f"{declared['id']}_"
-    servable = {
-        f"{prefix}{t['name']}" for t in declared["transforms"].values() if t.get("enabled", True)
-    }
-    named = {t for slot in registry.values() for t in slot["tools"] if t.startswith(prefix)}
-    lines = []
-    if dangling := sorted(named - servable):
-        lines.append(
-            f"bindings: {dangling} are named in bindings.json and are NOT served by "
-            f"connectors/apollo.connector.json — a renamed or disabled transform leaves the "
-            f"registry pointing at nothing. Servable today: {sorted(servable)}"
-        )
-
-    stale_prefix = "apollo_"
-    stale = {f"{stale_prefix}{t['name']}" for t in declared["transforms"].values()}
-    for rel in (
-        "bindings.json",
-        "skills/hiring-triggers/references/source-rules.md",
-        "docs/architecture/conventions.md",
-    ):
-        text = (ROOT / rel).read_text(encoding="utf-8")
-        if hit := sorted(name for name in stale if re.search(rf"\b{re.escape(name)}\b", text)):
-            lines.append(
-                f"bindings: {hit} in {rel} name a tool under the pre-rename `{stale_prefix}` "
-                f"prefix, which this connector no longer mounts under — the served name is "
-                f"`{prefix}<transform>`."
-            )
-    return lines
-
-
-def mount_apollo() -> list[str]:
-    """Mount the Apollo connector if this host is opted in and authorized; return one line saying so.
-
-    Named for the one connector it mounts, not for the loop it is not. EDGAR and the wires are
-    fetch tools rather than mounted connectors, so there is exactly one declaration to mount, and
-    a plural name would leave the next reader choosing between this docstring and the body. When a
-    second `*.connector.json` arrives, this becomes a glob and the gate variable moves into each
-    declaration — not before.
-
-    The three fastmcp calls `sift.mcp.connectors.compose_connectors` makes, applied to the same
-    declaration it would read: `create_proxy`, `Visibility(False, components={"tool"})` to hide
-    every raw tool, then one `ToolTransform` re-exposing exactly what the declaration names,
-    mounted under `namespace=connector.id`. No undeclared TOOL survives — which is how the reveal
-    (`apollo_people_match`) is unreachable rather than merely discouraged. Tools are the whole of
-    it: `Visibility(..., components={"tool"})` leaves a connector's resources and prompts untouched
-    (the generator says so at `sift/mcp/connectors.py`), so if Apollo ever advertises either, they
-    mount unfenced and unreviewed. Not checked here — this host holds no authorized session.
-
-    Opt-in on $SIFT_RECRUITING_APOLLO because Apollo's MCP is OAuth-only, so the host that mounts
-    it must already hold an authorized session — and because the deployed machine must not reach
-    Apollo at all (deploy.md's egress section). A failed mount is a named line, never a silent
-    empty tool list: the generator learned on 2026-08-31 that a mounted proxy whose backend is
-    down answers `list_tools()` with an empty list rather than raising, which reads exactly like a
-    connector that legitimately has no tools.
-    """
-    lines = _source_map_check() + _bindings_name_check()
-    if not os.environ.get(APOLLO_VAR, "").strip():
-        return [*lines,
-            f"apollo: not mounted (${APOLLO_VAR} unset). Its declaration is "
-            "connectors/apollo.connector.json; set the variable on a host that already holds an "
-            "authorized Apollo session. Unset is correct on the deployed machine — see deploy.md."
-        ]
-    outcome: list[str] = []
-    gave_up = threading.Event()
-
-    def _attempt() -> None:
-        """Probe, then the three fastmcp calls — off the main thread so a stall cannot hold it.
-
-        The probe is not optional and it is not a nicety. `create_proxy` is LAZY: it connects to
-        nothing, so it returns in a third of a second against a backend this process cannot
-        authenticate to, and the block moves to whenever a client first lists tools. That is the
-        generator's own recorded lesson at `sift/mcp/connectors.py`'s `_default_proxy_probe` —
-        connect eagerly, because a mounted proxy whose backend is unreachable answers `list_tools`
-        with an empty list rather than raising, which reads exactly like a connector that has no
-        tools. Measured here 2026-09-07: without this, startup printed "apollo: mounted" in 0.3s
-        and was a false green.
-        """
-        import asyncio
-
-        from fastmcp.client import Client
-        from fastmcp.server import create_proxy
-        from fastmcp.server.transforms import ToolTransform, Visibility
-        from fastmcp.tools.tool_transform import ToolTransformConfig
-
-        async def _ping() -> None:
-            async with Client(dict(declared["config"]), timeout=MOUNT_TIMEOUT_SECONDS) as client:
-                await client.ping()
-
-        try:
-            declared = _declaration("apollo.connector.json")["connector"]
-            asyncio.run(_ping())
-            sub = create_proxy(declared["config"], name=declared["id"])
-            sub.add_transform(Visibility(False, components={"tool"}))
-            sub.add_transform(ToolTransform({
-                original: ToolTransformConfig(**config)
-                for original, config in declared["transforms"].items()
-            }))
-            # The deadline below abandons this thread rather than cancelling it — a blocking OAuth
-            # handshake cannot be cancelled. So check, immediately before the one line with an
-            # effect, whether the caller has already reported that we gave up: a token that
-            # resolves at t=25s must not add tools to a session that was told NOT MOUNTED.
-            if gave_up.is_set():
-                return
-            mcp.mount(sub, namespace=declared["id"])
-        except (RuntimeError, KeyError) as exc:
-            outcome.append(f"apollo: NOT MOUNTED — its declaration is unusable: {exc}")
-            return
-        except Exception as exc:  # noqa: BLE001 -- reported by name, never swallowed
-            outcome.append(f"apollo: NOT MOUNTED — {type(exc).__name__}: {exc}")
-            return
-        served = sorted(t["name"] for t in declared["transforms"].values() if t.get("enabled", True))
-        outcome.append(f"apollo: mounted under '{declared['id']}' — {', '.join(served)}")
-
-    # Apollo's MCP is OAuth-only, and an unauthorized handshake does not fail — it BLOCKS, waiting
-    # on a browser redirect to a localhost callback. Measured 2026-09-07: this hung indefinitely
-    # and had to be killed, which is strictly worse than refusing, because a server that never
-    # finishes starting looks like a slow one. So the attempt is bounded and abandoned, and the
-    # browser is pointed at a no-op first: a server process must never open one.
-    os.environ.setdefault("BROWSER", "true")
-    thread = threading.Thread(target=_attempt, name="apollo-mount", daemon=True)
-    thread.start()
-    thread.join(MOUNT_TIMEOUT_SECONDS)
-    if thread.is_alive():
-        gave_up.set()
-        return [*lines,
-            f"apollo: NOT MOUNTED — no authorized session on this host, and Apollo's MCP is "
-            f"OAuth-only (no API key), so the handshake stalled waiting on an interactive "
-            f"authorization this process will not perform. Gave up after {MOUNT_TIMEOUT_SECONDS}s "
-            "and carried on serving everything else. This is the expected outcome anywhere but a "
-            "host with a cached Apollo token: the four surfaces in "
-            "connectors/apollo.connector.json are then consumed from the declaration by the "
-            "client that does hold the session — which is where the spec's §6 and deploy.md both "
-            "say Apollo lives, 'with whatever agent drives the practice'."
-        ]
-    return [*lines, *outcome]
 
 
 # --- coverage_report, search_plan: surfaces.sourcing and surfaces.bench, the two wave-5 tools
@@ -2363,9 +2209,9 @@ def _serve_http() -> None:
 if __name__ == "__main__":
     transport = os.environ.get("MCP_TRANSPORT", "stdio")
     # Said out loud on stderr before a transport starts, whichever one it is: stdout is the
-    # protocol on stdio, and a mount that did not happen is exactly the fact a caller needs
-    # before it decides this practice cannot reach Apollo.
-    for line in mount_apollo():
+    # protocol on stdio, and a source map that has drifted from source-rules.md is exactly the
+    # fact a caller needs before trusting a capture kind. Apollo mounts nothing here to check (#95).
+    for line in _source_map_check():
         print(line, file=sys.stderr)
     if transport == "http":
         _serve_http()
