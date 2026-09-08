@@ -583,9 +583,15 @@ declared and disabled), so the tier map is not new work.
   items 12–14. No write-capable key is bound to the agent's box until the hold exists. The owner's
   HITL requirement is thereby met mechanically — a `propose` row — not by the agent's judgment.
 
-**Immediate actions:** remove `APOLLO_API_KEY` from the `sift-dev/dev` Doppler config and then from
-`sift-recruiting`'s Fly secrets, in that order (the sync is continuous and would re-land it), and
-delete that key in Apollo's console — it has no home under the ruling;
+**Immediate actions — done 2026-09-08 by the owner, verified by this lane at ~15:55Z:**
+`APOLLO_API_KEY` is absent from the `sift-dev/dev` Doppler config (0 matches) and from
+`sift-recruiting`'s Fly secrets (0 matches; the five remaining are the MCP bearer, `FLY_API_TOKEN`
+and the three `DOPPLER_*` rows). The machine restarted at `15:52:06Z` and then auto-stopped, as the
+topology intends; this lane's outside-in health check woke it (disclosed per the audit skill): `401`
+unauthenticated, `200` with the bearer. `fly.toml:15` — "Apollo is not on it at all" — is true again
+without an edit. The owner attests the broad key is deleted in Apollo and `TOWER_APOLLO_API_KEY` is
+minted and placed in `tarmac-dev/dev`; neither is verifiable from this lane's credentials.
+Remaining:
 `deploy.md`'s egress section amended in this change to say so; two tickets — sift side (declaration
 role change, `mount_apollo()` deletion, the served Apollo skill, bindings naming — mech-tier) and
 Tower side (the toolset part, theirs, queued on their board waiting on this ruling).
