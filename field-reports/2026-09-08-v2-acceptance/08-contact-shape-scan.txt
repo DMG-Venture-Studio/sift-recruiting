@@ -1,0 +1,2 @@
+scanned 35 file(s) under field-reports/2026-09-08-v2-acceptance, targets, pool, judgments.jsonl, sourcing.jsonl
+contact-shaped strings found: 0

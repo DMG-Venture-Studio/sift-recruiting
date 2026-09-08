@@ -1,0 +1,220 @@
+{
+  "server": {
+    "name": "recruiting-match",
+    "version": "3.4.7"
+  },
+  "calls": [
+    {
+      "tool": "coverage_report",
+      "arguments": {
+        "candidate_id": "priya-backend-ic"
+      },
+      "result": {
+        "window_days": 30,
+        "thickness": 1,
+        "expected_thickness": 8,
+        "thickness_verdict": "THINNER",
+        "by_source": [
+          {
+            "grouped_by": "source",
+            "name": "employer-careers-page",
+            "sweeps": 1,
+            "returned": 3,
+            "new_to_pool": 0,
+            "yield_rate": 0.0,
+            "yield_trend": "UNTRENDED",
+            "reading": "THIN_MARKET"
+          },
+          {
+            "grouped_by": "source",
+            "name": "greenhouse",
+            "sweeps": 1,
+            "returned": 27,
+            "new_to_pool": 1,
+            "yield_rate": 0.037,
+            "yield_trend": "UNTRENDED",
+            "reading": "THIN_MARKET"
+          },
+          {
+            "grouped_by": "source",
+            "name": "laravel-partner-directory",
+            "sweeps": 1,
+            "returned": 12,
+            "new_to_pool": 0,
+            "yield_rate": 0.0,
+            "yield_trend": "UNTRENDED",
+            "reading": "THIN_MARKET"
+          },
+          {
+            "grouped_by": "source",
+            "name": "planted-fixture",
+            "sweeps": 1,
+            "returned": 1,
+            "new_to_pool": 0,
+            "yield_rate": 0.0,
+            "yield_trend": "UNTRENDED",
+            "reading": "THIN_MARKET"
+          }
+        ],
+        "by_motion": [
+          {
+            "grouped_by": "motion",
+            "name": "company-discovery",
+            "sweeps": 1,
+            "returned": 12,
+            "new_to_pool": 0,
+            "yield_rate": 0.0,
+            "yield_trend": "UNTRENDED",
+            "reading": "THIN_MARKET"
+          },
+          {
+            "grouped_by": "motion",
+            "name": "posted-demand",
+            "sweeps": 1,
+            "returned": 31,
+            "new_to_pool": 1,
+            "yield_rate": 0.0323,
+            "yield_trend": "UNTRENDED",
+            "reading": "THIN_MARKET"
+          }
+        ],
+        "rows_in_window": 5,
+        "rows_outside_window": 0,
+        "thresholds": "collapsing = the window's later half yielding at most 0.5x its earlier half; zero = no new records across 2+ sweeps; a trend needs 2+ sweeps",
+        "candidate": "priya-backend-ic",
+        "scope": "candidate:priya-backend-ic",
+        "binding": "local"
+      }
+    },
+    {
+      "tool": "coverage_report",
+      "arguments": {
+        "candidate_id": "dana-enterprise-cio"
+      },
+      "result": {
+        "window_days": 30,
+        "thickness": 1,
+        "expected_thickness": 1,
+        "thickness_verdict": "AS_EXPECTED_OR_THICKER",
+        "by_source": [
+          {
+            "grouped_by": "source",
+            "name": "employer-careers-page",
+            "sweeps": 1,
+            "returned": 3,
+            "new_to_pool": 0,
+            "yield_rate": 0.0,
+            "yield_trend": "UNTRENDED",
+            "reading": "HEALTHY"
+          },
+          {
+            "grouped_by": "source",
+            "name": "greenhouse",
+            "sweeps": 1,
+            "returned": 27,
+            "new_to_pool": 1,
+            "yield_rate": 0.037,
+            "yield_trend": "UNTRENDED",
+            "reading": "HEALTHY"
+          }
+        ],
+        "by_motion": [
+          {
+            "grouped_by": "motion",
+            "name": "posted-demand",
+            "sweeps": 1,
+            "returned": 30,
+            "new_to_pool": 1,
+            "yield_rate": 0.0333,
+            "yield_trend": "UNTRENDED",
+            "reading": "HEALTHY"
+          }
+        ],
+        "rows_in_window": 3,
+        "rows_outside_window": 0,
+        "thresholds": "collapsing = the window's later half yielding at most 0.5x its earlier half; zero = no new records across 2+ sweeps; a trend needs 2+ sweeps",
+        "candidate": "dana-enterprise-cio",
+        "scope": "candidate:dana-enterprise-cio",
+        "binding": "local"
+      }
+    },
+    {
+      "tool": "coverage_report",
+      "arguments": {
+        "candidate_id": "morgan-over-market-exec"
+      },
+      "result": {
+        "window_days": 30,
+        "thickness": 1,
+        "expected_thickness": 1,
+        "thickness_verdict": "AS_EXPECTED_OR_THICKER",
+        "by_source": [
+          {
+            "grouped_by": "source",
+            "name": "employer-careers-page",
+            "sweeps": 1,
+            "returned": 3,
+            "new_to_pool": 0,
+            "yield_rate": 0.0,
+            "yield_trend": "UNTRENDED",
+            "reading": "HEALTHY"
+          },
+          {
+            "grouped_by": "source",
+            "name": "greenhouse",
+            "sweeps": 1,
+            "returned": 27,
+            "new_to_pool": 1,
+            "yield_rate": 0.037,
+            "yield_trend": "UNTRENDED",
+            "reading": "HEALTHY"
+          }
+        ],
+        "by_motion": [
+          {
+            "grouped_by": "motion",
+            "name": "posted-demand",
+            "sweeps": 1,
+            "returned": 30,
+            "new_to_pool": 1,
+            "yield_rate": 0.0333,
+            "yield_trend": "UNTRENDED",
+            "reading": "HEALTHY"
+          }
+        ],
+        "rows_in_window": 3,
+        "rows_outside_window": 0,
+        "thresholds": "collapsing = the window's later half yielding at most 0.5x its earlier half; zero = no new records across 2+ sweeps; a trend needs 2+ sweeps",
+        "candidate": "morgan-over-market-exec",
+        "scope": "candidate:morgan-over-market-exec",
+        "binding": "local"
+      }
+    }
+  ],
+  "stderr": [
+    "╭──────────────────────────────────────────────────────────────────────────────╮",
+    "│                                                                              │",
+    "│                                                                              │",
+    "│                         ▄▀▀ ▄▀█ █▀▀ ▀█▀ █▀▄▀█ █▀▀ █▀█                        │",
+    "│                         █▀  █▀█ ▄▄█  █  █ ▀ █ █▄▄ █▀▀                        │",
+    "│                                                                              │",
+    "│                                                                              │",
+    "│                                                                              │",
+    "│                                FastMCP 3.4.7                                 │",
+    "│                            https://gofastmcp.com                             │",
+    "│                                                                              │",
+    "│                  🖥  Server:      recruiting-match, 3.4.7                     │",
+    "│                  🚀 Deploy free: https://horizon.prefect.io                  │",
+    "│                                                                              │",
+    "╰──────────────────────────────────────────────────────────────────────────────╯",
+    "╭──────────────────────────────────────────────────────────────────────────────╮",
+    "│                          🎉 Update available: 4.0.3                          │",
+    "│                      Run: pip install --upgrade fastmcp                      │",
+    "╰──────────────────────────────────────────────────────────────────────────────╯",
+    "",
+    "",
+    "[09/08/26 12:19:34] INFO     Starting MCP server                transport.py:241",
+    "                             'recruiting-match' with transport                  ",
+    "                             'stdio'"
+  ]
+}

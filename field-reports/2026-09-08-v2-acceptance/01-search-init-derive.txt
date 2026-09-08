@@ -1,0 +1,23 @@
+dana-enterprise-cio.json: ['executive'] -> thickness 'thin' (expected 1 in 30d), visibility ['trigger_inferred', 'posted'], buyer ['ceo_board']   [--dry-run: nothing written]
+    thickness from: the 'executive' row states 'thin'
+    posted_demand: {"titles": ["CIO", "Chief Information Officer", "SVP Technology"], "boards": "all"}
+    hiring_triggers: {"kinds": ["new_ceo", "exec_departure", "interim_in_seat", "pe_platform", "carve_out", "ipo_prep", "post_incident", "growth_round"], "sectors": ["healthcare", "healthcare_adjacent", "life_sciences"]}
+    company_discovery: {"stack": null, "stage": ["growth", "hypergrowth", "established", "turnaround"], "headcount": ["200,1000", "1000,5000", "5000,10000"]}
+    candidate_marketing: {"buyers": ["post_round_ceos", "carve_out_boards", "retained_search_firms"], "comp_structure": {"cash_floor_stated": false}}
+    coverage: {"window_days": 30, "expected_thickness": 1}
+    gap: search_plan.candidate_marketing.comp_structure.cash_floor_stated is false: this candidate's row asks the brief to state it, and dana-enterprise-cio.json records no answer at elicitation_notes.comp_structure.cash_floor_stated. The brief must say it was not asked; it is never estimated.
+morgan-over-market-exec.json: ['executive', 'over_market_executive'] -> thickness 'thin' (expected 1 in 30d), visibility ['trigger_inferred', 'posted', 'candidate_created'], buyer ['ceo_board', 'investor']   [--dry-run: nothing written]
+    thickness from: the thinner of executive=thin, over_market_executive=thin (categories.md's multi-category rule)
+    posted_demand: {"titles": ["COO", "Chief Operating Officer", "EVP Operations"], "boards": "all"}
+    hiring_triggers: {"kinds": ["new_ceo", "exec_departure", "interim_in_seat", "pe_platform", "carve_out", "ipo_prep", "post_incident", "growth_round"], "sectors": ["healthcare", "healthcare_adjacent"]}
+    company_discovery: {"stack": null, "stage": ["growth", "hypergrowth", "established", "turnaround"], "headcount": ["200,1000", "1000,5000", "5000,10000", "10000,50000"]}
+    candidate_marketing: {"buyers": ["post_round_ceos", "carve_out_boards", "retained_search_firms", "pe_operating_partners", "portfolio_talent_teams", "vc_talent_partners"], "comp_structure": {"cash_floor_stated": true, "equity_appetite_stated": true}}
+    coverage: {"window_days": 30, "expected_thickness": 1}
+priya-backend-ic.json: ['ic'] -> thickness 'thick' (expected 8 in 30d), visibility ['posted'], buyer ['ta_team', 'hiring_manager']   [--dry-run: nothing written]
+    thickness from: the 'ic' row states 'thick'
+    posted_demand: {"titles": ["Senior Laravel Engineer", "Staff Backend Engineer", "Senior PHP Engineer"], "boards": "all"}
+    hiring_triggers: {"kinds": ["growth_round", "expansion", "erp_or_transformation_program", "partnership", "agency_posting"], "sectors": null}
+    company_discovery: {"stack": ["Laravel", "PHP", "Symfony"], "stage": ["growth", "hypergrowth", "established"], "headcount": ["50,200", "200,1000", "1000,5000"]}
+    candidate_marketing: {"buyers": ["hiring_managers"], "comp_structure": null}
+    coverage: {"window_days": 30, "expected_thickness": 8}
+    gap: search_plan.hiring_triggers.sectors is null: the row reads it, in its own words (“from the profile, else unset”), and priya-backend-ic.json carries no 'sector'. The motion reading this block will say so; nothing is guessed.

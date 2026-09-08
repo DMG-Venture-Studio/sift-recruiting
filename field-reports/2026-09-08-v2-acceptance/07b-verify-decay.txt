@@ -1,0 +1,53 @@
+$ uv run --script skills/recruiting-support/scripts/verify.py verify --pool targets --archive /tmp/targets-archive-unused --json
+{
+  "checked": 6,
+  "open": 0,
+  "closed_and_archived": 0,
+  "unverifiable": 6,
+  "outcomes": [
+    {
+      "id": "betterhelp",
+      "status": "UNVERIFIABLE",
+      "evidence": "record has no source_url to fetch",
+      "archived_to": null
+    },
+    {
+      "id": "brainchild-bio",
+      "status": "UNVERIFIABLE",
+      "evidence": "record has no source_url to fetch",
+      "archived_to": null
+    },
+    {
+      "id": "brightplan",
+      "status": "UNVERIFIABLE",
+      "evidence": "record has no source_url to fetch",
+      "archived_to": null
+    },
+    {
+      "id": "hiddenlayer",
+      "status": "UNVERIFIABLE",
+      "evidence": "record has no source_url to fetch",
+      "archived_to": null
+    },
+    {
+      "id": "medici-brands",
+      "status": "UNVERIFIABLE",
+      "evidence": "record has no source_url to fetch",
+      "archived_to": null
+    },
+    {
+      "id": "netcapital",
+      "status": "UNVERIFIABLE",
+      "evidence": "record has no source_url to fetch",
+      "archived_to": null
+    }
+  ],
+  "unparseable_pool_files": [],
+  "stale_after_days": 60,
+  "stale_records": [],
+  "closing_soon_within_days": 14,
+  "closing_soon": [],
+  "churn": null,
+  "suggested_cadence_days": 30,
+  "cadence_note": "30 day(s) \u2014 no archive yet, so this falls back to half of stale_after_days (60) rather than a measured number"
+}

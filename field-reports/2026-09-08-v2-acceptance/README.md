@@ -1,0 +1,40 @@
+# Artifacts — the §11 acceptance run, 2026-09-08
+
+The report is the file beside this directory: `../2026-09-08-v2-acceptance.md`. Everything here is
+what one of its seven conditions names. Documentation, not a merge gate.
+
+| file | what it is | condition |
+|---|---|---|
+| `01-search-init-derive.txt` | `plan.py derive --profiles profiles/fixtures --dry-run --force` — three plans, their thicknesses, how each was arrived at, and the two gaps named | 1 |
+| `02-search-init-sweep.txt` | `plan.py sweep --profiles profiles/fixtures --dry-run` — the five motions per candidate in the lifecycle's order, with the block each is handed | 1 |
+| `03-hiring-triggers.md` | the capture / understand / QA / write record: nine feeds, every drop named, both confirmation attempts on both companies | 2 |
+| `capture/newswire_fetch-2026-09-08.json` | the `newswire_fetch` response verbatim. **Unrecoverable**: the feeds carry a rolling ~20-item window, so this run is gone from the capture surface within days | 2 |
+| `capture/edgar_search-2026-09-08.json` | the `edgar_search` calls — the `form_d` window and daily calls by count, and the 50 `officer_change` events in full | 2 |
+| `capture/edgar-form-d-sample-filers.json` | the 400 Form D filer names sampled day by day, kept because "BrightPlan is not in this sample" is the claim that sent the confirmation to EDGAR's company search | 2 |
+| `capture/brightplan-form-d-…fields.json` | the confirming Form D's own fields. The raw `primary_doc.xml` is deliberately **not** committed — it carries the issuer's telephone number in its address block, and `08` scans everything this run wrote against §11's contact-shape floor | 2 |
+| `capture/board-reads-2026-09-08.json` | the two `list_board_openings` responses in full, JD content included — the board state on the day, which the boards themselves will not preserve | 2, 4 |
+| `04-posted-demand.md` | the sweep record: slot resolution and the missing rung, thirty postings read, the one that graduated, and the planted diversion | 4 |
+| `pool-record--betterhelp--full-stack-software-engineer.json` | the one new pool record, committed here because `pool/` is gitignored | 4 |
+| `planted-agency-diversion/` | the planted agency posting, its README saying nothing in it is real, the target the diversion wrote, and the checker that was run against it | 4 |
+| `05-coverage.md` | both readings, the scope-credit defect, and the drop-heavy signal the served tool does not carry | 5 |
+| `05a-coverage-real-ledger.json` | served `coverage_report`, all three fixtures, this run's own ledger | 5 |
+| `05b-coverage-example-ledger.json` | served `coverage_report` against the `coverage` skill's shipped example ledger — the pair §11 names | 5 |
+| `05c-coverage-whole-practice-drop-heavy.txt` | `read_coverage.py`, whole practice, where the drop-heavy flags appear | 5 |
+| `06a-so-what-fence.txt` | `pairs.py` for all three fixtures — which targets may be shown, which are refused by name, which branch serves which category | 6 |
+| `06b-so-what-cards.md` | the three cards | 6 |
+| `06c-match_roles-trace-3c63fc3d0e423418.json` | the ranking behind card 1, with its trace id, spread and warnings | 6, 7 |
+| `07-ledger-and-verify.md` | the three judgment rows, the nine sourcing rows, and why `verify.py` does not report a decay date | 7 |
+| `07a-make_judgment-row.json` | the served `make_judgment` response verbatim — the row this repository appended and committed | 7 |
+| `07b-verify-decay.txt` | `verify.py verify --pool targets --json`, the run that shows no decay section exists | 7 |
+| `08-contact-shape-scan.txt` | §11's contact-shape floor run over everything this run wrote: 35 files, 0 hits | the does-NOT-count list |
+| `mcpcall.py` | the direct stdio JSON-RPC client every served call above went through — one process, N `tools/call`, JSON out | all |
+
+## Reproducing a served call
+
+```
+REPO="$PWD" RECRUITING_BENCH_DIR=profiles/fixtures \
+  python3 field-reports/2026-09-08-v2-acceptance/mcpcall.py coverage_report '{"candidate_id":"priya-backend-ic"}'
+```
+
+`$SIFT_RECRUITING_CONTACT` must be set for `edgar_search` and `newswire_fetch`; without it all three
+capture tools refuse by name.

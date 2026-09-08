@@ -1,0 +1,2163 @@
+{
+  "feeds_read": [
+    "globenewswire/financing",
+    "globenewswire/27",
+    "globenewswire/86",
+    "globenewswire/11",
+    "globenewswire/29",
+    "prn/vc",
+    "prn/financing",
+    "prn/m&a",
+    "prn/personnel"
+  ],
+  "refused_feeds": [],
+  "empty_feeds": [],
+  "events": [
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Lightsage raises $4M to build the growth stack for internet’software’s newest customer: AI agents",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357801/0/en/lightsage-raises-4m-to-build-the-growth-stack-for-internet-software-s-newest-customer-ai-agents.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Barfresh Receives USDA Re-Approval of $2.4 Million Grant Following Updated Facility Design, Equipment and Installation Requirements",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357804/35326/en/barfresh-receives-usda-re-approval-of-2-4-million-grant-following-updated-facility-design-equipment-and-installation-requirements.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Greystone Provides $22.7 Million in Bridge Financing for Hotel-to-Multifamily  Conversion in Danbury, Connecticut",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357728/30865/en/greystone-provides-22-7-million-in-bridge-financing-for-hotel-to-multifamily-conversion-in-danbury-connecticut.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "GlobalFoundries and U.S. Department of Commerce finalize $375M R&D award to advance American quantum leadership",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357666/0/en/globalfoundries-and-u-s-department-of-commerce-finalize-375m-r-d-award-to-advance-american-quantum-leadership.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "PDS Biotech Announces up to $22.55 Million Financing Led by Dr. Patrick Soon-Shiong, Founder of NantWorks",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357657/37149/en/pds-biotech-announces-up-to-22-55-million-financing-led-by-dr-patrick-soon-shiong-founder-of-nantworks.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Euro Sun Mining Announces Non‑Binding MoU for US$400 Million Senior Debt Facility and Term Sheet for US$3 Million Strategic Equity Investment",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357532/0/en/euro-sun-mining-announces-non-binding-mou-for-us-400-million-senior-debt-facility-and-term-sheet-for-us-3-million-strategic-equity-investment.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Rigetti Signs Definitive Agreement for $100M with U.S. Government to Accelerate R&D for Superconducting Quantum Computing",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357469/0/en/rigetti-signs-definitive-agreement-for-100m-with-u-s-government-to-accelerate-r-d-for-superconducting-quantum-computing.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "BrainChild Bio Closes $116 Million Series A Financing",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357486/0/en/brainchild-bio-closes-116-million-series-a-financing.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Newron Reports Subscription for EUR 5.5 Million of Shares by Investor Group as Part of Up to EUR 38 Million Total Financing to Advance Phase 3 Evenamide Program",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357496/0/en/newron-reports-subscription-for-eur-5-5-million-of-shares-by-investor-group-as-part-of-up-to-eur-38-million-total-financing-to-advance-phase-3-evenamide-program.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Infrastructure the Digital Economy Cannot Replace: US Capital Global Securities Announces $41 Million Offering for Willamette Intermodal Group",
+      "url": "https://www.globenewswire.com/news-release/2026/09/07/3356939/0/en/infrastructure-the-digital-economy-cannot-replace-us-capital-global-securities-announces-41-million-offering-for-willamette-intermodal-group.html",
+      "date": "2026-09-07"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "InspireMD Announces Inducement Grants Under Nasdaq Listing Rule 5635(c)(4)",
+      "url": "https://www.globenewswire.com/news-release/2026/09/04/3356771/0/en/inspiremd-announces-inducement-grants-under-nasdaq-listing-rule-5635-c-4.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Arcutis Biotherapeutics Reports Inducement Grants Under Nasdaq Listing Rule 5635(c)(4)",
+      "url": "https://www.globenewswire.com/news-release/2026/09/04/3356767/0/en/arcutis-biotherapeutics-reports-inducement-grants-under-nasdaq-listing-rule-5635-c-4.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "AOM Capital Group Provides $3.8 Million Bridge Loan to Northeastern Healthcare Operator",
+      "url": "https://www.globenewswire.com/news-release/2026/09/04/3356724/0/en/aom-capital-group-provides-3-8-million-bridge-loan-to-northeastern-healthcare-operator.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "DeFi Development Corp. Announces Pricing of Initial Public Offering of Variable Rate Series C Perpetual Preferred Stock",
+      "url": "https://www.globenewswire.com/news-release/2026/09/04/3356581/0/en/defi-development-corp-announces-pricing-of-initial-public-offering-of-variable-rate-series-c-perpetual-preferred-stock.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Intellia Therapeutics Secures Non-Dilutive Debt Facility with OrbiMed for up to $400 Million",
+      "url": "https://www.globenewswire.com/news-release/2026/09/04/3356558/0/en/intellia-therapeutics-secures-non-dilutive-debt-facility-with-orbimed-for-up-to-400-million.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Bilibili Inc. Announces Proposed Offerings of US$700 Million Convertible Senior Notes, Concurrent Equity Placement and Concurrent Share Repurchases",
+      "url": "https://www.globenewswire.com/news-release/2026/09/04/3356408/0/en/bilibili-inc-announces-proposed-offerings-of-us-700-million-convertible-senior-notes-concurrent-equity-placement-and-concurrent-share-repurchases.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "DSS, Inc. Announces Launch of Proposed Public Offering",
+      "url": "https://www.globenewswire.com/news-release/2026/09/04/3356348/0/en/dss-inc-announces-launch-of-proposed-public-offering.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "globenewswire/financing",
+      "sources": [
+        "globenewswire/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Achieve Life Sciences Announced Granting of New Hire Inducement Awards",
+      "url": "https://www.globenewswire.com/news-release/2026/09/03/3356313/0/en/achieve-life-sciences-announced-granting-of-new-hire-inducement-awards.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Wawanesa receives regulatory approval to acquire Everest Insurance Company of Canada",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357992/0/en/wawanesa-receives-regulatory-approval-to-acquire-everest-insurance-company-of-canada.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Wawanesa reçoit l’approbation réglementaire pour finaliser l’acquisition de La Compagnie d’assurance Everest du Canada",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357992/0/fr/wawanesa-re%C3%A7oit-l-approbation-r%C3%A9glementaire-pour-finaliser-l-acquisition-de-la-compagnie-d-assurance-everest-du-canada.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "KIC Realty Announces Merger with AI Technology Company Brewpilot",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357926/0/en/kic-realty-announces-merger-with-ai-technology-company-brewpilot.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Cloud5 Communications Acquiring interTouch CALA",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357923/0/en/cloud5-communications-acquiring-intertouch-cala.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Zaigo Launches Engineering-Led AI Due Diligence for Private Equity Investors",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357816/0/en/zaigo-launches-engineering-led-ai-due-diligence-for-private-equity-investors.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Form 8.3 -DCC plc",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357810/0/en/form-8-3-dcc-plc.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "QEP Acquires Spray-Lock®, Expanding Its Adhesives Manufacturing Platform",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357748/9111/en/qep-acquires-spray-lock-expanding-its-adhesives-manufacturing-platform.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27",
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Decisiv Closes KEA Advisors Acquisition, Expanding Performance as a Platform",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357734/0/en/decisiv-closes-kea-advisors-acquisition-expanding-performance-as-a-platform.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Form 8.3 - Picton Property Income Limited",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357686/0/en/form-8-3-picton-property-income-limited.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Form 8.3 - NextEnergy Solar Fund Limited",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357685/0/en/form-8-3-nextenergy-solar-fund-limited.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Form 8.3 - LondonMetric Property Plc & Schroder Real Estate Investment Trust Limited",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357684/0/en/form-8-3-londonmetric-property-plc-schroder-real-estate-investment-trust-limited.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Birchtech Reaches Agreement in Principle for Strategic Acquisition of Specialty Activated Carbon Company",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357665/0/en/birchtech-reaches-agreement-in-principle-for-strategic-acquisition-of-specialty-activated-carbon-company.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "The Elmet Group Co. Signs Agreement to Acquire ams OSRAM Schwabmünchen Metal Production Operations, Establishing European Manufacturing Footprint for Tungsten and Molybdenum Components",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357643/0/en/the-elmet-group-co-signs-agreement-to-acquire-ams-osram-schwabm%C3%BCnchen-metal-production-operations-establishing-european-manufacturing-footprint-for-tungsten-and-molybdenum-componen.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "The Elmet Group Co. signe un accord en vue d’acquérir les activités de production de métaux d’ams OSRAM à Schwabmünchen, renforçant ainsi sa présence industrielle en Europe pour les composants en tungstène et en molybdène",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357643/0/fr/the-elmet-group-co-signe-un-accord-en-vue-d-acqu%C3%A9rir-les-activit%C3%A9s-de-production-de-m%C3%A9taux-d-ams-osram-%C3%A0-schwabm%C3%BCnchen-renfor%C3%A7ant-ainsi-sa-pr%C3%A9sence-industrielle-en-europe-pour-les-.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "The Elmet Group Co. unterzeichnet eine Vereinbarung über den Erwerb der Metallproduktionssparte von ams OSRAM Schwabmünchen und etabliert damit eine europäische Produktionspräsenz für Wolfram- und Molybdän-Komponenten",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357643/0/de/the-elmet-group-co-unterzeichnet-eine-vereinbarung-%C3%BCber-den-erwerb-der-metallproduktionssparte-von-ams-osram-schwabm%C3%BCnchen-und-etabliert-damit-eine-europ%C3%A4ische-produktionspr%C3%A4senz-f.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Raymer Elite Reporting Joins Lexitas",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357630/0/en/raymer-elite-reporting-joins-lexitas.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Form 8.3 - Advanced Medical Solutions Group plc - Octopus Investments",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357618/0/en/form-8-3-advanced-medical-solutions-group-plc-octopus-investments.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "Form 8.3 - Gooch & Housego plc - Octopus Investments",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357615/0/en/form-8-3-gooch-housego-plc-octopus-investments.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "1606 Corp. and EthosEnergy O&M Execute LOI for Operations and Maintenance of Lufkin Power Facility For Data Centers",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357607/0/en/1606-corp-and-ethosenergy-o-m-execute-loi-for-operations-and-maintenance-of-lufkin-power-facility-for-data-centers.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/27",
+      "sources": [
+        "globenewswire/27"
+      ],
+      "kind": "unclassified",
+      "text": "GE Aerospace to Acquire Consolidated Precision Products (CPP), Expanding Mission-Critical Castings Capacity",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357518/0/en/ge-aerospace-to-acquire-consolidated-precision-products-cpp-expanding-mission-critical-castings-capacity.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "Viamedia.ai names Manon Rinsma Leonard VP of People Operations As Company Continues Growth Trajectory",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357972/0/en/viamedia-ai-names-manon-rinsma-leonard-vp-of-people-operations-as-company-continues-growth-trajectory.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86",
+        "globenewswire/11"
+      ],
+      "kind": "unclassified",
+      "text": "Grandview Property Partners Appoints Evan Abrams as Business Leader",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357911/0/en/grandview-property-partners-appoints-evan-abrams-as-business-leader.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the feeds that carried this item map to different kinds (exec_departure, new_ceo); the release's own text settles which, and the entity rule differs between them"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86",
+        "globenewswire/11"
+      ],
+      "kind": "unclassified",
+      "text": "IDC Appoints AI Marketing Veteran Avi Bhagtani as Chief Marketing Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357896/0/en/idc-appoints-ai-marketing-veteran-avi-bhagtani-as-chief-marketing-officer.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the feeds that carried this item map to different kinds (exec_departure, new_ceo); the release's own text settles which, and the entity rule differs between them"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "GPJ Announces Strategic Leadership Appointments to Align with Emerging Client Priorities and Drive Operational Efficiencies",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357741/0/en/gpj-announces-strategic-leadership-appointments-to-align-with-emerging-client-priorities-and-drive-operational-efficiencies.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "Skyward Specialty Lands Elite Talent to Build Leading Inland Marine Position",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357674/0/en/skyward-specialty-lands-elite-talent-to-build-leading-inland-marine-position.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86",
+        "globenewswire/11"
+      ],
+      "kind": "unclassified",
+      "text": "Sparrow Pharmaceuticals Appoints George Eldridge as Chief Financial Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357639/0/en/sparrow-pharmaceuticals-appoints-george-eldridge-as-chief-financial-officer.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the feeds that carried this item map to different kinds (exec_departure, new_ceo); the release's own text settles which, and the entity rule differs between them"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86",
+        "globenewswire/11"
+      ],
+      "kind": "unclassified",
+      "text": "American EcoFuels Inc. (OTC: AEFI) Appoints Samson Lee, John Gerdin and Niclas von Schantz to Board of Directors",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357573/0/en/american-ecofuels-inc-otc-aefi-appoints-samson-lee-john-gerdin-and-niclas-von-schantz-to-board-of-directors.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the feeds that carried this item map to different kinds (exec_departure, new_ceo); the release's own text settles which, and the entity rule differs between them"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86",
+        "globenewswire/11"
+      ],
+      "kind": "unclassified",
+      "text": "Flare Therapeutics Appoints Peter Lebowitz, MD, PhD, to Board of Directors and Brian DeSchuytner as Chief Financial Officer and Chief Business Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357596/0/en/flare-therapeutics-appoints-peter-lebowitz-md-phd-to-board-of-directors-and-brian-deschuytner-as-chief-financial-officer-and-chief-business-officer.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the feeds that carried this item map to different kinds (exec_departure, new_ceo); the release's own text settles which, and the entity rule differs between them"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86",
+        "globenewswire/11"
+      ],
+      "kind": "unclassified",
+      "text": "PMV Pharmaceuticals Appoints Philip Herman as Chief Commercial Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357610/0/en/pmv-pharmaceuticals-appoints-philip-herman-as-chief-commercial-officer.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the feeds that carried this item map to different kinds (exec_departure, new_ceo); the release's own text settles which, and the entity rule differs between them"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86",
+        "globenewswire/11"
+      ],
+      "kind": "unclassified",
+      "text": "Pyxis Oncology Appoints Thomas Civik Chief Executive Officer and Chairman of the Board",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357533/0/en/pyxis-oncology-appoints-thomas-civik-chief-executive-officer-and-chairman-of-the-board.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the feeds that carried this item map to different kinds (exec_departure, new_ceo); the release's own text settles which, and the entity rule differs between them"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "Editas Medicine Appoints Dan Ory, M.D., as Chief Medical Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357467/0/en/editas-medicine-appoints-dan-ory-m-d-as-chief-medical-officer.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "Lahontan Strengthens Technical, Engineering, and Business Development Team",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357472/0/en/lahontan-strengthens-technical-engineering-and-business-development-team.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "NetraMark Appoints Former Global Atlantic Investment Office President and Scotiabank U.S. CEO Kevin Felix as Strategic Advisor",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357490/0/en/netramark-appoints-former-global-atlantic-investment-office-president-and-scotiabank-u-s-ceo-kevin-felix-as-strategic-advisor.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "Frank D. “Trey” Whitworth, Former Director of the NGA, Appointed as President of Satellogic",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357410/0/en/frank-d-trey-whitworth-former-director-of-the-nga-appointed-as-president-of-satellogic.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "Discovery Announces Management Changes",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357297/0/en/discovery-announces-management-changes.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "VERAXA Biotech Appoints Raju Willener as Chief Financial Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/04/3356484/0/en/veraxa-biotech-appoints-raju-willener-as-chief-financial-officer.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "Paycode Appoints Colin Digby as Chief Revenue Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/04/3356384/0/en/paycode-appoints-colin-digby-as-chief-revenue-officer.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "Vaxcyte Appoints Chief Medical Officer and Chief Legal Officer; Narrows Guidance for Expected VAX-31 OPUS-1 Topline Data",
+      "url": "https://www.globenewswire.com/news-release/2026/09/03/3356256/0/en/vaxcyte-appoints-chief-medical-officer-and-chief-legal-officer-narrows-guidance-for-expected-vax-31-opus-1-topline-data.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "FHLB Des Moines Announces Appointment of New President and Chief Executive Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/03/3356118/3898/en/fhlb-des-moines-announces-appointment-of-new-president-and-chief-executive-officer.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "globenewswire/86",
+      "sources": [
+        "globenewswire/86"
+      ],
+      "kind": "new_ceo",
+      "text": "MediaAlpha Announces Chief Financial Officer Transition",
+      "url": "https://www.globenewswire.com/news-release/2026/09/03/3355955/0/en/mediaalpha-announces-chief-financial-officer-transition.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "OneTrust Appoints Stephanie Glenn as Chief Revenue Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357971/0/en/onetrust-appoints-stephanie-glenn-as-chief-revenue-officer.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "AI EDA Market to Reach USD 15.85 Billion by 2032, Growing at 24.4% CAGR, Says MarketsandMarkets™",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357885/0/en/ai-eda-market-to-reach-usd-15-85-billion-by-2032-growing-at-24-4-cagr-says-marketsandmarkets.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "Steel Rebar Market to Reach USD 250.38 Billion by 2031, at a CAGR of 4.4% — MarketsandMarkets™",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357790/0/en/steel-rebar-market-to-reach-usd-250-38-billion-by-2031-at-a-cagr-of-4-4-marketsandmarkets.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "Sport Group appoints Troy Randolph as Chief Financial Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357747/0/en/sport-group-appoints-troy-randolph-as-chief-financial-officer.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "Fluent Names Jeanniey Walden Chief Marketing Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357745/0/en/fluent-names-jeanniey-walden-chief-marketing-officer.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "Marketbridge Builds World-Class Leadership Team to Accelerate Global Growth and Disrupt the B2B Marketing Service Market",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357717/0/en/marketbridge-builds-world-class-leadership-team-to-accelerate-global-growth-and-disrupt-the-b2b-marketing-service-market.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "StablecoinX Appoints Christopher Jensen as Chief Executive Officer and Director",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357661/0/en/stablecoinx-appoints-christopher-jensen-as-chief-executive-officer-and-director.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "Dr. Gillian Cannon Joins Lindus Therapeutics’ Board as a Non-Executive Director",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357552/0/en/dr-gillian-cannon-joins-lindus-therapeutics-board-as-a-non-executive-director.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "Health Catalyst Appoints Simeon Kohl as Chief Executive Officer and President",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357581/0/en/health-catalyst-appoints-simeon-kohl-as-chief-executive-officer-and-president.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "MBX Biosciences Announces Appointment of Jeff Held as Chief Legal Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357591/0/en/mbx-biosciences-announces-appointment-of-jeff-held-as-chief-legal-officer.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "Oportun Names Bill Franklin as Chief Financial Officer",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357544/0/en/oportun-names-bill-franklin-as-chief-financial-officer.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "Newcore Gold Announces Appointment of Mr. Sulemanu Koney to its Board of Directors",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357510/35625/en/newcore-gold-announces-appointment-of-mr-sulemanu-koney-to-its-board-of-directors.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/11",
+      "sources": [
+        "globenewswire/11"
+      ],
+      "kind": "exec_departure",
+      "text": "NovaBridge Appoints Martin Dewhurst to Board of Directors as an Independent Director",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357466/0/en/novabridge-appoints-martin-dewhurst-to-board-of-directors-as-an-independent-director.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "BrewDog fait son entrée dans le monde du rugby sous couvert d’un partenariat conclu pour cinq ans avec les Leicester Tigers et colore le stade de Welford Road en punk",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3358000/0/fr/brewdog-fait-son-entr%C3%A9e-dans-le-monde-du-rugby-sous-couvert-d-un-partenariat-conclu-pour-cinq-ans-avec-les-leicester-tigers-et-colore-le-stade-de-welford-road-en-punk.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "BrewDog steigt mit einer fünfjährigen Partnerschaft mit den Leicester Tigers in den Rugby-Sport ein und bringt Punk-Energie in die Welford Road",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3358000/0/de/brewdog-steigt-mit-einer-f%C3%BCnfj%C3%A4hrigen-partnerschaft-mit-den-leicester-tigers-in-den-rugby-sport-ein-und-bringt-punk-energie-in-die-welford-road.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Predator Ridge Launches New Real Estate Partnership to Serve Growing Luxury Resale and New Home Market",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357967/0/en/predator-ridge-launches-new-real-estate-partnership-to-serve-growing-luxury-resale-and-new-home-market.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Rogers and OEG Sports & Entertainment Extend Strategic Partnership for 10 More Years",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357922/0/en/rogers-and-oeg-sports-entertainment-extend-strategic-partnership-for-10-more-years.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Rogers et OEG Sports & Entertainment prolongent leur partenariat stratégique de 10 ans",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357922/0/fr/rogers-et-oeg-sports-entertainment-prolongent-leur-partenariat-strat%C3%A9gique-de-10-ans.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Giordano’s Goes Back to School with “Making the Grade” Campaign Supporting Local Schools",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357869/0/en/giordano-s-goes-back-to-school-with-making-the-grade-campaign-supporting-local-schools.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Mitacs and NGen sign landmark partnership to scale advanced manufacturing talent and accelerate Canadian R&D",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357832/0/en/mitacs-and-ngen-sign-landmark-partnership-to-scale-advanced-manufacturing-talent-and-accelerate-canadian-r-d.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Mitacs et NGen ont conclu un partenariat phare visant à développer les talents en fabrication de pointe et à accélérer la R-D canadienne",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357832/0/fr/mitacs-et-ngen-ont-conclu-un-partenariat-phare-visant-%C3%A0-d%C3%A9velopper-les-talents-en-fabrication-de-pointe-et-%C3%A0-acc%C3%A9l%C3%A9rer-la-r-d-canadienne.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Datasite® Partners with Rogo™ to Enable Secure AI Access to M&A Data Rooms",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357823/0/en/datasite-partners-with-rogo-to-enable-secure-ai-access-to-m-a-data-rooms.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "NetBet Announces Official Betting Partnership with Kifisia FC",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357794/0/en/netbet-announces-official-betting-partnership-with-kifisia-fc.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Lavazza Signs Multi-Year Deal with TIFF, Becomes Gala Presenting Partner and the Official Coffee Partner Through 2028",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357716/0/en/lavazza-signs-multi-year-deal-with-tiff-becomes-gala-presenting-partner-and-the-official-coffee-partner-through-2028.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Chyron and Haivision Partner to Simplify Camera-to-Cloud Live Production Workflows",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357725/0/en/chyron-and-haivision-partner-to-simplify-camera-to-cloud-live-production-workflows.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Global Genes Partners with Citizen Health to Power RARE-X",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357727/0/en/global-genes-partners-with-citizen-health-to-power-rare-x.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "BlueVoyant Approved as an MDR Vendor for All 19 Erie 1 BOCES Districts Through Carahsoft",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357730/0/en/bluevoyant-approved-as-an-mdr-vendor-for-all-19-erie-1-boces-districts-through-carahsoft.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Reitar to Explore Next-generation Logistics Solutions at ESR’s Kwai Chung Development",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357722/0/en/reitar-to-explore-next-generation-logistics-solutions-at-esr-s-kwai-chung-development.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Leading European Real Assets Manager Stoneshield Capital to Join Forces with Franklin Templeton and Clarion Partners",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357691/0/en/leading-european-real-assets-manager-stoneshield-capital-to-join-forces-with-franklin-templeton-and-clarion-partners.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Stoneshield Capital se alía con Franklin Templeton y Clarion Partners",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357691/0/es/stoneshield-capital-se-al%C3%ADa-con-franklin-templeton-y-clarion-partners.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Tria Federal Joins Appian Public Sector Partner Program to Power Federal Missions",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357683/0/en/tria-federal-joins-appian-public-sector-partner-program-to-power-federal-missions.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "globenewswire/29",
+      "sources": [
+        "globenewswire/29"
+      ],
+      "kind": "unclassified",
+      "text": "Merakris Therapeutics Launches Patent-Pending AmnioSurge™ With 360 Medical, Opening New Surgical Revenue Channel",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357652/0/en/merakris-therapeutics-launches-patent-pending-amniosurge-with-360-medical-opening-new-surgical-revenue-channel.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
+      "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Backswing Ventures: What SpaceX's 24-Year Road to IPO Says About Chasing Unicorns",
+      "url": "https://www.prnewswire.com/news-releases/backswing-ventures-what-spacexs-24-year-road-to-ipo-says-about-chasing-unicorns-302872550.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc",
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "TrueBridge Capital Partners Announces Close of Second Venture Secondaries Fund",
+      "url": "https://www.prnewswire.com/news-releases/truebridge-capital-partners-announces-close-of-second-venture-secondaries-fund-302872552.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "ZaiNar brings location awareness expertise to Arm® Total Design for Physical AI",
+      "url": "https://www.prnewswire.com/news-releases/zainar-brings-location-awareness-expertise-to-arm-total-design-for-physical-ai-302871948.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc",
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "BGL's Real Estate Team Completes $217.6 Million in Financing for Erieview Tower Residential and Hotel Phases",
+      "url": "https://www.prnewswire.com/news-releases/bgls-real-estate-team-completes-217-6-million-in-financing-for-erieview-tower-residential-and-hotel-phases-302872371.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "BrightPlan Fuels Next Chapter of Growth with Series C Funding Led by ABS Capital Partners",
+      "url": "https://www.prnewswire.com/news-releases/brightplan-fuels-next-chapter-of-growth-with-series-c-funding-led-by-abs-capital-partners-302872294.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "AI Without Friction: Mindstream Energy's 400 MW Answer to the Data Center Power, Water and Community Challenge",
+      "url": "https://www.prnewswire.com/news-releases/ai-without-friction-mindstream-energys-400-mw-answer-to-the-data-center-power-water-and-community-challenge-302871058.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Iron Road Partners Adds SEC Enforcement Veteran and Hedge Fund Chief Compliance Officer James McGovern as Managing Director",
+      "url": "https://www.prnewswire.com/news-releases/iron-road-partners-adds-sec-enforcement-veteran-and-hedge-fund-chief-compliance-officer-james-mcgovern-as-managing-director-302870027.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc",
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "i2Cool Secures Tens of Millions of Yuan in Series B Funding from TopoScend Capital",
+      "url": "https://www.prnewswire.com/news-releases/i2cool-secures-tens-of-millions-of-yuan-in-series-b-funding-from-toposcend-capital-302871952.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Tyrese Gibson and Kevin Chou Co-Chair the True Zero Global Prize for Startups Tackling the Planet's Biggest Challenges",
+      "url": "https://www.prnewswire.com/news-releases/tyrese-gibson-and-kevin-chou-co-chair-the-true-zero-global-prize-for-startups-tackling-the-planets-biggest-challenges-302871756.html",
+      "date": "2026-09-07"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Solomon e3 Moves to NexQloud, Cutting Cloud Spend by More Than Half After a Qlarity FinOps Review",
+      "url": "https://www.prnewswire.com/news-releases/solomon-e3-moves-to-nexqloud-cutting-cloud-spend-by-more-than-half-after-a-qlarity-finops-review-302869648.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Diameter Pay Raises $10 Million to Expand Global Access to the US Dollar",
+      "url": "https://www.prnewswire.com/news-releases/diameter-pay-raises-10-million-to-expand-global-access-to-the-us-dollar-302869225.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Disrupting Data Centers: Turning Compute Demand Into Clean Energy Momentum",
+      "url": "https://www.prnewswire.com/news-releases/disrupting-data-centers-turning-compute-demand-into-clean-energy-momentum-302868997.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Entrepreneur and Filmmaker Eunice Chiweshe Goldstein Expands Business Portfolio Across Wine, Film and Emerging Technology",
+      "url": "https://www.prnewswire.com/news-releases/entrepreneur-and-filmmaker-eunice-chiweshe-goldstein-expands-business-portfolio-across-wine-film-and-emerging-technology-302869127.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Plural Brings More Than $1 Billion in Energy and Compute Infrastructure to Market in 12 Months",
+      "url": "https://www.prnewswire.com/news-releases/plural-brings-more-than-1-billion-in-energy-and-compute-infrastructure-to-market-in-12-months-302869033.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Vylor Launches Vylor Edge, New Investment Platform for Global Agriculture Innovation",
+      "url": "https://www.prnewswire.com/news-releases/vylor-launches-vylor-edge-new-investment-platform-for-global-agriculture-innovation-302868233.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Resect AI Launches Out of Stealth with $25 Million in Funding",
+      "url": "https://www.prnewswire.com/news-releases/resect-ai-launches-out-of-stealth-with-25-million-in-funding-302868286.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Consumer Cybersecurity Pioneer Guardio Reaches $1.1 Billion Valuation",
+      "url": "https://www.prnewswire.com/news-releases/consumer-cybersecurity-pioneer-guardio-reaches-1-1-billion-valuation-302868923.html",
+      "date": "2026-09-03"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Qapture Investments Establishes Investment Manager and Acquires Hermetik Trading's DeFi Strategies; Appoints Brendan MacNeil as Head of DeFi",
+      "url": "https://www.prnewswire.com/news-releases/qapture-investments-establishes-investment-manager-and-acquires-hermetik-tradings-defi-strategies-appoints-brendan-macneil-as-head-of-defi-302868047.html",
+      "date": "2026-09-02"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "empirik.ai emerges from stealth with $21 Million to build the AI Agent for Infrastructure Change",
+      "url": "https://www.prnewswire.com/news-releases/empirikai-emerges-from-stealth-with-21-million-to-build-the-ai-agent-for-infrastructure-change-302867970.html",
+      "date": "2026-09-02"
+    },
+    {
+      "source": "prn/vc",
+      "sources": [
+        "prn/vc"
+      ],
+      "kind": "growth_round",
+      "text": "Arbitrum Foundation Reports First Half 2026 Progress Update",
+      "url": "https://www.prnewswire.com/news-releases/arbitrum-foundation-reports-first-half-2026-progress-update-302866991.html",
+      "date": "2026-09-02"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Avianca secures first of its kind financing from the Brazilian Agency for the Management of Guarantee Funds and Guarantees (ABGF) for Maintenance, Repair and Overhaul (MRO) services at GE Aerospace's MRO shop in Brazil",
+      "url": "https://www.prnewswire.com/news-releases/avianca-secures-first-of-its-kind-financing-from-the-brazilian-agency-for-the-management-of-guarantee-funds-and-guarantees-abgf-for-maintenance-repair-and-overhaul-mro-services-at-ge-aerospaces-mro-shop-in-brazil-302872372.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "NanoMosaic Joins Mass General Brigham-Led Consortium Awarded ARPA-H GIVE Program to Advance On-Demand Distributed Manufacturing of Genetic Medicines",
+      "url": "https://www.prnewswire.com/news-releases/nanomosaic-joins-mass-general-brigham-led-consortium-awarded-arpa-h-give-program-to-advance-on-demand-distributed-manufacturing-of-genetic-medicines-302871912.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Quantinuum besiegelt CHIPS-F&amp;E-Förderung über 100 Millionen US-Dollar mit dem US-Handelsministerium zur Weiterentwicklung der Herstellung von Quantencomputern mit gefangenen Ionen in den USA",
+      "url": "https://www.prnewswire.com/news-releases/quantinuum-besiegelt-chips-fe-forderung-uber-100-millionen-us-dollar-mit-dem-us-handelsministerium-zur-weiterentwicklung-der-herstellung-von-quantencomputern-mit-gefangenen-ionen-in-den-usa-302871712.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Quantinuum conclut un accord de 100 millions de dollars avec le département américain du Commerce dans le cadre du programme CHIPS R&amp;D pour soutenir la fabrication d'ordinateurs quantiques à ions piégés aux États-Unis",
+      "url": "https://www.prnewswire.com/news-releases/quantinuum-conclut-un-accord-de-100-millions-de-dollars-avec-le-departement-americain-du-commerce-dans-le-cadre-du-programme-chips-rd-pour-soutenir-la-fabrication-dordinateurs-quantiques-a-ions-pieges-aux-etats-unis-302871710.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Quantinuum Finalizes $100 Million CHIPS R&amp;D Award with U.S. Department of Commerce to Advance Trapped-Ion Quantum Computer Manufacturing in the US",
+      "url": "https://www.prnewswire.com/news-releases/quantinuum-finalizes-100-million-chips-rd-award-with-us-department-of-commerce-to-advance-trapped-ion-quantum-computer-manufacturing-in-the-us-302871702.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Quantinuum finaliza un acuerdo de financiación de 100 millones de dólares del programa CHIPS para I+D",
+      "url": "https://www.prnewswire.com/news-releases/quantinuum-finaliza-un-acuerdo-de-financiacion-de-100-millones-de-dolares-del-programa-chips-para-id-302871715.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "U.S. Department of Energy Closes Up to $1.9 Billion Loan to Restart NextEra Energy's Duane Arnold Energy Center",
+      "url": "https://www.prnewswire.com/news-releases/us-department-of-energy-closes-up-to-1-9-billion-loan-to-restart-nextera-energys-duane-arnold-energy-center-302872175.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Bladex completes successful Debt Issuance in The Mexican Capital Markets",
+      "url": "https://www.prnewswire.com/news-releases/bladex-completes-successful-debt-issuance-in-the-mexican-capital-markets-302871863.html",
+      "date": "2026-09-08"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Jassper Shipping to Invest US$50M, Puts India at Center of Global Push",
+      "url": "https://www.prnewswire.com/news-releases/jassper-shipping-to-invest-us50m-puts-india-at-center-of-global-push-302871588.html",
+      "date": "2026-09-07"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Six Flags Introduces Flex Pay by Upgrade, Allowing Guests a New Way to Plan and Pay for Fun",
+      "url": "https://www.prnewswire.com/news-releases/six-flags-introduces-flex-pay-by-upgrade-allowing-guests-a-new-way-to-plan-and-pay-for-fun-302870876.html",
+      "date": "2026-09-07"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "Built Beyond Trends: Global K-Beauty Brand AXIS-Y Enters Its Next Growth Chapter with MBK Partners at a KRW 430 Billion Valuation",
+      "url": "https://www.prnewswire.com/news-releases/built-beyond-trends-global-k-beauty-brand-axis-y-enters-its-next-growth-chapter-with-mbk-partners-at-a-krw-430-billion-valuation-302871290.html",
+      "date": "2026-09-07"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "A&amp;S Resources sichert Eisenbahnfinanzierung in Höhe von 6 Milliarden USD zur Erschließung eines Eisenerzvorkommens im Wert von 2,5 Billionen USD",
+      "url": "https://www.prnewswire.com/news-releases/as-resources-sichert-eisenbahnfinanzierung-in-hohe-von-6-milliarden-usd-zur-erschlieWung-eines-eisenerzvorkommens-im-wert-von-2-5-billionen-usd-302870720.html",
+      "date": "2026-09-05"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "A&amp;S Resources obtient un financement ferroviaire de six milliards USD pour valoriser un gisement de minerai de fer de 2 500 milliards USD",
+      "url": "https://www.prnewswire.com/news-releases/as-resources-obtient-un-financement-ferroviaire-de-six-milliards-usd-pour-valoriser-un-gisement-de-minerai-de-fer-de-2-500-milliards-usd-302870719.html",
+      "date": "2026-09-05"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "A&amp;S Resources obtiene 6.000 millones de dólares de financiación ferroviaria",
+      "url": "https://www.prnewswire.com/news-releases/as-resources-obtiene-6-000-millones-de-dolares-de-financiacion-ferroviaria-302870641.html",
+      "date": "2026-09-05"
+    },
+    {
+      "source": "prn/financing",
+      "sources": [
+        "prn/financing"
+      ],
+      "kind": "growth_round",
+      "text": "A&amp;S Resources secures railway funding of USD$6 Billion to unlock $2.5 trillion iron ore asset",
+      "url": "https://www.prnewswire.com/news-releases/as-resources-secures-railway-funding-of-usd6-billion-to-unlock-2-5-trillion-iron-ore-asset-302870268.html",
+      "date": "2026-09-04"
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "The State Group acquires MelKay, a leading Mechanical, Electrical and Plumbing (MEP) Contractor in Evansville, Indiana.",
+      "url": "https://www.prnewswire.com/news-releases/the-state-group-acquires-melkay-a-leading-mechanical-electrical-and-plumbing-mep-contractor-in-evansville-indiana-302872461.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "Surfshark expands its cybersecurity ecosystem with the acquisition of data removal provider Optery",
+      "url": "https://www.prnewswire.com/news-releases/surfshark-expands-its-cybersecurity-ecosystem-with-the-acquisition-of-data-removal-provider-optery-302872455.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "SOUTHERLAND COMMUNITIES ACQUIRES THE RESERVE AT ST. CHARLES BAY",
+      "url": "https://www.prnewswire.com/news-releases/southerland-communities-acquires-the-reserve-at-st-charles-bay-302872407.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "Pavion Expands Midwest Presence Through Acquisition of Communication Company",
+      "url": "https://www.prnewswire.com/news-releases/pavion-expands-midwest-presence-through-acquisition-of-communication-company-302870287.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "Homewerks, an H.I.G. Capital Portfolio Company, Completes Acquisition of GTR Technologies",
+      "url": "https://www.prnewswire.com/news-releases/homewerks-an-hig-capital-portfolio-company-completes-acquisition-of-gtr-technologies-302871603.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "Quva acquires Central Admixture Pharmacy Services' 503B Product Portfolio",
+      "url": "https://www.prnewswire.com/news-releases/quva-acquires-central-admixture-pharmacy-services-503b-product-portfolio-302871786.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "Labcorp Acquires MLM Medical Labs, Expanding Global Central Laboratory and Biomarker Capabilities for Clinical Trials",
+      "url": "https://www.prnewswire.com/news-releases/labcorp-acquires-mlm-medical-labs-expanding-global-central-laboratory-and-biomarker-capabilities-for-clinical-trials-302872213.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "Opus Consulting Appointed Receiver for PharmaCann Maryland Assets; Announces Structured Sale Process",
+      "url": "https://www.prnewswire.com/news-releases/opus-consulting-appointed-receiver-for-pharmacann-maryland-assets-announces-structured-sale-process-302871489.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "VineBrook Homes Trust Announces Tender Offer for up to $30 million, or 909,090 Shares, of its Class A Common Stock",
+      "url": "https://www.prnewswire.com/news-releases/vinebrook-homes-trust-announces-tender-offer-for-up-to-30-million-or-909-090-shares-of-its-class-a-common-stock-302869774.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "A Breakthrough Blood Test for Prostate Cancer To be Premiered by 5Q Spectra at Davos of Healthcare™",
+      "url": "https://www.prnewswire.com/news-releases/a-breakthrough-blood-test-for-prostate-cancer-to-be-premiered-by-5q-spectra-at-davos-of-healthcare-302868766.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "First Citizens Bank Completes Branch Acquisition, Expanding Presence Across the Midwest, Great Plains and West",
+      "url": "https://www.prnewswire.com/news-releases/first-citizens-bank-completes-branch-acquisition-expanding-presence-across-the-midwest-great-plains-and-west-302870415.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "BPAS Acquires ESOP One, Expanding Employee Ownership and ESOP Capabilities",
+      "url": "https://www.prnewswire.com/news-releases/bpas-acquires-esop-one-expanding-employee-ownership-and-esop-capabilities-302870615.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "C Speed Becomes Protora, Launches Radar Product Lines Powered by LightWave",
+      "url": "https://www.prnewswire.com/news-releases/c-speed-becomes-protora-launches-radar-product-lines-powered-by-lightwave-302871926.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "CME Group to Enter European Dairy Market with Transition of EEX Dairy Products",
+      "url": "https://www.prnewswire.com/news-releases/cme-group-to-enter-european-dairy-market-with-transition-of-eex-dairy-products-302872098.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "Nimonik Acquires LegiNation, Owner of BillTrack50, to Strengthen Global Regulatory and Legislative Intelligence",
+      "url": "https://www.prnewswire.com/news-releases/nimonik-acquires-legination-owner-of-billtrack50-to-strengthen-global-regulatory-and-legislative-intelligence-302869302.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "HOLIFERM &amp; ORGANICA COMBINE TO ACCELERATE GLOBAL BIOTECH INNOVATION AND COMMERCIALISATION",
+      "url": "https://www.prnewswire.com/news-releases/holiferm--organica-combine-to-accelerate-global-biotech-innovation-and-commercialisation-302871541.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "Modern Micro Endodontics Opens Ninth New Jersey Location in Englewood Cliffs",
+      "url": "https://www.prnewswire.com/news-releases/modern-micro-endodontics-opens-ninth-new-jersey-location-in-englewood-cliffs-302869393.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "Galaxy Service Partners Announces Partnership with Central Door Solutions",
+      "url": "https://www.prnewswire.com/news-releases/galaxy-service-partners-announces-partnership-with-central-door-solutions-302870466.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "Main Capital Partners enters the UK market with acquisition of Orgvue",
+      "url": "https://www.prnewswire.com/news-releases/main-capital-partners-enters-the-uk-market-with-acquisition-of-orgvue-302871857.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/m&a",
+      "sources": [
+        "prn/m&a"
+      ],
+      "kind": "unclassified",
+      "text": "PLATINUM EQUITY TO SELL DE WAVE GROUP FOLLOWING MULTI-YEAR TRANSFORMATION",
+      "url": "https://www.prnewswire.com/news-releases/platinum-equity-to-sell-de-wave-group-following-multi-year-transformation-302871738.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "carve_out",
+        "pe_add_on",
+        "pe_platform"
+      ],
+      "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "LumApps nomme Sébastien Cano au poste de Chief Executive Officer",
+      "url": "https://www.prnewswire.com/news-releases/lumapps-nomme-sebastien-cano-au-poste-de-chief-executive-officer-302872522.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "Massachusetts Technology Executive Named Toastmasters International President",
+      "url": "https://www.prnewswire.com/news-releases/massachusetts-technology-executive-named-toastmasters-international-president-302872579.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "ISM® Names Neal J. Couture, CAE, FASAE, President and CEO",
+      "url": "https://www.prnewswire.com/news-releases/ism-names-neal-j-couture-cae-fasae-president-and-ceo-302872571.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "Protein2o Names Mark Rappaport Chief Executive Officer and Announces New Growth Investment",
+      "url": "https://www.prnewswire.com/news-releases/protein2o-names-mark-rappaport-chief-executive-officer-and-announces-new-growth-investment-302872564.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "Energy Industry Leader James McLennan Joins Rapidan Energy Group as Senior Vice President for Business Development",
+      "url": "https://www.prnewswire.com/news-releases/energy-industry-leader-james-mclennan-joins-rapidan-energy-group-as-senior-vice-president-for-business-development-302872543.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "SHIPMAN &amp; GOODWIN LLP EXPANDS INTO DALLAS, TEXAS, WITH ADDITION OF RESTRUCTURING PARTNERS RACHAEL L. SMILEY AND MEGAN F. CLONTZ",
+      "url": "https://www.prnewswire.com/news-releases/shipman--goodwin-llp-expands-into-dallas-texas-with-addition-of-restructuring-partners-rachael-l-smiley-and-megan-f-clontz-302872537.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "LumApps Appoints Sébastien Cano as Chief Executive Officer",
+      "url": "https://www.prnewswire.com/news-releases/lumapps-appoints-sebastien-cano-as-chief-executive-officer-302872524.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "LumApps ernennt Sébastien Cano zum neuen Chief Executive Officer",
+      "url": "https://www.prnewswire.com/news-releases/lumapps-ernennt-sebastien-cano-zum-neuen-chief-executive-officer-302872521.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "Church Mutual names Ben Parisi vice president, head of finance operations and FP&amp;A",
+      "url": "https://www.prnewswire.com/news-releases/church-mutual-names-ben-parisi-vice-president-head-of-finance-operations-and-fpa-302872373.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "Prezent Vivo Appoints Medical Communications Leader Alice Choi as Chief Operating Officer",
+      "url": "https://www.prnewswire.com/news-releases/prezent-vivo-appoints-medical-communications-leader-alice-choi-as-chief-operating-officer-302872478.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "Bluepeak Names Ken Johnson as Chief Executive Officer",
+      "url": "https://www.prnewswire.com/news-releases/bluepeak-names-ken-johnson-as-chief-executive-officer-302871666.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "Parry Labs Names Scott DeVona CRO to Drive $100M-Proven Revenue Strategy",
+      "url": "https://www.prnewswire.com/news-releases/parry-labs-names-scott-devona-cro-to-drive-100m-proven-revenue-strategy-302872398.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "MY CODE ADDS THREE C-SUITE LEADERS TO DRIVE ITS NEXT CHAPTER OF GROWTH",
+      "url": "https://www.prnewswire.com/news-releases/my-code-adds-three-c-suite-leaders-to-drive-its-next-chapter-of-growth-302870905.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "Computer Graphics Pioneer Dr. Xin Tong Joins Meshy as Chief Scientist",
+      "url": "https://www.prnewswire.com/news-releases/computer-graphics-pioneer-dr-xin-tong-joins-meshy-as-chief-scientist-302871992.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "SiriusXM Names Sean Gibbons Chief Product and Technology Officer",
+      "url": "https://www.prnewswire.com/news-releases/siriusxm-names-sean-gibbons-chief-product-and-technology-officer-302872401.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "Air Appoints Andrej Danko as Chief Product and Technology Officer",
+      "url": "https://www.prnewswire.com/news-releases/air-appoints-andrej-danko-as-chief-product-and-technology-officer-302872466.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "ANSI Names R. Douglas Leonard Jr. Chief of Strategic Initiatives",
+      "url": "https://www.prnewswire.com/news-releases/ansi-names-r-douglas-leonard-jr-chief-of-strategic-initiatives-302872457.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "Simon Quick Advisors Welcomes Justin A. Duke, CFA, as Managing Director, Client Advisor in Dallas",
+      "url": "https://www.prnewswire.com/news-releases/simon-quick-advisors-welcomes-justin-a-duke-cfa-as-managing-director-client-advisor-in-dallas-302872441.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    },
+    {
+      "source": "prn/personnel",
+      "sources": [
+        "prn/personnel"
+      ],
+      "kind": "unclassified",
+      "text": "OsteoCentric Technologies Appoints Jeffrey S. Zanni to Lead Oncology and Limb Restoration",
+      "url": "https://www.prnewswire.com/news-releases/osteocentric-technologies-appoints-jeffrey-s-zanni-to-lead-oncology-and-limb-restoration-302872440.html",
+      "date": "2026-09-08",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo"
+      ],
+      "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
+    }
+  ],
+  "counts": {
+    "exec_departure": 13,
+    "growth_round": 53,
+    "new_ceo": 13,
+    "unclassified": 85
+  },
+  "deduplicated": 11,
+  "withheld": 0
+}

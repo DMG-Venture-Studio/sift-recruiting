@@ -1,0 +1,36 @@
+dana-enterprise-cio.json:
+  1. run   posted_demand
+        {"titles": ["CIO", "Chief Information Officer", "SVP Technology"], "boards": "all"}
+  2. run   hiring_triggers
+        {"kinds": ["new_ceo", "exec_departure", "interim_in_seat", "pe_platform", "carve_out", "ipo_prep", "post_incident", "growth_round"], "sectors": ["healthcare", "healthcare_adjacent", "life_sciences"]}
+  3. run   company_discovery
+        {"stack": null, "stage": ["growth", "hypergrowth", "established", "turnaround"], "headcount": ["200,1000", "1000,5000", "5000,10000"]}
+  4. run   candidate_marketing
+        {"buyers": ["post_round_ceos", "carve_out_boards", "retained_search_firms"], "comp_structure": {"cash_floor_stated": false}}
+  5. read  coverage   — the reading per candidate, not a motion
+        {"window_days": 30, "expected_thickness": 1}
+     coverage: not read — pass --ledger sourcing.jsonl to read it here
+morgan-over-market-exec.json:
+  1. run   posted_demand
+        {"titles": ["COO", "Chief Operating Officer", "EVP Operations"], "boards": "all"}
+  2. run   hiring_triggers
+        {"kinds": ["new_ceo", "exec_departure", "interim_in_seat", "pe_platform", "carve_out", "ipo_prep", "post_incident", "growth_round"], "sectors": ["healthcare", "healthcare_adjacent"]}
+  3. run   company_discovery
+        {"stack": null, "stage": ["growth", "hypergrowth", "established", "turnaround"], "headcount": ["200,1000", "1000,5000", "5000,10000", "10000,50000"]}
+  4. run   candidate_marketing
+        {"buyers": ["post_round_ceos", "carve_out_boards", "retained_search_firms", "pe_operating_partners", "portfolio_talent_teams", "vc_talent_partners"], "comp_structure": {"cash_floor_stated": true, "equity_appetite_stated": true}}
+  5. read  coverage   — the reading per candidate, not a motion
+        {"window_days": 30, "expected_thickness": 1}
+     coverage: not read — pass --ledger sourcing.jsonl to read it here
+priya-backend-ic.json:
+  1. run   posted_demand
+        {"titles": ["Senior Laravel Engineer", "Staff Backend Engineer", "Senior PHP Engineer"], "boards": "all"}
+  2. run   hiring_triggers
+        {"kinds": ["growth_round", "expansion", "erp_or_transformation_program", "partnership", "agency_posting"], "sectors": null}
+  3. run   company_discovery
+        {"stack": ["Laravel", "PHP", "Symfony"], "stage": ["growth", "hypergrowth", "established"], "headcount": ["50,200", "200,1000", "1000,5000"]}
+  4. run   candidate_marketing
+        {"buyers": ["hiring_managers"], "comp_structure": null}
+  5. read  coverage   — the reading per candidate, not a motion
+        {"window_days": 30, "expected_thickness": 8}
+     coverage: not read — pass --ledger sourcing.jsonl to read it here

@@ -1,0 +1,167 @@
+######## priya-backend-ic
+candidate priya-backend-ic — category: ic
+4 of 6 target(s) may be shown.
+
+betterhelp  (BetterHelp, origin discovery)
+  shown. warmth of BetterHelp: cannot_check
+  decays null — nothing expires this target and a human has to look
+  cached as of retrieved 2026-09-07 (1d old) — never presented as current
+  branch `posting`: board betterhelpcom, 15 posting(s) seen — RE-READ the board; the titles on file are a cache
+    executive              no branch in this cell
+    functional_leader      no branch in this cell
+    ic                     no branch in this cell
+      ^ this candidate's elicited category
+    over_market_executive  no branch in this cell
+
+brainchild-bio  (BrainChild Bio, Inc., origin trigger)
+  NOT SHOWN — every one of its 1 event(s) is `confirmed_by: null` — written and kept, never shown (target-contract.md), and confirming it is the research task
+
+brightplan  (BrightPlan, origin trigger)
+  shown. warmth of BrightPlan: cannot_check
+  may cite: growth_round 2026-09-03 via prn/vc — confirmed at https://www.sec.gov/Archives/edgar/data/1859791/000185979126000001/0001859791-26-000001-index.htm
+  decays 2027-03-02 (175d away)
+  cached as of retrieved 2026-09-08 (0d old) — never presented as current
+  branch `posting`: none — no board slug, or no posting seen on it
+    executive              implied_seat
+      seat: C-level upgrade within 6-12 months — a CTO or Chief Product Officer for a post-Series-C platform
+    functional_leader      implied_seat
+      seat: first-time VP or Head of Applied AI / Platform Engineering for the funded function
+      seat: a VP or Head of Partnerships for the enterprise distribution and partner network the round names
+    ic                     implied_seat
+      seat: applied AI / Python engineering headcount — the function the round names (continued innovation in the AI-driven platform), and the function the company's own board is posting into today
+      ^ this candidate's elicited category
+    over_market_executive  buyer_led
+      buyer-led candidate: the cell is empty and 1 buyer(s) are on file.
+      CONFIRM against `buyers[].why` that the source rule stated a BUYER in this
+      cell — this reader does not read source-rules.md and cannot tell that from
+      a cell the row simply left empty.
+  NOTE: on a buyer-led branch the AUDIENCE is the buyer's firm, not this company, and
+  outreach floor 5 is about the audience — so the warmth above is NOT the reading that
+  governs. The target contract carries no structured firm field on a `buyers` row (the
+  firm sits inside `title`), so this reader will not guess one: read that firm's warmth
+  yourself, by name, from relationships.jsonl.
+
+hiddenlayer  (HiddenLayer, origin trigger)
+  shown. warmth of HiddenLayer: cannot_check
+  may cite: growth_round 2026-09-02 via prn/vc — confirmed at https://www.hiddenlayer.com/news/hiddenlayer-100m-series-b-ai-security
+  decays 2027-03-01 (174d away)
+  cached as of retrieved 2026-09-07 (1d old) — never presented as current
+  branch `posting`: board hiddenlayer, 12 posting(s) seen — RE-READ the board; the titles on file are a cache
+    executive              implied_seat
+      seat: CTO or CISO upgrade within 6-12 months
+    functional_leader      implied_seat
+      seat: first-time VP or Head of Engineering for the funded function
+    ic                     implied_seat
+      seat: AI security and detection engineering headcount — the function the round names
+      ^ this candidate's elicited category
+    over_market_executive  buyer_led
+      buyer-led candidate: the cell is empty and 3 buyer(s) are on file.
+      CONFIRM against `buyers[].why` that the source rule stated a BUYER in this
+      cell — this reader does not read source-rules.md and cannot tell that from
+      a cell the row simply left empty.
+  NOTE: on a buyer-led branch the AUDIENCE is the buyer's firm, not this company, and
+  outreach floor 5 is about the audience — so the warmth above is NOT the reading that
+  governs. The target contract carries no structured firm field on a `buyers` row (the
+  firm sits inside `title`), so this reader will not guess one: read that firm's warmth
+  yourself, by name, from relationships.jsonl.
+
+medici-brands  (Medici Brands, origin trigger)
+  NOT SHOWN — every one of its 1 event(s) is `confirmed_by: null` — written and kept, never shown (target-contract.md), and confirming it is the research task
+
+netcapital  (Netcapital Inc., origin trigger)
+  shown. warmth of Netcapital Inc.: cannot_check
+  may cite: exec_departure 2026-08-19 via edgar/8-k — confirmed at https://www.sec.gov/Archives/edgar/data/1414767/000149315226040042/form8-k.htm
+  may cite: exec_departure 2026-08-27 via edgar/8-k — confirmed at https://www.sec.gov/Archives/edgar/data/1414767/000149315226041397/form8-k.htm
+  decays 2027-02-23 (168d away)
+  cached as of retrieved 2026-09-07 (1d old) — never presented as current
+  branch `posting`: none — no board slug, or no posting seen on it
+    executive              implied_seat
+      seat: CEO, Netcapital Advisors Inc.
+    functional_leader      no branch in this cell
+    ic                     no branch in this cell
+      ^ this candidate's elicited category
+    over_market_executive  no branch in this cell
+######## dana-enterprise-cio
+candidate dana-enterprise-cio — category: executive
+4 of 6 target(s) may be shown.
+
+betterhelp  (BetterHelp, origin discovery)
+  shown. warmth of BetterHelp: cannot_check
+  decays null — nothing expires this target and a human has to look
+  cached as of retrieved 2026-09-07 (1d old) — never presented as current
+  branch `posting`: board betterhelpcom, 15 posting(s) seen — RE-READ the board; the titles on file are a cache
+    executive              no branch in this cell
+      ^ this candidate's elicited category
+    functional_leader      no branch in this cell
+    ic                     no branch in this cell
+    over_market_executive  no branch in this cell
+
+brainchild-bio  (BrainChild Bio, Inc., origin trigger)
+  NOT SHOWN — every one of its 1 event(s) is `confirmed_by: null` — written and kept, never shown (target-contract.md), and confirming it is the research task
+
+brightplan  (BrightPlan, origin trigger)
+  shown. warmth of BrightPlan: cannot_check
+  may cite: growth_round 2026-09-03 via prn/vc — confirmed at https://www.sec.gov/Archives/edgar/data/1859791/000185979126000001/0001859791-26-000001-index.htm
+  decays 2027-03-02 (175d away)
+  cached as of retrieved 2026-09-08 (0d old) — never presented as current
+  branch `posting`: none — no board slug, or no posting seen on it
+    executive              implied_seat
+      seat: C-level upgrade within 6-12 months — a CTO or Chief Product Officer for a post-Series-C platform
+      ^ this candidate's elicited category
+    functional_leader      implied_seat
+      seat: first-time VP or Head of Applied AI / Platform Engineering for the funded function
+      seat: a VP or Head of Partnerships for the enterprise distribution and partner network the round names
+    ic                     implied_seat
+      seat: applied AI / Python engineering headcount — the function the round names (continued innovation in the AI-driven platform), and the function the company's own board is posting into today
+    over_market_executive  buyer_led
+      buyer-led candidate: the cell is empty and 1 buyer(s) are on file.
+      CONFIRM against `buyers[].why` that the source rule stated a BUYER in this
+      cell — this reader does not read source-rules.md and cannot tell that from
+      a cell the row simply left empty.
+  NOTE: on a buyer-led branch the AUDIENCE is the buyer's firm, not this company, and
+  outreach floor 5 is about the audience — so the warmth above is NOT the reading that
+  governs. The target contract carries no structured firm field on a `buyers` row (the
+  firm sits inside `title`), so this reader will not guess one: read that firm's warmth
+  yourself, by name, from relationships.jsonl.
+
+hiddenlayer  (HiddenLayer, origin trigger)
+  shown. warmth of HiddenLayer: cannot_check
+  may cite: growth_round 2026-09-02 via prn/vc — confirmed at https://www.hiddenlayer.com/news/hiddenlayer-100m-series-b-ai-security
+  decays 2027-03-01 (174d away)
+  cached as of retrieved 2026-09-07 (1d old) — never presented as current
+  branch `posting`: board hiddenlayer, 12 posting(s) seen — RE-READ the board; the titles on file are a cache
+    executive              implied_seat
+      seat: CTO or CISO upgrade within 6-12 months
+      ^ this candidate's elicited category
+    functional_leader      implied_seat
+      seat: first-time VP or Head of Engineering for the funded function
+    ic                     implied_seat
+      seat: AI security and detection engineering headcount — the function the round names
+    over_market_executive  buyer_led
+      buyer-led candidate: the cell is empty and 3 buyer(s) are on file.
+      CONFIRM against `buyers[].why` that the source rule stated a BUYER in this
+      cell — this reader does not read source-rules.md and cannot tell that from
+      a cell the row simply left empty.
+  NOTE: on a buyer-led branch the AUDIENCE is the buyer's firm, not this company, and
+  outreach floor 5 is about the audience — so the warmth above is NOT the reading that
+  governs. The target contract carries no structured firm field on a `buyers` row (the
+  firm sits inside `title`), so this reader will not guess one: read that firm's warmth
+  yourself, by name, from relationships.jsonl.
+
+medici-brands  (Medici Brands, origin trigger)
+  NOT SHOWN — every one of its 1 event(s) is `confirmed_by: null` — written and kept, never shown (target-contract.md), and confirming it is the research task
+
+netcapital  (Netcapital Inc., origin trigger)
+  shown. warmth of Netcapital Inc.: cannot_check
+  may cite: exec_departure 2026-08-19 via edgar/8-k — confirmed at https://www.sec.gov/Archives/edgar/data/1414767/000149315226040042/form8-k.htm
+  may cite: exec_departure 2026-08-27 via edgar/8-k — confirmed at https://www.sec.gov/Archives/edgar/data/1414767/000149315226041397/form8-k.htm
+  decays 2027-02-23 (168d away)
+  cached as of retrieved 2026-09-07 (1d old) — never presented as current
+  branch `posting`: none — no board slug, or no posting seen on it
+    executive              implied_seat
+      seat: CEO, Netcapital Advisors Inc.
+      ^ this candidate's elicited category
+    functional_leader      no branch in this cell
+    ic                     no branch in this cell
+    over_market_executive  no branch in this cell
+######## morgan-over-market-exec

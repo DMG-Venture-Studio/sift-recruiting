@@ -1,0 +1,30 @@
+{
+  "planted": true,
+  "planted_note": "SYNTHETIC. Written by the §11 acceptance run on 2026-09-08 so posted-demand's agency branch could run. No company, agency, domain, person or requisition here belongs to anyone. See README.md in this directory.",
+  "id": "northwind-health-systems--senior-laravel-engineer",
+  "title": "Senior Laravel Engineer",
+  "company": "Grantwood Technical Search",
+  "source_url": "https://grantwoodsearch.bullhornstaffing.com/careers/req-4417-senior-laravel-engineer",
+  "retrieved": "2026-09-08",
+  "poster": "agency",
+  "verifier": null,
+  "closes": "2026-10-15",
+  "mandate": "Our client, a mid-market healthcare operations platform, is hiring a senior Laravel engineer to own the billing and eligibility services in its PHP monolith and lead its extraction into queue-backed services.",
+  "context": "Grantwood Technical Search is retained on this search. Interviews are run by our client's VP Engineering; candidates are submitted through Grantwood.",
+  "narrative": "Senior Laravel Engineer. Our client, a mid-market healthcare operations platform, is hiring a senior Laravel engineer to own the billing and eligibility services in its PHP monolith and lead its extraction into queue-backed services. Grantwood Technical Search is retained on this search. Interviews are run by our client's VP Engineering; candidates are submitted through Grantwood.",
+  "employer_identified": "Northwind Health Systems",
+  "evidence": [
+    {
+      "url": "https://grantwoodsearch.bullhornstaffing.com/careers/req-4417-senior-laravel-engineer",
+      "note": "Tell 1 — the host is a Bullhorn tenant. `references/agency-domains.md`'s platform paragraph names Bullhorn among the ATS products sold to staffing firms rather than to employers. A platform hit is the tell that starts the check, not the answer, so tells 2 and 3 were read off the posting itself."
+    },
+    {
+      "url": "https://grantwoodsearch.bullhornstaffing.com/careers/req-4417-senior-laravel-engineer",
+      "note": "Tell 2 — the description opens 'Our client', which the JD input contract names as an agency tell. Tell 3 — the `company` field is Grantwood Technical Search, the staffing firm, not the employer."
+    },
+    {
+      "url": "https://grantwoodsearch.bullhornstaffing.com/careers/req-4417-senior-laravel-engineer",
+      "note": "The employer IS identifiable from the description body, which names Northwind Health Systems as the client. That is what makes this the divertible case rather than the dropped one: an agency posting whose employer cannot be identified is dropped with one line in the sweep report, never silently."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+# The ledgers, and the one clause of condition 7 that does not hold
+
+## `judgments.jsonl` — three rows written this run
+
+Every act this run took is a row, and every row was written the day it happened. The ledger had two
+rows before (the #23 `so-what` run); it has five now.
+
+| candidate | role side | judgment | note opens | how it was written |
+|---|---|---|---|---|
+| `priya-backend-ic` | `betterhelp--full-stack-software-engineer` — the **`pool_id`**, because the posting graduated into `pool/` this run | `floated` | `draft:` | **`make_judgment` (served)**, then appended by hand to `judgments.jsonl` |
+| `morgan-over-market-exec` | `brightplan` — the target id, because the pair judged is (candidate, target) and there is no seat at that company | `floated` | `draft:` | `record.py record --unlisted` |
+| `dana-enterprise-cio` | `brightplan` — same reason | `passed` | `draft: NOT WRITTEN` | `record.py record --unlisted` |
+
+**The first row is two-sided, and that is new.** `make_judgment` validated the pair against trace
+`3c63fc3d0e423418` — the ranking `match_roles` actually produced — and read the machine side out of
+it rather than ranking again: model `all-MiniLM-L6-v2`, rank 1, `ranked_from` 1, score 0.3237, tier
+1, and both preference marks (`remote_posture` **satisfied** as a `must`, `sector`
+**cannot_check**). `unlisted` is not a thing a caller states there: a pair in a trace always has a
+machine side. The tool **wrote nothing** — it returned the row with `append_to: judgments.jsonl`,
+`scope: candidate:priya-backend-ic`, `binding: local` and `ranked_at: 2026-09-08T17:14:01+00:00`,
+and this run appended it and is committing it. `07a-make_judgment-row.json` is the response verbatim.
+
+**The other two are `--unlisted`, and honestly so.** There is no pool record for either pair — both
+are (candidate, target) — so the machine has **no** opinion, and the row records that rather than
+implying one. `record.py` said so itself on both writes: *"this row carries no machine side, so gaps
+and train refuse the whole ledger until it is re-recorded or removed."*
+
+**No `reveal:` row and no `float:` row exist, and that absence is the proof.** `record.py`'s
+judgment vocabulary is closed at four words and none of them is "revealed" or "drafted", so the note
+is what tells the acts apart — and no note in this ledger opens with `reveal:`. Nothing was
+revealed, because no Apollo call was made at all.
+
+**The third row is a `passed`, and it is the ledger doing its real job.** The (dana, BrightPlan)
+pair fails her one `must` and no draft was written; recording the pass is what stops it being
+re-surfaced as a new idea next sweep.
+
+## `sourcing.jsonl` — nine rows, through the rendered writer
+
+Every query this run ran is one row, exactly nine keys, appended through
+`skills/recruiting-support/scripts/coverage.py record`, which validates before it writes. **That
+verb is rendered into this repository now**, so nothing was appended by hand — both
+`posted-demand/references/agency-domains.md` and `coverage/SKILL.md` still say it is not rendered
+yet, and both are stale (filed as a finding).
+
+Four `hiring-triggers` rows, four `posted-demand` rows, one `company-discovery` row.
+
+## Condition 7's last clause — **`verify.py` does not report a decay date**
+
+`07b-verify-decay.txt` is the run, over `targets/`:
+
+```
+"checked": 6, "open": 0, "closed_and_archived": 0, "unverifiable": 6,
+"stale_after_days": 60, "stale_records": [],
+"closing_soon_within_days": 14, "closing_soon": [],
+"churn": null, "suggested_cadence_days": 30
+```
+
+Every target comes back `UNVERIFIABLE` with *"record has no source_url to fetch"*, and **there is no
+decay section at all**. `grep -c decays skills/recruiting-support/scripts/verify.py` is **0**: the
+rendered script in this repository is the #412 render — liveness, archiving, staleness on
+`retrieved`, closing-soon on `closes`, cadence — and it reads pool records. The `decays` reader
+`target-contract.md` names (*"The merged `verify.py` reads this key by name (dmg-sift #509)"*) is a
+different render, and `tools/render_scripts.py` has not brought it here.
+
+**Two things in this repository do report a target's decay date, and neither is `verify.py`:**
+
+- `tools/check_targets.py` recomputes `decays` from each event's date plus its row's window and reds
+  on a mismatch — it checked all six targets clean this run, including
+  `brightplan` at **2027-03-02** and `brainchild-bio` at **2027-03-07**.
+- `skills/so-what/scripts/pairs.py` reads and prints it per target, and acts on it —
+  `06a-so-what-fence.txt` carries `decays 2027-03-02 (175d away)` for BrightPlan,
+  `decays 2027-03-01 (174d away)` for HiddenLayer, `decays 2027-02-23 (168d away)` for Netcapital,
+  and `decays null — nothing expires this target and a human has to look` for BetterHelp.
+
+So the *fact* condition 7 wants is on file and is acted upon; the *reader it names* does not exist
+here. Reported as not met rather than substituted.

@@ -1,0 +1,88 @@
+{
+  "_note": "The fields this run relied on, lifted from the filing's own primary_doc.xml. The raw XML is NOT committed: it carries the issuer's telephone number in its address block, and spec §11's contact-shape floor is checked over everything this run wrote (08-contact-shape-scan.txt). Nothing here is derived — every value is the filing's own. Fetch the original at the filing_href below if the address block is ever needed.",
+  "accession": "0001859791-26-000001",
+  "cik": "0001859791",
+  "filing_date": "2026-09-08",
+  "filing_href": "https://www.sec.gov/Archives/edgar/data/1859791/000185979126000001/0001859791-26-000001-index.htm",
+  "primary_doc": "https://www.sec.gov/Archives/edgar/data/1859791/000185979126000001/primary_doc.xml",
+  "entityName": "BrightPlan Group, Inc.",
+  "entityType": "Corporation",
+  "jurisdictionOfInc": "DELAWARE",
+  "industryGroupType": "Other Technology",
+  "revenueRange": "Decline to Disclose",
+  "federalExemptionsExclusions_item": "06b",
+  "isAmendment": "false",
+  "dateOfFirstSale": "2026-09-03",
+  "isEquityType": "true",
+  "totalOfferingAmount": "20000000",
+  "totalAmountSold": "13750000",
+  "totalRemaining": "6250000",
+  "minimumInvestmentAccepted": "0",
+  "relatedPersons": [
+    {
+      "firstName": "MARTHIN",
+      "lastName": "DE BEER",
+      "relationship": "Executive Officer"
+    },
+    {
+      "firstName": "CHARLES",
+      "lastName": "CARMEL",
+      "relationship": "Director"
+    },
+    {
+      "firstName": "J.",
+      "lastName": "KERCKHOFF",
+      "relationship": "Director"
+    },
+    {
+      "firstName": "DIANE",
+      "lastName": "STROHFUS",
+      "relationship": "Director"
+    },
+    {
+      "firstName": "KEITH",
+      "lastName": "TAYLOR",
+      "relationship": "Director"
+    },
+    {
+      "firstName": "ADAM",
+      "lastName": "WHITAKER",
+      "relationship": "Director"
+    },
+    {
+      "firstName": "JENNIFER",
+      "lastName": "KRUSIUS",
+      "relationship": "Director"
+    },
+    {
+      "firstName": "GRACE",
+      "lastName": "GARRY",
+      "relationship": "Director"
+    },
+    {
+      "firstName": "KRUTARTH",
+      "lastName": "SHAH",
+      "relationship": "Executive Officer"
+    },
+    {
+      "firstName": "LARRY",
+      "lastName": "ROBINSON",
+      "relationship": "Executive Officer"
+    },
+    {
+      "firstName": "JOELLE",
+      "lastName": "VAIL",
+      "relationship": "Executive Officer"
+    },
+    {
+      "firstName": "NAOMI",
+      "lastName": "KANTROWITZ",
+      "relationship": "Executive Officer"
+    },
+    {
+      "firstName": "JOSEPH",
+      "lastName": "VANGSGARD",
+      "relationship": "Executive Officer"
+    }
+  ]
+}

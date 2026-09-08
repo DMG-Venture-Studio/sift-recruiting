@@ -1,0 +1,598 @@
+{
+  "window_calls": [
+    {
+      "arguments": {
+        "query": "form_d",
+        "since": "2026-09-01",
+        "until": "2026-09-08",
+        "limit": 100
+      },
+      "counts": {
+        "growth_round": 100
+      },
+      "events": 100
+    },
+    {
+      "arguments": {
+        "query": "officer_change",
+        "since": "2026-09-01",
+        "until": "2026-09-08",
+        "limit": 50
+      },
+      "counts": {
+        "exec_departure": 29,
+        "interim_in_seat": 4,
+        "new_ceo": 3,
+        "unclassified": 14
+      },
+      "events": 50
+    }
+  ],
+  "daily_form_d_calls": [
+    {
+      "arguments": {
+        "query": "form_d",
+        "since": "2026-09-02",
+        "until": "2026-09-02",
+        "limit": 100
+      },
+      "events": 100
+    },
+    {
+      "arguments": {
+        "query": "form_d",
+        "since": "2026-09-03",
+        "until": "2026-09-03",
+        "limit": 100
+      },
+      "events": 100
+    },
+    {
+      "arguments": {
+        "query": "form_d",
+        "since": "2026-09-04",
+        "until": "2026-09-04",
+        "limit": 100
+      },
+      "events": 100
+    },
+    {
+      "arguments": {
+        "query": "form_d",
+        "since": "2026-09-05",
+        "until": "2026-09-05",
+        "limit": 100
+      },
+      "events": 0
+    },
+    {
+      "arguments": {
+        "query": "form_d",
+        "since": "2026-09-08",
+        "until": "2026-09-08",
+        "limit": 100
+      },
+      "events": 100
+    }
+  ],
+  "officer_change_events": [
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "LIGAND PHARMACEUTICALS INC  (LGND, LGNDZ, LGNXZ, LGNYZ, LGNZZ)  (CIK 0000886163) filed a 8-K/A (items 9.01) on 2026-09-02",
+      "url": "https://www.sec.gov/Archives/edgar/data/886163/000088616326000048/0000886163-26-000048-index.htm",
+      "date": "2026-09-02",
+      "accession": "0000886163-26-000048",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "Nuveen Farmland REIT  (CIK 0002085428) filed a 8-K (items 1.01, 3.02, 5.02, 5.03, 8.01, 9.01) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/2085428/000093041326002844/0000930413-26-002844-index.htm",
+      "date": "2026-09-04",
+      "accession": "0000930413-26-002844",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "MSC INDUSTRIAL DIRECT CO INC  (MSM)  (CIK 0001003078) filed a 8-K (items 5.02, 7.01, 9.01) on 2026-09-08",
+      "url": "https://www.sec.gov/Archives/edgar/data/1003078/000100307826000094/0001003078-26-000094-index.htm",
+      "date": "2026-09-08",
+      "accession": "0001003078-26-000094",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "YUM BRANDS INC  (YUM)  (CIK 0001041061) filed a 8-K (items 5.02, 7.01, 8.01, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1041061/000104106126000187/0001041061-26-000187-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001041061-26-000187",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "RESOURCES CONNECTION, INC.  (RGP)  (CIK 0001084765) filed a 8-K (items 5.02, 7.01, 9.01) on 2026-09-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/1084765/000108476526000059/0001084765-26-000059-index.htm",
+      "date": "2026-09-03",
+      "accession": "0001084765-26-000059",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "new_ceo",
+      "text": "MARKEL GROUP INC.  (MKL)  (CIK 0001096343) filed a 8-K (items 5.02, 8.01, 9.01) on 2026-09-08",
+      "url": "https://www.sec.gov/Archives/edgar/data/1096343/000109634326000074/0001096343-26-000074-index.htm",
+      "date": "2026-09-08",
+      "accession": "0001096343-26-000074",
+      "matched_test": "new_ceo"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "Texas Ventures Acquisition III Corp  (TVA, TVACU, TVACW)  (CIK 0002033991) filed a 8-K (items 1.01, 3.02, 7.01, 9.01) on 2026-09-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/2033991/000110465926104858/0001104659-26-104858-index.htm",
+      "date": "2026-09-03",
+      "accession": "0001104659-26-104858",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "Crinetics Pharmaceuticals, Inc.  (CRNX)  (CIK 0001658247) filed a 8-K (items 1.02, 2.01, 3.01, 3.03, 5.01, 5.02, 5.03, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1658247/000114036126035195/0001140361-26-035195-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001140361-26-035195",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "Apogee Therapeutics, Inc.  (APGE)  (CIK 0001974640) filed a 8-K (items 1.02, 2.01, 3.01, 3.03, 5.01, 5.02, 5.03, 9.01) on 2026-09-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/1974640/000114036126035537/0001140361-26-035537-index.htm",
+      "date": "2026-09-03",
+      "accession": "0001140361-26-035537",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "ALBEMARLE CORP  (ALB, ALB-PA)  (CIK 0000915913) filed a 8-K (items 5.02, 7.01, 9.01) on 2026-09-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/915913/000114036126035623/0001140361-26-035623-index.htm",
+      "date": "2026-09-03",
+      "accession": "0001140361-26-035623",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "BlackRock TCP Capital Corp.  (TCPC)  (CIK 0001370755) filed a 8-K (items 5.02, 8.01) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/1370755/000114036126035674/0001140361-26-035674-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001140361-26-035674",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "BlackRock Direct Lending Corp.  (CIK 0001834543) filed a 8-K (items 5.02, 8.01) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/1834543/000114036126035675/0001140361-26-035675-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001140361-26-035675",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "BlackRock Private Credit Fund  (CIK 0001902649) filed a 8-K (items 5.02, 8.01) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/1902649/000114036126035676/0001140361-26-035676-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001140361-26-035676",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "WAFD INC  (WAFD, WAFDP)  (CIK 0000936528) filed a 8-K (items 1.01, 3.02, 5.02, 7.01, 9.01) on 2026-09-08",
+      "url": "https://www.sec.gov/Archives/edgar/data/936528/000114036126035826/0001140361-26-035826-index.htm",
+      "date": "2026-09-08",
+      "accession": "0001140361-26-035826",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "Blue Acquisition Corp/Cayman  (BACC, BACCR, BACCU)  (CIK 0002059654) filed a 8-K (items 1.01, 9.01) on 2026-09-02",
+      "url": "https://www.sec.gov/Archives/edgar/data/2059654/000118518526003819/0001185185-26-003819-index.htm",
+      "date": "2026-09-02",
+      "accession": "0001185185-26-003819",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "Invivyd, Inc.  (IVVD)  (CIK 0001832038) filed a 8-K (items 5.02, 8.01, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1832038/000119312526377493/0001193125-26-377493-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001193125-26-377493",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "CHESAPEAKE UTILITIES CORP  (CPK)  (CIK 0000019745) filed a 8-K (items 1.01, 2.03, 8.01, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/19745/000119312526377589/0001193125-26-377589-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001193125-26-377589",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "NCS Multistage Holdings, Inc.  (NCSM)  (CIK 0001692427) filed a 8-K (items 1.02, 2.01, 3.01, 3.03, 5.01, 5.02, 5.03, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1692427/000119312526377638/0001193125-26-377638-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001193125-26-377638",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "Getaround, Inc  (CIK 0001839608) filed a 8-K (items 5.02) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1839608/000119312526378368/0001193125-26-378368-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001193125-26-378368",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "HORNBECK OFFSHORE SERVICES, INC.  (HLX)  (CIK 0000866829) filed a 8-K (items 1.01, 1.02, 2.01, 2.03, 3.02, 3.03, 5.01, 5.02, 5.03, 7.01, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/866829/000119312526378529/0001193125-26-378529-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001193125-26-378529",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "interim_in_seat",
+      "text": "DESTINATION XL GROUP, INC.  (DXLG)  (CIK 0000813298) filed a 8-K (items 5.02, 7.01, 9.01) on 2026-09-02",
+      "url": "https://www.sec.gov/Archives/edgar/data/813298/000119312526380226/0001193125-26-380226-index.htm",
+      "date": "2026-09-02",
+      "accession": "0001193125-26-380226",
+      "matched_test": "interim_in_seat"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "EQUITY BANCSHARES INC  (EQBK)  (CIK 0001227500) filed a 8-K (items 1.01, 7.01, 9.01) on 2026-09-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/1227500/000119312526381051/0001193125-26-381051-index.htm",
+      "date": "2026-09-03",
+      "accession": "0001193125-26-381051",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "FORTRESS CREDIT REALTY INCOME TRUST  (CIK 0002026738) filed a 8-K (items 1.01, 2.03, 9.01) on 2026-09-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/2026738/000119312526381716/0001193125-26-381716-index.htm",
+      "date": "2026-09-03",
+      "accession": "0001193125-26-381716",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "GrabAGun Digital Holdings Inc.  (PEW, PEW-WT)  (CIK 0002051380) filed a 8-K (items 5.02, 9.01) on 2026-09-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/2051380/000119312526382024/0001193125-26-382024-index.htm",
+      "date": "2026-09-03",
+      "accession": "0001193125-26-382024",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "Three Lions Acquisition Corp.  (TLAC, TLACU)  (CIK 0002128462) filed a 8-K (items 1.01, 3.02, 5.02, 8.01, 9.01) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/2128462/000119312526383643/0001193125-26-383643-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001193125-26-383643",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "LIVEPERSON INC  (LPSN)  (CIK 0001102993) filed a 8-K (items 2.01, 3.01, 3.03, 5.01, 5.02, 5.03, 8.01, 9.01) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/1102993/000119312526383671/0001193125-26-383671-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001193125-26-383671",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "HORNBECK OFFSHORE SERVICES, INC.  (HLX)  (CIK 0000866829) filed a 8-K (items 5.02, 7.01, 9.01) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/866829/000119312526383687/0001193125-26-383687-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001193125-26-383687",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "interim_in_seat",
+      "text": "Pyxis Oncology, Inc.  (PYXS)  (CIK 0001782223) filed a 8-K (items 5.02, 7.01, 9.01) on 2026-09-08",
+      "url": "https://www.sec.gov/Archives/edgar/data/1782223/000119312526384386/0001193125-26-384386-index.htm",
+      "date": "2026-09-08",
+      "accession": "0001193125-26-384386",
+      "matched_test": "interim_in_seat"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "EAGLE FINANCIAL SERVICES INC  (EFSI)  (CIK 0000880641) filed a 8-K (items 1.01, 7.01, 9.01) on 2026-09-08",
+      "url": "https://www.sec.gov/Archives/edgar/data/880641/000119312526384457/0001193125-26-384457-index.htm",
+      "date": "2026-09-08",
+      "accession": "0001193125-26-384457",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "interim_in_seat",
+      "text": "Abpro Holdings, Inc.  (ABPO, ABPWW)  (CIK 0001893219) filed a 8-K (items 5.02, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1893219/000121390026095822/0001213900-26-095822-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001213900-26-095822",
+      "matched_test": "interim_in_seat"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "XTI Aerospace, Inc.  (XTIA)  (CIK 0001529113) filed a 8-K (items 3.01, 7.01, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1529113/000121390026095910/0001213900-26-095910-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001213900-26-095910",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "IT TECH PACKAGING, INC.  (ITP)  (CIK 0001358190) filed a 8-K (items 4.01, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1358190/000121390026096111/0001213900-26-096111-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001213900-26-096111",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "BioRestorative Therapies, Inc.  (BRTX)  (CIK 0001505497) filed a 8-K (items 4.01, 5.02, 9.01) on 2026-09-02",
+      "url": "https://www.sec.gov/Archives/edgar/data/1505497/000121390026096337/0001213900-26-096337-index.htm",
+      "date": "2026-09-02",
+      "accession": "0001213900-26-096337",
+      "candidate_kinds": [
+        "exec_departure",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own text matched both declared tests (exec_departure and interim_in_seat); Item 5.02 covers a departure and an appointment alike, so read the filing and settle which seat this is about"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "authID Inc.  (AUID)  (CIK 0001534154) filed a 8-K (items 5.02, 9.01) on 2026-09-02",
+      "url": "https://www.sec.gov/Archives/edgar/data/1534154/000121390026096463/0001213900-26-096463-index.htm",
+      "date": "2026-09-02",
+      "accession": "0001213900-26-096463",
+      "candidate_kinds": [
+        "exec_departure",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own text matched both declared tests (exec_departure and interim_in_seat); Item 5.02 covers a departure and an appointment alike, so read the filing and settle which seat this is about"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "Inflection Point Acquisition Corp. VIII  (IPHX, IPHXU)  (CIK 0002146310) filed a 8-K (items 1.01, 3.02, 5.02, 5.03, 8.01, 9.01) on 2026-09-02",
+      "url": "https://www.sec.gov/Archives/edgar/data/2146310/000121390026096744/0001213900-26-096744-index.htm",
+      "date": "2026-09-02",
+      "accession": "0001213900-26-096744",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "new_ceo",
+      "text": "Niki BioSolutions, Inc.  (NIKI)  (CIK 0001734005) filed a 8-K (items 5.02, 9.01) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/1734005/000121390026097705/0001213900-26-097705-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001213900-26-097705",
+      "matched_test": "new_ceo"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "interim_in_seat",
+      "text": "SOUNDHOUND AI, INC.  (SOUN, SOUNW)  (CIK 0001840856) filed a 8-K (items 1.01, 2.01, 3.02, 5.02, 7.01, 8.01, 9.01) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/1840856/000121390026097712/0001213900-26-097712-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001213900-26-097712",
+      "matched_test": "interim_in_seat"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "New Horizon Aircraft Ltd.  (HOVR, HOVRW)  (CIK 0001930021) filed a 8-K (items 5.02, 7.01, 9.01) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/1930021/000121390026097738/0001213900-26-097738-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001213900-26-097738",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "1847 Holdings LLC  (LBRA)  (CIK 0001599407) filed a 8-K (items 5.02) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/1599407/000121390026097743/0001213900-26-097743-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001213900-26-097743",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "Synergy CHC Corp.  (SNYR)  (CIK 0001562733) filed a 8-K (items 1.03, 5.02) on 2026-09-08",
+      "url": "https://www.sec.gov/Archives/edgar/data/1562733/000121390026097802/0001213900-26-097802-index.htm",
+      "date": "2026-09-08",
+      "accession": "0001213900-26-097802",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "StableCoinX Inc.  (USDE, USDEW)  (CIK 0002080215) filed a 8-K (items 5.02, 9.01) on 2026-09-08",
+      "url": "https://www.sec.gov/Archives/edgar/data/2080215/000121390026097877/0001213900-26-097877-index.htm",
+      "date": "2026-09-08",
+      "accession": "0001213900-26-097877",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "Meshflow Acquisition Corp  (MESH, MESHU, MESHW)  (CIK 0002081468) filed a 8-K (items 1.01, 7.01, 9.01) on 2026-09-08",
+      "url": "https://www.sec.gov/Archives/edgar/data/2081468/000121390026097901/0001213900-26-097901-index.htm",
+      "date": "2026-09-08",
+      "accession": "0001213900-26-097901",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "Aedis Energy Inc.  (ALCE, ACLEW, ALCED)  (CIK 0001883984) filed a 8-K (items 3.02, 5.02) on 2026-09-04",
+      "url": "https://www.sec.gov/Archives/edgar/data/1883984/000143774926029699/0001437749-26-029699-index.htm",
+      "date": "2026-09-04",
+      "accession": "0001437749-26-029699",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "Pacific Oak Strategic Opportunity REIT, Inc.  (CIK 0001452936) filed a 8-K (items 7.01, 9.01) on 2026-09-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/1452936/000145293626000044/0001452936-26-000044-index.htm",
+      "date": "2026-09-03",
+      "accession": "0001452936-26-000044",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "unclassified",
+      "text": "Indaptus Therapeutics, Inc.  (INDP)  (CIK 0001857044) filed a 8-K (items 1.01, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1857044/000149315226040926/0001493152-26-040926-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001493152-26-040926",
+      "candidate_kinds": [
+        "exec_departure",
+        "new_ceo",
+        "interim_in_seat"
+      ],
+      "reason": "the filing's own declared items do not include Item 5.02, so the phrase matched elsewhere in the document; the source rules' 8-K row covers Item 5.02 only"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "CDT Equity Inc.  (CDT, CDTTW)  (CIK 0001896212) filed a 8-K (items 5.02, 5.07, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1896212/000149315226040929/0001493152-26-040929-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001493152-26-040929",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "new_ceo",
+      "text": "AETERNUM HEALTH, INC.  (AETN)  (CIK 0000764630) filed a 8-K (items 5.02, 7.01, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/764630/000149315226040954/0001493152-26-040954-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001493152-26-040954",
+      "matched_test": "new_ceo"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "FLEXIBLE SOLUTIONS INTERNATIONAL INC  (FSI)  (CIK 0001069394) filed a 8-K (items 5.02, 8.01, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1069394/000149315226040991/0001493152-26-040991-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001493152-26-040991",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "Hartford Creative Group, Inc.  (HFUS)  (CIK 0001482554) filed a 8-K (items 5.02, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1482554/000149315226040994/0001493152-26-040994-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001493152-26-040994",
+      "matched_test": "exec_departure"
+    },
+    {
+      "source": "edgar/8-k",
+      "kind": "exec_departure",
+      "text": "CALLAN JMB INC.  (CJMB)  (CIK 0002032545) filed a 8-K (items 5.02, 9.01) on 2026-09-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/2032545/000149315226041017/0001493152-26-041017-index.htm",
+      "date": "2026-09-01",
+      "accession": "0001493152-26-041017",
+      "matched_test": "exec_departure"
+    }
+  ]
+}

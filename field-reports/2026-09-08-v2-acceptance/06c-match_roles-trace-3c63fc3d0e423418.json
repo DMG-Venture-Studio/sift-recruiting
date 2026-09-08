@@ -1,0 +1,112 @@
+{
+  "server": {
+    "name": "recruiting-match",
+    "version": "3.4.7"
+  },
+  "calls": [
+    {
+      "tool": "match_roles",
+      "arguments": {
+        "profile_json": "{\n  \"id\": \"priya-backend-ic\",\n  \"fixture\": true,\n  \"narrative\": \"A backend engineer whose value is one stack, run deep rather than wide. Eight years in PHP, six of them in Laravel, including two major-version upgrades of a monolith carrying a payments path — the kind of work that is invisible when it goes well and career-defining when it does not. Has deliberately not taken the lead role twice: the interest is in the system, not the org chart. Wants the next seat to be senior-or-staff individual contribution on a codebase big enough to have opinions, and is open to a PHP shop that is not on Laravel if the problems are the same shape.\",\n  \"preferences\": [\n    {\n      \"dimension\": \"functional_focus\",\n      \"value\": [\n        \"backend\",\n        \"platform\"\n      ],\n      \"weight\": \"want\",\n      \"kind\": \"membership\",\n      \"answer_literal\": \"backend, or platform work that is mostly backend — I do not want to own a front end\"\n    },\n    {\n      \"dimension\": \"remote_posture\",\n      \"value\": \"remote_friendly\",\n      \"weight\": \"must\",\n      \"answer_literal\": \"remote, and I have been for five years\"\n    }\n  ],\n  \"remote_posture\": \"remote_friendly\",\n  \"titles\": [\n    \"Senior Laravel Engineer\",\n    \"Staff Backend Engineer\",\n    \"Senior PHP Engineer\"\n  ],\n  \"stack\": [\n    \"Laravel\",\n    \"PHP\",\n    \"Symfony\"\n  ],\n  \"category\": [\n    \"ic\"\n  ],\n  \"elicitation_notes\": {\n    \"fixture\": \"Synthetic. Authored 2026-09-08 by the #24 working session for spec §11's IC archetype; not a person, and the answer_literal lines below are written, not recorded.\",\n    \"category\": {\n      \"answer_literal\": \"doing the work — I want to be the person who actually knows the codebase\"\n    },\n    \"stack_depth\": \"took a Laravel monolith through 5.x to 9.x, twice, with a payments path on it\",\n    \"adjacency_tolerance\": \"a PHP shop without Laravel is fine; Symfony is fine; I would not take a Rails job to learn Rails\",\n    \"sector\": \"not asked — the search is stack-led and no sector preference was elicited\"\n  },\n  \"elicited\": \"2026-08-30\",\n  \"elicitation_status\": \"elicited\",\n  \"market\": \"senior backend engineering, PHP/Laravel\",\n  \"search_plan\": {\n    \"written\": \"2026-09-08\",\n    \"demand_visibility\": [\n      \"posted\"\n    ],\n    \"market_thickness\": \"thick\",\n    \"buyer\": [\n      \"ta_team\",\n      \"hiring_manager\"\n    ],\n    \"posted_demand\": {\n      \"titles\": [\n        \"Senior Laravel Engineer\",\n        \"Staff Backend Engineer\",\n        \"Senior PHP Engineer\"\n      ],\n      \"boards\": \"all\"\n    },\n    \"hiring_triggers\": {\n      \"kinds\": [\n        \"growth_round\",\n        \"expansion\",\n        \"erp_or_transformation_program\",\n        \"partnership\",\n        \"agency_posting\"\n      ],\n      \"sectors\": null\n    },\n    \"company_discovery\": {\n      \"stack\": [\n        \"Laravel\",\n        \"PHP\",\n        \"Symfony\"\n      ],\n      \"stage\": [\n        \"growth\",\n        \"hypergrowth\",\n        \"established\"\n      ],\n      \"headcount\": [\n        \"50,200\",\n        \"200,1000\",\n        \"1000,5000\"\n      ]\n    },\n    \"candidate_marketing\": {\n      \"buyers\": [\n        \"hiring_managers\"\n      ],\n      \"comp_structure\": null\n    },\n    \"coverage\": {\n      \"window_days\": 30,\n      \"expected_thickness\": 8\n    }\n  },\n  \"functional_focus\": [\n    \"backend\",\n    \"platform\"\n  ]\n}\n",
+        "k": 5
+      },
+      "result": {
+        "query": "priya-backend-ic",
+        "model": "sentence-transformers/all-MiniLM-L6-v2",
+        "ranked_from": 1,
+        "stages_run": [
+          "dense"
+        ],
+        "stages_declared": [
+          "dense"
+        ],
+        "stages_declared_not_run": [],
+        "ordering_authority": "cosine_score",
+        "tier_scale": "dense_tie_groups",
+        "declared_preference": [],
+        "stated_weights_ignored": [
+          "functional_focus"
+        ],
+        "nonconforming": [],
+        "marks_record_side": "",
+        "tier_1_ordering_authority": "score",
+        "reranker_model": null,
+        "spread": {
+          "score_min": 0.3237,
+          "score_max": 0.3237,
+          "score_std": 0.0,
+          "top_gaps": [],
+          "ties_in_top_10": 0,
+          "null_probe_min": 0.1257,
+          "null_probe_max": 0.1257,
+          "separation_above_floor": 0.198
+        },
+        "rows": [
+          {
+            "id": "betterhelp--full-stack-software-engineer",
+            "rank": 1,
+            "tier": 1,
+            "tier_scale": "dense_tie_groups",
+            "score": 0.3237,
+            "dense_score": 0.3237,
+            "lexical_score": null,
+            "reranker_score": null,
+            "gated_out": false,
+            "marks": [
+              {
+                "dimension": "sector",
+                "kind": "membership",
+                "wanted": null,
+                "weight": "want",
+                "status": "cannot_check",
+                "detail": "record or query value is missing for this dimension"
+              },
+              {
+                "dimension": "remote_posture",
+                "kind": "equality",
+                "wanted": "remote_friendly",
+                "weight": "must",
+                "status": "satisfied",
+                "detail": "'remote_friendly' equals 'remote_friendly'"
+              }
+            ]
+          }
+        ],
+        "rows_shown": 1,
+        "excluded": [],
+        "exclude_unmatched": [],
+        "warnings": [
+          "no resume_source on this profile: the narrative this ranking embedded came from somewhere else — a conversation, an email body, a description. Say so when you present these results; the ranking cannot tell you how good its own input was"
+        ],
+        "provenance_note": "rank 1 of 1 means closest of the 1 on file, not best in the market; scores and tiers compare only within the sentence-transformers/all-MiniLM-L6-v2 configuration that produced them, and tier 2 is 'not the top tied group', not 'second'",
+        "trace_id": "3c63fc3d0e423418"
+      }
+    }
+  ],
+  "stderr": [
+    "╭──────────────────────────────────────────────────────────────────────────────╮",
+    "│                                                                              │",
+    "│                                                                              │",
+    "│                         ▄▀▀ ▄▀█ █▀▀ ▀█▀ █▀▄▀█ █▀▀ █▀█                        │",
+    "│                         █▀  █▀█ ▄▄█  █  █ ▀ █ █▄▄ █▀▀                        │",
+    "│                                                                              │",
+    "│                                                                              │",
+    "│                                                                              │",
+    "│                                FastMCP 3.4.7                                 │",
+    "│                            https://gofastmcp.com                             │",
+    "│                                                                              │",
+    "│                  🖥  Server:      recruiting-match, 3.4.7                     │",
+    "│                  🚀 Deploy free: https://horizon.prefect.io                  │",
+    "│                                                                              │",
+    "╰──────────────────────────────────────────────────────────────────────────────╯",
+    "╭──────────────────────────────────────────────────────────────────────────────╮",
+    "│                          🎉 Update available: 4.0.3                          │",
+    "│                      Run: pip install --upgrade fastmcp                      │",
+    "╰──────────────────────────────────────────────────────────────────────────────╯",
+    "",
+    "",
+    "[09/08/26 12:13:52] INFO     Starting MCP server                transport.py:241",
+    "                             'recruiting-match' with transport                  ",
+    "                             'stdio'"
+  ]
+}
