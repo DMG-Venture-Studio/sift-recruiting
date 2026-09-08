@@ -107,10 +107,14 @@ block: `targets`, `relationships` and `scoping_session` have no reader on this s
 today — the skills read them through the filesystem — and the manifest is where you find out which
 is which before you build on one.
 
-**The manifest is scanned before it is served.** Every string leaf goes through the same
-contact-shape patterns `tools/check_targets.py` runs over a target, and a hit refuses by JSON path
-**without repeating the value**. A manifest of field names should never trip it; the scan is what
-makes that a checked fact rather than a confident sentence.
+**The manifest is scanned before anything from it is served — this resource and
+`reload_inputs` both.** Every string leaf goes through the same contact-shape patterns
+`tools/check_targets.py` runs over a target, and a hit refuses by JSON path **without repeating the
+value**. Both surfaces read the file through one function and the scan is inside it, so a contact
+planted in a `label` — which `reload_inputs` copies onto every row — refuses on both. It did not,
+until the theseus re-pass on PR #96 found that the scan sat at one of the two call sites. A manifest
+of field names should never trip it; the scan is what makes that a checked fact rather than a
+confident sentence.
 
 ### `reload_inputs` — you carry the baseline, the same way you carry `exclude`
 

@@ -10,7 +10,7 @@
     "see that it landed.",
     "",
     "READERS, so a rename here is not a silent break (convention C2):",
-    "  - mcp/server.py `_load_manifest` — reads and shape-checks the three sections.",
+    "  - mcp/server.py `_load_manifest` — reads, shape-checks the three sections, and SCANS every string leaf for contact-shaped values, refusing by JSON path without repeating the value. Both readers below go through it, so neither can publish an unscanned byte of this file.",
     "  - mcp/server.py `_declared_inputs` — joins to exactly `block`, `label`, `path` and `is_dir`",
     "    on each expected_from_agent entry. `schema` and `fields` are prose for a human or an agent",
     "    and are read by nothing; rename any of the first four and reload_inputs refuses on every",

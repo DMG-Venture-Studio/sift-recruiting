@@ -1972,7 +1972,20 @@ def _walk_for_contacts(value: object, checker, path: str) -> list[str]:
 
 
 def _load_manifest() -> dict:
-    """`mcp/state_contract.json` read fresh, refusing by name rather than serving half a manifest."""
+    """`mcp/state_contract.json` read fresh and SCANNED, refusing by name rather than half-serving it.
+
+    **The scan lives here because this file has two publishers, not one.** `state_contract` puts the
+    whole manifest on the wire; `_declared_inputs` lifts `block`, `label`, `path` and `is_dir` off
+    every entry and `reload_inputs` returns them on every row. The scan used to sit at the first
+    call site only, so a contact planted in a `label` was refused by the resource and handed back by
+    the tool — the same bytes, one of them checked. A gate at one of two doors is not a gate, so it
+    moved to the one function both doors go through, and any third reader inherits it by
+    construction rather than by whoever adds it remembering.
+
+    Last of the checks on purpose: a caller gets the most specific structural complaint it has
+    earned (unreadable, not JSON, not an object, missing a section, a forbidden non-empty `owned`, a
+    wrongly-typed section) before this one, and every `return` from here has passed all of them.
+    """
     try:
         manifest = json.loads(STATE_CONTRACT.read_text(encoding="utf-8"))
     except OSError as exc:
@@ -1998,6 +2011,14 @@ def _load_manifest() -> dict:
     for key in ("expected_from_agent", "derived"):
         if not isinstance(manifest[key], list) or not all(isinstance(e, dict) for e in manifest[key]):
             raise Refused(f"{STATE_CONTRACT}'s `{key}` must be a list of objects")
+    hits = _contact_shaped_paths(manifest)
+    if hits:
+        raise Refused(
+            f"{STATE_CONTRACT} holds contact-shaped string(s) at {hits} and nothing from it is "
+            "served. This manifest names field shapes, never field values; a contact in it is a "
+            "value that leaked into a document. The paths are named and the values deliberately "
+            "are not."
+        )
     return manifest
 
 
@@ -2022,7 +2043,7 @@ def _declared_inputs() -> list[dict]:
             "path": entry.get("path", ""),
             "is_dir": bool(entry.get("is_dir")),
         })
-    blocks = {entry["block"] for entry in entries}
+    blocks = {str(entry["block"]) for entry in entries}
     stranded = sorted(set(_ENV_RESOLVERS) - blocks)
     if stranded:
         raise Refused(
@@ -2138,23 +2159,17 @@ def state_contract() -> dict:
     server, by the same ruling. Getting a changed file onto the machine is a redeploy — `deploy.md`
     — and `reload_inputs` is how you see that it landed.
 
-    The manifest is scanned for contact-shaped strings before it is served, the same scan
-    `tools/check_targets.py` runs over a target, and a hit refuses by JSON path without repeating
-    the value. Nothing in a hand-written manifest of field NAMES should ever trip it; the scan is
-    what makes that a checked fact rather than a confident sentence.
+    The manifest is scanned for contact-shaped strings before anything from it is served — the
+    same scan `tools/check_targets.py` runs over a target — and a hit refuses by JSON path without
+    repeating the value. The scan is inside `_load_manifest`, so it covers `reload_inputs`' rows as
+    well as this resource: both read the file through that one function. Nothing in a hand-written
+    manifest of field NAMES should ever trip it; the scan is what makes that a checked fact rather
+    than a confident sentence.
     """
     try:
-        manifest = _load_manifest()
-        hits = _contact_shaped_paths(manifest)
+        return _load_manifest()
     except Refused as exc:
         return {"refused": str(exc)}
-    if hits:
-        return {"refused": (
-            f"{STATE_CONTRACT} holds contact-shaped string(s) at {hits} and is not served. This "
-            "manifest names field shapes, never field values; a contact in it is a value that "
-            "leaked into a document. The paths are named and the values deliberately are not."
-        )}
-    return manifest
 
 
 @mcp.tool(annotations=READ_ONLY)
