@@ -2064,3 +2064,49 @@ the fixes moved the exclusions and the names, not the code.
   waiting to be taken and would close both at once.
 - **W17 closed** by `.dockerignore:12-17`. **W18, W19, W20 stand**, unchanged; W18's trigger is now
   written into `mcpcall.py`'s own docstring, which is the cheapest place it could live.
+
+**Addendum 2, 2026-09-08 (`45363a7`).** The C14 concern raised in the addendum above is taken, in the
+shape it was argued for, and the shape is now better than the prescription. `08-contact-shape-scan.py`
+declares no patterns: `:51-57` takes `EMAIL_RE` / `PHONE_RE` off `tools/check_targets.py` through
+`check_planted.py`'s `load_checker`, so the two artifacts in this run that cross into that tool cross
+through **one** function — C14's unit is the contract and the contract now has one adapter. `ROOTS`
+and the walk stay local, which was the half the original reason had right. `load_checker(root, *names)`
+is C5 read correctly rather than a plural announced: the second concrete case exists and needs
+*different* names than the first, so the parameter iterates for real. Verified here: no pattern
+literal remains outside `tools/check_targets.py:67-68`, `check_targets` exit 0,
+`check_planted` exit 0, scan 0 hits in 38 files exit 0, no `__pycache__` left behind.
+
+**The `__pycache__` that fell out of the fix is the better half of this commit.** Importing the
+adapter wrote bytecode into the tree the scan then walks; the scan reported `NOT SCANNED …pyc` and
+counted it as a hit, exit 2 — the "unread is not clean" line at `:69-71` catching the scan's own
+contamination instead of going quietly green. `08-contact-shape-scan.py:20-25` fixes it with
+`sys.dont_write_bytecode = True` and the rule on the line ("a read must not write into what it is
+reading"), citing `mcp/server.py:75` doing the same thing process-wide for the same reason — an
+existing ruling named rather than re-derived, which is the right altitude for a one-line fix. It is
+also the first evidence in this repository that a run record's own check can fail *itself*; a check
+that cannot is the signature defect wearing a passing exit code.
+
+**`.dockerignore:18-21` now states the consequence of the line this review asked for**, which is the
+better version of finding 1's fix: `bindings.json` and six served skill references cite
+`field-reports/…` paths as the evidence behind a claim, and those resolved on the deployed machine
+until the exclusion landed. Checked here — all eleven citations are prose inside `notes` / `basis`
+strings and no served reader resolves one as a path, so they are repository paths and the file now
+says so. An exclusion that names what it breaks is the shape; the alternative is a lane discovering
+it from a dangling citation months later.
+
+**Two residuals, both sub-watch, neither worth a finding.** (a) The adapter is general and named for
+the artifact that first used it — `check_planted.load_checker` is now where a contact-pattern scan
+goes for its regexes, which reads oddly and is C5's inverse leak in miniature; a third crosser is
+when it wants its own filename, and inside a frozen run record two is not that day. (b) The scan
+resolves the repository from `cwd` while `check_planted.py` takes it from `argv[1]` — internally
+consistent, because `ROOTS` is already cwd-relative and the docstring says "from the repository
+root", so this is not W-worthy alongside the postures finding 7 named.
+
+**Standing verdict at `45363a7`: unchanged from `b48a420` and slightly stronger.** No source file has
+changed in this branch at any commit, so module depth is still untouched; the whole arc has been at
+the store and artifact boundaries, and all of them now sit where they belong — the exclusion names its
+class and its consequence, the quarantine is named for what it is, both runnables refuse by name, and
+the contact shapes have exactly one home again. W17 closed; W18, W19, W20, W21 stand as recorded, and
+the two ledger findings (the four-site `postings_seen` finding in the order contract → checker →
+reader, and W21's missing top-level key check) are in the PR body for the lanes that own them. **Net
+effect on depth: neutral on module shape, positive at the store boundaries.**

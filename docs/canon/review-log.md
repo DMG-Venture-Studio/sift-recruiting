@@ -1870,3 +1870,28 @@ run did well at `45e9ee8` it still does: a confirmation accepted on a regulator'
 stated reason, a confirmation refused the same day that fenced a target out of `so-what`, a planted
 diversion quarantined and labelled past what the brief asked, and seven conditions each naming an
 artifact that says what the row claims.
+
+**Addendum 2, 2026-09-08 (`45363a7`).** Both residuals taken and verified: the `.dockerignore`
+consequence is stated on the lines under the new exclusion (repository paths, never image paths —
+the right home, since `deploy.md` is outside this ticket's footprint), and
+`2026-09-08-v2-acceptance/README.md:26` now reads sixteen. **The correction about
+`render_scripts.py` changed a diagnosis, and the new one is better than the old one.** Run in the
+generator's environment the gate exits 2 naming four drifted scripts — `board.py`, `float.py`,
+`match.py`, `verify.py` — against six that match (`07c-render-drift.txt`), and `decays` appears
+sixteen times in the generator's own `verify.py` render, cited to the same #509 `target-contract.md`
+cites. So `target-contract.md` is right about the tool and wrong about **this copy** of it, and
+§11's condition 7 fails on a **stale render, not a missing feature**. Condition 7 stays NOT MET,
+correctly, and the report keeps the hedge that matters — whether `--write` closes it is one command
+and one re-run of `07b`, not asserted — with the repair left to the PR body because it writes
+`skills/*/scripts/`. Verified independently: `git diff origin/main...HEAD -- skills/` is empty, so
+all four predate the branch and nothing here hand-edited a generated script. The contact scan now
+takes `EMAIL_RE`/`PHONE_RE` from `tools/check_targets.py` through the adapter instead of copying
+them — one definition of the floor's patterns rather than two drifting ones — and the scan catching
+its own `__pycache__` as a hit is the check behaving as designed. **Standing verdict at `45363a7`:
+conformant.**
+
+- **W12 (new)** — four rendered scripts differ from their render on `main` (`verify.py`'s drift is
+  not cosmetic: it is the `decays` reader two canon documents cite as present). The gate that finds
+  this is unavailable without `$SIFT_GENERATOR` and refuses with exit 2, which reads like a broken
+  gate rather than an unrun one — this review misread it that way once. A re-render, and a line in
+  the gate's refusal distinguishing "cannot check" from "checked and failed".
