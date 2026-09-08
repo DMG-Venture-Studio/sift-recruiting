@@ -227,6 +227,27 @@ READ_ONLY_EXTERNAL = READ_ONLY | {"openWorldHint": True}  # reaches a third-part
 # now READ_ONLY or READ_ONLY_EXTERNAL, and a client can hold this whole server on a read-only
 # binding without losing a tool.
 
+
+def served(**registration):
+    """Mark a function as a served tool, carrying the annotations and tags it registers with.
+
+    Registration itself is deferred to `REGISTRATION_ORDER` at the foot of this file, and the
+    split is the whole of #112. FastMCP lists tools in the order they were registered and a cold
+    client reads that list top-down and calls the first thing it sees; before this, that order was
+    wherever a function happened to sit in a 2,200-line file, so the entry point the instructions
+    name (`pool_stats`) was fourth and `match_roles` — the one tool an empty practice cannot
+    answer at all — was first.
+
+    The order a client meets this practice is a decision about the front door, so it belongs in
+    one place that states it rather than in the accident of file layout, where inserting a
+    function silently rewrites it. The annotations stay here, on the function, because those are
+    facts about the tool rather than about the door.
+    """
+    def mark(fn):
+        fn.__served__ = registration
+        return fn
+    return mark
+
 # --- wave-5 declarations: what this hand-wired server states about the shape dmg-sift's
 # composition module (sift.mcp.composition.compose) would otherwise decide (#25) ----------------
 #
@@ -624,7 +645,7 @@ def _load_trace(trace_id: str) -> dict:
 # written that way on purpose: a cold client then reads `{"type": "array", "default": []}` off the
 # served schema, which says "name the ids to leave out", where a nullable parameter would say
 # "or null", which means nothing to a caller.
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def match_roles(profile_json: str, k: int = 10, exclude: list[str] = []) -> dict:  # noqa: B006
     """Candidate → roles: rank the JD pool against a candidate profile (full JSON as a string).
 
@@ -662,7 +683,7 @@ def match_roles(profile_json: str, k: int = 10, exclude: list[str] = []) -> dict
     return payload
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def match_bench(jd_json: str, k: int = 10, exclude: list[str] = []) -> dict:  # noqa: B006
     """Role → bench: rank the candidate profiles against one JD (full JSON as a string).
 
@@ -796,7 +817,7 @@ def _machine_side(row: dict, report: dict) -> dict:
         ) from exc
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def make_judgment(
     trace_id: str, candidate_id: str, role_id: str, judgment: str, note: str = ""
 ) -> dict:
@@ -857,7 +878,7 @@ def _judgment_tallies(ledger: Path, counts: dict[str, int], two_sided: int) -> d
     return block
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def pool_stats() -> dict:
     """What is on file: pool and bench counts, the sector vocabulary in use, ledger tallies.
 
@@ -918,7 +939,7 @@ def pool_stats() -> dict:
     }
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
     """Measure whether the pool ranking means anything for this profile — `calibrate.py`.
 
@@ -957,7 +978,7 @@ def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
             return {"refused": str(exc)}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def gaps_report() -> dict:
     """Judgments that disagree with the marks, routed to proposed edits — the rendered gaps verb.
 
@@ -980,7 +1001,7 @@ def gaps_report() -> dict:
         return {"refused": str(exc)}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def validate_record(record_json: str) -> dict:
     """Check one document against what the rendered scripts require of it — and say what is left.
 
@@ -1057,7 +1078,7 @@ def _board_get(url: str) -> dict:
         raise RuntimeError(f"board API unreachable: {url} ({exc.reason})") from exc
 
 
-@mcp.tool(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+@served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def list_board_openings(board: str, slug: str) -> dict:
     """List a company board's open postings from the board's own API (greenhouse|ashby|lever).
 
@@ -1074,7 +1095,7 @@ def list_board_openings(board: str, slug: str) -> dict:
         return {"refused": str(exc)}
 
 
-@mcp.tool(tags={"capability:record-verifier", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+@served(tags={"capability:record-verifier", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
     """Confirm one posting is still live against the board's own API — the 21%-one-day-mortality
     lesson mechanized. OPEN / CLOSED / UNVERIFIABLE with evidence, never a guess from a fetch
@@ -1260,7 +1281,7 @@ def _edgar_event(hit: dict, source: str, kind: str | None, **extra) -> dict:
     }
 
 
-@mcp.tool(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+@served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def edgar_search(query: str, since: str = "", until: str = "", limit: int = 50) -> dict:
     """Turn SEC EDGAR full-text search into events, for the two queries the source rules name.
 
@@ -1416,7 +1437,7 @@ def _merge_kind(feeds: list[dict]) -> tuple[str | None, list[str] | None, str | 
     return None, candidates, reason
 
 
-@mcp.tool(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+@served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def newswire_fetch(feeds: list[str] | None = None, limit: int = 200) -> dict:
     """Read the declared press-wire feeds and return their items as events.
 
@@ -1584,7 +1605,7 @@ def _sourcing_ledger() -> Path:
     return Path(os.environ.get(SOURCING_LEDGER_VAR, ROOT / "sourcing.jsonl"))
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def coverage_report(
     candidate_id: str = "", window_days: int = 0, expected_thickness: int = 0
 ) -> dict:
@@ -1672,7 +1693,7 @@ def coverage_report(
     return payload
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def search_plan(candidate_id: str) -> dict:
     """One bench profile's own `search_plan` block — declares `surfaces.bench`.
 
@@ -2018,7 +2039,7 @@ def state_contract() -> dict:
         return {"refused": str(exc)}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@served(annotations=READ_ONLY)
 def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
     """Re-read every declared input from disk and report what it holds — and what moved, if you say.
 
@@ -2103,6 +2124,60 @@ def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
             "measured fact, not a default: every count and digest above was re-taken just now."
         )
     return payload
+
+
+# --- the order a cold client meets this practice (#112) ----------------------------------------
+# A client lists tools in registration order and the first one it reads is the first thing it
+# learns about this system. This tuple IS that order, and it is the fresh run's own shape: what is
+# on file, what moved since you looked, then the rank / judge / validate loop, then the four
+# capture surfaces, then the two readings over what capture wrote, then the two measurement verbs
+# a settled practice reaches for last. `@served` above carries each tool's annotations; this
+# carries the door.
+
+REGISTRATION_ORDER = (
+    pool_stats,  # the entry point the instructions name, and the only honest answer on an empty practice
+    reload_inputs,  # what moved since your last look — the other half of "what is on file"
+    match_roles,
+    match_bench,
+    make_judgment,
+    validate_record,
+    list_board_openings,
+    check_posting_still_open,
+    edgar_search,
+    newswire_fetch,
+    coverage_report,
+    search_plan,
+    calibrate,
+    gaps_report,
+)
+
+
+def _register(order: Sequence) -> None:
+    """Register `order` on `mcp`, refusing at import when it and the marked tools disagree.
+
+    A function carrying `@served` and missing from the tuple would be a tool no client can call,
+    and nothing would say so — the silent skip this practice forbids of a dropped record, one
+    layer up. A name in the tuple that carries no `@served` would register without its
+    annotations, so a read-only binding would quietly lose it. Both are compared rather than
+    trusted, and the comparison walks this module rather than a second hand-kept list, the same
+    shape `tools/relock.py` took when it stopped iterating a list it could not see past.
+    """
+    marked = {name for name, obj in globals().items() if hasattr(obj, "__served__")}
+    listed = [fn.__name__ for fn in order]
+    problems = []
+    if missing := sorted(marked - set(listed)):
+        problems.append(f"marked @served and never registered, so nothing can call them: {missing}")
+    if unmarked := sorted(set(listed) - marked):
+        problems.append(f"registered but not marked @served, so they carry no annotations: {unmarked}")
+    if twice := sorted({name for name in listed if listed.count(name) > 1}):
+        problems.append(f"registered more than once: {twice}")
+    if problems:
+        raise RuntimeError("REGISTRATION_ORDER does not match this file's served tools — " + "; ".join(problems))
+    for fn in order:
+        mcp.tool(**fn.__served__)(fn)
+
+
+_register(REGISTRATION_ORDER)
 
 
 # --- transport: stdio unless asked otherwise (the Fly deployment, 2026-09-01) ------------------
