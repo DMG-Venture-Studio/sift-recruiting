@@ -2316,3 +2316,94 @@ the registration guard covers the file it guards, and the one real exposure the 
 a credential echoed back through `pull_error` — is closed with a redaction proven on the message
 git actually emits. What remains is one sentence and three line numbers in the architecture
 reviewer's own conventions file, and two Notes for the PR body.
+
+### Addendum 2 — 2026-09-08, at the final commit `0d2ec1f` (`cluster/fresh-run`)
+
+Two commits after `60b343e`: `93e851c` (the two notes from my re-pass) and `0d2ec1f` (two
+architecture findings plus the C15 amendment). **Neither Block is reopened, neither commit
+introduces a new one, and the standing verdict at `0d2ec1f` is conformant.** Re-verified at this
+commit rather than carried: 14 tools, `pool_stats` first, `reload_inputs`
+`readOnlyHint=True openWorldHint=True`; AC-1 (`pulled: true`, `0a9da29` → `45ad209`,
+`changed: ["bench"]`) and AC-2 (unresolvable host named in `pull_error` with the clone's commit,
+all seven inputs still counted); `pool_stats`' `commit` reads `0a9da29` before the pull and
+`45ad209` after, matching that call's `commit_after`; a `https://bot:<token>@…` remote leaks
+nothing. `tools/relock.py` exit 0, `tools/check_targets.py` exit 0.
+
+- **Both Blocks hold.** The phrase is gone from `mcp/server.py` entirely and survives in
+  `tool-contract.md:155` only as the quoted history of what the sentence used to say — the
+  correction-in-place form this repository uses everywhere. The sharp version stands at
+  `mcp/server.py:2409` and `tool-contract.md:161`, `WHO OWNS THE CLONE` at
+  `mcp/state_contract.json:15-21`, and `pool/` still leads both owned-files lists
+  (`mcp/server.py:120`, `tool-contract.md:98`).
+- **My two notes are closed.** The `""` separating item 4 from the `schema` sentence is back
+  (`mcp/state_contract.json:68`). `pool_stats`' `commit` paragraph (`mcp/server.py:1081-1086`) now
+  names all three facts a null covers and points at `reload_inputs`' `pull` block as the tool that
+  tells them apart, closing with *"A null here is never 'the tree is fine and unnamed'"* — which is
+  the stronger form, because it says what the reader must not conclude rather than only what the
+  field is.
+- **`_pull` reads the clone through `_clone_root` now** (`mcp/server.py:2254`), and the one-reader
+  claim is true rather than asserted: `os.environ.get(REPO_DIR_VAR)` appears exactly once in the
+  file, at `:184`, with `_repo_root` (`:208`) and `_pull` the two callers the docstring names.
+- **The `@served`-below-`_register` window is closed from outside, and I proved the gate reds.**
+  `tools/relock.py:132`'s `check_registration_order()` parses `mcp/server.py` with `ast` and
+  compares decorator positions against the `_register(...)` call. Run three ways against a scratch
+  copy, reading `relock.py`'s own exit code and not a pipe's: a `@served` function injected between
+  the call and `if __name__` → **exit 2**, naming the function and the call's line; the same
+  function moved above the call and listed → exit 0, "the door is complete"; the `_register` call
+  commented out → **exit 2**, `registration: NOT CHECKED — no _register(...) call … has the split
+  moved?`. That third case is the one worth naming: it distinguishes *cannot check* from *checked
+  and failed* in the message while still failing, which is exactly what **W12** asked of a gate on
+  2026-09-08 and is the first thing in this repository to do it.
+
+**On whether the `ast` check belongs in `relock.py`** — the question the orchestrator raised, and
+my answer is that it is the one-gate pattern and not a concern-mix, for three reasons that are the
+file's own rather than mine:
+
+1. **`relock.py` already declares itself the exception.** `tools/relock.py:234-236` says it in as
+   many words — *"this is the one gate the repository has, so it runs the mechanical target
+   contract check too (#45's AC-3)"* — and that absorption was reviewed and recorded when it
+   happened. A third check on the same stated reasoning is the declared contract being applied, not
+   drifting.
+2. **A separate `tools/check_registration.py` would be a gate with no door.** There is no CI and no
+   test suite in this repository; `relock.py` is the only thing anyone runs. A fourth standalone
+   script nothing invokes is this repository's signature defect — working machinery with no way in
+   — bought to satisfy a tidiness rule.
+3. **It satisfies C10 rather than straining it.** The check is a walk of the whole parse tree, not a
+   list of the tools it knows about, and it reds by name on anything the walk finds. `ast` over a
+   regex is the right call for the same reason: a decorator is a syntax fact the parser already
+   knows.
+
+One thing is owed and it is one sentence: **`relock.py`'s module docstring still describes only the
+lock.** Both extra concerns are documented at the call site in `main()` and nowhere a reader meets
+first, so the file that has now absorbed two things reads, at the top, as though it does one. Name
+the three — lock windows, the target contract, served registration — in the docstring, so the
+fourth absorption is a decision taken against a stated list rather than an accretion nobody can see
+the shape of. Note, not a Concern.
+
+**One new Concern, and it is the same defect in the same paragraph as the one it fixes.**
+`docs/architecture/conventions.md:301` and `:322` — C15's amendment removes the three stale
+coordinates (rightly, and with the right reason stated: *"a coordinate in it is stale on the next
+commit"*), splits mitigation from closure, and then closes with *"Until that gate exists, the
+residual is a recorded watch, never a closed finding"* and *"the closure half has no instance yet."*
+**`0d2ec1f` is the commit that ships that instance.** `check_registration_order()` is precisely what
+`:297-300` specifies — a gate at the `tools/` tier that parses the module for the marker decorator —
+delivered in a narrower and better form than C15 describes: not one gate doing the whole
+comparison, but `_register` reconciling both directions at import over everything above it and the
+`ast` walk covering the window it structurally cannot see, which between them is the whole file.
+So a standing convention has now been false-on-arrival twice, in the same paragraph, the second
+time in its own repair.
+
+The structural cause is worth naming because the amendment itself just argued it about line numbers
+and did not carry it through: **a conformance-status sentence in a standing-convention file goes
+stale exactly the way a coordinate does**, and for the same reason — it describes a tree, and the
+tree moves. The fix follows from C15's own new reasoning: leave the rule in `conventions.md` and put
+the status in `review-log.md`, where an entry is dated and true of the commit it names. It is the
+architecture reviewer's file and the fix is theirs; it blocks nothing here, and no code is wrong.
+
+**Standing verdict at `0d2ec1f`: conformant.** Both Blocks closed and holding, all seven Concerns
+closed, both of my re-pass Notes closed, and the two claims the lane had reported closed without
+being closed are now closed and proven — the one-reader count is 1, and the registration window is
+shut by a gate that reds by name and says when it could not check at all. What remains is one
+sentence in `relock.py`'s docstring, one status sentence to move out of `conventions.md`, and two
+Notes for the PR body (`demos/stateful-board/README.md:13`, and the unapplied-C11 hand-off for
+`pool`). None of the three is this lane's to take and none of them blocks the merge.

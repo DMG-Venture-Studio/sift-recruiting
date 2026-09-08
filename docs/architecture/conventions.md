@@ -320,5 +320,8 @@ a `@served` function injected between that line and `if __name__` imports withou
 can be fully met and still leave its own defect standing is under-specified, so it now names the
 mitigation as a mitigation and says where the closure lives. Recorded rather than rewritten, on
 C13's precedent: the prescription's spirit is unchanged, its mechanics were wrong.
-The instance conforms to obligation 1 and to obligation 2's mitigation half; the closure half has no
-instance yet. See `review-log.md` 2026-09-08, finding 7 and the addendum at `60b343e`.
+**Both halves now have an instance, one commit after the amendment was written** (`0d2ec1f`):
+`mcp/server.py` carries the mitigation, and `tools/relock.py`'s `check_registration_order` is the
+closure — it parses the module, finds the reconciler's call, and reds on any marked function below
+it. Read that pair as the worked example of this convention. See `review-log.md` 2026-09-08, finding
+7 and the two addenda.

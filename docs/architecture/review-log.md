@@ -2574,3 +2574,75 @@ Findings 1 and 2 above are the two open lines and both are inside `mcp/server.py
 footprint. **Net effect on depth: deepening, and the two open lines do not change that** — one is a
 resolver with one reader too many and one is a guard with a two-line blind spot, and neither is a
 seam in the wrong place.
+
+### Addendum 2 — 2026-09-08, at the final commit `0d2ec1f` (`cluster/fresh-run`)
+
+**Both open findings confirmed closed. Standing verdict at `0d2ec1f`: net deepening, and every
+finding this review raised on the cluster is now closed, taken as a recorded prerequisite, or filed
+outward.** Confirmed by running, in both directions, not by reading the diff.
+
+- **Concern 1 — closed.** `_pull:2254` opens `path = _clone_root()`, the `Path(root)` conversion is
+  gone because `_clone_root` already did it, and `grep -c 'os.environ.get(REPO_DIR_VAR)'` over
+  `mcp/server.py` is **1** (`:184`). `_clone_root`'s "one reader, two callers" docstring is now true
+  of the tree, which is the half that mattered: the fix and its own account of itself agree.
+- **Concern 7 — closed, from the tier this review said it lived at, and proven both ways here.**
+  `tools/relock.py:132`'s `check_registration_order()` parses `mcp/server.py`, takes the **last**
+  `_register(...)` call (correct — a later call covers more of the file), and reds on any top-level
+  function below it carrying `@served`. Measured: clean tree `relock` exits **0** with *"no @served
+  tool below `_register(...)` — the door is complete"*; a `@served` function injected into the
+  two-line window exits **2** naming it. `ast` over a regex is right and needs no defence — a
+  decorator is a syntax fact. Both unreadable-file and no-`_register`-call paths return 2, so an
+  unparseable server reds rather than passing, which is C10's "unread is not clean" honoured inside
+  the new check.
+
+#### One thing found, one word, and it does not block
+
+**Concern — the new gate's walk excludes one node type, and it is C10 firing inside the fix for a
+C10-shaped defect.** `tools/relock.py:165` matches `isinstance(node, ast.FunctionDef)` only.
+`@served async def` below the call is invisible to **both** guards — `_register`'s `globals()` walk
+cannot see it for the same reason it cannot see the sync case, and this check skips it by node type.
+Measured: sync ghost → `relock` exit 2, named; **async ghost → exit 0, silent, "the door is
+complete"**. Top-level `async def` is already a live shape in that file (`_health`), and FastMCP
+serves async tools, so this is not hypothetical. The gate's entire product is that one sentence, and
+a sentence that can be false is worth the one word. **Fix:
+`isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))`.** Raised as a Concern on the gate, not
+on the diff — nothing is broken today, no async served tool exists, and **the verdict above stands
+whether this is taken now or recorded**. Take it or log it; do not hold the PR for it.
+
+#### `relock.py` or its own file — leave it where it is, and here is the trigger
+
+**Leave `check_registration_order` in `relock.py`.** Three reasons, in order of weight. C5,
+one-adapter-hypothetical: one concrete case, so do not build the second file until the second check
+exists. The deletion test on a hypothetical `tools/check_registration.py` comes back nearly empty —
+this check's whole output is one line and one exit code with no external citation, where
+`check_targets.py` is a file because the target contract names it as "the mechanical half" and
+because it produces a per-target report a person reads. And `relock.py`'s own docstring already
+claims to be *the one gate*; adding a check to the one gate is that file doing its stated job, not
+accreting an unrelated concern.
+
+**The concern-mixing argument is real and it is a trigger, not a verdict.** The asymmetry that will
+eventually force the move already exists and should be named rather than discovered: one check is
+**imported** (`check_targets.main()`) and one is **defined inline**, so "the one gate" is now two
+shapes wearing one word. **Trigger: the second check defined inside `relock.py`** — at which point
+both move out to `tools/` together, with `check_targets.py` as the template and `relock.py` back to
+calling them. W23's `skill://` join check is the most likely second and would land in exactly this
+tier, which makes the trigger concrete rather than decorative.
+
+#### The two things not acted on — both correct, neither blocks
+
+- **W26 to the PR body and a ticket.** Right disposition. The fix is one line in `_write_trace` plus
+  a sentence in `mcp/state_contract.json`'s `_readme`, the manifest half is canon's, and a lane does
+  not file its own ticket — the same rule this log has applied four times. It stands as W26 with its
+  trigger unchanged.
+- **The `ticket/27` premise note, recorded and not acted on.** Correct, and it could not have been
+  acted on: it is a finding about *this review's own method*, not about the tree, and it has no fix
+  in the tree. Its value is the next reviewer reading it before re-applying an inherited acceptance.
+
+#### Watch-items at this addendum
+
+W1 (with the cut prerequisite), W16, W22, W23, W24, W25, W26 stand as recorded. **Nothing promoted**
+— C15 was established and amended earlier in this same entry, and the async gap above is C10 firing
+on an instance C10 already describes, which is a convention working rather than a new one.
+**C15's closure half now has its first instance**: `check_registration_order` is the gate the amended
+obligation 2 says the reconciliation needs, built at the tier the amendment names, and the convention
+described the tree one commit after it was written to.

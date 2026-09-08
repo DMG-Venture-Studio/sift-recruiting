@@ -159,10 +159,17 @@ def check_registration_order() -> int:
         print(f"registration: NOT CHECKED — no _register(...) call in {SERVER.name}; has the split moved?")
         return 2
 
+    # Both node types, and the async one is not hypothetical: FastMCP serves async tools and this
+    # file already defines a top-level `async def`. Matching `FunctionDef` alone made an
+    # `@served async def` below the call invisible to BOTH guards — `_register`'s walk cannot see
+    # it for the same reason it misses the sync case, and this check skipped it by node type. A
+    # gate whose whole product is one sentence cannot afford a shape that makes that sentence
+    # false (architecture re-pass, 2026-09-08, measured: the async ghost printed "the door is
+    # complete" and exited 0).
     late = [
         node.name
         for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.lineno > call
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.lineno > call
         and any(getattr(d.func, "id", None) == "served" for d in node.decorator_list if isinstance(d, ast.Call))
     ]
     if late:
