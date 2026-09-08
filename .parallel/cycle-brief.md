@@ -150,10 +150,11 @@ PR.
 - **Wave 4 complete**: #18 #19 #20 #21 #22 #23 #24 all landed (#23 as PR #69, #24 as PR #85 with
   three synthetic fixtures under `profiles/fixtures/`). **Wave 5 on the practice**: #25 (PR #64) and
   #61 (PR #81 — `make_judgment`, `exclude` + trace on the two ranking tools, contract 2.0.0) landed.
-- **Next**: #62 `reload_inputs` + the state-contract manifest (after dmg-sift#623, running now);
-  #86 titles/stack on the profile contract (mech, any time — it is what lets `search-init` plan a
-  real candidate); then #27 acceptance. #41 held while the owner drives the Apollo posture on PR
-  #92. Mech follow-ups on the bench: #63-class #87, #88, #89, #90, #91, #65–#68, #71–#80, #82–#84.
+- **Now (midday)**: #62 (PR #96) and #86 (PR #93) landed — contract 2.1.0, the manifest served,
+  `reload_inputs` with a caller-carried baseline. #95 (Apollo declared, not mounted — the owner's
+  2026-09-08 ruling, PR #92 merged) is running. #27 acceptance follows #95; its Apollo item waits
+  on the consumer's toolset part (Tower). #55 is the practice's own call (a convention), not the
+  owner's. Mech follow-ups on the bench: #87–#91, #97, #98, #65–#68, #71–#80, #82–#84, #94.
 - **Owner's call**: #55 (named third parties in the committed repository and image).
 
 ## Restraint (cycle 8)
