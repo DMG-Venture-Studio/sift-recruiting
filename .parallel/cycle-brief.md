@@ -172,6 +172,21 @@ PR.
 - The two stale branches here (`v2-contracts`, `mcp-consumer-contract`) are behind the remote main branch
   and hold nothing unmerged; delete them when convenient — not a lane.
 
+## Lane 4 — #66 the rendered scripts drifted from the generator   [mech → model: sonnet]  [review: lite]
+
+Cycle 10 (2026-09-08, fresh-run readiness). Reading list, plan, done-means, does-not-count and the
+return condition are the plan comment dated 2026-09-08 on #66 — follow it verbatim. Footprint
+writes: `skills/recruiting-support/scripts/`, `tools/render_scripts.py`, `skills-lock.json`.
+Design nod: none expected.
+
+## Lane 5 — cluster front-doors ×2 — #114 #113   [mech → model: sonnet]  [review: lite]
+
+Cycle 10. One PR, one shape: every served front door reads short, in order, and linked. The plan
+comment dated 2026-09-08 on #114 (posted on #113 too) is the whole brief — follow it verbatim.
+Done-means is per ticket; land what lands and record a straggler honestly. Footprint writes: the
+eight skill directories named in #114, `skills/recruiting-support/SKILL.md`, `skills-lock.json`.
+Not `mcp/server.py` (#112 belongs to the fresh-run lane). Design nod: none expected.
+
 ## Lane standing rules (verbatim into every lane prompt)
 - **A review verdict is finished at the final commit (2026-09-07, from the re-pass on sift-recruiting#69).** After folding in canon-conformance's or architecture-reviewer's fixes, append a dated addendum to each log entry naming the final commit and the standing verdict — before opening the PR. A merged change whose last logged verdict is a Block is a stale claim born at merge.
 - **The lock is stamped against a commit (#63, 2026-09-07).** `tools/relock.py` hashes committed content and

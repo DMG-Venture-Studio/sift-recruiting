@@ -83,3 +83,9 @@ claude --model sonnet --dangerously-skip-permissions -n "lane-95-apollo-declared
 
 ## Lane #27 acceptance — Opus — /Users/matt.fili/Documents/fili/sift-recruiting-lanes/27-the-11-acceptance-run-three-fixture-prof
 claude --model opus --dangerously-skip-permissions -n "lane-27-acceptance" "You are lane #27 in sift-recruiting. Read issue #27 and its handoff comment (the ticket plus the plan comment is the brief); the working agreement is ~/Documents/fili/sift/CLAUDE.md — read it once. Follow the lane standing rules in .parallel/cycle-brief.md verbatim — no side quests, no re-exploration, zero vendor credits, no Apollo call, no deploy, no fly command, nothing revealed enrolled or sent, commit the content before relock --refresh, run canon-conformance and architecture-reviewer before the PR, return on the return condition, stop when the PR is open."
+
+## Cycle 10 — 2026-09-08 (fresh-run readiness)
+
+claude --model sonnet --dangerously-skip-permissions -n "lane-66-render-drift" "You are lane #66. Read .parallel/cycle-brief.md (your section: Lane 4 — #66) and issue #66's handoff comment (the plan dated 2026-09-08), then follow the lane standing rules in the brief verbatim — design nod before code, no side quests, no re-exploration, stop when the PR is open and green."
+
+claude --model sonnet --dangerously-skip-permissions -n "lane-front-doors-x2" "You are the front-doors cluster lane for #114 #113. Read .parallel/cycle-brief.md (your section: Lane 5 — cluster front-doors) and the handoff comment dated 2026-09-08 on #114, then follow the lane standing rules in the brief verbatim; done-means is per ticket — land what lands and record any straggler honestly in the PR body; stop when the PR is open and green."
