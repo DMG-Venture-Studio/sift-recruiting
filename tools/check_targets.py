@@ -24,8 +24,9 @@ every event's (source, kind) pair is a cell `source-rules.md`'s table actually p
 the four categories; a non-empty `implied_seats[category]` traces to an event kind that category's
 row in `categories.md` lists; every `postings_seen` row carries all four keys; every `buyers` row
 carries its four keys and a non-empty `why`; a non-null `board` implies a non-empty `postings_seen`;
-a non-null cached field implies `retrieved` is present (C11's mechanical half); and no contact-shaped
-string appears anywhere in the record (spec §11's floor).
+a non-null cached field — top-level, a posting's `title`, or a buyer's `name`/`title`/`apollo_id` —
+implies `retrieved` is present (C11's mechanical half); and no contact-shaped string appears anywhere
+in the record (spec §11's floor).
 
 What it never checks: whether a seat's sentence actually traces to its cell, whether `confirmed_by`
 is really the company's own surface, or whether the entity is the right one. That is judgment, and
@@ -59,6 +60,9 @@ POSTING_KEYS = {"posting_id", "title", "first_seen", "pool_id"}
 # is a buyer with no stated reason, which is the whole field's value gone silently.
 BUYER_KEYS = {"name", "title", "apollo_id", "why"}
 CACHED_FIELDS = ("domain", "sector", "company_type", "company_stage", "stack", "board")
+# target-contract.md's Cached row, the buyer-shaped half: re-fetchable from the same
+# counterparty-source title pass at the same domain (C11). `why` stays out — it is Owned.
+BUYER_CACHED_FIELDS = ("name", "title", "apollo_id")
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}")
 PHONE_RE = re.compile(r"(?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b")
@@ -149,6 +153,23 @@ def _contact_shaped_strings(value: object, path: str = "$") -> list[str]:
         if EMAIL_RE.search(value) or PHONE_RE.search(value):
             hits.append(f"{path} looks contact-shaped: {value!r}")
     return hits
+
+
+def _filled_cached_paths(target: dict) -> list[str]:
+    """`$.`-path of every filled cached field: top-level, `postings_seen[].title`, `buyers[].*`.
+
+    Mirrors `_contact_shaped_strings`'s walk-not-list posture (C10) so a cached field nested inside
+    `buyers[]` is as visible to C11's mechanical half as a top-level one.
+    """
+    paths = [f"$.{field}" for field in CACHED_FIELDS if target.get(field) is not None]
+    for i, posting in enumerate(target.get("postings_seen") or []):
+        if posting.get("title") is not None:
+            paths.append(f"$.postings_seen[{i}].title")
+    for i, buyer in enumerate(target.get("buyers") or []):
+        for key in BUYER_CACHED_FIELDS:
+            if buyer.get(key) is not None:
+                paths.append(f"$.buyers[{i}].{key}")
+    return paths
 
 
 def check_target(
@@ -242,10 +263,10 @@ def check_target(
     if target.get("board") is not None and not target.get("postings_seen"):
         problems.append("board is non-null but postings_seen is empty")
 
-    postings_have_title = any(p.get("title") is not None for p in (target.get("postings_seen") or []))
-    any_cached = postings_have_title or any(target.get(f) is not None for f in CACHED_FIELDS)
-    if any_cached and not target.get("retrieved"):
-        problems.append("a cached field is non-null but retrieved is absent (C11's mechanical half)")
+    cached_paths = _filled_cached_paths(target)
+    if cached_paths and not target.get("retrieved"):
+        for path in cached_paths:
+            problems.append(f"{path} is a filled cached field and `retrieved` is absent (C11's mechanical half)")
 
     problems.extend(_contact_shaped_strings(target))
 

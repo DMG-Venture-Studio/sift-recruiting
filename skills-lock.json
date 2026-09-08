@@ -20,8 +20,8 @@
     "stale_after_days": 90
   },
   "skills/hiring-triggers": {
-    "sha256": "414d2d3e8cc8eb138ffd7174f44bd03fd9f7d0fc8784e5d00d0c841da223a45b",
-    "verified": "2026-09-07",
+    "sha256": "d3253b32fdf2def64442ba13dc002b7cc3a280f155653fcb0f0aed491e31f3f0",
+    "verified": "2026-09-08",
     "stale_after_days": 14
   },
   "skills/posted-demand": {
