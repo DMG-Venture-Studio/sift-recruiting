@@ -390,3 +390,262 @@ finding 2's sentence, and this is conformant.
   `over_market_executive` (`carve_out`, `ipo_prep`, `new_ceo`), plus the two this lane crossed
   (`pe_add_on`, `growth_round`/`post_round_ceos`). That is a table needing one editing pass, not
   five per-lane notes. #46 owns the files.
+
+---
+
+## 2026-09-07 — `ticket/23` @ 08b7350 vs `origin/main` (69b7339)
+
+"so-what: one pair in; the card shown, then the tier the bindings allow (#23)"
+
+### Decisions read in full
+
+Recruiting v2 spec §0 step 5, §4.7, §9 (rulings 2 and 3), §10 and §11 including the does-NOT-count
+list (`~/Documents/fili/sift/docs/field-reports/2026-09-03-recruiting-v2-spec.md:18-59, 337-359,
+502-554, 555-570, 571-601`) · the #31 ruling, the lane-handoff comment and the design nod on issue
+#23 · `docs/architecture/conventions.md` C11 (owned / cached / read-at-render-time) and C12 (the
+cross-directory citation edge) · `skills/hiring-triggers/references/target-contract.md` in full (the
+`confirmed_by: null` fence, the `decays` rules, the `implied_seats` empty-cell/`buyers` hand-off, the
+owned/cached table) · `skills/recruiting-support/SKILL.md` (the five outreach floors, the warmth
+record, the judgment ledger) and `references/categories.md` (elicited, never inferred; multi-valued;
+the closed enum) · `references/jd-input-contract.md`'s slug rule · `skills/role-brief/SKILL.md`'s six
+framing rules and `skills/candidate-marketing/references/brief-shape.md`'s inversion of them ·
+`connectors/apollo.connector.json` (`$surfaces`, `$not_exposed`, each transform's `cost:` tag and
+`enabled` flag) and `bindings.json` · `skills/recruiting-support/scripts/record.py` and `float.py` ·
+this file's watch-item **W1**.
+
+Gates run, not re-reported: `python3 tools/check_targets.py` exits 0 (four targets clean);
+`python3 tools/relock.py` exits 0, `skills/so-what` clean at 0d against its new 30-day window, and it
+re-runs the checker. `mcp/`, `connectors/` and `bindings.json` are untouched by the diff, so the #31
+ruling holds structurally and not only in prose. `pairs.py` was run on the committed tree and returns
+**3 of 4 shown**, with `medici-brands` excluded by name for `confirmed_by: null`. The Apollo run
+itself was not re-executed by this review.
+
+### Findings
+
+1. **Block — the warmth reader returns the *superseded* line, and outreach floor 5 is what it
+   breaks.** `skills/so-what/scripts/pairs.py:141-147` returns on the **first** matching `entity` in
+   `relationships.jsonl`. The practice's existing reader for the same file states the opposite and
+   says why: "Later lines win for a repeated entity, so a re-stated relationship is the current one"
+   (`skills/recruiting-support/scripts/float.py:699-706`, generated). Demonstrated on a two-line
+   file: a `cold` line recorded 2026-09-01 followed by a `warm` line recorded 2026-09-06 renders
+   `warmth cold` on the card while `float.py` would render `warm`. That is a false claim about a live
+   relationship on the one cell C11 singles out as read-at-render-time
+   (`docs/architecture/conventions.md:131-133`, `target-contract.md:191-195`), and floor 5 —
+   "**Warmth stated, never inferred.** Read the audience's warmth from the relationship record"
+   (`skills/recruiting-support/SKILL.md:193-194`) — is one of five the same file calls non-optional.
+   Two readers of one file may not disagree about which line is current. **Fix:** iterate the whole
+   file and keep the last match. Second clause, same function: a malformed line raises a bare
+   `json.JSONDecodeError` out of `read_target` (only `TargetUnreadable` is caught,
+   `pairs.py:332-336`), so the operator gets a traceback naming `json/decoder.py`; `float.py:701-704`
+   refuses that same line by its 1-based number, and this file's own `TargetUnreadable` docstring
+   (`pairs.py:123-129`) argues for exactly that posture.
+
+2. **Concern — on the `buyer_led` branch the card reads the wrong entity's warmth.** Floor 5 says
+   "the **audience's** warmth". `pairs.py:240` reads warmth for `record["company"]` only, and
+   `references/card-shape.md:34` puts the cell under *The company*. On the buyer-led branch the
+   audience is the buyer's firm, not the target: the shipped card 2 writes to Sean Im at Delta-v
+   Capital and states "Warmth `cannot_check`" about **HiddenLayer**
+   (`field-reports/audits/2026-09-08-so-what-run.md:134-135, 157-162`). Both read `cannot_check`
+   today only because `relationships.jsonl` is empty; the rule as written answers a different
+   question than the floor asks, every time this branch fires. **Fix:** one row in `card-shape.md`
+   and a warmth read per `buyers[]` firm in `pairs.py`.
+
+3. **Concern — `decays` is promoted to a second hard fence the contract never states, and applied at
+   a granularity that suppresses the `posting` branch.** `pairs.py:189-190` excludes the whole target
+   ("no card"), and `SKILL.md:71-73` and `card-shape.md:148-149` state it as though it were canon.
+   The contract states exactly one hard fence, in as many words — "written, kept, and **never shown
+   by `so-what`**" for `confirmed_by: null` (`target-contract.md:96-99`). Its `decays` section
+   (`:131-164`) states how the value is set and that `verify.py` *reports* a passed date as a
+   negative number; it never says a decayed target may not be rendered. That is a **new decision**,
+   and it is not neutral: `decays` "tracks the company being in motion" (`:156`), while a live req on
+   the company's own board is current demand whose freshness has its own authoritative surface
+   (`check_posting_still_open`). A target whose funding event decayed but whose board carries twelve
+   live postings is removed from every card. **Fix:** record the fence as a clause in
+   `target-contract.md` so it has one home rather than two readings, and scope it to the
+   event-derived branches (`implied_seat`, `buyer_led`) rather than to the target. Not reachable on
+   today's four fixtures — latent in the machinery that is meant to be *the* reader.
+
+4. **Concern — `buyer_led` fires for any empty category cell whenever `buyers[]` is non-empty.**
+   `pairs.py:209-213` is `if seats: … elif buyers: BUYER_LED`. The contract scopes the hand-off to
+   the cell where **the row states a buyer** ("Where the row states a buyer instead of a seat (the
+   `growth_round` row's `over_market_executive` cell) … the pair is served from `buyers` instead",
+   `target-contract.md:117-122`), and the reader does not read `source-rules.md`, so it cannot tell
+   that cell from a cell the row simply left empty. `categories.md:25-26` gives `ic` and
+   `functional_leader` the buyer classes `hiring_managers` / `ta_teams`; a `growth_round` seeds
+   sponsor-side entries. So an `ic` pair at a target whose `ic` cell is empty would be handed a PE
+   operating partner as "the reader" — a buyer class that category's row does not carry. Latent
+   today (only HiddenLayer's `over_market_executive` cell is empty with buyers on file, which is the
+   correct case). **Fix:** honour `buyer_led` only where `buyers[].why` carries the hand-off for that
+   category, and say so in `read_category` and `card-shape.md:46`. Same family as **W4**.
+
+5. **Concern — the tier table's evidence column reports reachability under a heading that asks about
+   opt-in.** `SKILL.md:115-119`: the column is "How you know it is open"; the `sequence_inactive` row
+   answers "`vendor_sequence_create` is `enabled: true`, free, and creates inactive" while its own
+   Default column reads "off, opt-in". A tool being enabled is necessary, not sufficient, and an
+   agent reading that column can conclude the tier is open. This is the real cost of call 1: §4.7 put
+   the tiers in `config.yaml`'s `so_what.tiers` — the *practice's choice* — and dropping the config
+   in favour of a `bindings.json` read replaced a policy record with a reachability record. Nothing
+   on disk now records that `sequence_inactive` is off. The two coincide for `send_as_operator` and
+   diverge here. **Fix:** rename the column to reachability, and one sentence saying the opt-in is an
+   operator statement in-session, recorded in the ledger note.
+
+6. **Concern — "`role-brief`'s six rules" are five of the six plus one from elsewhere.**
+   `card-shape.md:88-104` banners them as the six and numbers six items. Role-brief's rule 5, "Name
+   what was left out, and why" (`skills/role-brief/SKILL.md:144`), has no slot; slot 5 is rule 6's
+   inversion and slot 6 is the blind/consent rule, which is spec §4.5's, not one of the six. Spec §10
+   is explicit — "`role-brief`'s six framing rules are consumed by `so-what` and inverted by
+   `candidate-marketing`; **neither rewrites them**" — and `SKILL.md`'s own `generated_from` repeats
+   the claim. The sibling met the standard element by element (`brief-shape.md`'s Rule 1…Rule 6), and
+   this log blessed it for that. The substance of rule 5 does survive in `SKILL.md:191-192` and the
+   self-review pass, so this is a citation claiming fidelity it does not have rather than a lost
+   rule. **Fix:** restore rule 5's slot, or say "five of the six, plus the consent rule from §4.5".
+
+7. **Concern — AC-3's evidence was taken through a vendor surface the declaration does not expose,
+   and the audit's strongest sentence overclaims because of it.** The run records "Four vendor calls
+   … two `counterparty-source` people-searches, **one sequence list**, and the balance reads"
+   (`field-reports/audits/2026-09-08-so-what-run.md:19-20`, evidence at `:196`). The connector
+   declares seven transforms and none of them lists or reads sequences, and none reads a credit
+   balance (`connectors/apollo.connector.json`); `$not_exposed` states the whole point — "Anything a
+   transform does not name stays hidden". So AC-3 is provable only through a call outside the
+   declared surface, which is worth stating rather than leaving for a reader to notice. It also makes
+   `:9`'s "none was obtainable" false as written: what is true is that none was obtained and the
+   declared surface offers none. `SKILL.md:47-50` and `card-shape.md:113-114` are correctly phrased
+   ("not exposed … so a card cannot acquire"); the audit is the file that goes one step further.
+   **Fix:** narrow `:9` to the declared surface, name the sequence read, and decide separately
+   whether a read-only sequence list belongs in the declaration, since the ticket's own AC-3 cannot
+   be proven without one.
+
+8. **Concern — the fence's silent zero.** `pairs.py:245-251` globs `*.json`; a wrong or missing
+   `--targets` path prints "0 of 0 target(s) may be shown" and exits 0 (reproduced). Every target
+   vanishing at once is the maximal case of the failure the script's own `TargetUnreadable` docstring
+   refuses by name — "a target that vanishes from this reader is a company that silently stops being
+   offered to the whole bench" (`:123-129`) — and "nothing survived" is a sentence `coverage` reads.
+   **Fix:** refuse a directory that does not exist or holds no `*.json`, by name.
+
+9. **Concern — an off-enum `category` is silently dropped rather than refused.**
+   `pairs.py:254-263` accepts any string, and `:321-322` simply never matches it, so a profile
+   carrying `category: "cxo"` prints "category: cxo" and marks no branch as the candidate's, with no
+   red anywhere. `categories.md:100-101`: "Outside this enum is a refusal by name." The file's own
+   `CATEGORIES` constant (`pairs.py:47-49`) already carries the four and its comment calls a fifth
+   spelling a defect. **Fix:** refuse by name against `CATEGORIES`.
+
+10. **Note — the *why this company* clause's source list has no entry for the branch that produced
+    card 1.** `card-shape.md:55-56` allows `events[].url` + `confirmed_by`, or `stack.evidence[].url`.
+    BetterHelp is `origin: discovery` with no events and a `stack` of php/laravel, irrelevant to a BI
+    req, so the shipped card cites neither (`audits/2026-09-08-so-what-run.md:63-73`) — it cites the
+    live req, which is the honest answer and is not on the list. `card-shape.md:63-64` says a clause
+    that can cite neither side "is not written". **Fix:** name the re-read posting as a third citable
+    company-side source on the `posting` branch.
+
+11. **Note — half the declared input has no path, and the existing packager is never named.** §4.7's
+    input is one (candidate, **target-or-pool-record**) pair; `SKILL.md` implements only the target
+    half and the fence only walks `targets/`. `--unlisted` is correctly scoped to "a target-side
+    pair" (`SKILL.md:165`), so nothing is claimed wrongly — but nothing says what a pool-side pair
+    does either, and `float.py float` (the existing one-command "package one pair for action and
+    record the judgment", contact and warmth included) is not mentioned. **Fix:** one clause naming
+    `float.py` and why it does not compose here (`--roles` and `--ranking` are required,
+    `float.py:980-982`, and neither exists for a target-side pair). No `pool/` on `main`, so this is
+    a gap in the writing, not in the run.
+
+12. **Note — a citation claiming slightly more than the cited line.** `SKILL.md:165-166`: "spec §4.7
+    says so in as many words". §4.7 says "`--unlisted`-**style** honesty"; the audit hedges it
+    correctly (`:202`), the skill does not. The ticket/45 entry's Note 2 is the same shape.
+
+13. **Note — the run record's fence table is one branch short.** `audits/…:32` reads "`posting` +
+    `implied_seat` for ic/functional_leader/executive; **`buyer_led`** for `over_market_executive`";
+    the reader returns `posting, buyer_led` for that fourth cell, because HiddenLayer's board and
+    twelve postings serve every category. Small, and in the file that is the evidence.
+
+14. **Note — W1 is half-retired.** The reader exists and is genuinely one place. But
+    `target-contract.md:96-99` and `hiring-triggers/SKILL.md`'s fence prose still name no reader, so
+    the next caller still has the rule to restate and nothing points it at `pairs.py`. Both files are
+    outside this ticket's footprint; #46 owns them. Carried as **W1'** below.
+
+15. **Note — two clocks in one lane.** `pairs.py:333` computes decay against local `date.today()`
+    while every dated claim in the diff is 2026-09-08 UTC on a 2026-09-07 local evening (the lock's
+    `verified`, `--recorded` on both ledger rows, the audit's title and its live-read dates). The
+    ticket/21 entry already blessed the UTC reading for the lock; worth one clause so the fence and
+    the ledger cannot disagree about what day it is.
+
+### Held and honoured
+
+The §11 does-NOT-count list holds on all four lines. No target with `confirmed_by: null` is shown —
+`medici-brands` comes back excluded **by name with its reason**, which is the fence landing as W1
+asked, in one reader rather than in every caller's head. No `implied_seats` is written at all; the
+diff writes nothing to `targets/`. **No email and no phone appears anywhere in the diff**, and the
+reveal is stated as the recorded judgment it would be rather than as a forbidden act — the
+distinction `$not_exposed` exists to make. Nothing mounts Apollo: `mcp/`, `connectors/` and
+`bindings.json` are untouched, and the skill reads each surface's cost off the served declaration.
+Credits are reported as a **measurement with a before and an after** (135 → 135), not as a claim.
+`send_as_operator` is refused with §9's reason and the "declared and off" difference is stated, not
+shrugged. Nothing was created, enrolled or sent, and AC-3's five untouched sequences are dated
+evidence rather than an assertion. Both ledger rows went through `record.py` — the key set and the
+sorted-key byte shape match `record.py:373-386, 399` exactly — with `machine: null` under
+`--unlisted`, the note opening with the act, and the deliberate **absence** of a `reveal:` row named
+as the proof. `pairs.py` drafts nothing, ranks nothing, calls no vendor tool and writes no file, and
+returns **every** branch that applies rather than the first that matches, which is the exact
+silently-dropped-buyer-led-pair failure the ticket/19 addendum settled. The category is reported as
+`not asked` with `search-init` named, and no card fabricates one — the elicited-never-inferred rule
+held under real pressure, since guessing would have made both cards shorter. The no-worked-example
+disclosure (`card-shape.md:163-171`) refuses to fabricate an elicitation and states why, following
+the precedent this log blessed on #21. The new `WINDOWS` entry and the `field-reports/audits/` run
+record are both footprint additions **named in the nod before they were made**, with the window
+argued on the line.
+
+### On the four stated calls
+
+Calls 1, 3 and 4 are sound as reasoned; finding 5 is the one cost of call 1 that the nod did not
+name, and it is one sentence wide. Call 2's wart is stated honestly and is genuinely forced —
+`record.py`'s vocabulary is closed at four words and the script is generated, so `floated` plus an
+act-naming note is the only shape available without editing a generated artifact. **Note for the
+record:** the chair's reply is not on issue #23 — the GitHub API returns three comments (the #31
+ruling, the lane handoff, the design nod) and no fourth. The four calls are reviewed here on their
+merits; if the approval and its two riders exist, they live off the issue, and the #31 ruling's own
+precedent is that a ruling is recorded as a comment on the ticket it governs.
+
+### Verdict
+
+**Not yet conformant — one Block, two lines wide.** Everything the spec fences holds: nothing
+mounts Apollo, nothing spends, nothing is enrolled or sent, no contact detail reaches a card, the
+unconfirmed target is excluded by name, and no category is guessed. The Block is that the skill's
+warmth reader returns the superseded line where the practice's own generated reader returns the
+current one — a false statement to the operator on one of the five non-optional floors, demonstrable
+on a two-line fixture. Fix that, settle findings 2 through 5, and this is conformant.
+
+**Addendum, 2026-09-08 (`844db51`).** The Block is fixed: `read_warmth` reads the whole file and
+keeps the last matching line, so a re-stated relationship renders as the current one and this skill
+and `float.py` now agree about recency (`skills/so-what/scripts/pairs.py:166-186`); the split-out
+`_warmth_line` refuses a malformed line by its 1-based number and refuses a `warm`/`cold` row with
+no `basis`, rather than degrading either to `cannot_check` (`:189-209`). Both halves were
+demonstrated on the two-line fixture this review named — it returned `cold` before and returns
+`warm` after. Findings 2 through 5 are settled in the same commit: the buyer-led audience-warmth
+note lands at `pairs.py:423-428` and `references/card-shape.md:35`, and states that the target
+contract carries no structured firm field on a `buyers` row, so the reader will not guess one; the
+decay no longer excludes a whole target (it suppresses `implied_seat`/`buyer_led` and leaves
+`posting`, with the contract's silence reported rather than resolved); `buyer_led` now tells the
+caller to confirm the cell against `buyers[].why`, because this reader does not read
+`source-rules.md`; and the tier table asks what is *reachable* while the SKILL states plainly that
+reachability is not the practice's choice and that the choice has no home on disk.
+
+**The note under "On the four stated calls" is superseded.** The approval does exist and is now on
+the ticket: comment 4 on #23, carrying the four calls and two riders — third-party names in the
+committed tree stay in the free surface's obfuscated form with no email or phone anywhere, and the
+findings go in the PR body one line each rather than being fixed in-lane. Both are honoured in the
+shipped diff. The review's own precedent — a ruling is recorded as a comment on the ticket it
+governs — is what the lane applied on being told.
+
+Verified by the theseus re-pass before merge. Standing verdict on this merge: **conformant**.
+
+### Watch-items carried forward
+
+- **W1′** (refines W1) — the fence now has one reader, but `target-contract.md:96-99` and
+  `hiring-triggers/SKILL.md` still carry it as prose and name no reader. One clause in each, in #46's
+  footprint, retires it.
+- **W6** — `relationships.jsonl` has two readers with divergent recency and refusal semantics
+  (`float.py:699-726`, `pairs.py:132-147`) and no contract file of its own; the shape is stated in
+  `recruiting-support/SKILL.md:199-206` and nothing checks it. Third occurrence of "a record class
+  with a contract and no checker" (W2's family), and the first where two implementations already
+  disagree.
+- **W7** — the tier ladder is a practice policy with no home on disk since §4.7's `config.yaml` was
+  declined. Today it lives in one prose table whose evidence column reports a different fact. When
+  `sequence_inactive` is first opted into, decide where the opt-in is recorded.

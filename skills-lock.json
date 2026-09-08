@@ -43,5 +43,10 @@
     "sha256": "16244ab986973892afebe7bf8013412b70e10e10c6766c5044c73165b5c49959",
     "verified": "2026-09-01",
     "stale_after_days": 180
+  },
+  "skills/so-what": {
+    "sha256": "30ec5222f362bf6896e140cc3a4db7ef497d0f619c8f150f0af9af86c3b245b5",
+    "verified": "2026-09-08",
+    "stale_after_days": 30
   }
 }
