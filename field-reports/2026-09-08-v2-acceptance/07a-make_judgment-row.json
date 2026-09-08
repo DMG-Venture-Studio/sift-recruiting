@@ -1,0 +1,83 @@
+{
+  "server": {
+    "name": "recruiting-match",
+    "version": "3.4.7"
+  },
+  "calls": [
+    {
+      "tool": "make_judgment",
+      "arguments": {
+        "trace_id": "3c63fc3d0e423418",
+        "candidate_id": "priya-backend-ic",
+        "role_id": "betterhelp--full-stack-software-engineer",
+        "judgment": "floated",
+        "note": "draft: so-what card + outreach draft + talk track for BetterHelp, Greenhouse req 5395576008 (Full Stack Software Engineer), board re-read live and check_posting_still_open OPEN 2026-09-08. Posting branch. The pair is the one Laravel/PHP seat any board this practice can reach was carrying today, and the posting states its own backend stack rather than leaving it to be guessed. Blind - no naming consent on file, and this is a synthetic fixture profile besides. NO Apollo call was made from this repository (the owner's ruling of 2026-09-08 makes the vendor surface the consuming agent's toolset part): the likely-right-person cell reads pending-the-consumer rather than naming anybody. 0 credits, because zero calls. Nothing revealed, nothing enrolled, nothing sent. The uncomfortable fact is on the card: the req is titled Full Stack and she does not want to own a front end."
+      },
+      "result": {
+        "record": {
+          "candidate": "priya-backend-ic",
+          "judgment": "floated",
+          "machine": {
+            "model": "sentence-transformers/all-MiniLM-L6-v2",
+            "preferences": [
+              {
+                "detail": "record or query value is missing for this dimension",
+                "dimension": "sector",
+                "kind": "membership",
+                "status": "cannot_check",
+                "wanted": null,
+                "weight": "want"
+              },
+              {
+                "detail": "'remote_friendly' equals 'remote_friendly'",
+                "dimension": "remote_posture",
+                "kind": "equality",
+                "status": "satisfied",
+                "wanted": "remote_friendly",
+                "weight": "must"
+              }
+            ],
+            "rank": 1,
+            "ranked_from": 1,
+            "score": 0.3237,
+            "tier": 1,
+            "tier_scale": "dense_tie_groups"
+          },
+          "note": "draft: so-what card + outreach draft + talk track for BetterHelp, Greenhouse req 5395576008 (Full Stack Software Engineer), board re-read live and check_posting_still_open OPEN 2026-09-08. Posting branch. The pair is the one Laravel/PHP seat any board this practice can reach was carrying today, and the posting states its own backend stack rather than leaving it to be guessed. Blind - no naming consent on file, and this is a synthetic fixture profile besides. NO Apollo call was made from this repository (the owner's ruling of 2026-09-08 makes the vendor surface the consuming agent's toolset part): the likely-right-person cell reads pending-the-consumer rather than naming anybody. 0 credits, because zero calls. Nothing revealed, nothing enrolled, nothing sent. The uncomfortable fact is on the card: the req is titled Full Stack and she does not want to own a front end.",
+          "recorded": "2026-09-08",
+          "role": "betterhelp--full-stack-software-engineer"
+        },
+        "append_to": "judgments.jsonl",
+        "scope": "candidate:priya-backend-ic",
+        "binding": "local",
+        "ranked_at": "2026-09-08T17:14:01+00:00"
+      }
+    }
+  ],
+  "stderr": [
+    "╭──────────────────────────────────────────────────────────────────────────────╮",
+    "│                                                                              │",
+    "│                                                                              │",
+    "│                         ▄▀▀ ▄▀█ █▀▀ ▀█▀ █▀▄▀█ █▀▀ █▀█                        │",
+    "│                         █▀  █▀█ ▄▄█  █  █ ▀ █ █▄▄ █▀▀                        │",
+    "│                                                                              │",
+    "│                                                                              │",
+    "│                                                                              │",
+    "│                                FastMCP 3.4.7                                 │",
+    "│                            https://gofastmcp.com                             │",
+    "│                                                                              │",
+    "│                  🖥  Server:      recruiting-match, 3.4.7                     │",
+    "│                  🚀 Deploy free: https://horizon.prefect.io                  │",
+    "│                                                                              │",
+    "╰──────────────────────────────────────────────────────────────────────────────╯",
+    "╭──────────────────────────────────────────────────────────────────────────────╮",
+    "│                          🎉 Update available: 4.0.3                          │",
+    "│                      Run: pip install --upgrade fastmcp                      │",
+    "╰──────────────────────────────────────────────────────────────────────────────╯",
+    "",
+    "",
+    "[09/08/26 12:16:24] INFO     Starting MCP server                transport.py:241",
+    "                             'recruiting-match' with transport                  ",
+    "                             'stdio'"
+  ]
+}

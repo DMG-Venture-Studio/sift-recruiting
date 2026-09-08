@@ -9,6 +9,16 @@ profiles/
 judgments.jsonl
 *.embeddings.json
 rankings/
+# Run records carry the corpus by another route: a capture of `list_board_openings(content=true)`
+# is thirty full JD bodies, and a `pool/` record committed here as an artifact is a `pool/`
+# record — both are exactly what the four lines above exist to keep out of a registry, at a path
+# they do not cover (#27, 2026-09-08). Nothing in the image reads this tree: every `field-reports`
+# string under `mcp/`, `tools/`, `Dockerfile` and `fly.toml` is a prose citation in a comment.
+field-reports/
+# Consequence, said out loud because eleven citations depend on it: `bindings.json` and six
+# served skill references cite `field-reports/...` paths as the evidence behind a claim, and
+# those resolved on the deployed machine until this line. They are REPOSITORY paths, never
+# image paths — a served reader follows one by reading the repository, not the container.
 
 # Local state, caches, and history that would only bloat the image.
 .git/

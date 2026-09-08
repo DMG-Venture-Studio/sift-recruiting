@@ -1,0 +1,51 @@
+{
+  "id": "betterhelp--full-stack-software-engineer",
+  "title": "Full Stack Software Engineer",
+  "company": "BetterHelp",
+  "mandate": "Own features end to end at the world's largest online therapy service — technical design, development, deployment, monitoring and continued improvement — on a platform serving millions of users. The work is backend services and algorithms, internal and external APIs, SQL and relational schema design, and experiences that hold up across mobile, tablet and desktop. A named part of the mandate is modernising the existing platform rather than only adding to it: profiling, troubleshooting and optimising legacy code alongside new products and features.",
+  "context": "BetterHelp was founded in 2013 and is a segment of Teladoc Health; the posting says outright that funding is not a worry because of the parent. The engineering environment is stated in the posting rather than implied: backend is Linux, nginx, Laravel (PHP), MySQL and Redis; frontend is React, Next.js, JavaScript and CSS/SASS; and Twig, Bootstrap and jQuery are named as what a joiner may encounter while the platform is modernised. The team is cross-functional — clinicians, engineers, product, design, marketing — and the role is remote from anywhere in the U.S. Approved AI-assisted development tools are in use, with the posting stating that engineers stay accountable for every technical decision.",
+  "narrative": "Full Stack Software Engineer. Own features end to end at the world's largest online therapy service — technical design, development, deployment, monitoring and continued improvement — on a platform serving millions of users. The work is backend services and algorithms, internal and external APIs, SQL and relational schema design, and experiences that hold up across mobile, tablet and desktop. A named part of the mandate is modernising the existing platform rather than only adding to it: profiling, troubleshooting and optimising legacy code alongside new products and features. BetterHelp was founded in 2013 and is a segment of Teladoc Health; the posting says outright that funding is not a worry because of the parent. The engineering environment is stated in the posting rather than implied: backend is Linux, nginx, Laravel (PHP), MySQL and Redis; frontend is React, Next.js, JavaScript and CSS/SASS; and Twig, Bootstrap and jQuery are named as what a joiner may encounter while the platform is modernised. The team is cross-functional — clinicians, engineers, product, design, marketing — and the role is remote from anywhere in the U.S. Approved AI-assisted development tools are in use, with the posting stating that engineers stay accountable for every technical decision.",
+  "source_url": "https://job-boards.greenhouse.io/betterhelpcom/jobs/5395576008",
+  "retrieved": "2026-09-08",
+  "poster": "employer",
+  "verifier": {
+    "endpoint": "https://boards-api.greenhouse.io/v1/boards/betterhelpcom/jobs?content=true",
+    "locator": "5395576008"
+  },
+  "closes": null,
+  "company_type": "corporate",
+  "company_stage": "established",
+  "sector": "healthcare_adjacent",
+  "functional_focus": "product_engineering",
+  "seniority": null,
+  "remote_posture": "remote_friendly",
+  "location": "US - Remote",
+  "comp_notes": null,
+  "requirements": [
+    {
+      "name": "us-work-authorization",
+      "field": "credentials",
+      "requires": [
+        "US work authorization"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/betterhelpcom/jobs?content=true",
+      "note": "`poster: employer` BY CONSTRUCTION, and `verifier` written in the same moment: the record was read and re-verified through BetterHelp's own Greenhouse board API on 2026-09-08. `check_posting_still_open` returned OPEN with locator 5395576008. First published 2026-08-26, updated 2026-08-28 — the board's own dates, not this run's."
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/betterhelpcom/jobs/5395576008",
+      "note": "The stack is the posting's own words — 'Backend: Linux, nginx, Laravel (PHP), MySQL, Redis' — not inferred and not enriched. This is why the record is here: it is the only Laravel/PHP seat any board this practice can reach was carrying on 2026-09-08."
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/betterhelpcom/jobs/5395576008",
+      "note": "`company_type: corporate` and `company_stage: established` — the posting states BetterHelp is a segment of Teladoc Health ('the support and resources of our parent company, Teladoc Health') and founded in 2013. `seniority` is null: the posting states no reporting line and no level, and the title flatters nothing either way, so it is a research task rather than a guess. `comp_notes` is null because the posting states no band."
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/betterhelpcom/jobs/5395576008",
+      "note": "`requirements` carries ONE gate, in the contract's `{name, field, requires}` shape. The posting states 'Must be legally authorized to work in the United States', which is a credential the record can gate on. Its other Requirements bullets — a deep understanding of web development, examples of full-stack projects, one project with frontend, backend and a database — are experience claims with no listed value a profile field could hold, so they are NOT written as gates: a gate whose `requires` cannot be answered marks every candidate `cannot_check` and adds nothing. `rank` does not mark these (dmg-sift #464); the reader reads them off the record, and card 1 does."
+    }
+  ]
+}

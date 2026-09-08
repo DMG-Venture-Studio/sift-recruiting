@@ -1,0 +1,59 @@
+{
+  "id": "brainchild-bio",
+  "company": "BrainChild Bio, Inc.",
+  "domain": "brainchildbio.com",
+  "origin": "trigger",
+  "events": [
+    {
+      "kind": "growth_round",
+      "date": "2026-09-08",
+      "source": "globenewswire/financing",
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357486/0/en/brainchild-bio-closes-116-million-series-a-financing.html",
+      "summary": "Closed a $116M Series A led by an undisclosed private family fund and foundation, with the initial investor Seattle Children's and new investor WRF Capital. The release names what the money funds: the ILLUMINATE Phase 2 pivotal trial of BCB-276 in DIPG, and continued development of BCB-214 toward initial clinical testing in glioblastoma.",
+      "confirmed_by": null
+    }
+  ],
+  "implied_seats": {
+    "ic": [
+      "clinical operations, CMC/manufacturing and regulatory headcount — the functions the round names (a registrational Phase 2 and the manufacturing, quality and regulatory infrastructure the release says it built to support one)"
+    ],
+    "functional_leader": [
+      "first-time VP or Head of Clinical Operations, or of Technical Operations, for the funded program"
+    ],
+    "executive": [
+      "C-level upgrade within 6-12 months — a Chief Medical Officer or Chief Technical Officer for a company carrying its first registrational program"
+    ],
+    "over_market_executive": []
+  },
+  "stack": null,
+  "sector": "life_sciences",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "growth",
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": "2027-03-07",
+  "evidence": [
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357486/0/en/brainchild-bio-closes-116-million-series-a-financing.html",
+      "note": "The event as captured by `newswire_fetch` on 2026-09-08, feed `globenewswire/financing`, kind `growth_round`. Bylined 'Source: BrainChild Bio' — the company issuing the wire item, which is one surface and not two."
+    },
+    {
+      "url": "https://brainchildbio.com/wp-content/uploads/2026/09/BCBio_SeriesA_PR_FINAL_09-08-26.pdf",
+      "note": "Why `confirmed_by` is null. The company's own press page (brainchildbio.com/press) does carry the round — the domain half of the conjunction passes. The second half fails: the page's 'Read More' resolves to this PDF, hosted on the company's own domain, and its text is the wire release word for word ('BrainChild Bio, Inc., a clinical-stage biotechnology company developing CAR T cell therapies to treat tumors in the central nervous system, today announced that the company has closed a $116 million Series A financing.'). A newsroom that republishes the release verbatim adds no independent statement of the fact beyond the wire the event already cites. Confirming this is the research task; the target is written and kept, and `so-what` may not show it."
+    },
+    {
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22BrainChild+Bio%22&forms=D",
+      "note": "The other confirmation move the `growth_round` row allows — a Form D on EDGAR — was tried and returned nothing today: zero full-text hits for 'BrainChild Bio' on Form D, and the company does not appear in EDGAR's company search for Form D filers. That is absence of evidence, not evidence of absence: Form D is due up to 15 days after the first sale, so re-check this before treating it as settled."
+    },
+    {
+      "url": "https://www.brainchildbio.com/careers",
+      "note": "The board hunt, 2026-09-08: the careers page names no ATS. Its 'Job Postings' link is an in-page anchor and the only route in is a mailto link to the company's own careers mailbox (not reproduced here — spec §11's floor keeps contact-shaped strings out of a target), so `board` is null and `postings_seen` is empty — no postings were seen, rather than none existing."
+    },
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357486/0/en/brainchild-bio-closes-116-million-series-a-financing.html",
+      "note": "Why `over_market_executive` is `[]` AND `buyers` is empty, which are two different facts. The `growth_round` row states a BUYER in that cell rather than a seat — the sponsor's talent team — so the empty list means 'no seat at this company', never 'no opportunity'. The buyer cannot be seeded here because the release does not name one: the round is led by 'an undisclosed private family fund and foundation', and the two named investors (Seattle Children's, WRF Capital) are participants, not the lead. Naming the hand-off in a `buyers[].why` needs a buyer to hang it on, so it is stated here instead, and finding the lead is the research task that sits beside confirming the event."
+    }
+  ],
+  "retrieved": "2026-09-08"
+}
