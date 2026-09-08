@@ -168,3 +168,27 @@ Promoted 2026-09-07 (`ticket/21`) on three occurrences: `hiring-triggers/SKILL.m
 `sourcing-sweep` and `recruiting-support` (#19, recorded as W7); `check_targets.py` against
 `source-rules.md` and `categories.md` (#45, W9's stated mitigation); `candidate-marketing`'s fifteen
 `../` citations across four sibling skills (#21).
+
+## C13 — A runtime module cites its store's contract; the contract cites the convention
+
+`docs/architecture/conventions.md` is this review's own memory and its C-numbers are an *index*, not
+a stable interface: they are assigned in promotion order, and a renumber or a merge would leave every
+citer pointing at a rule it did not mean. A skill, a reference or a skill-local script that cites
+`C11` by number has reached one altitude past its own dependency — around the store contract that
+exists precisely to hold the rule for it — into the review layer above.
+
+The direction is one-way and it already exists in the tree:
+`target-contract.md:200-203` cites C11 for the store it governs, and a reader of `targets/` gets the
+rule by reading that contract. `tools/` is the exception that proves it: `check_targets.py` cites
+"C11's mechanical half" because it *is* the mechanical half — the gate tier and the convention tier
+are the same altitude.
+
+Fix shape, always one line: cite the store's own contract row (`target-contract.md`'s **Read, never
+stored** / **Cached** rows), not the convention number.
+
+Promoted 2026-09-07 (`ticket/23`) on five sightings across two tickets, after the ruling was recorded
+in `review-log.md` and reproduced in the very next diff: `candidate-marketing/SKILL.md:149` (#21,
+ruled and since deleted), `candidate-marketing/references/brief-shape.md:105` (#21, still standing),
+and `so-what`'s `SKILL.md:92`, `references/card-shape.md:31` and `scripts/pairs.py:26` (#23). A
+ruling that lives only in the log is one a lane has to have read; this file is the one it is checked
+against.

@@ -52,6 +52,7 @@ WINDOWS = {
     # script (skills/recruiting-support/scripts/coverage.py) for the served coverage_report tool but
     # left this skill's own CLI wrapper as-is on the owner's ruling — see the #25 PR's finding
     "skills/candidate-marketing": 30,  # buyer-classes.md's firm-side titles drift slower than a feed (14d) and this is not framing-only (180d)
+    "skills/so-what": 30,  # card-shape.md pins the connector's exposed surface and its costs; re-read whenever a tier or a transform moves
 }
 
 # A directory under skills/ deliberately outside the lock: {"skills/<name>": "reason — YYYY-MM-DD"}.

@@ -459,3 +459,232 @@ W1-W5, W8 stand as recorded. W9 stands, unfired (see above).
   the original by the difference.
 - **W10** — `buyers[]` has a declared row shape and no mechanical check, with a `marketing`-origin
   record shape declared and never written. Finding 5's trigger.
+
+
+---
+
+## 2026-09-07 — `ticket/23` @ 08b7350 vs `origin/main`
+
+"so-what: one pair in; the card shown, then the tier the bindings allow (#23)" — wave 4, judgment
+tier. The delivery layer, and the first skill to ship a **reader over `targets/`**.
+
+### Modules touched
+
+| Module | Change | Couples to |
+|---|---|---|
+| `skills/so-what/SKILL.md` | new (215) | `references/card-shape.md`, `scripts/pairs.py`; `../hiring-triggers/references/target-contract.md` (the fence, **wording restated**), `../recruiting-support/SKILL.md` (the five outreach floors), `.../categories.md`, `.../jd-input-contract.md` (**slug rule re-derived**, :168-171), `../candidate-marketing/SKILL.md` + `references/brief-shape.md`, `../role-brief/SKILL.md`, `../recruiting-support/scripts/record.py` (invoked); `bindings.json` and `connectors/apollo.connector.json` read as the tier table's authority; `docs/architecture/conventions.md` **C11 by number** (:92) |
+| `skills/so-what/references/card-shape.md` | new (171) | `../../role-brief/SKILL.md` and `../../candidate-marketing/references/brief-shape.md` as parent texts, neither rewritten (:5-8 — the C12 counter-example shape, done right); `../../../connectors/apollo.connector.json` (:113); `scripts/pairs.py` (:38); C11 by number (:31) |
+| `skills/so-what/scripts/pairs.py` | new (373) | reads `targets/*.json` (walk, C10), `profiles/<id>.json`, `relationships.jsonl` — **first code reader of the warmth record**; stdlib-only, imports nothing in-repo, writes nothing; hardcodes the four categories (:47-49); `ROOT = parents[3]` (:45); C11 by number (:26) |
+| `judgments.jsonl` | new file, 2 rows | written through `record.py record --unlisted`; row 1's `role` is a **hand-derived pool id** for a posting whose `postings_seen[].pool_id` is `null` |
+| `tools/relock.py` | +1 (`skills/so-what: 30`) | the C10 walk it already is; the reason is argued on the line and copies no number |
+| `skills-lock.json` | new entry, `verified: 2026-09-08` | per-directory hash; blind to every `../` citation above. (Note: the stamp is a day ahead of the review date, so the 30-day window runs from tomorrow.) |
+| `field-reports/audits/2026-09-08-so-what-run.md` | new (215) | evidence, in the directory `2026-09-07-hiring-triggers-run.md` already established; outside the lock and outside every gate, correctly |
+
+Gate re-run at HEAD: `check_targets.py` clean on four targets; `pairs.py` runs as documented
+(3 of 4 targets shown, the `medici-brands` exclusion named, every branch exercised).
+
+### Findings
+
+No Block. The seam the lane was asked about is drawn in the right place — the ruling is stated
+under "checked and cleared" — and every finding below is a line, a name, or a filed gap.
+
+1. **Concern — C1 / C10, and the one silent-miss failure mode in the new reader.**
+   `pairs.py:47-49` carries `CATEGORIES = ("ic", "functional_leader", "executive",
+   "over_market_executive")` as a module constant, under a comment that says "this list is read,
+   never extended here" — C1's corollary exactly: the comment is evidence the value should be read,
+   not evidence it need not be. The vocabulary is declared machine-readably in
+   `contract.json:24-31` (`query_fields.category.vocabulary`), in prose in `categories.md`, and
+   `check_targets.py:217` already **derives** it from `categories.md` and reds when a target's
+   `implied_seats` keys are not exactly that set. So a fifth category lands like this: the gate
+   reds every target until each writer adds the key, the writers add it, and `pairs.py:241`
+   iterates four — reporting no branch for the fifth, for every candidate, with exit 0. A checker
+   carrying a list, in the module whose whole reason for existing is that the wrong answer is
+   plausible rather than an error. Fix, cheapest and seam-preserving: iterate
+   `sorted(record["implied_seats"])` per target — the record already carries the keys and the gate
+   already guarantees them — or read `contract.json`'s vocabulary. Do not import `check_targets`.
+
+2. **Concern — dependency direction: the ruling recorded in the previous entry, reproduced three
+   times. Promoted to C13 this pass.** The #21 entry ruled, in these words: "**a skill cites the
+   contract; the contract cites the convention.** One-way, and it already exists." This diff adds
+   `SKILL.md:92`, `references/card-shape.md:31` and `scripts/pairs.py:26`, each citing **C11 by
+   number**. C-numbers are this file's index, assigned in promotion order; a runtime module citing
+   one has reached past its own store contract into the review layer. `check_targets.py` is not the
+   same case and stays as it is — the gate tier and the convention tier are one altitude. Fix, one
+   line each: cite `target-contract.md`'s **Cached** / **Read, never stored** rows, which say the
+   same thing at the altitude the skill already depends on. Promoted rather than re-ruled because a
+   ruling that lives only in the log is one a lane has to have read.
+
+3. **Concern — C3: the module states a refusal contract and honours it for one of the two stores it
+   reads.** `pairs.py:123-129` declares `TargetUnreadable` with a stated reason ("a target that
+   vanishes from this reader is a company that silently stops being offered to the whole bench"),
+   and `cmd_pairs:334-336` turns it into `refused: …` + exit 2. `read_warmth:141-146` reads the
+   second store with a bare `json.loads(line)`. Both halves verified by running it:
+   - a `relationships.jsonl` holding one unparseable line raises `json.decoder.JSONDecodeError`
+     straight out of `main` as a traceback — the same class of input, two interfaces;
+   - `{"entity": "BetterHelp", "warmth": "warm"}` with no `basis` prints `shown. warmth warm`,
+     a bare `warm` assertion. `recruiting-support/SKILL.md:206-207` says `basis` "is required
+     precisely so a `warm` reading can never be a bare assertion", and `pairs.py:67-68` restates
+     that invariant in the docstring of the dataclass that then carries `basis: str | None = None`.
+     The interface has widened toward the implementation at the one field where warmth is a floor.
+   Fix: wrap the line parse in this module's own refusal, and make a `warm` row with no `basis`
+   refuse by name (or read `cannot_check` with the malformed row named) rather than passing through.
+
+4. **Concern — C8's shape one rung down: a join key re-derived where the store already declares
+   it.** `SKILL.md:168-171` tells the operator to write the ledger row's role side as "the pool id
+   that posting will carry when `posted-demand` graduates it, derived by the stated slug rule
+   (`jd-input-contract.md`)", and `judgments.jsonl:1` duly carries
+   `betterhelp--manager-business-analytics-insights`. `targets/betterhelp.json`'s row for that
+   posting is `{"posting_id": "5385506008", …, "pool_id": null}`, and `target-contract.md:188` says
+   `pool_id` "is `null` until that posting is formatted to the JD input contract and enters
+   `pool/`, and is filled then" — the store already owns this exact join and states when it becomes
+   knowable. The row therefore predicts another module's future output by a second, unchecked
+   implementation of its rule (`&`, the comma, the ampersand — none of it recomputed anywhere),
+   into an **append-only, owned** store where a wrong row cannot be corrected, only followed. Fix:
+   read `postings_seen[].pool_id`; when it is null, record the `posting_id` — the board's own
+   durable locator, and the field `check_posting_still_open` takes — and say the pool id is not
+   knowable yet. That is the honest state and it is one this repository already writes.
+
+5. **Concern — seam misplacement: the second fence is decided in a reader, and the store's two
+   readers now disagree.** `target-contract.md:96-99` states the `confirmed_by: null` fence and
+   names `so-what` as the excluder — that rule was inherited correctly. Nothing in the contract
+   says an expired target may not be shown. `pairs.py:189-190` decides it, on the day of the run,
+   inside one consumer. The contract's `decays` section says the *opposite emphasis* for its other
+   reader (`:133-136`: a passed date "shows as a **negative** number of days rather than being
+   hidden, because an expired target still sitting in `targets/` is the more urgent case, not a
+   lesser one"). Both readings are defensible; what is not is the store being silent while two
+   readers of it diverge. This is C11's placement clause turned around onto the read side: the line
+   is drawn once, at the store's own contract, not per-reader. `target-contract.md` is out of this
+   lane's footprint, so the in-footprint move is #21's: name the contract's silence as a gap and
+   file it. Recorded here as filed.
+
+6. **Concern — C2's second half, ruled in the #19 entry and unpaid twice here.** Two declarations
+   gain their first or second code reader and neither is told:
+   - `target-contract.md` names `tools/check_targets.py` (:80) and has a whole section on what
+     `verify.py` does with a target (:220-225). It does not name `scripts/pairs.py`, the reader
+     that implements its own `confirmed_by` fence.
+   - `recruiting-support/SKILL.md:199-210` (the warmth record) names no reader at all;
+     `read_warmth` is its first, and it also fixes an **unstated join** — `entity` matched against
+     the target's `company` string verbatim. Neither store's contract says those two fields join,
+     so a relationships line reading "BetterHelp, Inc." against a target company "BetterHelp"
+     reads `cannot_check` silently, and `cannot_check` is the reading the skill treats as honest.
+   Both files are outside the footprint. Filed, with the fix stated: one line in each naming the
+   reader and what it takes, plus one sentence in the warmth record naming the join key.
+
+7. **Concern — C10 / C7: the new module lands outside the one hand-kept registry that could make it
+   loadable, and it is the fifth to do so.** `.claude-plugin/plugin.json`'s `skills` array lists
+   five directories — `recruiting-support`, `posted-demand`, `role-brief`, `recruiting-service`,
+   `deployment-audit`. `skills/` holds ten. `hiring-triggers` (#19), `company-discovery` (#20),
+   `coverage` (#22), `candidate-marketing` (#21) and now `so-what` are absent, and three
+   architecture reviews have gone past it. `README.md:45` carries the matching stale claim ("Three
+   directories under `skills/` carry references and no `SKILL.md` yet"). The list is the exact
+   shape C10 was promoted for, and worse than the instances that promoted it: either the array is
+   load-bearing, in which case half the tree is dark to a plugin consumer, or it is redundant
+   under directory auto-discovery, in which case it is a list that can only ever be wrong. The
+   half-state is the defect and nothing says which half is true. Fix: `relock.py` already walks
+   `skills/*/` — red on a directory absent from the manifest, or delete the array with a dated
+   reason in the manifest. Pre-existing and out of footprint; filed as W11.
+
+8. **Watch — the extraction's locality is won once and paid for four times.**
+   Canon W1 asked for "one reader that filters `targets/`, not a rule each caller restates". The
+   reader landed; the restatements stayed, inside the new directory. The decay exclusion's
+   reasoning is written four times — `SKILL.md:71-72`, `card-shape.md:148-149`, `pairs.py:181-182`
+   (docstring) and `pairs.py:190` (the message itself, which is the one that reaches a reader) —
+   and the `confirmed_by` fence three. Inside one lock entry, so there is no C12.3 staleness
+   arithmetic; the copy that does cross a window boundary is the fence wording taken from
+   `target-contract.md` (14d) into a 30d directory. Not raised as a Concern because a SKILL.md must
+   tell the model *why* it runs the fence and an honesty rule is that skill's contract with the
+   model — but `pairs.py:181-182` restating `:190`'s own message, one screen apart, is the copy that
+   fails the deletion test outright. **Trigger: the next skill that ships prose restating a rule its
+   own script already enforces.**
+
+9. **Watch — `CategoryRead` carries a target-level branch.** `pairs.py:194-214`: `POSTING` fires on
+   `board.slug` + `postings_seen`, neither of which varies by category, so the branch and its
+   backing detail repeat once per category in both renderings — visible in the run above, where
+   `betterhelp` prints "board betterhelpcom, 15 posting(s) seen" four times and `--json` carries it
+   four times. The interface says "which role branches serve one (target, category)" and a third of
+   the body answers a target-level question. Minimal fix if it grows: `posting` on `TargetRead`, the
+   two category-varying branches on `CategoryRead`. Not worth the churn today.
+
+10. **Watch — `pairs.py:45`, `ROOT = Path(__file__).resolve().parents[3]`.** The first skill-local
+    script to encode the repository layout; `coverage/scripts/read_coverage.py` and
+    `recruiting-support/scripts/record.py` both require their paths and compute no root. It is only
+    a default, `SKILL.md:66` passes both paths explicitly, and nothing depends on it today.
+    **Trigger: a second skill script computing a root, or the first load from a path where
+    `parents[3]` is not the plugin root** — at which point the default belongs in the skill's
+    invocation, not in the script.
+
+### Checked and cleared — not findings
+
+- **The lane's question, ruled: a third reader over `targets/` is the right seam, and the premise
+  that there were two is off by one.** `verify.py` reads `--pool DIR` and contains no reference to
+  `targets/` at all; it is generic over a record directory and `target-contract.md:220-225`
+  describes what happens when it is *pointed at* one. So the real question is `check_targets.py` vs
+  `pairs.py`, and they take disjoint slices of one store for different purposes at different times:
+  the checker asks "is this record well-formed", answers `list[str]` at gate time over every target,
+  and lives in `tools/`; the fence asks "may this target be shown to *this candidate*, and off which
+  branch", answers a per-render read that also touches `profiles/` and `relationships.jsonl`, and
+  lives in the skill that renders. Folding the fence into the checker would widen a gate's interface
+  toward a renderer's needs and make CI depend on the profile corpus; folding it into `relock.py`'s
+  exit code would make a card-eligibility judgment fail a build. The #19 ruling governs and is
+  restated: two readers taking different slices of one prose authority is not a C2 violation — the
+  obligation is the second half, list them, which is finding 6. **Do not extract a shared
+  `targets/` accessor**: the shape knowledge overlap is field names, the two bodies share no logic,
+  and one-adapter-hypothetical has not become two-adapters-real for anything but the record's key
+  set — which finding 1's fix reads off the record itself.
+- **The script earns its place on the owner's own rule, and the reader deliberately does not become
+  a fourth positional parser.** A model that forgets the fence renders a *plausible* card for an
+  unconfirmed company — a wrong answer, not an error. And `pairs.py` reads the **derived** `decays`
+  field rather than re-deriving windows from `source-rules.md`'s column 6, so W9's trigger ("a third
+  independent positional parser") stands unfired. That restraint is the diff's best structural
+  decision after the seam itself: the derivation has one owner and the consumer reads the result.
+- **Directory shape matches its siblings exactly.** Frontmatter keys (`name`, `description`,
+  `capability_slots`, `generated_from`) match `candidate-marketing`, `hiring-triggers` and
+  `company-discovery`; 215 lines sits mid-range against the ten SKILL.md files; SKILL.md + one
+  reference + one script is `coverage`'s and `hiring-triggers`' shape. The SKILL.md/reference split
+  passes the deletion test on locality: `card-shape.md` is read while *drafting a card* and never
+  while running the motion, and `SKILL.md:87` names it as the authority before précising it — the
+  shape the #21 entry already ruled acceptable ("a précis under a named authority ... becomes a C1
+  copy if it grows their content").
+- **Dependency direction holds, in both directions.** Nothing in `tools/`, `mcp/` or any sibling
+  skill imports `pairs.py`; `pairs.py` imports only stdlib, touches no vendor tool, and writes no
+  file. The server's write surface is untouched and `targets/` stays written by skills through the
+  filesystem. The one new in-repo edge is prose: `SKILL.md` invoking `../recruiting-support/scripts/
+  record.py`, which is the ledger's declared single funnel and the shape `candidate-marketing`
+  already uses.
+- **W8's join resolves for all three declared slots.** `counterparty-source`, `record-source` and
+  `outreach-channel` are all keys in `bindings.json`; `vendor_people_search` and
+  `vendor_sequence_create` are the correct `{connector.id}_{transforms[*].name}` joins against
+  `apollo.connector.json` (`id: vendor`), and `apollo_emailer_messages_send_now` does carry
+  `enabled: false`, as `SKILL.md:130` claims. The tier table's mixing of bound (`vendor_*`) and
+  upstream (`apollo_*`) names is W5's shape, and it is disambiguated in place both times ("not
+  exposed by the connector declaration at all"), which is the mitigation W5 asked for.
+- **The `WINDOWS` entry at 30 is right and argued on the line**, matching `candidate-marketing` and
+  `coverage`; `judgments.jsonl` was already in `.dockerignore`, so the new store does not reproduce
+  C10.3; `field-reports/audits/` is the directory the hiring-triggers run record established.
+
+### Verdict
+
+Net **deepening**. The diff answers a watch-item with a real reader instead of a fourth prose
+restatement, puts that reader on the correct side of the gate/render seam, and — the decision that
+matters most — declines to re-derive `decays` from `source-rules.md`, so the store's one derivation
+keeps one owner. What it does not do is finish the fence's own contract: the reader carries a
+hand-kept category list where the record already carries the keys, honours its refusal contract for
+one of the two stores it reads, and derives a join key the store declares a field for — three places
+where the module's interface is narrower or wider than its stated one, all fixable in a line each.
+
+### Watch-items carried forward
+
+W1-W6, W8, W9 stand as recorded. W7 remains promoted (C12). New:
+
+- **W11 — `.claude-plugin/plugin.json`'s `skills` array**, five of ten directories, five consecutive
+  skill tickets landing outside it, and no statement of whether the array is load-bearing at all.
+  Finding 7. It stops being a watch when `relock.py` reds on the divergence or the array is deleted
+  with a dated reason.
+- **W12 — a rule restated in prose beside the script that enforces it.** Occurrence 1: this diff's
+  decay reasoning, four times in one directory (finding 8). Occurrence 2 would be the next skill
+  shipping a script plus the prose it makes redundant. Third promotes a convention, and the
+  candidate wording already exists in canon W1: one reader, not a rule each caller restates.
+
+**Promoted this pass:** C13 ("a runtime module cites its store's contract; the contract cites the
+convention") on five sightings across #21 and #23, after the ruling was recorded in this log and
+reproduced in the next diff.
