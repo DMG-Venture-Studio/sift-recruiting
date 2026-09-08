@@ -6,8 +6,15 @@ gained a `pull` block and now pulls the working-files clone before it reads; `po
 `2.1.0` was #62 (one tool, `reload_inputs`, and one resource, `state://contract`, added). `2.0.0` was
 #61's major: `record_judgment` **removed** and `make_judgment` in its place, and the two ranking
 tools taking an `exclude` list and returning a `trace_id`; `1.1.0` was #25's, which only added two
-tools. Bump it minor for an added tool or field, major for anything that changes what an existing
-one does, whenever this file changes with it.
+tools. Bump it whenever this file changes with the surface. **The test is what a caller must
+change, not what the server does**: minor for an added tool, an added field, or new behaviour a
+caller written against the previous version does not have to know about; major when an existing
+input, output or refusal means something different, so that caller breaks. That sentence read
+"major for anything that changes what an existing one does" until #118, which is the case that
+forced the precision — `reload_inputs` now pulls before it reads, which plainly changes what it
+does, while every input, output and refusal a 2.1.0 caller relied on still means what it meant and
+the `pull` block is a key such a caller ignores. Under the old wording that is a major; under the
+rule the old wording was reaching for, it is not.
 
 **The headline of 2.0.0: this surface has no write.** The owner ruled it on 2026-09-07 — *the served
 surface owns no durable state; every served tool is read-only or pure compute* — so a judgment is
@@ -88,8 +95,8 @@ two:
   surface owns no durable state (owner, 2026-09-07, verbatim on #13). There is nothing on this
   machine that is the only copy of anything.
 - **`expected_from_agent`** is every working file **you** own in **your** repository, one entry per
-  block: `targets`, `bench` (`profiles/`), `sourcing`, `judgments`, `relationships`,
-  `scoping_session`. Each carries `path`, `is_dir`, a `schema` naming the document that states the
+  block: `pool` (the JD corpus, since #118 — tracked in git and written by you), `targets`,
+  `bench` (`profiles/`), `sourcing`, `judgments`, `relationships`, `scoping_session`. Each carries `path`, `is_dir`, a `schema` naming the document that states the
   shape (never restating it), and `fields` — which of that record's fields are the only copy of
   something (`owned`) against which are a dated snapshot of somewhere else (`cached`), with the
   reason for each. `rules_declared: false` means that block has not had the conversation yet, which
@@ -142,7 +149,18 @@ per-caller identity** — so the first agent to call would consume the change an
 told nothing moved. It would also die on every idle stop (`fly.toml` stops this machine at zero) and
 be re-taken at wake against whatever the disk held at that instant, so `changed: false` would mean
 "since a moment you cannot observe" while reading like "since your last look". Held by you, the
-window is the one you chose and two identical calls give two identical answers.
+window is the one you chose.
+
+**Two things that argument stopped buying you when this tool started pulling (#118), both worth
+planning around.** It used to end "two identical calls give two identical answers" — now the first
+of two identical calls may move the clone and the second will not. And the reason a baseline may
+not live on the server (one shared object, one shared bearer token, no per-caller identity, the
+first caller consuming the change) **is now true of the clone itself**: two agents behind that
+token share `/data/repo`, so one caller's `reload_inputs` moves the tree another caller's
+`match_roles` is about to rank, and nothing tells either. Your baseline still means exactly what it
+says about the inputs. It is not a lock, there is no lock, and a practice that needs one needs a
+second machine rather than a second argument. `pool_stats` returns `commit` for the same reason:
+so a ranking you report can name the tree it read.
 
 Read `machine_path` as what it says: where **this machine** reads that input, which is not always
 where your repository keeps it. The manifest's `path` is that one.

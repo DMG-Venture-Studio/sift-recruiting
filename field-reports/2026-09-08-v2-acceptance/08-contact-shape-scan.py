@@ -27,10 +27,14 @@ import importlib.util
 import pathlib
 import sys
 
-# Repository-root-relative, resolved from this file rather than from the caller's cwd: this
-# script is run from the repository root by its own usage line, and a path that quietly depends on
-# that is a path that breaks the first time someone runs it from anywhere else.
-CHECKER = pathlib.Path(__file__).resolve().parents[2] / "tools" / "check_targets.py"
+# Everything below is resolved from THIS FILE, never from the caller's cwd. Both halves matter and
+# only fixing one is worse than fixing neither: the checker path resolved from the file while the
+# roots stayed relative would make a run from any other directory scan nothing, print
+# "contact-shaped strings found: 0", and exit 0 — a green that means the scan did not happen. That
+# is the shape of the defect this whole artifact exists to disprove, and it was live in this file
+# for the length of one commit (caught by canon-conformance on this change).
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+CHECKER = ROOT / "tools" / "check_targets.py"
 CONTRACT = ("EMAIL_RE", "PHONE_RE")
 
 # Importing the adapter would otherwise drop a `__pycache__` beside it — a write into the tree this
@@ -40,16 +44,22 @@ CONTRACT = ("EMAIL_RE", "PHONE_RE")
 sys.dont_write_bytecode = True
 
 ROOTS = [
-    pathlib.Path("field-reports/2026-09-08-v2-acceptance"),
-    pathlib.Path("targets"),
-    pathlib.Path("pool"),
-    pathlib.Path("judgments.jsonl"),
-    pathlib.Path("sourcing.jsonl"),
+    ROOT / "field-reports/2026-09-08-v2-acceptance",
+    ROOT / "targets",
+    ROOT / "pool",
+    ROOT / "judgments.jsonl",
+    ROOT / "sourcing.jsonl",
 ]
 
 
 def files(roots):
-    """Every readable file under each root, roots that are themselves files included."""
+    """Every readable file under each root, roots that are themselves files included.
+
+    A root that is not there is announced rather than skipped, and since #117 that is an ordinary
+    state rather than a fault: `targets/` and `pool/` are legitimately empty on a fresh practice.
+    What is NOT ordinary is every root being absent at once, which is what a broken path
+    resolution looks like — `main` catches that case and refuses.
+    """
     for root in roots:
         if not root.exists():
             print(f"NOT SCANNED {root}: does not exist")  # never a silent skip
@@ -86,6 +96,12 @@ def patterns():
 def main() -> int:
     """Print every contact-shaped string found, then the counts. Exit 2 on any hit."""
     hits, scanned = 0, 0
+    if not any(root.exists() for root in ROOTS):
+        raise SystemExit(
+            f"08-contact-shape-scan: none of {[str(r) for r in ROOTS]} exists. A scan of nothing "
+            "reports zero hits and exits 0, which is indistinguishable from a clean tree — so it "
+            "refuses instead. Is this file still two directories below the repository root?"
+        )
     shapes = patterns()
     for path in files(ROOTS):
         scanned += 1

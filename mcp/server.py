@@ -15,11 +15,16 @@ and hands back the row it wrote.
 omission.** The owner ruled it on 2026-09-07: *the served surface owns no durable state; every
 served tool is read-only or pure compute.* The consuming agent owns its own working files — the
 judgments ledger included — appends the row this server hands it, and commits it in its own
-repository. What this machine may hold is the corpus and derived caches (embeddings, index,
-rankings), all rebuildable; none of it is owned state.
+repository. What this machine may hold is a CLONE of that repository at $RECRUITING_REPO_DIR
+(#118 — `reload_inputs` pulls it `--ff-only` and never pushes; the origin is the record and the
+clone is re-fetchable by cloning again), the derived caches beside it (embeddings, index,
+rankings), and on the deployed machine the read-only deploy key the pull authenticates with
+(/data/.ssh, put there by the operator, named in deploy.md). All of it is rebuildable; none of it
+is owned state.
 
-Directories come from $RECRUITING_POOL_DIR / $RECRUITING_BENCH_DIR and the matching contract from
-$RECRUITING_CONTRACT (the plugin manifest sets the pool to the plugin's own pool/).
+Directories come from $RECRUITING_REPO_DIR, or per-input $RECRUITING_POOL_DIR /
+$RECRUITING_BENCH_DIR where those are set, and the matching contract from $RECRUITING_CONTRACT
+(the plugin manifest sets the pool to the plugin's own pool/).
 $RECRUITING_JUDGMENTS names a ledger to READ as a declared input, never a file to write, and
 $RECRUITING_RANKINGS_DIR is where a ranking trace is cached.
 
@@ -112,7 +117,7 @@ INSTRUCTIONS = (
     "returns {'refused': <reason>} as a value, not an exception \u2014 check for that key.\n\n"
     "WHAT YOU MUST BRING IS PUBLISHED. Read the state://contract resource: `owned` is empty "
     "(this surface owns no durable state), `expected_from_agent` names every working file YOU own "
-    "\u2014 targets/, profiles/, sourcing.jsonl, judgments.jsonl, relationships.jsonl, "
+    "\u2014 pool/, profiles/, targets/, sourcing.jsonl, judgments.jsonl, relationships.jsonl, "
     "scoping/session.json \u2014 with the document that states each shape and which of its fields "
     "are the only copy of something, and which are a dated snapshot of somewhere else; and "
     "`derived` names what this "
@@ -1071,6 +1076,12 @@ def pool_stats() -> dict:
     a quiet zero: "no ledger here" and "nothing judged yet" are different answers, and on a
     deployed machine the first is the ordinary one (the image carries no ledger).
 
+    **`commit` dates the answer (#118).** Every count here is a reading of a working tree that is
+    now a clone this machine pulls, so "the closest of the N on file" is a claim about one commit
+    and nothing said which. It is the clone's `HEAD`, or null when this server is reading its own
+    tree rather than a checkout. Carry it beside any ranking you report: two callers behind one
+    bearer token share that tree, and the one who pulled last moved it.
+
     Staleness is deliberately absent and was not dropped quietly: it lives in `verify.py`, which
     reads this corpus's own `retrieved` key and reports both stale records and a suggested
     re-check cadence. Run that for it. Files that do not parse are named, never skipped.
@@ -1118,6 +1129,7 @@ def pool_stats() -> dict:
                 if r.get("elicitation_status") != "elicited"
             ),
         },
+        "commit": _head(_repo_root()),
         "judgments": _judgment_tallies(ledger, counts, two_sided),
         "staleness": "not reported here — run verify.py, which reads this corpus's `retrieved` key",
         "next": _next_acts(
@@ -1342,8 +1354,9 @@ CONTACT_VAR = "SIFT_RECRUITING_CONTACT"  # e.g. "sift-recruiting (you@example.co
 
 # EDGAR and the wires are gated on the variable above, and the deployed image sets it to nothing.
 # That is not incidental: deploy.md and fly.toml both promise that the machine holding the résumés
-# talks to three board hosts. Apollo carries no such gate at all (#95): it is off this machine by
-# construction — no mount, no variable, no credential — rather than by a note nobody enforces.
+# talks to three board hosts and, since #118, github.com — and nothing else. Apollo carries no
+# such gate at all (#95): it is off this machine by construction — no mount, no variable, no
+# credential — rather than by a note nobody enforces.
 
 
 def _contact() -> str:
@@ -1358,9 +1371,10 @@ def _contact() -> str:
             f"${CONTACT_VAR} is not set. The SEC requires a User-Agent naming a real contact, and "
             f"the press wires are read with the same one. Export it (e.g. "
             f'{CONTACT_VAR}="sift-recruiting (you@example.com)") and retry. The deployed image '
-            "sets no value, so these three destinations stay unreached there — but note that "
-            "deploy.md and fly.toml still describe intended egress as three board hosts and name "
-            "neither this variable nor efts.sec.gov, globenewswire.com and prnewswire.com."
+            "sets no value, so these three destinations stay unreached there. Setting it widens "
+            "this machine's egress: deploy.md and fly.toml declare four hosts \N{EM DASH} three "
+            "board APIs and github.com \N{EM DASH} and name this variable as what would add "
+            "efts.sec.gov, globenewswire.com and prnewswire.com to them."
         )
     return value
 
@@ -2179,6 +2193,20 @@ def _git(*args: str, cwd: Path) -> subprocess.CompletedProcess:
     )
 
 
+# `https://<user>:<token>@host/...`. git echoes a remote URL back in most of its failure messages,
+# and `_pull` publishes those messages to whoever holds the bearer token. `deploy.md` recommends
+# an SSH deploy key, which carries no secret in the URL, but the Dockerfile installs
+# `ca-certificates` so an operator MAY use an HTTPS remote — and the one who does should not
+# discover this by finding their token in a tool result. Redacted rather than refused: the message
+# is still the most useful thing we can hand back.
+_URL_CREDENTIAL = re.compile(r"(?<=://)[^/\s@]+(?=@)")
+
+
+def _said(run: subprocess.CompletedProcess) -> str:
+    """What git said, with any credential embedded in a remote URL removed."""
+    return _URL_CREDENTIAL.sub("<redacted>", (run.stderr or run.stdout).strip())[:1000]
+
+
 def _head(root: Path) -> str | None:
     """The clone's current commit, or None when there is no clone this server can ask.
 
@@ -2269,7 +2297,7 @@ def _pull() -> dict:
         }
     after = _head(path) or before
     if run.returncode != 0:
-        said = (run.stderr or run.stdout).strip()[:1000] or f"git pull exited {run.returncode} with nothing to say"
+        said = _said(run) or f"git pull exited {run.returncode} with nothing to say"
         return {
             "pulled": False,
             "commit_before": before,
@@ -2367,7 +2395,17 @@ def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
     destroyed by every idle stop — `fly.toml` stops this machine at zero — and re-taken at wake
     against whatever the disk held at that moment, so `changed: false` would mean "since some
     instant you cannot observe" while reading like "since your last look". Held by you, the window
-    is exactly the one you chose, and two identical calls give two identical answers.
+    is exactly the one you chose.
+
+    **What that argument does NOT buy you any more, said plainly (#118).** It used to end "two
+    identical calls give two identical answers", and that is now false: the first of two identical
+    calls may pull and the second will not, so the two differ in `commit_after` and possibly in
+    every row. Worse, the reason the baseline may not live here — one shared object, no per-caller
+    identity, the first caller consuming the change — is now true of the CLONE this pulls. Two
+    agents behind one bearer token share `/data/repo`, so one caller's `reload_inputs` moves the
+    tree another caller's `match_roles` is about to rank, and neither is told. The baseline you
+    carry still means exactly what it says about the inputs; it is not a lock, there is no lock,
+    and a practice that wants one wants a second machine rather than a second argument.
 
     One row per input in `state://contract`'s `expected_from_agent`. `count` is `*.json` files for
     a directory, non-blank lines for a `.jsonl`, and 1 for any other file; `sha256` covers file

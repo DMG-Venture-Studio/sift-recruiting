@@ -74,7 +74,7 @@ whose titles come from a category row, and the stack the plan also carries
   **2026-09-07** — the day it was first seen, which is the one field on that row that cannot be
   recovered if it is overwritten.
 
-`pool/` is gitignored, so the record is committed here as
+`pool/` was gitignored on the day (it is tracked since #118), so the record is committed here as
 `pool-record--betterhelp--full-stack-software-engineer.json` beside this file.
 
 ## The agency diversion — planted, and said out loud

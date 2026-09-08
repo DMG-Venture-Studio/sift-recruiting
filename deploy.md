@@ -400,23 +400,32 @@ not belong in a registry. `pool/` is tracked in git since #118 and that does not
 here is a private repository read through a read-only deploy key, and a published image layer is
 a different audience with a different answer.
 
-**From the operator's connected copy** (the normal case). Create the directories, then push:
+**The paths below are inside the clone, and that is not cosmetic.** `fly.toml` points
+`RECRUITING_POOL_DIR` and `RECRUITING_BENCH_DIR` at `/data/repo/pool` and `/data/repo/profiles`
+since #118, so a file put at `/data/pool` is a file no reader on this machine opens. If you are
+seeding because there is no clone at all, `mkdir` will make one that is not a git checkout and
+`reload_inputs` will say so by name in `pull_error` on every call — which is honest, and still not
+what you want. Prefer "Starting a fresh run".
 
-    fly ssh console -C "mkdir -p /data/pool /data/profiles"
+**From the operator's connected copy.** Create the directories, then push:
 
-    for f in pool/*.json;     do fly ssh sftp put "$f" "/data/pool/$(basename "$f")";     done
-    for f in profiles/*.json; do fly ssh sftp put "$f" "/data/profiles/$(basename "$f")"; done
+    fly ssh console -C "mkdir -p /data/repo/pool /data/repo/profiles"
+
+    for f in pool/*.json;     do fly ssh sftp put "$f" "/data/repo/pool/$(basename "$f")";     done
+    for f in profiles/*.json; do fly ssh sftp put "$f" "/data/repo/profiles/$(basename "$f")"; done
 
 `fly ssh sftp shell` gives an interactive session if you would rather drive it by hand.
 
 **For a scratch deployment**, this repository's committed 3-and-1 example corpus is the fallback
-seed. Note where it actually lives: the three example roles are skill assets, not corpus, and
-`pool/` itself is gitignored.
+seed. Note where it actually lives: the three example roles are **skill assets, not corpus** — they
+live under `skills/recruiting-support/assets/example-jds/` and are marked `fixture`, so a ranking
+warns that it ranked them. `pool/` itself is tracked in git since #118 and is empty on a fresh
+practice, which is why the fallback still reaches for the assets rather than for it.
 
     for f in skills/recruiting-support/assets/example-jds/*.json; do
-        fly ssh sftp put "$f" "/data/pool/$(basename "$f")"
+        fly ssh sftp put "$f" "/data/repo/pool/$(basename "$f")"
     done
-    fly ssh sftp put profiles/matt-fili.json /data/profiles/matt-fili.json
+    fly ssh sftp put profiles/matt-fili.json /data/repo/profiles/matt-fili.json
 
 **The ledger is not seeded, and since #61 nothing served reads or writes one on this volume.** The
 owner ruled on 2026-09-07 that the served surface owns no durable state: `make_judgment` validates
