@@ -146,6 +146,16 @@ PR.
   ticket).
 - **#27 acceptance** last.
 
+## State as of 2026-09-08 morning (orchestrator)
+- **Wave 4 complete**: #18 #19 #20 #21 #22 #23 #24 all landed (#23 as PR #69, #24 as PR #85 with
+  three synthetic fixtures under `profiles/fixtures/`). **Wave 5 on the practice**: #25 (PR #64) and
+  #61 (PR #81 — `make_judgment`, `exclude` + trace on the two ranking tools, contract 2.0.0) landed.
+- **Next**: #62 `reload_inputs` + the state-contract manifest (after dmg-sift#623, running now);
+  #86 titles/stack on the profile contract (mech, any time — it is what lets `search-init` plan a
+  real candidate); then #27 acceptance. #41 held while the owner drives the Apollo posture on PR
+  #92. Mech follow-ups on the bench: #63-class #87, #88, #89, #90, #91, #65–#68, #71–#80, #82–#84.
+- **Owner's call**: #55 (named third parties in the committed repository and image).
+
 ## Restraint (cycle 8)
 - No live trial this cycle (owner's direction: pure focus); cycle 9 audits the wave-5 surface.
 - Nothing from dmg-sift's cycle-7 bench is spun; #575 stays a grill for later.

@@ -7,12 +7,23 @@
 Every tool here drives one of the nine rendered scripts beside it, as a subprocess, with the same
 arguments the skill tells a person to type. That is the whole design: the two surfaces cannot
 disagree about ranking, marks, tiers or the ledger, because there is only one implementation and
-neither surface is it. A judgment reaches judgments.jsonl through `record.py` and nowhere else —
-including from here, including through `board.py sync`, which writes through that same path.
+neither surface is it. A judgment is still SHAPED by `record.py` and nowhere else — including from
+here, where `make_judgment` runs that script against a scratch file inside a temporary directory
+and hands back the row it wrote.
 
-Directories come from $RECRUITING_POOL_DIR / $RECRUITING_BENCH_DIR / $RECRUITING_JUDGMENTS and the
-matching contract from $RECRUITING_CONTRACT (the plugin manifest sets the pool to the plugin's own
-pool/). The dependency ranges above carry upper bounds on purpose: the generator's own 2026-08-31
+**Nothing served from this file writes anything a caller owns, and that is the design, not an
+omission.** The owner ruled it on 2026-09-07: *the served surface owns no durable state; every
+served tool is read-only or pure compute.* The consuming agent owns its own working files — the
+judgments ledger included — appends the row this server hands it, and commits it in its own
+repository. What this machine may hold is the corpus and derived caches (embeddings, index,
+rankings), all rebuildable; none of it is owned state.
+
+Directories come from $RECRUITING_POOL_DIR / $RECRUITING_BENCH_DIR and the matching contract from
+$RECRUITING_CONTRACT (the plugin manifest sets the pool to the plugin's own pool/).
+$RECRUITING_JUDGMENTS names a ledger to READ as a declared input, never a file to write, and
+$RECRUITING_RANKINGS_DIR is where a ranking trace is cached.
+
+The dependency ranges above carry upper bounds on purpose: the generator's own 2026-08-31
 incident was an unbounded dependency publishing a new major that broke every fresh install while
 the lockfile kept the tests green. `starlette` is declared because the HTTP transport below imports
 it directly, and its range spans 0.x and 1.x on purpose: a tighter `<1` was measured, on 2026-09-01,
@@ -35,14 +46,18 @@ rather than letting a caller read a narrower check as the old one. See
 from __future__ import annotations
 
 import hmac
+import importlib
 import json
 import os
 import re
+import secrets
+import shutil
 import subprocess
 import sys
 import threading
 import tempfile
 from collections.abc import Sequence
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastmcp import FastMCP
@@ -50,6 +65,13 @@ from fastmcp.server.providers.skills import SkillsDirectoryProvider
 from starlette.middleware import Middleware
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# No served call may write anything under /app, and Python's own import machinery is the one place
+# that would do it behind everyone's back: the first in-process import of a rendered sibling
+# (`match`, `verify`, `coverage`) drops a `__pycache__` beside it — a write into a skill directory,
+# and one that changes that directory's hash in `skills-lock.json`, so a served call could make the
+# lock check red on a tree nobody edited. Off, process-wide, because the guarantee is process-wide.
+sys.dont_write_bytecode = True
 
 INSTRUCTIONS = (
     "Ranks a pool of job descriptions against candidate profiles, and records human judgments "
@@ -76,8 +98,14 @@ INSTRUCTIONS = (
     "Every ranking carries a `warnings` list. Read it and pass it on: it is where 'these are "
     "fixtures, not live openings' and 'this profile has no resume on file' get said. A refused call "
     "returns {'refused': <reason>} as a value, not an exception \u2014 check for that key.\n\n"
-    "record_judgment is the only write path. Both ids must name records that exist; unlisted=True "
-    "lifts the machine-snapshot requirement, never that check.\n\n"
+    "NOTHING HERE WRITES ANYTHING YOU OWN, and that is deliberate: the served surface owns no "
+    "durable state, so every tool is read-only or pure compute (owner's ruling, 2026-09-07). "
+    "Ranking takes an optional `exclude` list of ids and returns a `trace_id`; make_judgment "
+    "validates a pair against that trace, stamps it, and RETURNS the finished judgments.jsonl row "
+    "for YOU to append to your own repository's judgments.jsonl and commit. Two consequences to "
+    "plan for: carry the ids you have already judged into the next ranking through `exclude`, "
+    "because this server does not remember them; and a row you do not append is a row nobody "
+    "recorded.\n\n"
     "The full contract is served beside this server as skills \u2014 read "
     "skill://recruiting-service/SKILL.md first."
 )
@@ -118,8 +146,41 @@ def _bench_dir() -> Path:
 
 
 def _ledger() -> Path:
-    """The judgments ledger. Every write to it goes through record.py, from every surface."""
-    return Path(os.environ.get("RECRUITING_JUDGMENTS", "judgments.jsonl"))
+    """The judgments ledger this server READS — the practice's own committed file, never an output.
+
+    Since the owner's 2026-09-07 ruling nothing served writes here: `pool_stats` and `gaps_report`
+    read this path as a declared input, and `make_judgment` hands its row to the caller to append
+    in the caller's own repository. `$RECRUITING_JUDGMENTS` names a different declared input; the
+    deployed image and `fly.toml` set none, so the repository's own file under /app is what the
+    two readers read — and when there is none, they say so rather than reporting a quiet zero.
+    """
+    return Path(os.environ.get("RECRUITING_JUDGMENTS", ROOT / "judgments.jsonl"))
+
+
+def _rankings_dir() -> Path:
+    """Where one ranking is cached so a later judgment can be validated against it.
+
+    **This is the store's contract; there is one writer (`_write_trace`) and one reader
+    (`_load_trace`), both in this file.** The ruling's third category, verbatim: the volume holds
+    the corpus and derived caches (embeddings, index, rankings), all rebuildable, and none of it is
+    owned state — delete a trace and the ranking that made it can simply be run again, under a new
+    id. `$RECRUITING_RANKINGS_DIR` is `/data/rankings` on the deployed machine (Dockerfile and
+    fly.toml, which point here rather than restating this); the default is the system temporary
+    directory, deliberately, so a local stdio session caches nothing inside this repository.
+
+    Two properties of this store an operator has to know, because nothing enforces either:
+
+    - **A trace lives as long as this directory does.** On the machine that is the volume, so it
+      survives a redeploy and lands in the volume's daily snapshots; locally it is a temp
+      directory. Nothing prunes it, and a retention window is a decision nobody has made — the
+      same posture this practice's generator takes on `store.retention_days`, where refusing to
+      assume is the correct state rather than a gap.
+    - **A `match_roles` trace holds a whole candidate profile**, because that is what was ranked.
+      The directory is therefore résumé-bearing, on the machine `deploy.md`'s egress paragraph is
+      about. Deleting it is always safe.
+    """
+    default = Path(tempfile.gettempdir()) / "sift-recruiting-rankings"
+    return Path(os.environ.get("RECRUITING_RANKINGS_DIR", default))
 
 
 def _contract() -> Path:
@@ -132,20 +193,28 @@ def _contract() -> Path:
 # names: readOnlyHint, destructiveHint, idempotentHint, openWorldHint.
 #
 # HONESTY NOTE on readOnlyHint for the ranking tools. match_roles, match_bench and calibrate write
-# a derived embedding cache beside the pool so a settled corpus is not re-embedded every call.
-# They are marked read-only anyway, deliberately: the hint's job is to say whether a tool changes
-# state the CALLER cares about — the corpus, the bench, the ledger — and a regenerable cache is
-# none of those. Marking them false would exclude every ranking tool from a read-only binding and
-# make the binding useless, which is plainly not what the field is for. Said out loud here rather
-# than left for someone to discover.
+# a derived embedding cache beside the pool so a settled corpus is not re-embedded every call, and
+# the two ranking tools additionally write one ranking trace under $RECRUITING_RANKINGS_DIR so a
+# judgment can be validated later without ranking the pair again. They are marked read-only
+# anyway, deliberately: the hint's job is to say whether a tool changes state the CALLER cares
+# about — the corpus, the bench, the ledger — and a rebuildable cache is none of those (C11: rank
+# again and the trace comes back, under a new id, from the same inputs). Marking them false would
+# exclude every ranking tool from a read-only binding and make the binding useless, which is
+# plainly not what the field is for. Said out loud here rather than left for someone to discover.
+#
+# `idempotentHint` is the one the trace actually strains: two identical rankings mint two trace
+# ids, so "repeated calls have no additional effect" is true of everything a caller can observe in
+# the answer and false of the cache behind it. Kept true-to-the-answer, and the strain written
+# down here rather than left for a reader to find in `_write_trace`.
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}
 READ_ONLY_EXTERNAL = READ_ONLY | {"openWorldHint": True}  # reaches a third-party board API
-# record_judgment is the only write. It APPENDS to the ledger and never overwrites, so it is not
-# destructive; it is not idempotent, because recording the same judgment twice is two rows.
-APPEND_ONLY = {
-    "readOnlyHint": False, "destructiveHint": False,
-    "idempotentHint": False, "openWorldHint": False,
-}
+# There is no append-only annotation any more, and its absence is the point. `record_judgment` was
+# this surface's one write until 2026-09-07, when the owner ruled: "The served surface owns no
+# durable state. Every served tool is read-only or pure compute." `make_judgment` replaced it as a
+# pure function — it validates a judgment against the ranking that produced it and returns the row
+# for the caller to append in the caller's own repository — so every annotation in this file is
+# now READ_ONLY or READ_ONLY_EXTERNAL, and a client can hold this whole server on a read-only
+# binding without losing a tool.
 
 # --- wave-5 declarations: what this hand-wired server states about the shape dmg-sift's
 # composition module (sift.mcp.composition.compose) would otherwise decide (#25) ----------------
@@ -171,6 +240,13 @@ APPEND_ONLY = {
 #   through the filesystem, never by a served tool (chair's ruling 2026-09-07,
 #   `skills/hiring-triggers/references/target-contract.md:212-218`; this practice's application of
 #   convention C11, `docs/architecture/conventions.md`) — the server does not become a state owner.
+# - AND SINCE #61, NO SERVED WRITE AT ALL. That last clause stopped being about `targets/` alone
+#   when the owner ruled on state ownership (2026-09-07, verbatim on #13): every served tool is
+#   read-only or pure compute, `record_judgment` became `make_judgment` — which returns the row
+#   instead of appending it — and the two ranking tools grew an `exclude` list so an agent can
+#   carry its own judged set into a call. What the machine may hold is the corpus and derived
+#   caches (`_rankings_dir`, the embedding cache); the practice's judgments are the practice's own
+#   file, read here when one is declared and written here never.
 
 LOCAL_BINDING = "local"  # every tool in this file is hand-defined on `mcp`; none is mounted/composed
 SCOPE_DEFAULT = "bench"  # the session default a scope-less call (coverage_report with no candidate) stamps
@@ -299,28 +375,237 @@ def _held(directory: Path) -> int:
     return len([p for p in directory.glob("*.json") if not p.name.startswith(".")]) if directory.is_dir() else 0
 
 
-def _rank(query_json: str, pool: Path, k: int) -> dict:
-    """`match.py rank`, verbatim, with the rows cut to `k` and the denominator left alone."""
+def _rendered(name: str):
+    """One rendered sibling, imported in-process — the second contract this file has with them.
+
+    Every script under SCRIPTS is reached two ways: as a CLI (`_run`, the contract the skill
+    documents) and, for three of them, as an imported module — `verify` for the record contract,
+    `coverage` for the factory's arithmetic, `match` for where a pool's embedding cache lives and
+    how a ranked row becomes the machine's side of a judgment. That second contract is unversioned,
+    undocumented and not this repository's to edit, so it gets exactly one adapter: this one. It is
+    the single place a reader learns the second contract exists, the path is inserted once rather
+    than per call, and an import that fails leaves as `Refused` — the same shape `_run` gives a
+    subprocess failure, because a tool whose contract says a refusal is a value must not answer a
+    missing sibling with a traceback.
+    """
+    if str(SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS))
+    try:
+        return importlib.import_module(name)
+    except ImportError as exc:
+        raise Refused(
+            f"the rendered {name}.py beside this server could not be imported ({exc}); it is "
+            f"expected at {SCRIPTS / f'{name}.py'} and is re-rendered by tools/render_scripts.py"
+        ) from exc
+
+
+def _id_of(path: Path) -> str:
+    """The id one record file carries: its own `id`, else its filename stem.
+
+    `record.py`'s `corpus_ids` in the path-to-id direction, and one clause further on the one case
+    the two differ: a file that will not parse is *skipped* there (named in `skipped`, contributing
+    no id) and gets its filename stem here. The clause is deliberate and it is the safer direction
+    for this caller — an unreadable file keeps an id, so it stays in the pool where `match.py`
+    reports it nonconforming, and a caller who names that stem in `exclude` gets what they asked
+    for rather than a silent no-op.
+    """
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return path.stem
+    return str(raw.get("id", path.stem)) if isinstance(raw, dict) else path.stem
+
+
+def _pool_without(
+    directory: Path, exclude: Sequence[str], tmp: Path
+) -> tuple[Path, list[str], list[str]]:
+    """A stand-in for `directory` holding every record except `exclude`, for one ranking.
+
+    The rendered scripts rank a DIRECTORY, so "do not rank these ids" has to mean handing them a
+    directory that does not contain them — symlinks, so no résumé is ever copied, plus the
+    embedding cache copied in beside them so the records that remain are not embedded a second
+    time (`match.py` caches vectors by model-and-text in a file beside the pool, and a fresh
+    directory would start cold). Ranking what is left is what makes `k` and `ranked_from` honest:
+    both count the records still in play, not the ones the caller has already judged.
+
+    Returns the directory to rank, the ids actually removed, and the ids nothing matched. The last
+    is never dropped quietly — it becomes a warning on the ranking, because an exclusion that
+    matched nothing looks exactly like one that worked.
+
+    One cost, priced rather than hidden: the cache copy is one-way. Vectors computed during an
+    excluded ranking die with the temporary directory, so a query embedded here is embedded again
+    next time. Copying the stand-in's cache back would be worse — `match.py` prunes the keys its
+    run did not use, so writing it back would evict the excluded records' own vectors from the real
+    cache. A merge is the fix if this ever bites; the corpus is three records today.
+    """
+    rendered = _rendered("match")
+    wanted, removed = set(exclude), []
+    kept = tmp / directory.name
+    kept.mkdir(parents=True)
+    for path in sorted(directory.glob("*.json")):
+        if path.name.startswith("."):
+            continue
+        record_id = _id_of(path)
+        if record_id in wanted:
+            removed.append(record_id)
+            continue
+        (kept / path.name).symlink_to(path.resolve())
+    cache = rendered.embedding_cache_path(directory)
+    if cache.exists():
+        shutil.copyfile(cache, rendered.embedding_cache_path(kept))
+    return kept, sorted(removed), sorted(wanted - set(removed))
+
+
+def _rank_full(
+    query_json: str, directory: Path, exclude: Sequence[str]
+) -> tuple[dict, list[str], list[str]]:
+    """`match.py rank --json` verbatim over `directory` minus `exclude`, and what was removed.
+
+    Three things, kept apart on purpose: the script's report **exactly as it produced it** (every
+    row, uncut, because the trace holds the whole ranking and a judgment made on rank 40 is as real
+    as one made on rank 1), the ids this server removed before the script ever saw the directory,
+    and the ids nothing matched. The last two are the server's own facts, not the script's — folding
+    them into the report would make "the report" mean two different things depending on which side
+    of this line a reader stands.
+    """
     with tempfile.TemporaryDirectory() as tmpdir:
-        query = _query_file(query_json, Path(tmpdir))
+        tmp = Path(tmpdir)
+        query = _query_file(query_json, tmp)
+        pool, excluded, unmatched = directory, [], []
+        if exclude:
+            pool, excluded, unmatched = _pool_without(directory, exclude, tmp)
         args = ["rank", "--query", str(query), "--pool", str(pool), "--json"]
         if _contract().exists():
             args += ["--contract", str(_contract())]
         report = json.loads(_run("match.py", *args))
-    shown = report["rows"][:k]
-    report["rows"] = shown
-    report["rows_shown"] = len(shown)
-    report["warnings"] = []
-    report["provenance_note"] = (
-        f"rank 1 of {report['ranked_from']} means closest of the {report['ranked_from']} on file, "
-        f"not best in the market; scores and tiers compare only within the {report['model']} "
-        "configuration that produced them, and tier 2 is 'not the top tied group', not 'second'"
+    return report, excluded, unmatched
+
+
+def _exclusion_warnings(unmatched: Sequence[str]) -> list[str]:
+    """What a caller must be told about its own exclude list: the ids that matched no record."""
+    if not unmatched:
+        return []
+    return [(
+        f"{len(unmatched)} excluded id(s) matched no record and changed this ranking not at all: "
+        f"{', '.join(unmatched)}. An exclusion that matched nothing looks exactly like one that "
+        "worked — check the id against the ranking you took it from."
+    )]
+
+
+def _cut(report: dict, k: int, excluded: list[str], unmatched: list[str]) -> dict:
+    """The payload a ranking tool answers with: `k` rows shown, the denominator left alone.
+
+    Pure, and separate from the trace on purpose — the trace keeps every row, this keeps the ones
+    the caller asked to see. This is also where the script's report and the server's own facts
+    about the exclusion meet, in the response and nowhere earlier.
+    """
+    payload = dict(report)
+    shown = payload["rows"][:k]
+    payload["rows"] = shown
+    payload["rows_shown"] = len(shown)
+    payload["excluded"] = excluded
+    payload["exclude_unmatched"] = unmatched
+    payload["warnings"] = _exclusion_warnings(unmatched)
+    still = (
+        f"still in play after your {len(excluded)} exclusion(s)" if excluded else "on file"
     )
-    return report
+    payload["provenance_note"] = (
+        f"rank 1 of {payload['ranked_from']} means closest of the {payload['ranked_from']} "
+        f"{still}, not best in the market; scores and tiers compare only within the "
+        f"{payload['model']} configuration that produced them, and tier 2 is 'not the top tied "
+        "group', not 'second'"
+    )
+    return payload
 
 
+TRACE_ID_SHAPE = re.compile(r"[0-9a-f]{16}")
+DIRECTIONS = ("match_roles", "match_bench")
+
+
+def _write_trace(
+    direction: str,
+    query: object,
+    k: int,
+    excluded: list[str],
+    report: dict,
+) -> tuple[str, list[str]]:
+    """Cache one whole ranking under a fresh id; return the id, and any warning about writing it.
+
+    Two readers, and they want different fields — said here because the store's contract is this
+    function and a field whose reason names the wrong reader is a field nobody maintains:
+
+    - `make_judgment` reads `direction`, `query_id`, `excluded` and `report` — which side of the
+      pair was the query, whether this pair is in the ranking, and the row to build the machine's
+      side from, all without ranking again.
+    - **an audit** reads `query`, `k` and `created` — what was actually ranked, how much of it the
+      caller was shown, and when. `skills/deployment-audit/SKILL.md` is that reader; a trace is
+      evidence of what a ranking saw, and evidence with no date and no cut reads as live.
+
+    `report` is `match.py`'s own report, stored exactly as the script produced it; `excluded` is
+    this server's fact about what it removed first, kept beside it rather than folded in.
+
+    A trace that cannot be written is a warning, never an exception: the ranking already succeeded
+    and the answer belongs to the caller. A cache whose failure takes the answer with it is not a
+    cache.
+    """
+    trace_id = secrets.token_hex(8)
+    path = _rankings_dir() / f"{trace_id}.json"
+    trace = {
+        "trace_id": trace_id,
+        "direction": direction,
+        "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "query_id": str(query.get("id", "")) if isinstance(query, dict) else "",
+        "query": query,
+        "k": k,
+        "excluded": excluded,
+        "report": report,
+    }
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(trace, indent=2), encoding="utf-8")
+    except OSError as exc:
+        return "", [(
+            f"this ranking was not cached ({exc}), so `trace_id` is empty and make_judgment has "
+            f"nothing to validate a judgment against. The ranking above stands; judging from it "
+            f"needs {_rankings_dir()} to be writable, then one more call."
+        )]
+    return trace_id, []
+
+
+def _load_trace(trace_id: str) -> dict:
+    """One cached ranking by id — refusing by name when this server did not write it.
+
+    The id shape is checked before it is ever joined to a path: a trace id is sixteen hex
+    characters this server minted, and anything else is refused as a bad id rather than opened as
+    a file name a caller chose. Beyond that, a missing trace and an invented one get the same
+    answer, because they need the same remedy: rank again and judge against the id that ranking
+    returns. A trace lives exactly as long as `_rankings_dir()` does — on the deployed machine that
+    is the volume, so it survives a redeploy; locally it is a temporary directory, so it does not
+    survive a reboot. Either way it is a derived cache, and the ruling says nothing here is durable
+    state.
+    """
+    if not TRACE_ID_SHAPE.fullmatch(trace_id):
+        raise Refused(
+            f"{trace_id!r} is not the shape of a trace id this server mints (sixteen hex "
+            "characters) — call match_roles or match_bench and use the trace_id it returns"
+        )
+    try:
+        return json.loads((_rankings_dir() / f"{trace_id}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise Refused(
+            "no ranking was recorded under this id on this server — call match_roles again "
+            "(or match_bench, whichever direction you judged in) and make the judgment against "
+            "the trace_id that call returns. Traces are a derived cache on whatever storage this "
+            "server was given, and this server keeps no judgment of its own to fall back on."
+        ) from None
+
+
+# `exclude` defaults to a shared empty list and is never mutated here or in match_bench. It is
+# written that way on purpose: a cold client then reads `{"type": "array", "default": []}` off the
+# served schema, which says "name the ids to leave out", where a nullable parameter would say
+# "or null", which means nothing to a caller.
 @mcp.tool(annotations=READ_ONLY)
-def match_roles(profile_json: str, k: int = 10) -> dict:
+def match_roles(profile_json: str, k: int = 10, exclude: list[str] = []) -> dict:  # noqa: B006
     """Candidate → roles: rank the JD pool against a candidate profile (full JSON as a string).
 
     The payload is `match.py rank --json` verbatim — every row's score, tier, marks and gated_out
@@ -328,23 +613,37 @@ def match_roles(profile_json: str, k: int = 10) -> dict:
     a dimension neither side states reads `cannot_check`, and absence means "never asked". A role's
     own `requirements` are NOT marked here — read them off the record yourself and say so
     (promotion field report, finding 2; dmg-sift #464).
+
+    `exclude` names pool ids to leave out — the roles you have already judged this session. They
+    are removed BEFORE the ranking runs, so `k` and `ranked_from` both count what is left, and
+    they come back in `excluded`; an id that matched no record comes back as a warning rather than
+    as silence. Carrying that list is yours to do, and the cost is stated rather than hidden: this
+    server holds nothing between calls, and it does not see a judgment you have committed in your
+    own repository until an operator refreshes its inputs.
+
+    `trace_id` names the cached ranking this response came from. Hand it to `make_judgment` with
+    the pair you judged: the machine's side of that judgment is read out of the trace instead of
+    ranked again, so what gets recorded is the ranking you actually saw.
     """
     try:
-        report = _rank(profile_json, _pool_dir(), k)
+        report, excluded, unmatched = _rank_full(profile_json, _pool_dir(), exclude)
     except Refused as exc:
         return {"refused": str(exc)}
+    payload = _cut(report, k, excluded, unmatched)
     try:
         profile = json.loads(profile_json)
     except ValueError:
         profile = None
-    report["warnings"] = _profile_warnings(profile) + _fixture_warnings(
-        _pool_dir(), [str(row.get("id", "")) for row in report["rows"]]
+    payload["warnings"] += _profile_warnings(profile) + _fixture_warnings(
+        _pool_dir(), [str(row.get("id", "")) for row in payload["rows"]]
     )
-    return report
+    payload["trace_id"], cache_warnings = _write_trace("match_roles", profile, k, excluded, report)
+    payload["warnings"] += cache_warnings
+    return payload
 
 
 @mcp.tool(annotations=READ_ONLY)
-def match_bench(jd_json: str, k: int = 10) -> dict:
+def match_bench(jd_json: str, k: int = 10, exclude: list[str] = []) -> dict:  # noqa: B006
     """Role → bench: rank the candidate profiles against one JD (full JSON as a string).
 
     The recruiter's primary motion: a role opens, who is worth floating. Same script, same payload,
@@ -353,100 +652,199 @@ def match_bench(jd_json: str, k: int = 10) -> dict:
     remote-from-states override) cannot fire here — it fires in `match_roles`, where the candidate
     is the query. A remote-posture mark in this direction is the role's posted default
     (promotion field report, finding 4; dmg-sift #466).
+
+    `exclude` and `trace_id` work exactly as they do in `match_roles`, one side over: the ids you
+    exclude are bench ids, and a `make_judgment` against this trace reads the ROLE from the trace
+    and the CANDIDATE off the ranked row.
     """
     try:
-        return _rank(jd_json, _bench_dir(), k)
+        report, excluded, unmatched = _rank_full(jd_json, _bench_dir(), exclude)
     except Refused as exc:
         return {"refused": str(exc)}
+    payload = _cut(report, k, excluded, unmatched)
+    try:
+        role = json.loads(jd_json)
+    except ValueError:
+        role = None
+    payload["trace_id"], cache_warnings = _write_trace("match_bench", role, k, excluded, report)
+    payload["warnings"] += cache_warnings
+    return payload
 
 
-def _dangling_reference(candidate_id: str, role_id: str) -> str | None:
-    """Which of the two ids names no record, as a refusal naming the side and the directory.
+def _trace_row(trace: dict, candidate_id: str, role_id: str) -> dict:
+    """The trace's own ranked row for this pair — or a refusal naming the trace and the pair.
 
-    `unlisted=True` lifts the requirement for a machine snapshot. It never lifts this check. A
-    ledger row whose ids resolve to nothing is a dangling reference no later reader can join, and
-    it is written silently: the 2026-09-04 audit found three such rows naming a candidate who had
-    no profile, each one the return value of a call that looked like it had worked.
+    Which side of the pair was the query is the TRACE's fact, never the caller's: a `match_roles`
+    trace ranked roles for one candidate, a `match_bench` trace ranked candidates for one role. So
+    the query side must be the id that ranking already holds, and the other side must be a row it
+    actually produced. A pair the ranking never saw is refused rather than recorded, and `unlisted`
+    never appears on this path at all — a row in a trace always has a machine side, so the escape
+    that writes a judgment without one is not something a network caller can reach from here. That
+    remains a human decision at `record.py`, where it is attributable to a person.
     """
-    for side, record_id, directory in (
-        ("candidate", candidate_id, _bench_dir()),
-        ("role", role_id, _pool_dir()),
-    ):
-        if _record_path(directory, record_id) is not None:
-            continue
-        held = _held(directory)
-        return (
-            f"{side} {record_id!r} names no record in {directory} ({held} on file). Admit it "
-            f"first — candidate to the bench, role to the pool — then record against real ids; "
-            f"that row is one a later reader can join and this one would not be. unlisted=True "
-            f"lifts the machine-snapshot requirement, never this check. A deliberate off-corpus "
-            f"note is a human decision at record.py, where it is attributable to a person."
+    trace_id = trace.get("trace_id")
+    direction = str(trace.get("direction", ""))
+    if direction == "match_roles":
+        query_side, query_id, row_side, row_id = "candidate", candidate_id, "role", role_id
+    elif direction == "match_bench":
+        query_side, query_id, row_side, row_id = "role", role_id, "candidate", candidate_id
+    else:
+        raise Refused(
+            f"trace {trace_id} names the direction {direction!r}, which is not one this server "
+            f"ranks in ({', '.join(DIRECTIONS)}) — rank again and judge against the new trace"
         )
-    return None
+    ranked_for = str(trace.get("query_id") or "")
+    if not ranked_for:
+        raise Refused(
+            f"the {query_side} record ranked under trace {trace_id} carries no `id`, so no row in "
+            f"it can be attributed to {query_id!r}. Rank again with a record whose `id` is the one "
+            "on file — a judgment naming an id the ranking never knew is a row nobody can join."
+        )
+    if ranked_for != query_id:
+        raise Refused(
+            f"trace {trace_id} ranked for {query_side} {ranked_for!r}, not {query_id!r}. A "
+            f"judgment belongs to the ranking that produced it; call {direction} for this pair "
+            "and judge against that trace."
+        )
+    for row in trace["report"]["rows"]:
+        if str(row.get("id", "")) == row_id:
+            return row
+    ranked = [str(row.get("id", "")) for row in trace["report"]["rows"]]
+    named = ", ".join(ranked[:20]) + (f", and {len(ranked) - 20} more" if len(ranked) > 20 else "")
+    excluded = (
+        " You excluded it from that ranking, so it was never ranked."
+        if row_id in trace.get("excluded", [])
+        else ""
+    )
+    raise Refused(
+        f"{row_side} {row_id!r} is not in trace {trace_id}: it ranked {named or 'nothing'}."
+        f"{excluded} The machine's side of a judgment comes out of the ranking the human was "
+        "looking at, so a pair that ranking never produced cannot be recorded from here."
+    )
 
 
-@mcp.tool(annotations=APPEND_ONLY)
-def record_judgment(
-    candidate_id: str, role_id: str, judgment: str, note: str = "", unlisted: bool = False
+def _shaped_row(
+    candidate_id: str, role_id: str, judgment: str, note: str, snapshot: dict
 ) -> dict:
-    """Append one human judgment through `record.py` — the one validated write path (#400).
+    """The exact ledger line `record.py` would append — built by `record.py`, and read back.
 
-    Both ids are checked against the bench and the pool before anything is written — on every
-    path, `unlisted` included; a typo refuses by name, naming the side, the id, the directory
-    searched and how many records were in it. `unlisted=True` records that the MACHINE has no
-    opinion on this pair; it is not an escape from reference integrity, and a dangling id refuses
-    whether or not it is set.
-
-    **This surface is deliberately stricter than `record.py`, and that is not a contradiction.**
-    That module takes ids as data and never reads a corpus, so "a pair in neither corpus" is a row
-    it genuinely can write, and its own contract stays exactly that. This door is narrower because
-    of who knocks on it: a network caller holding a shared bearer with no identity must not write
-    unjoinable rows into a live shared corpus. An off-corpus pair worth recording is worth
-    admitting first — candidate to the bench, role to the pool — and then recorded against real
-    ids, which is the row anyone can join later. The deliberate off-corpus note stays available to
-    a human at the CLI, where it is attributable to a person.
-
-    On a listed pair the machine's side is a fresh
-    `match.py rank --snapshot` for exactly this pair, so the row carries the score, rank, tier,
-    pool size, model and marks as of the day the human decided.
-
-    A successful response carries `scope` (`candidate:<candidate_id>`) and `binding` (`"local"`) —
-    the wave-5 scope-and-provenance stamp (#25), mirrored here on the served response rather than
-    on the ledger row itself, which stays exactly the schema `record.py` writes.
+    The one honest way to answer "what would land" is to let the rendered script land it: it runs
+    against a scratch ledger inside a TemporaryDirectory, this reads the single line it wrote, and
+    the directory takes the file with it on the way out. Every check the CLI applies runs here
+    because this IS the CLI — the judgment vocabulary, the recorded date, the ledger contract, the
+    two-sided guard, and both ids resolved against the bench and the pool (`--candidates` and
+    `--roles` are passed on every call, so a dangling id is refused by name with the side, the id,
+    the directory and how many records were in it). Nothing this server serves writes anywhere
+    else: the returned row is the caller's to append, in the caller's own repository.
     """
-    args = [
-        "record", "--ledger", str(_ledger()),
-        "--candidate", candidate_id, "--role", role_id, "--judgment", judgment, "--json",
-    ]
-    if note:
-        args += ["--note", note]
-    if (refusal := _dangling_reference(candidate_id, role_id)) is not None:
-        return {"refused": refusal}
-    stamp = {"scope": _candidate_scope(candidate_id), "binding": LOCAL_BINDING}
-    if unlisted:
-        try:
-            return {**json.loads(_run("record.py", *args, "--unlisted")), **stamp}
-        except Refused as exc:
-            return {"refused": str(exc)}
-
-    candidate = _record_path(_bench_dir(), candidate_id)  # resolved above; never None here
-    try:
-        snapshot = _run(
-            "match.py", "rank", "--query", str(candidate), "--pool", str(_pool_dir()),
-            "--contract", str(_contract()), "--snapshot", role_id,
-        )
-        return {**json.loads(_run(
-            "record.py", *args,
+    with tempfile.TemporaryDirectory() as tmpdir:
+        scratch = Path(tmpdir) / "judgments.jsonl"
+        args = [
+            "record", "--ledger", str(scratch),
+            "--candidate", candidate_id, "--role", role_id, "--judgment", judgment,
             "--candidates", str(_bench_dir()), "--roles", str(_pool_dir()), "--machine", "-",
-            stdin=snapshot,
-        )), **stamp}
+        ]
+        if note:
+            args += ["--note", note]
+        _run("record.py", *args, stdin=json.dumps(snapshot))
+        line = scratch.read_text(encoding="utf-8").strip() if scratch.exists() else ""
+    if not line:
+        raise Refused(
+            "record.py accepted this judgment and wrote no row, which should be impossible — "
+            "nothing was recorded anywhere, and there is nothing to hand back"
+        )
+    return json.loads(line)
+
+
+def _machine_side(row: dict, report: dict) -> dict:
+    """One trace row as the machine's side of a judgment — `match.py`'s constructor, not ours.
+
+    `machine_snapshot` builds it through the ledger's own `parse_mark`, so a mark the ledger would
+    refuse is refused here rather than at the moment somebody tries to record it. That refusal
+    arrives as the rendered module's own exception class and leaves as ours: a tool whose contract
+    says a refusal is a value must not answer with a traceback.
+    """
+    rendered = _rendered("match")
+    try:
+        return rendered.snapshot_dict(
+            rendered.machine_snapshot(row, report["ranked_from"], report["model"])
+        )
+    except rendered.MatchContractError as exc:
+        raise Refused(
+            f"the trace's own row for this pair cannot be read as a machine snapshot ({exc}) — "
+            f"the ranking that produced it is the thing to look at, not this judgment"
+        ) from exc
+
+
+@mcp.tool(annotations=READ_ONLY)
+def make_judgment(
+    trace_id: str, candidate_id: str, role_id: str, judgment: str, note: str = ""
+) -> dict:
+    """Validate one judgment against the ranking that produced it and hand back the finished row.
+
+    **This writes nothing.** The owner ruled it on 2026-09-07: *the served surface owns no durable
+    state; every served tool is read-only or pure compute.* So the judgments a practice records
+    live in the practice's own repository — you append `record` to your own `judgments.jsonl` as
+    one JSON line and commit it. A row you do not append is a row nobody recorded, and this server
+    cannot tell you afterwards whether you did.
+
+    `trace_id` is the one `match_roles` or `match_bench` returned. The pair must be IN that trace:
+    the query side must be the id it ranked for, and the other side must be a row it produced.
+    Both refusals name the trace and the pair. The machine's side of the row — score, rank, tier,
+    pool size, model and marks — is read out of that trace rather than ranked again, so the row
+    records the ranking the human was actually looking at, and `unlisted` is never a thing a
+    caller states: a pair in a trace always has a machine side, and a pair outside one is refused.
+
+    `record` is the row, shaped by `record.py` itself against a scratch file that is deleted
+    before this returns. `append_to` names the file it belongs in, `scope`/`binding` are the
+    wave-5 provenance stamp (#25), and `ranked_at` is when that ranking ran — a judgment made
+    today against a week-old trace is honest only if the week is visible.
+    """
+    try:
+        trace = _load_trace(trace_id)
+        row = _trace_row(trace, candidate_id, role_id)
+        snapshot = _machine_side(row, trace["report"])
+        record = _shaped_row(candidate_id, role_id, judgment, note, snapshot)
     except Refused as exc:
         return {"refused": str(exc)}
+    return {
+        "record": record,
+        "append_to": "judgments.jsonl",
+        "scope": _candidate_scope(candidate_id),
+        "binding": LOCAL_BINDING,
+        "ranked_at": trace.get("created", ""),
+    }
+
+
+def _judgment_tallies(ledger: Path, counts: dict[str, int], two_sided: int) -> dict:
+    """The judgments block of `pool_stats`, saying which kind of empty an empty tally is.
+
+    A ledger this server cannot find and a ledger holding no rows both count zero, and they mean
+    opposite things — one is "nobody has judged anything", the other is "the practice's judgments
+    are not on this machine, and by the 2026-09-07 ruling they never will be". Naming the second
+    is the "no silent skips" rule applied to a reader rather than to a writer.
+    """
+    block = {
+        "file": str(ledger), "present": ledger.exists(), "counts": counts, "two_sided": two_sided,
+    }
+    if not block["present"]:
+        block["note"] = (
+            "no ledger at this path, so these tallies are zero for want of a file, not for want "
+            "of judgments. This server never writes one: make_judgment hands the row back and the "
+            "practice appends it in its own repository. Point $RECRUITING_JUDGMENTS at a ledger to "
+            "have it read here, or accept that a deployed machine reads none."
+        )
+    return block
 
 
 @mcp.tool(annotations=READ_ONLY)
 def pool_stats() -> dict:
     """What is on file: pool and bench counts, the sector vocabulary in use, ledger tallies.
+
+    The judgments block reads a ledger this server does not own and never writes — the practice's
+    own committed file. When there is none where it looks, the block says so rather than reporting
+    a quiet zero: "no ledger here" and "nothing judged yet" are different answers, and on a
+    deployed machine the first is the ordinary one (the image carries no ledger).
 
     Staleness is deliberately absent and was not dropped quietly: it lives in `verify.py`, which
     reads this corpus's own `retrieved` key and reports both stale records and a suggested
@@ -470,7 +868,7 @@ def pool_stats() -> dict:
     counts: dict[str, int] = {}
     two_sided = 0
     ledger = _ledger()
-    if ledger.exists():
+    if ledger.exists():  # a declared input, read-only; nothing served has written it since #61
         for line in ledger.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 entry = json.loads(line)
@@ -495,7 +893,7 @@ def pool_stats() -> dict:
                 if r.get("elicitation_status") != "elicited"
             ),
         },
-        "judgments": {"file": str(ledger), "counts": counts, "two_sided": two_sided},
+        "judgments": _judgment_tallies(ledger, counts, two_sided),
         "staleness": "not reported here — run verify.py, which reads this corpus's `retrieved` key",
     }
 
@@ -546,6 +944,10 @@ def gaps_report() -> dict:
     Run it before overriding either side of a disagreement; the report proposes, the human
     disposes. A disagreement about a role that has since left the pool is flagged stale rather than
     presented as live.
+
+    The ledger it reads is the practice's own committed `judgments.jsonl` — a declared input this
+    server never writes. Rows you made with `make_judgment` and have not yet appended and deployed
+    are rows this report cannot see; it refuses by name when there is no ledger to read.
     """
     try:
         args = ["gaps", "--ledger", str(_ledger()), "--json"]
@@ -580,9 +982,10 @@ def validate_record(record_json: str) -> dict:
     if not isinstance(record, dict):
         return {"refused": f"a record is a JSON object, not a {type(record).__name__}"}
 
-    sys.path.insert(0, str(SCRIPTS))
-    import verify as living  # noqa: PLC0415 -- a rendered sibling, imported where it is used
-
+    try:
+        living = _rendered("verify")
+    except Refused as exc:
+        return {"refused": str(exc)}
     errors: list[str] = []
     text = record.get("narrative")
     if not isinstance(text, str) or not text.strip():
@@ -1146,8 +1549,9 @@ def _bindings_name_check() -> list[str]:
     rightly names tools that only exist once the connector is mounted. What it must not do is name
     one that will never exist: the served name is `connector.id` + `_` + the transform's `name`,
     joined by a convention that lives inside fastmcp's `mount()`, so renaming a transform silently
-    points four registry rows at nothing. This repository already refuses a ledger row whose ids
-    resolve to nothing (`_dangling_reference`); the registry is owed the same courtesy. Reported,
+    points four registry rows at nothing. This repository already refuses a judgment whose ids
+    resolve to nothing (`_shaped_row` hands both directories to `record.py` on every call); the
+    registry is owed the same courtesy. Reported,
     never raised: a stale registry row is a thing to fix, not a reason to refuse to serve.
 
     Extended (#33) past `bindings.json`'s own `tools` lists to the prose a reader resolves a name
@@ -1314,13 +1718,6 @@ def _sourcing_ledger() -> Path:
     return Path(os.environ.get(SOURCING_LEDGER_VAR, ROOT / "sourcing.jsonl"))
 
 
-def _coverage_module():
-    """Import the rendered coverage.py sibling once, the way validate_record imports verify.py."""
-    sys.path.insert(0, str(SCRIPTS))
-    import coverage as rendered_coverage  # noqa: PLC0415 -- a rendered sibling, imported where used
-    return rendered_coverage
-
-
 @mcp.tool(annotations=READ_ONLY)
 def coverage_report(
     candidate_id: str = "", window_days: int = 0, expected_thickness: int = 0
@@ -1343,7 +1740,10 @@ def coverage_report(
     ledger = _sourcing_ledger()
     if not ledger.exists():
         return {"refused": f"no sweep ledger at {ledger} — record a sweep before reading coverage"}
-    rendered = _coverage_module()
+    try:
+        rendered = _rendered("coverage")
+    except Refused as exc:
+        return {"refused": str(exc)}
     if candidate_id:
         profile_path = _record_path(_bench_dir(), candidate_id)
         if profile_path is None:
