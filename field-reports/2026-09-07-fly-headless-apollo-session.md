@@ -504,49 +504,89 @@ Zero, across both REST searches. And the restart broke nothing — checked from 
 
 ---
 
-## Recommendation
+## Recommendation — ruled 2026-09-08
 
-**#31's ruling is overtaken. Re-issue it against the deployed state.** The ruling of 2026-09-07 said
-Apollo calls run from the operator's session and no token sits on the machine. As of 2026-09-08 that
-is not what is deployed: `APOLLO_API_KEY` is Deployed on `sift-recruiting`, and the machine has used
-it. The owner made that call knowing it restarts production and contradicts the egress statement —
-it is a decision, not a drift — but the ticket record should say so rather than leaving a
-superseded ruling as the standing answer.
+**The third shape: Apollo as a declared toolset part on the consuming agent's own machine.
+sift-recruiting holds no Apollo credential and mounts Apollo by no transport.** The owner ruled it
+after this lane put the fork to the agent's owner (Tower / mpc-desk) in a cross-session exchange on
+2026-09-08; Tower can express it today and prefers it.
 
-What is now owed, in order:
+**The shape.** sift-recruiting keeps the DECLARATION — `connectors/apollo.connector.json`'s surfaces,
+tags, cost, hidden funding filters and refusals — and ships a served SKILL that tells the consuming
+agent how to use them per motion. The Apollo REST connector lives on the agent's box as a Tower
+`toolset` part: a manifest, a stdio MCP script wrapping the REST routes as tools, `[secrets] keys`
+naming the key, `[surfaces]` naming the routes, one egress-provider row for `api.apollo.io`. Tower
+resolves the key from its fleet's Doppler project at takeoff, lands it as an owner-only file,
+compiles the host into the machine's network policy from outside before any code lands, and its
+acceptance leg makes one harmless call before the agent enters service. Skills name tools by flat
+name — the sift skill says "call `apollo_people_search`" and the agent finds the part's tool.
+`bindings.json` stays the indirection (`record-source.tools: ["apollo_people_search"]`) so a vendor
+change is one edit there.
 
-1. **#31's AC-2 fires — the storage-and-rotation ticket is due.** Its own words: "WHEN the headless
-   path is chosen, THEN the token's storage and rotation SHALL be its own ticket **before any lane
-   mounts it**." The path is chosen and the key is deployed, so this ticket is now overdue rather
-   than conditional. Its content is smaller than the OAuth version would have been: a static key has
-   no exchange loop. Doppler already holds it and the Fly sync already delivers it, so the ticket is
-   really about **rotation cadence and revocation** — Apollo's console does mint-new-then-delete-old,
-   and Doppler's own Rotated Secrets does not cover Apollo, so rotation is a manual runbook step.
-2. **`connectors/apollo.connector.json` must repoint or split.** This is the sharpest structural
-   consequence and it is not optional: the declaration proxies `https://mcp.apollo.io/mcp`, and that
-   endpoint **rejects the API key** (`401 invalid_token`, measured). So the deployed key cannot serve
-   the declared connector as written. Either the connector repoints at Apollo's REST API — which
-   means the four transforms stop being `mcp_proxy` tool renames and become OpenAPI operations, a
-   real change to how `compose_connectors` reads it — or the repository declares a second,
-   REST-backed connector and the hosted-MCP one stays for the operator's session. That is a design
-   fork for #16's file and deserves its own ticket and a nod.
-3. **`$SIFT_RECRUITING_APOLLO` no longer means what its refusal text says.** The gate governs one
-   connector; it does not govern the machine's reach, which is now open by credential with no
-   variable gating it. `mcp/server.py:1223`'s "OAuth-only (no API key)" is wrong twice over — it is
-   OAuth-only *for that endpoint*, and there is an API key, on the machine.
-4. **#25 gains the opt-in it was denied.** The declarations should describe a surface that can be
-   fulfilled headlessly, because it now is.
-5. **Attribution is the residual risk, not blast radius.** The key is scoped (Apollo's default) so
-   the account is not wide open. But it is account-level rather than per-user, so no Apollo call from
-   this deployment can be attributed to a person — `skills/deployment-audit/SKILL.md`'s "this
-   deployment cannot tell you who called it" now extends to the vendor. If Apollo spend or reveals
-   ever run from here, that gap is the thing to close first.
+**Why it wins**, in Tower's words: "every tool call and every return an agent makes sits on its
+journal row under the agent's own leg id, so an Apollo search made by mpc-desk is attributed,
+priced, and readable — while a search made through sift's served MCP is one anonymous request
+behind a shared bearer." And it keeps the matcher a matcher — the owner's ruling of 2026-09-04.
 
-`deploy.md` has been corrected in the same change: its egress section now says four hosts rather
-than three, states that the machine holds the credential and has used it, and retracts this report's
-earlier "often master-scoped" claim. **`fly.toml:15` still says "Apollo is not on it at all" and is
-now false** — it is outside this lane's declared footprint, so it is flagged rather than edited, and
-it should be fixed in the same breath as the ticket above.
+**The owner's one requirement, verbatim, because it sizes Tower's part:** "we need to do spend or
+write stuff, that's the whole point of the agent… generate a sequence for this candidate, should I
+send it through apollo or want me to CC you on the email?" and "it should be broader (atomic and
+composable tools). for things that are candidate or hiring manager facing… there's just HITL." So
+the key is write-capable and the agent has the atomic toolset. Tower's floor — a write-capable
+credential never meets untrusted input without a gate — is then met by an approval hold at the
+action (enrich, `sequence_add_contacts`, `email_send` held as pending review; reads flow), the
+Apollo analogue of Tower's existing mail hold. Tower sized it the same day: **the atomic
+toolset about a day; the mechanical hold two to three days on top.** The declaration side already
+exists — a plan declares one `[[hitl]]` row per action with a mode (`auto` / `gate` / `propose`), a
+stated `wait`, and a stated `on_timeout`; silence never means yes; `propose` is exactly "send via
+Apollo or CC you?". The gap is vendor-specific: for mail the vendor holds the message, but Apollo
+holds nothing (an enrich spends on call, `add_contacts` dispatches on call), so the hold must be
+Tower's own — deferred-tool approval compiled from the rows, the held call written to the journal
+row and put to the approver over mail, resume by hail, expiry by the fleet clock (roadmap item 14;
+the first cut voids a held call on the next hail and says so on the row). Credit cost on the row is
+a second, later gap (item 13). **Tower's sequencing, put to the owner:** the part ships first with
+the reads live and the write tools declared but gated; **no write-capable key is bound to the
+agent's box until the hold exists**, because a write-capable credential with no gate is the floor's
+exact case. The practice's declaration already carries
+the tiers (`sequence_create` free and INACTIVE; `add_contacts` operator-confirmed; `email_send`
+declared and disabled), so the tier map is not new work.
+
+**What this dissolves — all five of the items an earlier draft listed:**
+
+1. Rotation on sift — gone; the key is never on sift. Per-agent-key rotation is Tower's.
+2. Connector repoint — gone; sift mounts nothing. `mount_apollo()` and the OAuth handshake it
+   exists for (`mcp/server.py:1127-1230`) delete.
+3. `$SIFT_RECRUITING_APOLLO` — deletes with the mount.
+4. #25 — the declaration changes role (below); the served skill is new.
+5. `fly.toml:15` — true again once the key comes off the box.
+
+**Two things the ruling changes on this side, for the implementing ticket:**
+
+- `connectors/apollo.connector.json` changes ROLE: from "what `mcp/server.py` mounts" to "the
+  practice's declaration of the vendor surface a consumer's part implements." Nothing mounts it. Its
+  `enabled: false` rows stop meaning "sift doesn't serve this" and start meaning "held for a human
+  before it acts" — the field should be renamed to say what it now means.
+- The served skill is a NEW KIND for this repo. The existing precedent
+  (`skills/recruiting-service/SKILL.md:10`, "no view of your tools") is a negative declaration; this
+  one names the consumer's tools. It is honest only because Tower's tool names are flat and unique
+  across parts.
+
+**Three details pending the owner's confirmation** — his first answers and Tower's structure
+differ, and Tower's reasons are in front of him:
+
+- Secret name: Tower declares one name per part — `TOWER_APOLLO_API_KEY` in `tarmac-dev/dev` — and
+  its push gate refuses a part whose declared key is missing from that project. He answered
+  `APOLLO_API_KEY`.
+- Fresh vs. moved: Tower's rule is that no credential crosses a project boundary — `sift-dev` is the
+  matcher's project; mpc-desk's key is minted fresh. He answered "I'll just move it."
+- Scope: write-capable by his ruling; Tower's floor then requires the hold above before any write —
+  so Tower proposes a read-scoped key now and a write-capable one when the hold lands.
+
+**Immediate actions:** remove `APOLLO_API_KEY` from `sift-recruiting`'s Fly secrets *after* it is
+removed from the `sift-dev/dev` Doppler config (the sync is continuous and would re-land it);
+`deploy.md`'s egress section amended in this change to say so; two tickets — sift side (declaration
+role change, `mount_apollo()` deletion, the served Apollo skill, bindings naming — mech-tier) and
+Tower side (the toolset part, theirs, queued on their board waiting on this ruling).
 
 ## Disclosure — what this lane did, and what it touched
 
