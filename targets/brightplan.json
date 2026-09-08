@@ -72,7 +72,6 @@
       "why": "The `growth_round` row seeds the sponsor as the buyer for `over_market_executive`, where it states a buyer rather than a seat. She led the diligence in her own words in the release and is joining BrightPlan's board — independently listed as a Director in the Form D's related persons — so she is the one person on file who both routes capital and sits on the board that hires. `apollo_id` is null because no Apollo call was made in this run: the people-search that fills it is the consuming agent's toolset part (the owner's ruling of 2026-09-08), not this repository's."
     }
   ],
-  "warmth": "cannot_check",
   "decays": "2027-03-02",
   "evidence": [
     {

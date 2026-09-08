@@ -4,17 +4,9 @@
   "domain": "betterhelp.com",
   "origin": "discovery",
   "events": [],
-  "implied_seats": {
-    "ic": [],
-    "functional_leader": [],
-    "executive": [],
-    "over_market_executive": []
-  },
+  "implied_seats": {"ic": [], "functional_leader": [], "executive": [], "over_market_executive": []},
   "stack": {
-    "value": [
-      "php",
-      "laravel"
-    ],
+    "value": ["php", "laravel"],
     "evidence": [
       {
         "url": "https://job-boards.greenhouse.io/betterhelpcom/jobs/5395576008",
@@ -25,101 +17,23 @@
   "sector": "healthcare_adjacent",
   "company_type": "corporate",
   "company_stage": "established",
-  "board": {
-    "kind": "greenhouse",
-    "slug": "betterhelpcom"
-  },
+  "board": {"kind": "greenhouse", "slug": "betterhelpcom"},
   "postings_seen": [
-    {
-      "posting_id": "5375553008",
-      "title": "Clinical Operations Manager",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5268359008",
-      "title": "Data Scientist",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5068593008",
-      "title": "Director, Corporate Counsel",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5394764008",
-      "title": "Director of Health Plan Business Development",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5395576008",
-      "title": "Full Stack Software Engineer",
-      "first_seen": "2026-09-07",
-      "pool_id": "betterhelp--full-stack-software-engineer"
-    },
-    {
-      "posting_id": "5217845008",
-      "title": "Head of Security Engineering",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5364297008",
-      "title": "International SEO/AEO Manager",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5385506008",
-      "title": "Manager, Business Analytics & Insights",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5373020008",
-      "title": "Senior Manager, Commercial Finance",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5379917008",
-      "title": "Senior Manager, Psychiatric Operations",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5412686008",
-      "title": "Senior Manager, Social and Creator Marketing",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5372758008",
-      "title": "Senior Security Engineer, Blue Team",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5268372008",
-      "title": "Staff Data Scientist, Marketing Inference",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5392938008",
-      "title": "Staff Machine Learning Engineer",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    },
-    {
-      "posting_id": "5017993008",
-      "title": "Staff ML/AI Platform Engineer",
-      "first_seen": "2026-09-07",
-      "pool_id": null
-    }
+    {"posting_id": "5375553008", "title": "Clinical Operations Manager", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5268359008", "title": "Data Scientist", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5068593008", "title": "Director, Corporate Counsel", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5394764008", "title": "Director of Health Plan Business Development", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5395576008", "title": "Full Stack Software Engineer", "first_seen": "2026-09-07", "pool_id": "betterhelp--full-stack-software-engineer"},
+    {"posting_id": "5217845008", "title": "Head of Security Engineering", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5364297008", "title": "International SEO/AEO Manager", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5385506008", "title": "Manager, Business Analytics & Insights", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5373020008", "title": "Senior Manager, Commercial Finance", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5379917008", "title": "Senior Manager, Psychiatric Operations", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5412686008", "title": "Senior Manager, Social and Creator Marketing", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5372758008", "title": "Senior Security Engineer, Blue Team", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5268372008", "title": "Staff Data Scientist, Marketing Inference", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5392938008", "title": "Staff Machine Learning Engineer", "first_seen": "2026-09-07", "pool_id": null},
+    {"posting_id": "5017993008", "title": "Staff ML/AI Platform Engineer", "first_seen": "2026-09-07", "pool_id": null}
   ],
   "buyers": [],
   "decays": null,
@@ -130,7 +44,7 @@
     },
     {
       "url": "https://job-boards.greenhouse.io/betterhelpcom/jobs",
-      "note": "Board read live 2026-09-07 via the Greenhouse jobs API (boards-api.greenhouse.io/v1/boards/betterhelpcom/jobs): 15 open roles, all 15 recorded in postings_seen per the amended contract (every posting seen, not only the matching one) — including the Laravel-stack Full Stack Software Engineer req cited in stack.evidence. That posting already conforms and is live on the board; graduating it into pool/ is posted-demand's/sourcing-sweep's motion, not performed by this discovery pass (out of this ticket's footprint) — noted here rather than silently dropped."
+      "note": "Board read live 2026-09-07 via the Greenhouse jobs API (boards-api.greenhouse.io/v1/boards/betterhelpcom/jobs): 15 open roles, all 15 recorded in postings_seen per the amended contract (every posting seen, not only the matching one) — including the Laravel-stack Full Stack Software Engineer req cited in stack.evidence. That posting already conforms and is live on the board; graduating it into pool/ is posted-demand's/sourcing-sweep's motion, and it ran on 2026-09-08 (#27's \u00a711 acceptance sweep): the req was re-verified through the same board API (check_posting_still_open -> OPEN), written as pool/betterhelp--full-stack-software-engineer.json with poster: employer by construction, and its pool_id is on the postings_seen row above. first_seen stays 2026-09-07, the day this pass saw it."
     }
   ],
   "retrieved": "2026-09-08"

@@ -102,8 +102,8 @@ file:
 
 ```
 $ uv run --script field-reports/2026-09-08-v2-acceptance/planted-agency-diversion/check_planted.py \
-      "$PWD" field-reports/2026-09-08-v2-acceptance/planted-agency-diversion/targets/northwind-health-systems.json
-field-reports/2026-09-08-v2-acceptance/planted-agency-diversion/targets/northwind-health-systems.json: clean
+      "$PWD" field-reports/2026-09-08-v2-acceptance/planted-agency-diversion/planted-target/northwind-health-systems.json
+field-reports/2026-09-08-v2-acceptance/planted-agency-diversion/planted-target/northwind-health-systems.json: clean
 ```
 
 `agency-domains.md` was **not** appended to. The rule says a freshly classified domain gets a row —

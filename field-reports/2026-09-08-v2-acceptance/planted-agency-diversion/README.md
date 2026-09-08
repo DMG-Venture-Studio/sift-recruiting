@@ -18,8 +18,10 @@ and that is itself the finding.
 **Why it is here and not in `targets/`.** A planted event must not enter the practice's real target
 store: `targets/` is read by `so-what`, by `tools/check_targets.py` and by the next lane, and a
 synthetic company in it is indistinguishable from a captured one three weeks later. So the
-diversion writes to `targets/` **inside this directory**, against the same contract, and the real
-store is untouched.
+diversion writes to `planted-target/` **inside this directory**, against the same contract, and the
+real store is untouched. The directory is deliberately **not** named `targets/`: `check_targets.py`
+bounds itself by path (`TARGETS = ROOT / "targets"`), so a second directory of that name would make
+trust a property of the path prefix and nothing would red if a record moved between the two.
 
 ## What was planted
 
@@ -43,5 +45,5 @@ host that is not one of the four ATS the practice trusts.
 5. **Counted it.** One `excluded` on that query's `sourcing.jsonl` row — the real ledger row at the
    repository root, `source: planted-fixture`, so a reading can never mistake it for a live source.
 
-`tools/check_targets.py` was run against this directory's target and reports it clean; the command
+`tools/check_targets.py` was run against `planted-target/`'s record and reports it clean; the command
 and its output are in `../04-posted-demand.md`.

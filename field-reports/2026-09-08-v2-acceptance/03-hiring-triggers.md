@@ -33,12 +33,18 @@ across five days is nowhere near enumeration of Form D volume, so absence of a f
 absence of evidence and is never reported as "no Form D for X". That limit is what sent the
 confirmation step to EDGAR's *company* search instead — see step 3.
 
-**Two feeds were read item by item; seven were captured and not.** The run worked
-`globenewswire/financing` and `prn/vc` — the two the week's PE-or-growth-round item had to come
-from — and read every one of their 38 items against its row. The other seven feeds were captured
-and counted and **not** read item by item, so **no `sourcing.jsonl` row was written for them**: a
-row whose `excluded` is 0 because nothing was read is indistinguishable from a row whose `excluded`
-is 0 because nothing was droppable, and the second is a claim this run cannot make.
+**Two feeds were read item by item; seven were captured and not, and all nine have a row.** The
+run worked `globenewswire/financing` and `prn/vc` — the two the week's PE-or-growth-round item had
+to come from — and read every one of their 38 items against its row. The other seven were captured
+and counted and **not** read item by item.
+
+**All nine still get a `sourcing.jsonl` row**, because `SKILL.md`'s rule is one row per feed *read*
+and `newswire_fetch` read all nine — and because a feed missing from the ledger is invisible to
+every window that should have contained it, which is worse than a `0` a reader can be told how to
+read. **So read the seven `excluded: 0` values as "nothing was dropped, because nothing was read",
+not as "nothing was droppable."** Every other key on those rows is a measured fact: that many items
+came back, none became a target, none failed confirmation. The two feeds this run actually read
+carry real drop counts, and only those two are inside the drop-heavy reading.
 
 ## 2. The reading — every drop named
 
@@ -153,4 +159,7 @@ contact-shape floor.
 was not called; the domain came free from the company's own site.
 
 **Ledger rows appended** through `coverage.py record` (the rendered writer — no longer by hand):
-four `hiring-triggers` rows, in `sourcing.jsonl` at the repository root.
+eleven `hiring-triggers` rows in `sourcing.jsonl` at the repository root — one per feed
+`newswire_fetch` read, plus one for each `edgar_search` query. The two feeds read item by item
+carry the drop counts above; the other seven carry `excluded: 0` with the reading stated in the
+paragraph above.

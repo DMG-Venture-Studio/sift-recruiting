@@ -22,8 +22,13 @@
   "location": "US - Remote",
   "comp_notes": null,
   "requirements": [
-    "Must be legally authorized to work in the United States",
-    "At least one major demonstrable project that includes frontend code, backend code, and a database"
+    {
+      "name": "us-work-authorization",
+      "field": "credentials",
+      "requires": [
+        "US work authorization"
+      ]
+    }
   ],
   "evidence": [
     {
@@ -37,6 +42,10 @@
     {
       "url": "https://job-boards.greenhouse.io/betterhelpcom/jobs/5395576008",
       "note": "`company_type: corporate` and `company_stage: established` — the posting states BetterHelp is a segment of Teladoc Health ('the support and resources of our parent company, Teladoc Health') and founded in 2013. `seniority` is null: the posting states no reporting line and no level, and the title flatters nothing either way, so it is a research task rather than a guess. `comp_notes` is null because the posting states no band."
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/betterhelpcom/jobs/5395576008",
+      "note": "`requirements` carries ONE gate, in the contract's `{name, field, requires}` shape. The posting states 'Must be legally authorized to work in the United States', which is a credential the record can gate on. Its other Requirements bullets — a deep understanding of web development, examples of full-stack projects, one project with frontend, backend and a database — are experience claims with no listed value a profile field could hold, so they are NOT written as gates: a gate whose `requires` cannot be answered marks every candidate `cannot_check` and adds nothing. `rank` does not mark these (dmg-sift #464); the reader reads them off the record, and card 1 does."
     }
   ]
 }

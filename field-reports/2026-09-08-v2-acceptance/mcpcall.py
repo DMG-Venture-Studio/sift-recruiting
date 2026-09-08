@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """Direct stdio JSON-RPC client for mcp/server.py — one process, N tools/call, JSON out.
 
-Usage: mcpcall.py '<tool>' '<json args>' ['<tool2>' '<json args2>' ...]
-Env passes through; RECRUITING_* and SIFT_RECRUITING_CONTACT set by the caller's shell.
+Committed as EVIDENCE, not as a tool: it is how the served calls in this run record were made, kept
+so a reader can re-run one rather than trust a pasted payload. It pins a protocol version and lives
+in a tree `tools/relock.py` does not hash, so it records 2026-09-08 and will not follow the server.
+The second run that needs it is the one that moves it to `tools/`.
+
+Usage: REPO=<repo root> mcpcall.py '<tool>' '<json args>' ['<tool2>' '<json args2>' ...]
+Env passes through; the caller's shell sets RECRUITING_* and SIFT_RECRUITING_CONTACT.
 """
 import json, os, subprocess, sys, threading
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO = os.environ["REPO"]
+REPO = os.environ.get("REPO")
+if not REPO:
+    raise SystemExit("mcpcall: set $REPO to this repository's root — it is where mcp/server.py is run from")
 
 proc = subprocess.Popen(
     ["uv", "run", "--script", os.path.join(REPO, "mcp", "server.py")],

@@ -12,10 +12,7 @@
       "source": "posted-demand",
       "url": "https://grantwoodsearch.bullhornstaffing.com/careers/req-4417-senior-laravel-engineer",
       "summary": "An agency-placed Senior Laravel Engineer requisition, retained by Grantwood Technical Search, naming Northwind Health Systems as the client. Diverted out of pool/ by the poster rule and written here instead.",
-      "confirmed_by": {
-        "url": "https://grantwoodsearch.bullhornstaffing.com/careers/req-4417-senior-laravel-engineer",
-        "note": "The `posted-demand` row of source-rules.md states no confirmation move: the posting IS the evidence. Identifying the employer is the work; confirming the event is not. This field points at the posting for that reason and not as a second source."
-      }
+      "confirmed_by": null
     }
   ],
   "implied_seats": {
@@ -44,12 +41,15 @@
   "board": null,
   "postings_seen": [],
   "buyers": [],
-  "warmth": "cannot_check",
   "decays": "2026-10-15",
   "evidence": [
     {
       "url": "https://grantwoodsearch.bullhornstaffing.com/careers/req-4417-senior-laravel-engineer",
       "note": "`decays` is the posting's own stated closing date, 2026-10-15 — the `agency_posting` row states a date rather than a window, and a posting with no stated close would have been null, never inferred. `board` is null: the employer's own board was not found, which is why the seat is only visible through an agency in the first place. `postings_seen` is empty because that field records postings on THIS company's own board, and this posting is not on one."
+    },
+    {
+      "url": "https://grantwoodsearch.bullhornstaffing.com/careers/req-4417-senior-laravel-engineer",
+      "note": "`confirmed_by` is null, and the reason is the row rather than a failed check. The `agency_posting` row of source-rules.md states NO confirmation move — 'None needed: the posting IS the evidence. Identifying the employer is the work; confirming the event is not' — and the target contract's rule is that the field is never filled with the item the event already cites. Pointing it at this URL would have made the record cite itself and render as `confirmed at <its own event>` through `pairs.py`, which computes `confirmed=bool(...)` and does not read the row. WHICH LEAVES A REAL QUESTION THIS RECORD MUST NOT ANSWER: the `so-what` fence excludes a target whose every event is `confirmed_by: null`, so an `agency_posting` target is now unshowable by a rule written for press events. That is a decision for `target-contract.md`'s `confirmed_by` paragraph or `so-what/SKILL.md`, not for a writer to settle per record. In the PR body for the orchestrator."
     }
   ],
   "retrieved": "2026-09-08"

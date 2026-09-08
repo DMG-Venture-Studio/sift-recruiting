@@ -42,7 +42,11 @@ verb is rendered into this repository now**, so nothing was appended by hand —
 `posted-demand/references/agency-domains.md` and `coverage/SKILL.md` still say it is not rendered
 yet, and both are stale (filed as a finding).
 
-Four `hiring-triggers` rows, four `posted-demand` rows, one `company-discovery` row.
+**Sixteen rows**: eleven `hiring-triggers` (one per feed `newswire_fetch` read, plus one per
+`edgar_search` query), four `posted-demand`, one `company-discovery`. Seven of the nine feed rows
+carry `excluded: 0` meaning *nothing was dropped because nothing was read* rather than *nothing was
+droppable* — `03-hiring-triggers.md` says which two were read item by item and why the distinction
+is stated rather than left in the number.
 
 ## Condition 7's last clause — **`verify.py` does not report a decay date**
 

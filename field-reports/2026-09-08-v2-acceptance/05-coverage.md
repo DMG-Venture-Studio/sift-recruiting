@@ -7,7 +7,7 @@ through the **served** `coverage_report` tool with `RECRUITING_BENCH_DIR=profile
 candidate's `window_days` and `expected_thickness` came off their own `search_plan.coverage` and
 were never supplied by hand.
 
-## Reading A — this run's own ledger (`sourcing.jsonl`, 9 rows, one sweep)
+## Reading A — this run's own ledger (`sourcing.jsonl`, 16 rows, one sweep)
 
 `05a-coverage-real-ledger.json`.
 

@@ -1515,3 +1515,266 @@ one change and the standing verdict at the commit that merges is conformant.**
 ---
 
 **Addendum 2, 2026-09-08 (`871aa1a`).** The theseus re-pass on PR #96 found that the contact scan sat at one of the manifest's **two** publishers — `state_contract` scanned, `_declared_inputs` did not, so a contact planted in a `label` was refused by the resource and returned on every `reload_inputs` row. Reproduced, then closed by moving the scan into `_load_manifest`, which both readers go through; both now refuse by JSON path with the value withheld. Standing verdict at `871aa1a`: conformant.
+
+---
+
+## 2026-09-08 — `ticket/27` @ 45e9ee8 vs `origin/main` (e77f708)
+
+"#27: the §11 acceptance run — three fixture profiles, one live event, seven conditions"
+
+A run record, not a code change: no script, skill, server or connector is touched. What is under
+review is whether the records it wrote conform and whether the report's claims survive their own
+artifacts.
+
+### Decisions read in full
+
+`skills/hiring-triggers/references/target-contract.md` (the whole record, `confirmed_by`, `decays`,
+`implied_seats`, `postings_seen`, `warmth`, the C11 pointer) · `references/source-rules.md` (the
+`growth_round`, `exec_departure` and `agency_posting` rows, the entity rule, the drop classes, the
+Apollo correction) · `skills/recruiting-support/references/jd-input-contract.md` (the `poster`
+table, the agency rule, `requirements`, the liveness fields) · `references/categories.md` ·
+`skills/posted-demand/references/agency-domains.md` (the nine-key row and its arithmetic) ·
+`skills/hiring-triggers/SKILL.md` (honesty rules, "After the run — the report", points 1-8) ·
+`skills/posted-demand/SKILL.md` · `skills/so-what/SKILL.md` (the fence, the honesty rules, the
+report) · `skills/coverage/SKILL.md` · `skills/search-init/SKILL.md` ·
+`mcp/state_contract.json`'s `targets` block (the C11 rows, `:73-105`) · the owner's rulings of
+2026-09-07 (the served surface owns no durable state) and 2026-09-08 (#95, Apollo is the consuming
+agent's part) · issue #27's does-NOT-count list and the handoff's.
+
+Gates run, not re-reported: `python3 tools/check_targets.py` — all six targets clean;
+`python3 tools/relock.py` — eleven skills and six targets clean; `python3 tools/render_scripts.py`
+bare — no rendered script has drifted. `check_planted.py` reproduces (the planted target is clean
+against the same checker). The `make_judgment` response in `07a` and the appended
+`judgments.jsonl` row are byte-identical objects — checked, not taken on the report's word.
+
+### Findings
+
+1. **Block — the planted target fills `confirmed_by` with the event's own URL, which is the one
+   thing `target-contract.md:96-98` forbids by name.**
+   `field-reports/2026-09-08-v2-acceptance/planted-agency-diversion/targets/northwind-health-systems.json:15-18`
+   sets `confirmed_by.url` to the string already at `:13` — the same posting the event cites. The
+   contract: "Never delete it and never fill the field with the same press item the event already
+   cites: a wire release confirming a wire release confirms nothing." The note argues the
+   `agency_posting` row (`source-rules.md:32`) states "None needed: the posting *is* the evidence",
+   which is true and is an argument for **`null`**, not for a self-citation. The consequence is
+   mechanical and is the disguised form of the fence: `skills/so-what/scripts/pairs.py:227`
+   computes `confirmed=bool(by)` and `:394` prints `may cite: … — confirmed at <url>`, so this
+   record renders as a confirmed target citing itself as its own confirmation. It sits in the
+   artifacts directory today, so nothing live is affected — but this file is the worked example the
+   next `agency_posting` writer copies into `targets/`, where the fence is the only thing standing
+   between an unconfirmed company and a card. **Fix:** `confirmed_by: null` with the row's "none
+   needed" reason in `evidence`. The real question it uncovered — whether `so-what`'s fence should
+   exclude an `agency_posting` target at all, when its row states no confirmation move — is a **new
+   decision neither document foresaw**; it belongs in `target-contract.md`'s `confirmed_by`
+   paragraph or the fence section of `so-what/SKILL.md`, not in a record.
+
+2. **Block — `warmth` is stored on both new targets, and the manifest declares it read-never-stored.**
+   `targets/brightplan.json:75` and `targets/brainchild-bio.json:35` (and the planted target at
+   `:47`) carry `"warmth": "cannot_check"`. `mcp/state_contract.json:98-99` puts `warmth` in the
+   `targets` block's `read_never_stored` list, and `:278` says it verbatim from the other side:
+   "read from here at render time and **never stored on a target**".
+   `target-contract.md:191-195` is the same rule with the reason ("It appears in the example above
+   because a rendered card carries it, not because a writer fills it"). This is the first target in
+   the repository to store it — the 2026-09-07 entry above recorded "`warmth` absent from all three
+   records" under *Held and honoured*, and `tools/check_targets.py` has no check for it, which is
+   why the gate says clean. Latent today (`pairs.py:311` reads `relationships.jsonl` and ignores the
+   key), and that is exactly how a stored reading survives to the day someone reads it: a stored
+   `cannot_check` is a claim ("nobody has said") with no `retrieved` discipline over it, since
+   read-never-stored fields are outside C11's cached half. **Fix:** delete the key from all three
+   records.
+
+3. **Concern — the rule that decided both confirmations is written into two records and not into
+   `source-rules.md`.** The `growth_round` row (`source-rules.md:20`) names "the company's own
+   newsroom, **or** a Form D on EDGAR. Not a second wire copy of the same release." This run refused
+   a company's own newsroom **because its text is the wire item verbatim** — at
+   `targets/brightplan.json:84` and, decisively, at `targets/brainchild-bio.json:44`, where it is
+   the reason a target is fenced out of `so-what` entirely. The reading is right (the PRN item is
+   bylined SOURCE BrightPlan, so the newsroom page is the same statement on a second URL, and
+   `target-contract.md:98` refuses that), and it is stricter than the row's own words. That is a
+   refinement of a confirmation move, applied twice in one run, and `source-rules.md` is the file
+   whose whole purpose is that such judgments are argued in one place rather than re-derived per
+   record — the precedent is its own dated drop-class section, carried back from the 2026-09-07 run.
+   A reader holding only the row would confirm BrainChild Bio tomorrow off the same PDF this run
+   rejected. **Fix:** one dated clause in the row's confirmation cell — a company-controlled surface
+   whose content is the wire item verbatim is not a second surface — or an explicit decision not to
+   have one, per the same file's own convention.
+
+4. **Concern — `targets/brainchild-bio.json` drops the `over_market_executive` hand-off silently,
+   and an artifact says it did not.** `:26` writes `over_market_executive: []` and `:34` writes
+   `buyers: []`. `target-contract.md:118-122` is explicit that where the row states a buyer instead
+   of a seat, the empty list means "no seat at this company", "a reader that builds a card from
+   `implied_seats[category]` alone would silently drop it, so the hand-off is stated in
+   `buyers[].why`" — and with `buyers` empty there is nowhere the hand-off is stated. The record's
+   four `evidence` notes never mention buyers. `03-hiring-triggers.md:145` nonetheless reports
+   "`over_market_executive` `[]`, `buyers` empty and named as a research task": the naming did not
+   happen. The lead investor is undisclosed, which is a real and honest reason — so write it.
+   **Fix:** an `evidence` note saying the row seeds a sponsor buyer, the release does not name one,
+   and the hand-off is therefore a research task; or correct the artifact's sentence. This is the
+   same shape finding 2 of the `ticket/19` entry flagged: an empty cell that silently removes a
+   motion.
+
+5. **Concern — `posting_id` is a careers-page URL slug, and the contract says it is the board API's
+   own id.** `targets/brightplan.json:47-66` records three postings whose `posting_id` values are
+   `senior-applied-ai-engineer-python-llm-applications` and siblings;
+   `target-contract.md:188` defines the field as "the board API's own id — the locator
+   `check_posting_still_open` takes". The limit is stated twice, in the record
+   (`targets/brightplan.json:92`) and in the artifact (`03-hiring-triggers.md:116-118`), which is
+   the honest half and the reason this is not a Block: nothing is fabricated and nothing claims
+   API-verifiability. But the case — `board: null`, a self-hosted board, `first_seen` worth keeping —
+   is **under-determined by the contract**, and it has now been resolved once, per record, by a
+   lane. The same contract already anticipates the situation without deciding it (`board`'s row:
+   "postings here will never be verifiable through an API"). **Fix:** one line in the
+   `postings_seen` row — when `board` is null, `posting_id` may be the posting's own stable URL
+   slug and is not a locator — so the next writer does not decide it again and no reader hands a
+   slug to `check_posting_still_open`.
+
+6. **Concern — seven of nine feeds were read and got no `sourcing.jsonl` row, against
+   `hiring-triggers/SKILL.md:275`.** That point says "one `sourcing.jsonl` row per feed
+   `newswire_fetch` read this run", and defines `returned` as a capture fact ("events this run whose
+   `sources` include the feed") which was available for all nine.
+   `03-hiring-triggers.md:36-41` states the deviation and argues it well — a row whose `excluded` is
+   0 because nothing was read is indistinguishable from one whose `excluded` is 0 because nothing
+   was droppable. The argument is good enough to change the rule and not good enough to be applied
+   silently by one run: the effect is that `coverage` now reads 38 of ~175 captured wire items for
+   this sweep (`05c`'s `[dropped 19/488]` slice), and a feed that goes quiet next month is
+   invisible in exactly the ledger built to notice it. The main report does not carry the exception
+   at all — `2026-09-08-v2-acceptance.md:168` says "Nine `sourcing.jsonl` rows" beside condition 7's
+   "every query a row in `sourcing.jsonl`". **Fix:** write the seven rows, or take the argument to
+   `SKILL.md:275` as an amendment and say so in the report's condition-7 row.
+
+7. **Concern — the one new pool record's `requirements` is not the shape the JD contract states.**
+   `pool/betterhelp--full-stack-software-engineer.json:24-27` (committed copy:
+   `field-reports/2026-09-08-v2-acceptance/pool-record--betterhelp--full-stack-software-engineer.json:24-27`)
+   carries two bare strings; `jd-input-contract.md:116-118` defines the field as
+   `{"name": …, "field": …, "requires": [...]}` and `posted-demand/SKILL.md` says "requirements
+   captured as gates". `04-posted-demand.md:67-71` correctly reports that `validate_record` did not
+   check the requirements shape — and the record was then written in a shape no reader can use as a
+   gate, under the claim that it was "read against the input contract by eye". Either is fine alone;
+   together they are the unchecked field going unread. **Fix:** the gate shape (work authorization
+   is a `credentials` gate) or `requirements` omitted, which is honest for a posting that states no
+   hard credential.
+
+8. **Note — the contact-shape floor's evidence covers 35 files where the tree it names holds 36.**
+   `08-contact-shape-scan.txt:1` and `2026-09-08-v2-acceptance.md:218` both say 35 at this commit;
+   the artifacts directory (27) plus `targets/` (6), `pool/` (1) and the two ledgers is 36. One file
+   was outside the scan and no one can say which, because no scan command or script is committed —
+   the one served claim in the does-NOT-count table that cannot be re-run, in a report whose other
+   claims all carry their command. (An uncommitted working-tree edit now reads 36 in all three
+   places; the underlying question — which file, by what command — is unchanged.) **Fix:** commit
+   the scan the way `check_planted.py` is committed, with its command line in the artifact.
+
+9. **Note — one report sentence is contradicted by its own artifact, in the understating
+   direction.** `2026-09-08-v2-acceptance.md:156` says "The likely-contact cell is **pending the
+   consumer's toolset** on every card"; `06b-so-what-cards.md:237` says precisely that it reads
+   pending on Cards 1 and 3 and on Card 2 reads the `buyers[]` row already on file (Jennifer
+   Krusius, `apollo_id` null), which is the 0-credit path `card-shape` intends. The condition-6 mark
+   ("MET, one clause vacuous", `:42`) names only the reveal clause; the likely-contact clause is
+   met on the buyer-led card and pending the consumer on the other two. **Fix:** one clause, and
+   the mark reads "MET, one clause vacuous, one pending on two of three cards".
+
+10. **Note — two canon files the run falsified are left standing.** `coverage.py` **is** rendered
+    (`skills/recruiting-support/scripts/coverage.py`) and every ledger row this run wrote went
+    through its `record` verb; `skills/coverage/SKILL.md:4` and `:30-33`,
+    `skills/posted-demand/references/agency-domains.md:94` and `skills/posted-demand/SKILL.md:166`
+    all still say it is not rendered into this repository and instruct a writer to append by hand.
+    `07-ledger-and-verify.md:41-43` spots this and files it for the orchestrator, which is the lane
+    rule correctly applied — recorded here so the correction is not lost between lanes.
+
+11. **Note — a stale sentence and 108 lines of reformatting inside a run-record commit.**
+    `targets/betterhelp.json:133` still reads "graduating it into `pool/` is
+    posted-demand's/sourcing-sweep's motion, not performed by this discovery pass" on a record whose
+    `postings_seen` row now carries the `pool_id` that graduation wrote. The same file was
+    re-indented wholesale in this commit (one-line objects expanded), which is 108 lines of diff
+    around two real changes — `pool_id` and `retrieved` — in the one commit whose value is that a
+    reader can see exactly what the run touched.
+
+### The five judgments the lane asked to be weighed
+
+1. **BrightPlan's confirmation is correct.** Both halves hold: EDGAR is regulator-controlled, and
+   the filing is not a republished copy — it states the offering size, the amount sold and a date of
+   first sale the release does not carry, and independently lists Krusius as a Director. Rejecting
+   the newsroom is the right reading of `target-contract.md:98`. Correcting the event date to the
+   filing's date of first sale, and letting that move `decays` to 2027-03-02, is the decay rule
+   applied the way the contract wants (stated, not inferred; recomputed from the event's own date).
+   The one thing missing is finding 3: the rule that did the rejecting has no row.
+2. **BrainChild Bio is correctly `confirmed_by: null`, and the report is honest about it.** Written,
+   kept, fenced by name in `06a-so-what-fence.txt`, named in the report body (`:84-89`) and in the
+   does-NOT-count table (`:216`), with the EDGAR negative correctly reported as absence of evidence
+   rather than a settled negative (Form D is due up to 15 days after first sale). The rule catching
+   this run's own capture is the strongest single piece of evidence in the report. One gap, finding 4.
+3. **Writing the planted target inside the artifacts folder is the right call and is labelled
+   well.** `planted: true` and a `planted_note` on both files, a README whose first line is that
+   nothing in the directory is real, the reason the week produced no genuine agency posting
+   (rung 1 is `poster: employer` by construction, rung 2 is the missing Apollo rung),
+   `source: planted-fixture` on the ledger row, and the deliberate refusal to append a synthetic
+   domain to `agency-domains.md` with that file's own warning quoted as the reason. That last call
+   is the sharpest judgment in the run. What the labelling does not fix is finding 1: the record
+   inside it is contract-violating, and being synthetic is what makes it a template.
+4. **Stating the `posting_id` limit in `evidence` is necessary and not sufficient** — see finding 5.
+   It is the honest handling of a case the contract under-determines; the contract is where the
+   answer goes.
+5. **No condition is marked met without naming its artifact, and the two-column table is the
+   report's best decision.** Every row names files that exist and say what the row claims;
+   condition 3 is PENDING CONSUMER in both columns rather than simulated; condition 7's third clause
+   is reported NOT MET with the `grep -c` that shows why, and the two things that *do* report a
+   decay date are named as not being `verify.py` rather than substituted for it. The only marks
+   that shade optimistic are the two in findings 6 and 9, both one clause each and both contradicted
+   by the run's own artifacts rather than hidden by them.
+
+### Held and honoured
+
+The Apollo ruling, completely. No request from any transport, `buyers[].apollo_id` null with the
+ruling cited in the field itself (`targets/brightplan.json:72`), the credit table refusing to read
+the balance because reading it is itself a call, AC-2 stated as `0 = 0` against the absence of a
+`reveal:` row, and condition 3 left pending rather than simulated — with the free half of the motion
+run anyway and its null result reported as a finding. No `fly` command run; the two the owner must
+run are written down and marked as not run. `mcpcall.py` speaks only to this checkout's own
+`mcp/server.py` over stdio.
+
+The `implied_seats` discipline holds on both targets: every entry is its row's own words, all four
+category keys present, `over_market_executive: []` on BrightPlan with the buyer hand-off written
+into `buyers[].why` exactly as `target-contract.md:118-122` requires. `decays` arithmetic checks by
+hand on both (2026-09-03 + 180d = 2027-03-02; 2026-09-08 + 180d = 2027-03-07). `stack: null` on
+BrainChild rather than a stack without evidence; `board: null` recorded as a hunt that ran and
+failed, on both. `company_stage: growth` argued down from `hypergrowth` because the second signal
+came off the same release. The entity rule applied against a shelf of live near-misses — a lender, a
+placement agent, a fund close, a government award — each of which would have produced a plausible
+target for a company that is not hiring. `unruled`: none, and said so.
+
+The ledger discipline: nine rows, nine keys, no disposition exceeding `returned`, `excluded` used
+for the drop classes exactly as `source-rules.md` defines it and `dead_on_verify` for the failed
+confirmation exactly as `hiring-triggers/SKILL.md:275` defines it for this motion. The `make_judgment`
+row was returned by the server and appended by this repository — the served surface still writes
+nothing (the 2026-09-07 ruling), and the row on disk is the row the tool returned, verified. Three
+judgment rows for three acts, no `reveal:` row, no `float:` row, and the absence named as the proof.
+`first_seen: 2026-09-07` left untouched on the graduated posting.
+
+And the two disclosures at the top of the report — synthetic fixtures declared as written rather
+than elicited, and the deployed half separated into its own column instead of being claimed — are
+the report doing the thing the whole practice is built around: not letting a field imply a fact
+nobody established.
+
+### Verdict
+
+**Not yet conformant — two Blocks, both of them one line of JSON, in a run record that is otherwise
+the most disciplined artifact in this log.** The run's own judgment is sound: the confirmation it
+accepted is the right one for the right reason, the confirmation it refused fenced a target out of
+`so-what` the same day, the planted diversion is quarantined and labelled better than the brief
+asked, and every condition names an artifact that says what it claims. What fails is the two places
+where a record asserts something the canon reserves: a `confirmed_by` pointing at its own event,
+which makes the one hard fence report a self-citation as confirmation (finding 1), and a stored
+`warmth` on both new targets, which is the C11 read-never-stored row contradicted for the first time
+in this repository (finding 2). Delete three keys and null a fourth and the Blocks are gone.
+Findings 3-6 are the ones worth the orchestrator's attention after that: this run made three
+judgments the canon does not carry — a verbatim newsroom is not a confirmation, a slug may stand in
+for a board id, a feed read but not understood gets no row — and all three are still living in
+records and artifacts rather than in the files that own them.
+
+### Watch-items carried forward
+
+- **W11 (new)** — the fence has no rule for a kind whose row states no confirmation move.
+  `agency_posting` is the only such row today (`source-rules.md:32`), and finding 1 is what
+  happens when a writer resolves that gap alone. Fires again the first time an agency diversion is
+  written to the real `targets/`.
+- **W6** — retention on `/data/rankings`, still unfiled; this run added a `match_roles` trace
+  (`3c63fc3d0e423418`) to the pile and cites it from a committed artifact.

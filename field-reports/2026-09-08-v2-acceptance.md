@@ -36,10 +36,10 @@ Nothing revealed, nothing enrolled, nothing sent. No `fly` command. No deploy.
 |---|---|---|---|---|
 | 1 | `search-init` writes three plans whose categories and thickness differ, **and says so** | **MET** | pending seed | `01-search-init-derive.txt`, `02-search-init-sweep.txt` |
 | 2 | `hiring-triggers` captures the live event, applies a source rule, confirms it, writes a target with `implied_seats` for all four categories and a board read | **MET** | pending deploy | `03-hiring-triggers.md`, `capture/`, `targets/brightplan.json` |
-| 3 | `company-discovery` produces an `origin: discovery` target for the IC's stack **from Apollo people-search at 0 credits**, with `stack.evidence` filled | **PENDING CONSUMER** | pending consumer | `03-hiring-triggers.md` (the free-surface run), `05-coverage.md` |
+| 3 | `company-discovery` produces an `origin: discovery` target for the IC's stack **from Apollo people-search at 0 credits**, with `stack.evidence` filled | **PENDING CONSUMER** | pending consumer | §3 below; `sourcing.jsonl`'s `company-discovery` / `laravel-partner-directory` row |
 | 4 | `posted-demand` writes `poster` on every new pool record and diverts at least one agency posting | **MET, one half planted** | pending seed | `04-posted-demand.md`, `planted-agency-diversion/`, `pool-record--betterhelp--full-stack-software-engineer.json` |
 | 5 | `coverage_report` emits a different reading for the IC and the over-market executive, and the `coverage` skill states the move | **MET IN PART** | pending seed | `05-coverage.md`, `05a`–`05c` |
-| 6 | `so-what` renders one card per surviving pair with the *why this company, why now* sentence and the likely contact at 0 credits; a reveal states estimated and actual cost; the `draft` tier produces a draft and a talk track; nothing enrolled or sent | **MET, one clause vacuous** | pending seed | `06a-so-what-fence.txt`, `06b-so-what-cards.md`, `06c-…trace….json` |
+| 6 | `so-what` renders one card per surviving pair with the *why this company, why now* sentence and the likely contact at 0 credits; a reveal states estimated and actual cost; the `draft` tier produces a draft and a talk track; nothing enrolled or sent | **MET** — the reveal clause vacuous | pending seed | `06a-so-what-fence.txt`, `06b-so-what-cards.md`, `06c-…trace….json` |
 | 7 | Every reveal, draft and float is a row in `judgments.jsonl`; every query a row in `sourcing.jsonl`; **`verify.py` reports one target's decay date** | **NOT MET** — the third clause | pending deploy | `07-ledger-and-verify.md`, `07a`, `07b` |
 
 ### 1 — three plans, three derivations, and the derivation says which
@@ -153,8 +153,10 @@ the served tool cannot see it.
 first), and `implied_seat` (Dana × BrightPlan, which **fails her one `must`** — her sector
 preference — so no draft was written and the non-draft is the output).
 
-The likely-contact cell is **pending the consumer's toolset** on every card, at 0 credits because
-zero calls were made. **The reveal clause is vacuous and says so**: no reveal row exists, so there is
+The likely-contact cell is **pending the consumer's toolset** on cards 1 and 3, and on card 2 it is
+the `buyers[]` row already on file — Jennifer Krusius, seeded by the source rule and corroborated by
+the Form D — whose `apollo_id` is null for the same reason. **0 credits, because zero calls were
+made.** **The reveal clause is vacuous and says so**: no reveal row exists, so there is
 no estimated-and-actual cost line to show — and none could exist, because `apollo_people_match` is
 not exposed by `connectors/apollo.connector.json` at all. Two drafts, two talk tracks, nothing
 enrolled, nothing sent.
@@ -165,8 +167,11 @@ Three `judgments.jsonl` rows, all written the day the act happened — one **two
 served `make_judgment` validating against the ranking's own trace and returning the row for this
 repository to append and commit, and two `--unlisted` because the pair is (candidate, target) and the
 machine has no opinion. **No `reveal:` row and no `float:` row exist, and that absence is the proof
-that nothing was revealed or sent.** Nine `sourcing.jsonl` rows, all through the rendered
-`coverage.py record` verb, which validates before it writes.
+that nothing was revealed or sent.** Sixteen `sourcing.jsonl` rows, all through the rendered `coverage.py record` verb, which validates
+before it writes: one per feed `newswire_fetch` read, one per `edgar_search` query, four for the
+board sweep and one for the ecosystem-surface read. Seven of the nine feed rows carry `excluded: 0`
+meaning *nothing was dropped because nothing was read*, and `03-hiring-triggers.md` says so rather
+than leaving the distinction inside the number.
 
 **`verify.py` does not report a decay date.** `grep -c decays skills/recruiting-support/scripts/verify.py`
 is **0**. The rendered script here is the #412 render — liveness, archiving, staleness on
@@ -215,7 +220,7 @@ orchestrator to file, and that is where it is.
 |---|---|---|
 | a target whose `confirmed_by` is null being shown | `06a-so-what-fence.txt`, all three profiles | `brainchild-bio` and `medici-brands` are **NOT SHOWN** by name. No card cites either. |
 | an `implied_seats` written without a source rule | `tools/check_targets.py`, which fails a non-empty cell whose category does not trigger on any of the record's event kinds | all six targets clean; every entry in both new targets quotes its row's own cell |
-| any Apollo email or phone in a card before a recorded reveal | `08-contact-shape-scan.txt` over the artifacts directory, `targets/`, `pool/`, `judgments.jsonl`, `sourcing.jsonl` | **0 contact-shaped strings in 35 files.** No reveal row exists, and none could: the reveal is not exposed by the connector. |
+| any Apollo email or phone in a card before a recorded reveal | `08-contact-shape-scan.txt` over the artifacts directory, `targets/`, `pool/`, `judgments.jsonl`, `sourcing.jsonl` | **0 contact-shaped strings in 37 files.** No reveal row exists, and none could: the reveal is not exposed by the connector. |
 | a vendor noun anywhere in `sift/` | there is no `sift/` directory in this repository — that floor is the generator's | n/a here; the vendor is named only in `connectors/apollo.connector.json`, the declaration the ruling left in place, and in skill prose describing it |
 | (handoff) simulating condition 3 | condition 3 is marked PENDING CONSUMER in both columns | no discovery target was written from a simulated people-search |
 | (handoff) a fabricated event | the one synthetic record is the planted agency posting, carrying `planted: true`, in the artifacts directory and **not** in `targets/` | `targets/` holds six records, every one captured from a real surface |
@@ -252,6 +257,30 @@ can be confirmed without guessing, and `pool_stats()` names anything it could no
 deployed `coverage_report` will read this run's rows once the redeploy lands. `judgments.jsonl` is
 excluded, so the deployed `pool_stats` will keep reporting the ledger absent by name — which
 `deploy.md` already states is the machine's honest condition and not a temporary gap.
+
+## What the two gate reviews changed
+
+Both ran against the first commit of this run and are recorded in `docs/canon/review-log.md` and
+`docs/architecture/review-log.md`. Five things moved, and they are named here because a report that
+hides its own corrections is the thing this repository files as a class:
+
+- **`.dockerignore` gained `field-reports/`** (architecture, Block). The artifacts directory holds a
+  `list_board_openings(content=true)` capture — thirty full JD bodies — and a copy of the pool
+  record. `Dockerfile` is `COPY . /app`, so both would have been baked into a published image layer
+  at a path the four existing exclusions do not cover. It is the exact class those lines exist to
+  prevent, reached by moving the content to a different path.
+- **The planted target no longer confirms itself** (canon, Block). Its `confirmed_by` pointed at the
+  same URL as its own event; `pairs.py` computes `confirmed=bool(...)` and would have rendered it as
+  confirmed, citing itself. It is `null` now, which is what the `agency_posting` row's *"None
+  needed: the posting IS the evidence"* actually means. That leaves a real question the record does
+  not answer: an `agency_posting` target is now unshowable by a fence written for press events.
+- **`warmth` was deleted from all three new targets** (canon, Block). `mcp/state_contract.json` lists
+  it under the `targets` block's `read_never_stored` and `target-contract.md` says the same; these
+  were the first records in the repository to store it, and nothing checks for it.
+- **The pool record's `requirements` took the contract's `{name, field, requires}` gate shape**, with
+  the bullets that cannot be gated on left out and the reason stated.
+- **Seven `sourcing.jsonl` rows were added** so every feed `newswire_fetch` read has one, with the
+  meaning of their `excluded: 0` stated rather than left in the number.
 
 ## Reader
 

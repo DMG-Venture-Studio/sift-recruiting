@@ -1701,3 +1701,256 @@ and the canon review reached the same Block independently from the annotation si
 **Addendum 3, 2026-09-08.** PR #92 merged ahead of this branch and added 19 lines to `deploy.md` above the stateless-session paragraph, so the C11 corollary's evidence citation moved: `docs/architecture/conventions.md:161` now cites **`deploy.md:162-163`**, verified byte-identical to the old `:143-144` rather than derived from the +19 offset. The three citations of `deploy.md:143-144` in this log — one in the Block 1 finding above, two in Addendum 1 — are **left as dated history**; they were true at the commit each entry names, and a lane does not rewrite a reviewer's recorded words. Read them as `162-163` on any tree at or after `2f82022`.
 
 **And a note on this log's own commit citations, because this branch has now hit it twice.** Rebasing rewrites every SHA, so an addendum naming a "final commit" goes dangling the moment its branch is rebased — and `git cat-file -e` still passes locally afterwards, because the old object survives in the reflog. That check cannot fail on the machine that did the rebase, which is the worst kind. The honest check is ancestry: `git merge-base --is-ancestor <sha> HEAD`. Run against this log it also reports **seven SHAs from earlier lanes' entries that are already unreachable on `origin/main`** (`08b7350`, `35d50af`, `55f52c3`, `57fd048`, `81aeb55`, `ab72961`, `f49a8e2`) — the #340 drifted-coordinate class, pre-existing and outside this lane's footprint. In the PR body for the orchestrator, unfiled.
+
+---
+
+## 2026-09-08 — `ticket/27` @ 45e9ee8 vs `origin/main`
+
+"the §11 acceptance run — three fixture profiles, one live event, seven conditions"
+
+**No source file was modified.** Every module in the tree has the shape it had at `7d0d7db`, so
+depth-of-code is not what this diff moves. What it moves is **stores and placement**: two new target
+records, one pool record committed outside `pool/`, twelve rows across two ledgers, 476K of raw
+capture, a second directory named `targets/`, and the first two runnable files ever to land under
+`field-reports/`. The review is therefore read almost entirely against C10 (a declared exclusion is a
+walk, not a hand-kept list), C11 (a store owns what cannot be re-fetched) and C14 (one adapter per
+contract).
+
+### Modules touched
+
+| Module | Change | Couples to |
+|---|---|---|
+| `field-reports/2026-09-08-v2-acceptance/` | new (27 files, 844K under `field-reports/` vs 370K before) | nothing at runtime — `field-reports/` is cited by prose in eight files and read by no code. Reached by `Dockerfile:51`'s `COPY . /app` |
+| `…/capture/` | new (476K, five files) | `mcp/server.py`'s `newswire_fetch` / `edgar_search` / `list_board_openings` responses, verbatim |
+| `…/mcpcall.py` | new (62) | `mcp/server.py` over stdio; `uv`; `os.environ["REPO"]`; pins `protocolVersion: 2025-06-18` at `:38` |
+| `…/planted-agency-diversion/check_planted.py` | new (24) | `tools/check_targets.py` by `importlib.util.spec_from_file_location` — `check_target` **and** `_load_reference_tables` |
+| `…/planted-agency-diversion/targets/` | new (1 record) | `target-contract.md`, by claim; `tools/check_targets.py`, by one hand-run |
+| `…/pool-record--betterhelp--full-stack-software-engineer.json` | new (42) | the JD input contract; a copy of a `pool/` record at a path neither `.gitignore` nor `.dockerignore` covers |
+| `targets/brightplan.json` | new (100) | `pairs.py:314` (`posting_branch`), `check_targets.py:263`, `so-what/SKILL.md:183-184`, `check_posting_still_open` (named by the contract, unreachable in fact) |
+| `targets/brainchild-bio.json` | new (56) | same readers; the well-shaped half of the pair |
+| `targets/betterhelp.json` | +105/-19 (reflow + one `pool_id`) | `pool/`'s new record, by the `pool_id` write-back |
+| `judgments.jsonl`, `sourcing.jsonl` | +3, +9 rows | written through the served `make_judgment` and the rendered `coverage.py record`, not by hand |
+
+### Findings
+
+1. **Block — C10, and it is C10's own third instance (`.dockerignore`) firing a second time.**
+   `.dockerignore:1-6` states the rule in its own words: *"What must never reach an image registry…
+   Résumés and job descriptions do not belong in a registry, and neither do vectors computed from
+   them."* The list that enforces it is seven hand-kept paths (`:7-11`), `field-reports/` is not one
+   of them, and `Dockerfile:51` is `COPY . /app`. This diff lands, inside that gap:
+   - `…/capture/board-reads-2026-09-08.json` — 289K of `list_board_openings` responses taken with
+     `content=true`, i.e. **the full body of thirty job descriptions**, the exact content class the
+     first line of `.dockerignore` exists to keep out;
+   - `…/pool-record--betterhelp--full-stack-software-engineer.json` — a `pool/` record, copied to a
+     path that is neither gitignored nor dockerignored, with the reason stated on the line
+     (`README.md:17`, "committed here because `pool/` is gitignored").
+
+   Both exclusions are drawn at a **path**, and both are routed around by putting the content at a
+   different path. That is C10 exactly — a list that stays green when something lands outside it —
+   and the second half is the sharper one, because the record was moved *because* the exclusion
+   existed. **Fix: one line, `field-reports/` in `.dockerignore`.** It is free: no code reads that
+   tree, the eight inbound citations are prose in files that ship anyway, and the build's three `RUN`
+   steps touch `embedding.json` and `skills/recruiting-support/scripts/` only.
+
+2. **Concern — `brightplan.json` puts three live postings on the far side of every reader that could
+   see them, and the one gate that would catch it checks the other direction.**
+   `brightplan.json:46` is `"board": null` (correct — a self-hosted WordPress careers page is not one
+   of the four ATS) and `:47-66` is a non-empty `postings_seen`. Three things follow, none of them
+   visible:
+   - `pairs.py:314` computes `posting_branch=bool(board.get("slug") and postings)` → `False`, so the
+     `posting` branch is suppressed for a target that has postings;
+   - `pairs.py:407` prints ``branch `posting`: none — no board slug, or no posting seen on it`` — an
+     **or** that collapses two different facts into one sentence, so the surface that exists to show
+     this shows nothing. `06a-so-what-fence.txt:24` and `:107` are that line, printed twice;
+   - `check_targets.py:263-264` checks only `board non-null → postings_seen non-empty`. The inverse is
+     unchecked, and `targets/brightplan.json: clean` is what the gate prints today (verified).
+
+   And the record contradicts itself across the gap: `implied_seats.ic` (`:21`) argues its seat partly
+   from *"the function the company's own board is posting into today"* — a claim whose evidence is the
+   `postings_seen` that no branch will read. **Fix, smallest first:** `pairs.py:406-407` splits the
+   `or` into the two reasons it already has the data for; `check_targets.py` gains the inverse red.
+   Both are out of this lane's footprint, so what belongs *in* the lane is that the shape is recorded —
+   which it now is, as W20.
+
+3. **Concern — `postings_seen[].posting_id` carries careers-page URL slugs, and the disclaimer lives
+   in a field no reader joins to.** `target-contract.md:188` defines it as *"the board API's own id —
+   the locator `check_posting_still_open` takes."* `brightplan.json:49`, `:55`, `:61` are
+   `senior-applied-ai-engineer-python-llm-applications` and two siblings. The record knows: `:92`
+   says so in full, in an `evidence[]` note — prose, in an array whose readers are humans. The field
+   itself is indistinguishable from BetterHelp's `5375553008`. This is a coupling leak in the
+   direction that hurts, because `so-what/SKILL.md:183-184` **prescribes** presenting
+   `postings_seen[].posting_id` on a card when `pool_id` is null, and `:185-186` — the very next
+   sentence — warns *"do not derive a pool id from the slug rule… a second unchecked implementation
+   produces a join key that silently never joins."* A slug is now sitting in the field that
+   prescription reads. **The store-level fix is not this lane's** (the contract has no value for
+   "seen on a surface no API can re-verify"); the record-level one is: a field whose contract names a
+   consumer that cannot take the value should be `null`, with the slug in `title`/`evidence` where it
+   already is. Recorded rather than fixed, per the lane's footprint.
+
+4. **Concern — C14: two adapters, one contract, and only one of them names it.**
+   `tools/check_targets.py` is reached through two interfaces (CLI `main()`, imported module), and it
+   now has **two** importers with two different mechanisms: `mcp/server.py:1765`'s `_checker()`
+   (`sys.path` + `import_module`, a docstring that names the contract, an `ImportError` that leaves as
+   the same `Refused` the rest of the surface produces) and `check_planted.py:14-16`
+   (`spec_from_file_location`, no docstring line about the contract, no `ImportError` handling — a
+   moved or renamed `tools/check_targets.py` gives this artifact a bare traceback where the server
+   gives a named refusal). C14's unit is the contract, and this is the same contract twice.
+
+   **On the ticket's question — no, `check_targets.py` should not take a directory argument.** The
+   seam it needs already exists and is the right one: `check_target(path, *tables)` takes a file, and
+   `check_planted.py` calls it unchanged, which is why the planted record was judged by the practice's
+   own rules rather than a copy of them. A `--dir` flag would make the gate's green a function of what
+   the caller passed — C10's defect at the gate itself — and would be one-adapter-hypothetical, built
+   for a single out-of-tree caller. What *is* wrong is that half the module's imported interface is
+   spelled private: `check_planted.py:18` reaches `mod._load_reference_tables()`, and the underscore
+   says "not for you" while two callers now depend on it. **Fix, one line each, when `tools/` next
+   changes:** drop the underscore (or one docstring line naming `check_target` + the table loader as
+   what an importer may take), and give `check_planted.py` the `except ImportError` refusal `_checker`
+   already models. `check_planted.py:21-24` also re-implements `main()`'s output-and-exit-2 contract;
+   that is the third piece of the same interface, and it is the piece a second caller cannot see.
+
+5. **Concern — the second `targets/` makes trust a property of the path prefix, and the honesty
+   markers are enforced in neither direction.** The README's reasoning is right and worth keeping
+   (`planted-agency-diversion/README.md:18-22`): a synthetic company must not enter the store that
+   `so-what`, `check_targets.py` and the next lane read. What the diff then does is give the quarantine
+   **the same name as the thing it is quarantined from**, so the only thing separating a real target
+   from a planted one is which parent directory you found it in. `check_targets.py:45` is
+   `TARGETS = ROOT / "targets"` — path-bounded, so the second directory is green by absence — and the
+   checker validates no top-level key set at all, so `planted: true` / `planted_note`
+   (`northwind-health-systems.json:2-3`) red nothing if they are dropped here, and red nothing if they
+   appear in the real store. The marker is documentation wearing a data shape.
+
+   **Better shape, and it costs a `git mv`:** name the directory for what it is — `planted-target/` —
+   and keep the record contract identical. Nothing depends on the name: `check_planted.py` takes a
+   file path, and the only citers are three prose lines (`04-posted-demand.md:105-106`,
+   `README.md:18`). The name is what re-imports the ambiguity the README's own paragraph removed.
+
+6. **Concern — `mcpcall.py` is two files in one, and the half that is a tool is published from a
+   directory under no window.** As *evidence* — the exact client this run's served calls went through,
+   frozen beside its outputs — it belongs where it is, and that is the whole reason the run is
+   reproducible at all. As an *interface* it is something else: `README.md:32-37` publishes a
+   `## Reproducing a served call` recipe with a stable command line, which is an instruction, in a
+   tree `tools/relock.py` does not hash, `render_scripts.py` does not render and no staleness window
+   covers. `mcpcall.py:38` pins `"protocolVersion": "2025-06-18"`; the day the server's protocol moves,
+   the recipe is wrong and nothing reds. C5's inverse leak is the other half — nothing in the file is
+   specific to this run (its own docstring says "N `tools/call`"), so the next field report either
+   copies it or cites across a dated boundary.
+
+   **Answer to the ticket's question: keep it here for this run, and let the second caller move it.**
+   One concrete case gets a singular home; two get `tools/mcpcall.py`. What is worth doing *now* is one
+   sentence in `README.md:32` demoting the recipe from an instruction to a record — "this is the
+   command this run used; it pins protocol 2025-06-18" — so the artifact does not quietly become the
+   documented way in. Trigger recorded as W18.
+
+7. **Watch — three postures for "where is the repository" in 86 lines of new runnable, one of them
+   dead and misnamed.** `mcpcall.py:9` computes `ROOT = dirname(dirname(abspath(__file__)))` — which
+   resolves to `field-reports/`, not the repository root — and never uses it; `:10` takes the real
+   answer from `os.environ["REPO"]`, which raises a bare `KeyError` when unset (the README says to set
+   it; the file does not say so itself); `check_planted.py:13` takes it from `sys.argv[1]`. Both files
+   sit at a known depth under `ROOT` and could derive it. The dead `ROOT` is the evidence that a
+   convention was started and abandoned inside one directory.
+
+8. **Watch — `08-contact-shape-scan.txt` records a result with no command.** Two lines, "scanned 36
+   file(s) under … contact-shaped strings found: 0", and the scan is cited as the evidence for a
+   does-NOT-count row of the acceptance table (`2026-09-08-v2-acceptance.md:218`). The scope is a
+   hand-listed set of paths described in prose in two places (`README.md:29`, the report row) and the
+   invocation is nowhere, so the number cannot be re-derived — C10's shape applied to a run record's
+   own evidence, and it is the one artifact in the directory that falls below its neighbours'
+   standard: `04-posted-demand.md:104-106` records the `check_planted.py` command in full, output and
+   all. Fix: paste the command above the two lines, as `04` does.
+
+### Checked and cleared — not findings
+
+- **Dependency direction holds, and it was checked explicitly.** Every new edge runs edge → core:
+  `check_planted.py` imports `tools/check_targets.py`, `mcpcall.py` subprocesses `mcp/server.py`, and
+  nothing under `mcp/`, `tools/` or `skills/` imports, globs or walks `field-reports/` — the eight
+  inbound references are prose citations. `pairs.py`'s `read_targets(directory)` already takes its
+  directory as a parameter, so the nested `targets/` cannot be swept into a fence run by accident;
+  `check_targets.py` is path-bound to `ROOT/targets` and equally cannot. Finding 5 is about a *name*,
+  not about a live join.
+- **The capture boundary is drawn in the right place — C11, first case, correctly argued per file.**
+  `README.md:11-15` gives each capture its own unrecoverability reason rather than one blanket one:
+  the wire feeds carry a rolling ~20-item window, the board state is not preserved by the boards, and
+  the 400-filer sample is kept because *"BrightPlan is not in this sample"* is the claim that sent the
+  confirmation elsewhere. Every file is dated in its own name, and one capture is deliberately
+  **not** committed (`primary_doc.xml`, for a telephone number in the issuer's address block) — a
+  store that says what it left out is a store with a contract. **Answer to the ticket's question: the
+  bytes will not accrete** — each run gets its own dated directory, so this is not a store written
+  repeatedly in place. What will accrete is the **rule**: C11 says the line is drawn once, at the
+  store's own contract, not per-writer, and this line is currently drawn in one report's README. See
+  W18. The 476K itself is not the concern; where it ships is (finding 1).
+- **Running the practice's own checker against the planted record is the right instinct, and it is
+  what makes finding 4 a naming problem rather than a duplication one.** `check_planted.py` imports
+  `check_target` *unchanged* and points it at one file. The alternative — restating the rules for a
+  synthetic record — is the shape that produces two checkers that disagree. The seam is right; the
+  underscore and the missing refusal are what need the one line each.
+- **`brainchild-bio.json` is the well-shaped half of the pair, and it is what makes finding 2
+  legible.** `board: null` and `postings_seen: []` at `:32-33`, and `evidence[3]` (`:52`) states *why*
+  both are empty — the careers page names no ATS, the only route in is a mailto, *"so `board` is null
+  and `postings_seen` is empty — no postings were seen, rather than none existing."* That is C11's
+  honest-absence posture, stated at the record. The same two fields in `brightplan.json` mean
+  something different and only one of the two records says which.
+- **The store writes went through the writers, not around them.** Nine `sourcing.jsonl` rows through
+  the rendered `coverage.py record` verb (which validates before writing), three `judgments.jsonl`
+  rows through the served `make_judgment` and `record.py --unlisted`, and the pool record's `pool_id`
+  written back onto `targets/betterhelp.json:...`. No new writer was introduced to any store, which is
+  the property C11's "a writer inherits the line rather than re-deciding it" asks for.
+- **`agency-domains.md` was not appended to** (`04-posted-demand.md:110-112`): a synthetic domain kept
+  out of the practice's memory of real classifications, with the reason named. Correct, and the same
+  judgment as finding 5's — applied to the file where the diff got it right.
+- **The `betterhelp.json` churn is reflow, not shape.** +105/-19 is a one-object-per-line reformat of
+  `postings_seen`, `board`, `stack` and `implied_seats` plus exactly one semantic edit (a `pool_id`
+  filled). Noisy in a diff, neutral to structure, and it makes the file agree with the two new records'
+  formatting. Noted so the line count is not read as growth.
+
+### Verdict
+
+**Neutral on module depth — nothing changed shape — and negative at the store boundaries, which is
+where this diff's whole structural weight sits.** The judgment inside the artifacts directory is
+consistently good and often better than it had to be: per-file unrecoverability reasons, one capture
+deliberately withheld, the planted record kept out of the real store and judged by the real checker
+anyway, and `brainchild-bio.json` stating why its two empty fields are empty. Against that, three
+things land on the wrong side of a line drawn as a **path**: 289K of job descriptions and a `pool/`
+record sit on the registry side of `.dockerignore`'s seven-entry list, and a synthetic target sits in
+a second directory called `targets/` whose only distinguishing mark is its parent. And one record
+carries three live postings in a field whose reader is switched off by a sibling field, with the gate
+checking the other direction. Take finding 1's one line and record findings 2, 3 and 5 for the lanes
+that own `tools/` and `skills/so-what/`, and the diff is a clean run record.
+
+### Watch-items carried forward
+
+W1-W16 stand as recorded. W1 unchanged (`mcp/server.py` untouched by this diff).
+
+- **W17 — `field-reports/` is outside every declared exclusion and every staleness window, and it is
+  now 844K containing job descriptions, a pool record and two runnables.** Finding 1. **Trigger:
+  closed by the `.dockerignore` line; if that line is not taken, the first image published from a
+  branch carrying a `capture/` directory.**
+- **W18 — the artifacts-directory contract is written per report.** What may be committed to a
+  `capture/`, what a runnable in there is allowed to promise, and how long the directory lives are all
+  stated inside `2026-09-08-v2-acceptance/README.md`, which is one writer deciding a store's line for
+  itself — C11 says the line is drawn once, at the store's own contract. **Trigger: the second field
+  report that ships a `capture/` or a runnable** — at which point the rule moves to
+  `field-reports/README.md` and both reports cite it, and `mcpcall.py` moves to `tools/` with it
+  (finding 6's second concrete case).
+- **W19 — `tools/check_targets.py` has two importers, two mechanisms, and the adapter that names the
+  contract lives in a file C9 makes unimportable.** `mcp/server.py:1765`'s `_checker()` is the correct
+  adapter and cannot be reused by anything, because the single-script decision means nothing may
+  import that file — so C14's "one adapter per contract" is, for this contract, unenforceable by
+  construction, and the second crosser open-coded it (finding 4). Two sightings (`_checker` in #62,
+  `check_planted.py` here). **Trigger: the third importer of `tools/check_targets.py`, or the first
+  rename inside it that breaks one caller and not the other** — at which point the shared half wants a
+  home neither `mcp/server.py` nor a field report can be.
+- **W20 — `postings_seen` non-empty with `board: null` is unchecked at the gate and invisible at the
+  reader.** Finding 2. This is the first target written off a non-ATS careers page, so it is one
+  sighting, not three. **Trigger: the second such target** — at which point `check_targets.py`'s
+  inverse red and `pairs.py:406-407`'s two-branch message land in the same change, and the contract
+  gains a stated value for a posting seen on a surface no API can re-verify (finding 3).
+
+### Promotions
+
+**None.** Finding 1 is C10 firing on an instance C10 already names by file (`.dockerignore`,
+item 3) — a convention doing its job, not a new one. Finding 4 is C14's second contract-crossing
+importer and is recorded as W19 rather than promoted, because the rule already covers it and what is
+new is the *unenforceability* under C9, which needs a third sighting before it is a line. Findings 5,
+6 and 8 are each a first sighting in a directory class this repository has had for exactly one commit;
+they are W17-W20 and will graduate or die on the triggers above.

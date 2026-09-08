@@ -26,15 +26,23 @@ what one of its seven conditions names. Documentation, not a merge gate.
 | `07-ledger-and-verify.md` | the three judgment rows, the nine sourcing rows, and why `verify.py` does not report a decay date | 7 |
 | `07a-make_judgment-row.json` | the served `make_judgment` response verbatim — the row this repository appended and committed | 7 |
 | `07b-verify-decay.txt` | `verify.py verify --pool targets --json`, the run that shows no decay section exists | 7 |
-| `08-contact-shape-scan.txt` | §11's contact-shape floor run over everything this run wrote: 35 files, 0 hits | the does-NOT-count list |
+| `08-contact-shape-scan.py` | the scan itself, committed so the one does-NOT-count row backed by a number can be re-run rather than trusted |
+| `08-contact-shape-scan.txt` | §11's contact-shape floor run over everything this run wrote: 37 files, 0 hits | the does-NOT-count list |
 | `mcpcall.py` | the direct stdio JSON-RPC client every served call above went through — one process, N `tools/call`, JSON out | all |
 
-## Reproducing a served call
+## How the served calls above were made — a record, not an instruction
+
+Every served response in this directory came from one line of this shape, on 2026-09-08:
 
 ```
 REPO="$PWD" RECRUITING_BENCH_DIR=profiles/fixtures \
   python3 field-reports/2026-09-08-v2-acceptance/mcpcall.py coverage_report '{"candidate_id":"priya-backend-ic"}'
 ```
 
-`$SIFT_RECRUITING_CONTACT` must be set for `edgar_search` and `newswire_fetch`; without it all three
-capture tools refuse by name.
+`$SIFT_RECRUITING_CONTACT` had to be set for `edgar_search` and `newswire_fetch`; without it all
+three capture tools refuse by name.
+
+**Read that as what was run, not as the way to call this server.** `mcpcall.py` pins
+`protocolVersion: 2025-06-18` and lives in a tree `tools/relock.py` does not hash and no staleness
+window covers, so nothing will tell you the day it stops matching `mcp/server.py`. The second run
+that needs a client is the one that moves it to `tools/`.

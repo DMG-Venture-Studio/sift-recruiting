@@ -32,7 +32,6 @@
   "board": null,
   "postings_seen": [],
   "buyers": [],
-  "warmth": "cannot_check",
   "decays": "2027-03-07",
   "evidence": [
     {
@@ -50,6 +49,10 @@
     {
       "url": "https://www.brainchildbio.com/careers",
       "note": "The board hunt, 2026-09-08: the careers page names no ATS. Its 'Job Postings' link is an in-page anchor and the only route in is a mailto link to the company's own careers mailbox (not reproduced here — spec §11's floor keeps contact-shaped strings out of a target), so `board` is null and `postings_seen` is empty — no postings were seen, rather than none existing."
+    },
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/09/08/3357486/0/en/brainchild-bio-closes-116-million-series-a-financing.html",
+      "note": "Why `over_market_executive` is `[]` AND `buyers` is empty, which are two different facts. The `growth_round` row states a BUYER in that cell rather than a seat — the sponsor's talent team — so the empty list means 'no seat at this company', never 'no opportunity'. The buyer cannot be seeded here because the release does not name one: the round is led by 'an undisclosed private family fund and foundation', and the two named investors (Seattle Children's, WRF Capital) are participants, not the lead. Naming the hand-off in a `buyers[].why` needs a buyer to hang it on, so it is stated here instead, and finding the lead is the research task that sits beside confirming the event."
     }
   ],
   "retrieved": "2026-09-08"
