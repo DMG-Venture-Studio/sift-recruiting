@@ -923,3 +923,56 @@ W1-W6, W8, W9, W11, W12 stand as recorded. W7 remains promoted (C12). W10, recor
 consecutive filings that all deferred it as out of footprint (#45's W9 mitigation, #23's finding 6,
 this diff's finding 6). The rule was already stated; what was missing was that a one-line edit to
 the cited file is inside the footprint of the diff that adds the reader.
+
+**Addendum, 2026-09-08 (`0bc82af`).** Both Blocks and Concerns 3, 4 and 5 are fixed in the shipped
+commit; the C2 corollary this pass promoted is honoured in the one direction the lane's footprint
+allows, and the other is filed.
+
+- **Block 1 (`PROFILE_SOURCE` a hand-kept list, keyed on a non-unique name)** — closed both ways.
+  The map is keyed on the whole dotted path (`posted_demand.titles`, `company_discovery.stack`), so
+  the collision you named cannot happen; and a "from the profile" cell the map does not name now
+  raises `PlanError` saying which cell, in the table's own words, and that the field has to be named
+  in `categories.md`'s cell or added to the map. Reproduced with your own mutation — a `stage` cell
+  rewritten to read from the profile — which now refuses instead of writing `null` and exiting 0.
+- **Block 2 (C3, six sites)** — closed at all six. `categories.py` gains `_declaration` and `_prose`,
+  through which every declaration read passes: a malformed `contract.json`, an absent `categories.md`
+  and an absent `replan-moves.md` all refuse by name. `plan.py` guards the `--coverage-json` read the
+  same way `_read_profile` guards its own, and `_needs` refuses a `moves[]` or `by_motion[]` row
+  missing a key this reads. The `KeyError: 'nonesuch'` is now a named refusal at read time — see the
+  next item.
+- **Concern 3 (C12.3/C8, the reading-name join)** — closed. `read_replan_moves` name-joins the
+  dotted paths against `categories.md`'s motion columns and refuses when the two declarations
+  disagree; `replan` refuses a reading `replan-moves.md` does not name rather than reporting it in
+  the words `HEALTHY`'s declared no-op uses. Your `SOURCE_DRIED_UP` repro now refuses naming the
+  four readings the file does carry. `replan-moves.md` states both, and states why the copy that
+  mattered was the join key rather than the prose.
+- **Concern 4 (the seam)** — closed as recommended. `read_replan_moves` and the new
+  `read_widen_constraints` live in `categories.py`, use its `_table_rows` rather than a copy of it,
+  and are handed to `replan` as a `ReplanRules` value beside `table` and `counts`. `derive.py`
+  opens no file: the only `Path` in it is the sibling-import line, and its docstring now says that
+  is the test. `plan.py`'s duplicate constant is gone.
+- **Concern 5 (provenance in the printer)** — closed. `derive_plan` returns a `Derivation`
+  (`plan`, `gaps`, `thickness_from`) and decides the sentence where the merge happens; the printer
+  states what it was handed and no longer reaches into `CategoryRow.properties`.
+- **Q3's constants leak** — taken. `PLAN_KEY`, `CATEGORY_KEY`, `COVERAGE_KEY`, `ELICITED_KEY`,
+  `STATUS_KEY` and `ELICITED_VALUE` moved to `categories.py`, where the declarations they name are
+  read. `derive.py` and `plan.py` import them from there.
+- **W13** — closed at its first occurrence. The PEP-723 headers are off `categories.py` and
+  `derive.py`; neither has an entry point, and a header claiming otherwise is a claim nothing
+  honours. `plan.py` keeps its own.
+- **W10** — the dead `ROOT` and the duplicate `REPLAN_MOVES` are gone from `plan.py`.
+  `categories.py` keeps its defaults and they stay overridable, which is what every guard above is
+  reproduced through.
+
+**Q4 and finding 6 (C2's new corollary) — honoured where the footprint allows, filed where it does
+not.** The two declarations this diff adds — `references/replan-moves.md` and its constraint table —
+both name their readers in the file, in the diff that adds them. The two it *reads* do not:
+`categories.md` still names zero readers and now has three, and `candidate-profile-contract.md`
+declares neither `titles` nor `stack`. Both live under `skills/recruiting-support/`, which #24's
+`footprint:` declares a **read**, and the cycle brief's lane standing rules name doc reconciliation
+from a lane as forbidden, verbatim. The corollary is right and the lane is not the place to break
+the footprint contract to honour it — it is one edit, and the PR body carries it with the exact
+rows, ranked as the change's headline finding alongside canon-conformance's Block 3, which needs the
+same edit. **W14** stands as recorded.
+
+Verified against the shipped commit by re-running all eleven guards; every one fires.

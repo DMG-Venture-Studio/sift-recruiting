@@ -944,3 +944,61 @@ and findings 4 and 7 above were re-run against that working tree and reproduce u
 `matt-fili.json` plus a category still refuses `plan_invalid: missing required field
 'search_plan.posted_demand.titles'`, an `ic` with no `stack` still writes a plan and exits 0, and a
 no-op `derive` still re-stamps `written`. They are orthogonal to the mechanical fixes.
+
+**Addendum, 2026-09-08 (`0bc82af`).** Blocks 1 and 2 and Concerns 4, 5 and 7 are fixed in the
+shipped commit; Block 3 is not, deliberately, and its remainder is stated below.
+
+- **Block 1 (the buyer fence)** — closed. `references/replan-moves.md` gains a second table
+  declaring that `candidate_marketing.buyers` widens only across rows whose own `buyer` property
+  this plan's `buyer` list already contains; `categories.py:read_widen_constraints` reads it and
+  name-joins both halves against `categories.md` (a constraint naming a motion or a property that
+  file does not declare refuses). Reproduced on the `ic` fixture: `["hiring_managers"]` now widens
+  to `["hiring_managers", "ta_teams"]` and stops. No sponsor-side class reaches an `ic`, and the
+  plan no longer contradicts its own `buyer` list. `company_discovery.stage` / `headcount` are
+  deliberately left unconstrained, with the reason on the face of the file: the bands are
+  per-category *defaults* and looking outside them is the move `SOURCE_EXHAUSTED` asks for.
+- **Block 2 (comp flags)** — closed. A flag block is now resolved against
+  `elicitation_notes.<block>.<flag>`, which is where the playbook says the answers are recorded, and
+  is `false` with a named gap when the profile records nothing. `dana-enterprise-cio.json` carries
+  `{"cash_floor_stated": false}` and the derivation prints "the brief must say it was not asked; it
+  is never estimated"; `morgan-over-market-exec.json`, whose fixture now records both answers per
+  flag in the candidate's words, carries both `true`. `brief-shape.md`'s "not asked" branch is
+  reachable.
+- **Concern 4 (`**required**` parsed and not enforced)** — closed. A cell the table marks
+  `**required**` with nothing in the profile to fill it now raises `plan_invalid` naming the cell's
+  own words, instead of writing `null` and exiting 0. An `ic` with no `stack` refuses, which is what
+  the #24 design nod said it would do.
+- **Concern 5 (the reading is not reported)** — closed, and it was the larger half of AC-2 rather
+  than a concern. `sweep --ledger sourcing.jsonl` now runs `skills/coverage`'s own
+  `read_coverage.py report --json` per candidate and prints that skill's reading and its own `move`
+  string beneath each candidate's motion order; a candidate with no rows gets that skill's honesty
+  note verbatim. Without `--ledger` the sweep says the reading was not read rather than implying
+  `HEALTHY`. Spec §4.1's "without remembering to look" is implemented rather than asserted.
+- **Concern 7 (`derive` re-stamps an unchanged plan)** — closed. `derive` consults `plan_state` and
+  reports "already planned on <date>, not re-derived"; `--force` re-derives, for the case that needs
+  it — `categories.md` itself changed. Verified: `--today 2027-01-15` over three fresh fixtures
+  writes nothing.
+- **Concern 8 (the unimplemented override half)** — disclosed rather than built. `SKILL.md` gains
+  a "What this derivation does *not* do" section saying plainly that the row plus the table's own
+  profile-sourced cells is all there is, and that a candidate who elicited a narrower stage appetite
+  than their row's default does not get one.
+- **Note 9** — the `ic` fixture's `["vp","vp"]` `seniority` band contradicted the `answer_literal`
+  beside it and had no flat statement. Removed; replaced with a `functional_focus` membership
+  preference the playbook's `ic` probes actually produce, stated flat as well.
+- **Note 12** — `sweep` now exits 2 when any candidate refuses. A refusal is not a clean sweep.
+
+**Block 3 stands, and is the pull request's headline finding.** `candidate-profile-contract.md`
+declares no `titles` and no `stack`; `categories.md` fills both cells "from the profile"; so the
+only profiles this skill can plan are the three fixtures this lane authored, and
+`elicitation-playbook.md`'s hand-off sentence is false as shipped. The fix is three rows in three
+files under `skills/recruiting-support/`, which #24's `footprint:` declares a **read** — and the
+cycle brief's lane standing rules name doc reconciliation from a lane as forbidden, verbatim. So the
+lane did the two things it can do inside its footprint: the `plan_invalid` refusal now names the
+field, names the file that is the authority on the profile shape, and says that field has to be
+declared there and in the template and the playbook's *Recording it* list before any elicited
+profile can be planned; and the PR body carries the finding with the patch. **Concern 6** —
+`candidate-profile-contract.md:116`'s "this file will say so until it does" — is now false and rides
+with the same edit; it is in the same finding.
+
+Standing verdict on this merge: **conformant on the three Blocks that were this lane's to fix;
+Block 3 open and filed, and it is the orchestrator's one-move edit rather than this lane's.**
