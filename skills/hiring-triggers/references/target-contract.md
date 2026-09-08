@@ -61,6 +61,25 @@ is the evidence for why this company, and `so-what` reads it.
 | `implied_seats` | object keyed by category | See below. |
 | `retrieved` | ISO date | When this file was last written. `verify.py` reads this key by name and reports anything past 60 days as stale — the same key and the same window a pool record uses. |
 
+## `id` — the company-slug rule
+
+Nowhere stated before this ticket, and three targets on file derived it three ways by hand — this is
+the one rule, and it is now the only place it lives. Derive it from `company`: lowercase the name,
+drop one trailing legal suffix — `inc`, `incorporated`, `corp`, `corporation`, `llc`, `ltd`, `co`,
+`plc`, `llp`, `lp` (case-insensitive, with or without a trailing period or comma before it) — then
+join what is left with hyphens.
+
+- `HiddenLayer` → `hiddenlayer` (one word, no suffix).
+- `Medici Brands` → `medici-brands` (two words, no suffix).
+- `Netcapital Inc.` → `netcapital` (the suffix drops; the file is `netcapital.json`, never
+  `netcapital-inc.json` — a second spelling of the same company is the two-files-for-one-company
+  failure `SKILL.md` forbids, produced by following it without this rule).
+
+`../../recruiting-support/references/jd-input-contract.md`'s `<company-slug>` is the same
+derivation, so a company's target and its postings never fork onto two spellings.
+`tools/check_targets.py` derives this same slug from `company` and reds when a target's `id` (and so
+its filename) disagrees with it.
+
 ## The event
 
 Every entry in `events` is one thing that happened, with its evidence:
@@ -131,9 +150,16 @@ The rules, and they are the same rules `closes` has on a pool record:
   is the case: its decay is the posting's own life, so `decays` is whatever closing date the posting
   states and `null` when it states none. Still never inferred — a posting with no stated close is a
   target the board check settles, not one a typical window expires.
-- **Multiple events: the latest decay wins**, recomputed whenever an event is added. The freshest
-  implication keeps the target alive; a company that raised in March and replaced its CEO in
-  September decays from September.
+- **Multiple events: the latest decay wins**, recomputed whenever an event is added — on **every**
+  event that carries a ruled decay window, not only ones that add an `implied_seats` entry. `decays`
+  tracks the company being in motion, not the specific seat an event implied; a company that raised
+  in March and replaced its CEO in September decays from September. A zero-implication event is
+  exactly this case, not an exception to it: `exec_departure`'s director-only branch
+  (`references/source-rules.md`) adds nothing to `implied_seats`, but it still carries that row's
+  180-day window, and a target's `decays` still moves to its date plus that window — Netcapital's
+  board departure, eight days after its CEO's, moved the target's `decays` a week even though it
+  added no seat. Whether an event added a seat is a question for `implied_seats`; whether it moves
+  `decays` is a question for its row's window, and the two are decided separately.
 - **No ruled decay means `null`**, which means nothing expires it and a human has to look. An
   `unruled` event is exactly this case.
 
