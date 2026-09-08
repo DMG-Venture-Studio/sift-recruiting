@@ -1,10 +1,11 @@
 # The served tools — input, output, refusal, and blind spot
 
-`contract.json` carries this practice's `version` — **`2.0.0` as of #61** (major: `record_judgment`
-is **removed** and `make_judgment` replaces it, and the two ranking tools take an `exclude` list and
-return a `trace_id`; `1.1.0` was #25's, which only added two tools). Bump it minor for an added tool
-or field, major for anything that changes what an existing one does, whenever this file changes with
-it.
+`contract.json` carries this practice's `version` — **`2.1.0` as of #62** (minor: one tool,
+`reload_inputs`, and one resource, `state://contract`, added; nothing existing changed). `2.0.0` was
+#61's major: `record_judgment` **removed** and `make_judgment` in its place, and the two ranking
+tools taking an `exclude` list and returning a `trace_id`; `1.1.0` was #25's, which only added two
+tools. Bump it minor for an added tool or field, major for anything that changes what an existing
+one does, whenever this file changes with it.
 
 **The headline of 2.0.0: this surface has no write.** The owner ruled it on 2026-09-07 — *the served
 surface owns no durable state; every served tool is read-only or pure compute* — so a judgment is
@@ -15,7 +16,8 @@ rather than discovered later: carry the ids you have already judged into the nex
 nobody recorded.
 
 Count them live (`tools/list`) rather than trusting a number here — it has drifted before. As of
-this file's own last edit the count is 13, plus `vendor_*` when a host opts into Apollo (#16).
+this file's own last edit the count is 14, plus `vendor_*` when a host opts into Apollo (#16). There is
+also one non-skill **resource**, `state://contract` — see its own section below.
 
 Every tool is pure request/response. The server is **stateless** (`stateless_http=True`), so nothing
 you send is remembered between calls, and there is no session to build up.
@@ -32,6 +34,7 @@ you send is remembered between calls, and there is no session to build up.
 | `validate_record(record_json)` | A **role** record | What conformed, and **what it did not check** | Malformed JSON | Whether a *profile* conforms — it does not check profiles. Read the "did not check" list; it is the honest half of the answer. |
 | `coverage_report(candidate_id="", window_days=0, expected_thickness=0)` | `candidate_id` alone (reads that candidate's own `search_plan.coverage`), or `window_days`+`expected_thickness` with no `candidate_id` (whole-practice) | The factory's reading over `sourcing.jsonl` per source and motion — thickness, yield trend, one of HEALTHY/SOURCE_EXHAUSTED/THIN_MARKET/NOTHING_POSTED — plus `scope`/`binding` | No `sourcing.jsonl` yet; a `candidate_id` with no bench profile, or one with no `search_plan.coverage`; neither a candidate nor both numbers | What to do about a reading — that is the `coverage` skill's own domain judgment (spec §4.6), never this tool's. |
 | `search_plan(candidate_id)` | A candidate id | That candidate's own `search_plan` block (`contract.json`'s `query_fields.search_plan` schema), plus `scope`/`binding` | `not_elicited` (playbook never run), `plan_missing` (elicited, no plan — run search-init #24), `plan_stale` (`written` predates `elicited`); an unknown candidate | Whether the plan is still the right one for this market — only that it is not stale by its own dates. |
+| `reload_inputs(since={})` | Optionally the `snapshot` object a previous call returned | One row per declared input — the six blocks in `state://contract`'s `expected_from_agent` plus the JD corpus — each with `machine_path`, `is_dir`, `after` (`present`, `count`, `sha256`) and, when you passed `since`, `before` and `changed`; plus `reloaded_at`, the `snapshot` to carry, the `changed` block list, and `unknown_blocks` for any name in `since` this server declares no input for | The manifest cannot be read, is not an object, is missing a section, has a section typed as anything but a list of objects, declares a non-empty `owned`, or omits a block this server resolves a path for | **Whether this machine is current with your repository.** It compares the disk against the baseline *you* supplied, nothing more. A file you committed an hour ago and have not redeployed shows `changed: false`, correctly. Only the served SHA answers currency. |
 
 ### `exclude` and `trace_id` — the two halves of a session you carry yourself
 
@@ -71,6 +74,64 @@ reader of the rows can recover afterwards:
 
 An empty list means none of the above applied; it is not a quality score. Surface these to your user
 in your own words — a warning absorbed silently is the same as one that never fired.
+
+## `state://contract` — what you bring, and what this machine rebuilds
+
+**Read this before you decide what to carry.** One resource, `state://contract`, served from
+`mcp/state_contract.json` beside the server. Three sections, and the first is the shape of the other
+two:
+
+- **`owned`** is an empty list, and it is empty by ruling rather than by accident. The served
+  surface owns no durable state (owner, 2026-09-07, verbatim on #13). There is nothing on this
+  machine that is the only copy of anything.
+- **`expected_from_agent`** is every working file **you** own in **your** repository, one entry per
+  block: `targets`, `bench` (`profiles/`), `sourcing`, `judgments`, `relationships`,
+  `scoping_session`. Each carries `path`, `is_dir`, a `schema` naming the document that states the
+  shape (never restating it), and `fields` — which of that record's fields are the only copy of
+  something (`owned`) against which are a dated snapshot of somewhere else (`cached`), with the
+  reason for each. `rules_declared: false` means that block has not had the conversation yet, which
+  is not the same claim as every field being owned.
+- **`derived`** is what this machine rebuilds and you should never carry — the embedding caches, the
+  index one ranking builds, the ranking traces — each with the call that rebuilds it and why holding
+  a copy would be wrong.
+
+**The target contract's Owned/Cached rows live here now.** They were in
+`../../hiring-triggers/references/target-contract.md` until #62; that file cites this manifest and no
+longer states them, so there is one home rather than one per contract document (dmg-sift#609, #59).
+
+**Descriptive only, and this is the part to plan around.** There is no sync protocol and no tool that
+pushes a file to this server — the same ruling. The manifest tells you what shape to bring; getting
+a changed file onto the machine is a redeploy (`../../../deploy.md`), and `reload_inputs` is how you
+see that it landed. A `expected_from_agent` entry is **not** a promise that a tool here reads that
+block: `targets`, `relationships` and `scoping_session` have no reader on this served surface at all
+today — the skills read them through the filesystem — and the manifest is where you find out which
+is which before you build on one.
+
+**The manifest is scanned before anything from it is served — this resource and
+`reload_inputs` both.** Every string leaf goes through the same contact-shape patterns
+`tools/check_targets.py` runs over a target, and a hit refuses by JSON path **without repeating the
+value**. Both surfaces read the file through one function and the scan is inside it, so a contact
+planted in a `label` — which `reload_inputs` copies onto every row — refuses on both. It did not,
+until the theseus re-pass on PR #96 found that the scan sat at one of the two call sites. A manifest
+of field names should never trip it; the scan is what makes that a checked fact rather than a
+confident sentence.
+
+### `reload_inputs` — you carry the baseline, the same way you carry `exclude`
+
+Call it with no arguments and you get `snapshot`: one entry per declared input, `present` / `count`
+/ `sha256`. **Hand that same object back as `since` on your next call** and every row also carries
+`before`, `after` and `changed`. Nothing is remembered here between the two calls.
+
+That is the design and not a missing feature, for the same reason `exclude` is yours to carry. A
+baseline held on the server would be **one shared object behind one shared bearer token with no
+per-caller identity** — so the first agent to call would consume the change and the second would be
+told nothing moved. It would also die on every idle stop (`fly.toml` stops this machine at zero) and
+be re-taken at wake against whatever the disk held at that instant, so `changed: false` would mean
+"since a moment you cannot observe" while reading like "since your last look". Held by you, the
+window is the one you chose and two identical calls give two identical answers.
+
+Read `machine_path` as what it says: where **this machine** reads that input, which is not always
+where your repository keeps it. The manifest's `path` is that one.
 
 ## The judgment tool — and it writes nothing
 
@@ -155,6 +216,10 @@ Name these plainly rather than approximating them:
 - **Append a judgment, or anything else.** `make_judgment` hands you the row; the file it belongs
   in is yours. Nothing served here writes any file you own — that is the 2026-09-07 ruling, not a
   gap waiting to be filled.
+- **Push a file to this machine, or make it fetch one.** `state://contract` describes what it
+  expects and `reload_inputs` reports what it currently sees; neither moves a byte onto the disk.
+  The manifest is descriptive by the same ruling — no sync protocol, no push tool. A redeploy is
+  the move (`../../../deploy.md`).
 - **Source, discover or search for roles.** There is no crawler. See the SKILL's own section.
 - **Learn who called before you.** Stateless, no author fields, and one shared bearer token with no
   per-client identity — the server cannot distinguish two callers at all.
@@ -171,13 +236,23 @@ This server is still the ADR-0004 hand-wired exception — no runtime `sift` dep
 - **Scope rule:** the `candidate_id` argument, `"bench"` as the session default when a call
   carries none — mirrored as the `scope`/`binding` stamp described in the provenance row above.
 - **Skills root:** `skills/`, served one directory per skill. Count it live
-  (`resources/list`) — as of this file's own last edit that is **nine** `SKILL.md`/`_manifest`
-  pairs, not the seven an earlier note expected; wave 4 landed more skills than that note knew.
+  (`resources/list`) — as of this file's own last edit that is **eleven** `SKILL.md`/`_manifest`
+  pairs (22 `skill://` resources), not the nine a note dated before wave 4 finished expected, and not
+  the seven the note before that did. The number has been wrong twice; count it.
 - **`surfaces.sourcing` → `coverage_report`, `surfaces.bench` → `search_plan`.**
   **`surfaces.targets` is deliberately not declared** — `list_targets`/`upsert_target` stay
   unserved. `targets/` stays written by skills through the filesystem (chair's ruling 2026-09-07,
-  `../../hiring-triggers/references/target-contract.md:212-218`; convention C11,
+  `../../hiring-triggers/references/target-contract.md:214-232`; convention C11,
   `../../../docs/architecture/conventions.md`).
+- **The manifest declares six blocks and publishes none of them (#62).** `state://contract`'s
+  `expected_from_agent` names `targets`, `bench`, `sourcing`, `judgments`, `relationships` and
+  `scoping_session` — every working file this practice owns. **That is a different sense of
+  "declare" from the line above, and confusing the two is the easy mistake here.** In the generator,
+  declaring `surfaces.targets` in a config PUBLISHES `list_targets` and `upsert_target`; this
+  hand-written manifest publishes nothing at all, because it is a description of what the agent
+  brings, not a config a composer reads. `surfaces.targets` is still not declared in the
+  server's sense, `upsert_target` is still unserved, and the manifest naming `targets` is the
+  practice saying *this directory is yours and here is its shape* — which is the opposite claim.
 - **And since #61, no served write at all.** `record_judgment` was the one, until the owner's
   ruling of the same day generalised the same principle to every file: *the served surface owns no
   durable state.* `make_judgment` replaced it as pure compute, the ranking tools took an `exclude`

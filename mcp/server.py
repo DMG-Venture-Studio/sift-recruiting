@@ -45,6 +45,7 @@ rather than letting a caller read a narrower check as the old one. See
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 import importlib
 import json
@@ -98,6 +99,16 @@ INSTRUCTIONS = (
     "Every ranking carries a `warnings` list. Read it and pass it on: it is where 'these are "
     "fixtures, not live openings' and 'this profile has no resume on file' get said. A refused call "
     "returns {'refused': <reason>} as a value, not an exception \u2014 check for that key.\n\n"
+    "WHAT YOU MUST BRING IS PUBLISHED. Read the state://contract resource: `owned` is empty "
+    "(this surface owns no durable state), `expected_from_agent` names every working file YOU own "
+    "\u2014 targets/, profiles/, sourcing.jsonl, judgments.jsonl, relationships.jsonl, "
+    "scoping/session.json \u2014 with the document that states each shape and which of its fields "
+    "are the only copy of something, and which are a dated snapshot of somewhere else; and "
+    "`derived` names what this "
+    "machine rebuilds and you should never carry. It is DESCRIPTIVE: there is no sync protocol and "
+    "no tool that pushes a file here. reload_inputs() re-reads those inputs from disk and reports "
+    "path, count and sha256 before and after with `changed`, so you can see whether a redeploy "
+    "landed \u2014 it refreshes nothing itself.\n\n"
     "NOTHING HERE WRITES ANYTHING YOU OWN, and that is deliberate: the served surface owns no "
     "durable state, so every tool is read-only or pure compute (owner's ruling, 2026-09-07). "
     "Ranking takes an optional `exclude` list of ids and returns a `trace_id`; make_judgment "
@@ -238,8 +249,17 @@ READ_ONLY_EXTERNAL = READ_ONLY | {"openWorldHint": True}  # reaches a third-part
 #   `surfaces.bench` (-> `search_plan`) are declared below. `surfaces.targets` is deliberately NOT
 #   declared, so `list_targets`/`upsert_target` stay unserved: `targets/` stays written by skills
 #   through the filesystem, never by a served tool (chair's ruling 2026-09-07,
-#   `skills/hiring-triggers/references/target-contract.md:212-218`; this practice's application of
+#   `skills/hiring-triggers/references/target-contract.md:214-232`; this practice's application of
 #   convention C11, `docs/architecture/conventions.md`) — the server does not become a state owner.
+# - THE MANIFEST DECLARES SIX BLOCKS AND PUBLISHES NONE OF THEM (#62). `state://contract` names
+#   `targets`, `bench`, `sourcing`, `judgments`, `relationships` and `scoping_session` under
+#   `expected_from_agent`. That is a DIFFERENT SENSE of "declare" from the line above and the two
+#   are easy to read as one: in the generator, declaring `surfaces.targets` in a config PUBLISHES
+#   `list_targets`/`upsert_target`; the hand-written manifest here publishes nothing, because it
+#   describes what the AGENT brings rather than configuring a composer. `surfaces.targets` is still
+#   not declared in the sense above, `upsert_target` is still unserved, and the manifest naming
+#   `targets` is this practice saying "that directory is yours and here is its shape" — the
+#   opposite claim, not a softening of the one above it.
 # - AND SINCE #61, NO SERVED WRITE AT ALL. That last clause stopped being about `targets/` alone
 #   when the owner ruled on state ownership (2026-09-07, verbatim on #13): every served tool is
 #   read-only or pure compute, `record_judgment` became `make_judgment` — which returns the row
@@ -1851,6 +1871,392 @@ def search_plan(candidate_id: str) -> dict:
         "candidate_id": candidate_id, "search_plan": plan, "written": written, "elicited": elicited,
         "scope": _candidate_scope(candidate_id), "binding": LOCAL_BINDING,
     }
+
+
+# --- state://contract and reload_inputs: the manifest, and the mid-session re-read (#62) --------
+# The owner's ruling of 2026-09-07 (verbatim on #13) named both of these. The manifest is
+# DESCRIPTIVE — "no sync protocol, no push tool" — and `reload_inputs` is PURE COMPUTE over the
+# disk and whatever baseline its caller hands it. Neither of them refreshes disk. How disk is
+# refreshed is `deploy.md`'s line (a redeploy), and it stays there.
+#
+# NOTHING BELOW HOLDS STATE ACROSS CALLS, and the first draft of this section did. It kept the
+# previous snapshot in a module-level table so `reload_inputs()` could report a `before` with no
+# argument. Both gate reviewers blocked it on 2026-09-08 and the same three reasons: one shared
+# table behind a bearer token with no per-caller identity means the first caller consumes the
+# change and the second is told nothing moved; `fly.toml` stops this machine at zero, so the
+# baseline dies on every idle sleep and is re-taken at wake against a disk nobody observed, while
+# still reading as "since your last look"; and a tool annotated `idempotentHint: True` whose second
+# identical call answers differently BECAUSE the first one ran is the annotation saying something
+# false. The caller carries the baseline instead — the seam this file already established for
+# `exclude` and `trace_id`, and the one the ruling itself priced as acceptable.
+
+STATE_CONTRACT = ROOT / "mcp" / "state_contract.json"
+TOOLS_DIR = ROOT / "tools"
+
+# The JD corpus, reported by `reload_inputs` and deliberately absent from the manifest's
+# `expected_from_agent`. The generator's `Surfaces` has six blocks and no `pool` — the corpus is
+# what a repository INDEXES, not a working file its agent commits — so a seventh block invented
+# here would be this manifest claiming a shape the manifest it mirrors does not have. It is still an
+# input on disk that an operator seeds and can get wrong, which is the whole reason to report it.
+POOL_INPUT: dict[str, object] = {
+    "block": "pool",
+    "label": "the JD corpus — not an expected_from_agent block; see the manifest's `derived` rows",
+    "path": "pool/",
+    "is_dir": True,
+}
+
+# The four blocks whose readers already resolve their own path from an environment variable. A
+# report about a different file than the reader reads is worse than no report, so `reload_inputs`
+# asks the reader's own resolver rather than joining the manifest's declared path to ROOT. Every
+# other block has no env var and no in-process reader, so its path IS the manifest's declaration.
+_ENV_RESOLVERS = {
+    "pool": _pool_dir,
+    "bench": _bench_dir,
+    "sourcing": _sourcing_ledger,
+    "judgments": _ledger,
+}
+
+def _checker():
+    """`tools/check_targets.py`, imported in-process for the two patterns this file borrows.
+
+    A second adapter beside `_rendered`, and a different contract on purpose. `_rendered` reaches
+    the GENERATOR's rendered scripts, whose second (imported) contract is unversioned and not this
+    repository's to edit. `check_targets.py` is this repository's own, changes in the same commits
+    this file does, and declares no dependencies — so the reason to route it through one adapter is
+    not fragility, it is that `EMAIL_RE` and `PHONE_RE` must have exactly one home. A pattern that
+    is loosened for the target checker and not for the served manifest is the shape of a leak.
+    """
+    if str(TOOLS_DIR) not in sys.path:
+        sys.path.insert(0, str(TOOLS_DIR))
+    try:
+        return importlib.import_module("check_targets")
+    except ImportError as exc:
+        raise Refused(
+            f"tools/check_targets.py could not be imported ({exc}); it is expected at "
+            f"{TOOLS_DIR / 'check_targets.py'} and holds the contact-shape patterns this "
+            "resource is scanned with. Nothing is served unscanned."
+        ) from exc
+
+
+def _contact_shaped_paths(value: object, path: str = "$") -> list[str]:
+    """Every JSON path in `value` whose string leaf looks like an email or a phone number.
+
+    `check_targets._contact_shaped_strings` is the same walk with a different output, and the
+    difference is the whole reason this one exists: that function reports the offending VALUE
+    beside its path, which is right for an operator reading their own targets at a terminal and
+    wrong for a refusal that goes out over the wire to whoever asked. This one names the path and
+    never the value, so a manifest that somehow acquired a contact is refused without the refusal
+    itself publishing the contact. The patterns come from that module and are not restated here.
+    """
+    return _walk_for_contacts(value, _checker(), path)
+
+
+def _walk_for_contacts(value: object, checker, path: str) -> list[str]:
+    """The recursive half of `_contact_shaped_paths`, with the import already resolved.
+
+    Split so the adapter is crossed once at the boundary rather than re-entered at every node of
+    the walk. `_checker()` is cheap after the first call (`sys.modules` answers it), but a seam
+    inside a recursion is a seam in the wrong place, and the next reader should not have to prove
+    it is cheap before trusting the walk.
+    """
+    hits: list[str] = []
+    if isinstance(value, dict):
+        for key, sub in value.items():
+            hits.extend(_walk_for_contacts(sub, checker, f"{path}.{key}"))
+    elif isinstance(value, list):
+        for i, sub in enumerate(value):
+            hits.extend(_walk_for_contacts(sub, checker, f"{path}[{i}]"))
+    elif isinstance(value, str) and (checker.EMAIL_RE.search(value) or checker.PHONE_RE.search(value)):
+        hits.append(path)
+    return hits
+
+
+def _load_manifest() -> dict:
+    """`mcp/state_contract.json` read fresh and SCANNED, refusing by name rather than half-serving it.
+
+    **The scan lives here because this file has two publishers, not one.** `state_contract` puts the
+    whole manifest on the wire; `_declared_inputs` lifts `block`, `label`, `path` and `is_dir` off
+    every entry and `reload_inputs` returns them on every row. The scan used to sit at the first
+    call site only, so a contact planted in a `label` was refused by the resource and handed back by
+    the tool — the same bytes, one of them checked. A gate at one of two doors is not a gate, so it
+    moved to the one function both doors go through, and any third reader inherits it by
+    construction rather than by whoever adds it remembering.
+
+    Last of the checks on purpose: a caller gets the most specific structural complaint it has
+    earned (unreadable, not JSON, not an object, missing a section, a forbidden non-empty `owned`, a
+    wrongly-typed section) before this one, and every `return` from here has passed all of them.
+    """
+    try:
+        manifest = json.loads(STATE_CONTRACT.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise Refused(f"cannot read the state contract at {STATE_CONTRACT}: {exc}") from None
+    except ValueError as exc:
+        raise Refused(f"{STATE_CONTRACT} is not valid JSON: {exc}") from None
+    if not isinstance(manifest, dict):
+        raise Refused(f"{STATE_CONTRACT} is not a JSON object")
+    missing = [key for key in ("owned", "expected_from_agent", "derived") if key not in manifest]
+    if missing:
+        raise Refused(f"{STATE_CONTRACT} is missing the section(s) {missing} a manifest must carry")
+    # Shape-checked here rather than trusted, because this file is hand-written: a `fields` block
+    # typed as an object instead of a list would otherwise surface as an AttributeError from a walk
+    # three frames down, and this server's whole refusal posture is that a bad input is named where
+    # it is read. `owned` is checked for emptiness because a non-empty one is not a malformed
+    # manifest, it is a manifest making a claim the ruling forbids.
+    if manifest["owned"]:
+        raise Refused(
+            f"{STATE_CONTRACT} declares {manifest['owned']} as owned by this server. The served "
+            "surface owns no durable state (owner's ruling, 2026-09-07) — `owned` is empty or this "
+            "manifest is wrong about which of the two it is describing."
+        )
+    for key in ("expected_from_agent", "derived"):
+        if not isinstance(manifest[key], list) or not all(isinstance(e, dict) for e in manifest[key]):
+            raise Refused(f"{STATE_CONTRACT}'s `{key}` must be a list of objects")
+    hits = _contact_shaped_paths(manifest)
+    if hits:
+        raise Refused(
+            f"{STATE_CONTRACT} holds contact-shaped string(s) at {hits} and nothing from it is "
+            "served. This manifest names field shapes, never field values; a contact in it is a "
+            "value that leaked into a document. The paths are named and the values deliberately "
+            "are not."
+        )
+    return manifest
+
+
+def _declared_inputs() -> list[dict]:
+    """The pool plus every `expected_from_agent` block, each with the path its reader reads.
+
+    This is the one list `reload_inputs` walks, and it is derived from the served manifest rather
+    than kept beside it, so the two cannot drift the way a second hand-kept list would. The two
+    directions are NOT symmetrical, and the asymmetry is the better half of the design:
+
+    - A block declared in the manifest with no entry in `_ENV_RESOLVERS` cannot go unwatched. It
+      resolves to `ROOT / path` — the manifest's own declaration — so that failure is
+      eliminated by derivation rather than caught by a check.
+    - A resolver naming no block IS refused below, because that one cannot be derived away: it
+      means this server re-reads a path the manifest never tells an agent it owns.
+    """
+    entries = [dict(POOL_INPUT)]
+    for entry in _load_manifest()["expected_from_agent"]:
+        entries.append({
+            "block": entry.get("block", ""),
+            "label": entry.get("label", ""),
+            "path": entry.get("path", ""),
+            "is_dir": bool(entry.get("is_dir")),
+        })
+    blocks = {str(entry["block"]) for entry in entries}
+    stranded = sorted(set(_ENV_RESOLVERS) - blocks)
+    if stranded:
+        raise Refused(
+            f"{stranded} resolve a path in this server but name no block in "
+            f"{STATE_CONTRACT}'s expected_from_agent — an input this server re-reads and the "
+            "manifest never declares is one an agent cannot know it owns"
+        )
+    for entry in entries:
+        if not entry["block"] or not entry["path"]:
+            raise Refused(f"{STATE_CONTRACT} carries an expected_from_agent entry with no block or no path: {entry}")
+    return entries
+
+
+def _input_path(entry: dict) -> Path:
+    """Where `entry`'s block actually lives right now — the reader's own resolver, or the manifest."""
+    resolver = _ENV_RESOLVERS.get(str(entry["block"]))
+    return resolver() if resolver else ROOT / str(entry["path"])
+
+
+def _digest(data: bytes) -> str:
+    """One sha256, hex — the same digest shape `tools/relock.py` stamps a skill directory with."""
+    return hashlib.sha256(data).hexdigest()
+
+
+def _dir_snapshot(directory: Path) -> dict:
+    """A record directory's count and digest: `*.json`, dotfiles skipped, name and bytes both hashed.
+
+    The name goes into the digest beside the content so a rename with no edit still reads as a
+    change — an id is derived from a filename here (`_id_of`), so a rename is a content change to
+    every reader that matters. The embedding cache is a SIBLING of the pool rather than a member of
+    it (`match.py`'s `EMBEDDING_CACHE_SUFFIX`), so a ranking does not make its own corpus look edited.
+    """
+    files = sorted(p for p in directory.glob("*.json") if not p.name.startswith("."))
+    parts = []
+    for path in files:
+        parts.append(f"{path.name}\0{_digest(path.read_bytes())}")
+    return {"present": True, "count": len(files), "sha256": _digest("\n".join(parts).encode())}
+
+
+def _file_snapshot(path: Path) -> dict:
+    """One file's count and digest — non-blank lines for `.jsonl`, 1 for anything else."""
+    data = path.read_bytes()
+    if path.suffix == ".jsonl":
+        count = len([line for line in data.decode("utf-8", "replace").splitlines() if line.strip()])
+    else:
+        count = 1
+    return {"present": True, "count": count, "sha256": _digest(data)}
+
+
+def _snapshot(entry: dict) -> dict:
+    """One input as it is on disk right now: `present`, `count`, `sha256`, and `error` when unread.
+
+    A path that is not there is `present: false` and never an error, because on a deployed machine
+    that is an ordinary state rather than a fault, and answering it with an exception would make the
+    ordinary look broken. Be precise about WHICH ordinary state, though, because the image and the
+    volume differ: `.dockerignore` keeps `profiles/` and `judgments.jsonl` out of the IMAGE, but
+    `Dockerfile`/`fly.toml` point `RECRUITING_BENCH_DIR` at `/data/profiles` and `deploy.md`'s
+    seeding step sftp-puts every profile there — so an absent bench means the seed has not been
+    run, while an absent ledger is the settled state `deploy.md` names two decisions for. A path
+    that is there and cannot be READ is a third fact and says so in `error` with null counts,
+    because a corrupt input reported as absent is a corrupt input nobody goes looking for.
+    """
+    path = _input_path(entry)
+    absent = {"present": False, "count": 0, "sha256": ""}
+    try:
+        if not path.exists():
+            return absent
+        return _dir_snapshot(path) if entry["is_dir"] else _file_snapshot(path)
+    except OSError as exc:
+        return {"present": True, "count": None, "sha256": None, "error": str(exc)}
+
+
+def _take_snapshots(entries: Sequence[dict]) -> tuple[dict[str, dict], str]:
+    """Every declared input snapshotted once, with the timestamp the set was taken at.
+
+    Takes its entries rather than re-deriving them: the caller has already parsed the manifest to
+    build the row list, and a second parse could disagree with the first if the file changed in
+    between — which would surface as a `KeyError` out of a tool whose contract says a refusal is a
+    value, not a traceback.
+    """
+    taken = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return {entry["block"]: _snapshot(entry) for entry in entries}, taken
+
+
+def _prior(since: object, blocks: Sequence[str]) -> tuple[dict[str, dict], list[str]]:
+    """The caller's own previous snapshot, and any key in it this server declares no input for.
+
+    An unusable key is REPORTED rather than dropped, and it takes the declared block names to know
+    which those are: a caller carrying a stale or mistyped key — from a manifest that has since
+    lost a block, or from a fat finger — otherwise gets `changed: false` for a file nobody looked
+    at, which is the one answer that looks like good news and means nothing. A value that is not an
+    object is unusable for the same reason and is reported the same way.
+    """
+    if not isinstance(since, dict):
+        return {}, []
+    declared = set(blocks)
+    known = {str(k): v for k, v in since.items() if str(k) in declared and isinstance(v, dict)}
+    return known, sorted(str(k) for k in since if str(k) not in known)
+
+
+@mcp.resource("state://contract", mime_type="application/json")
+def state_contract() -> dict:
+    """What this practice's served surface owns (nothing), expects you to bring, and rebuilds.
+
+    Read this before you decide what to carry. Three sections, and the first is the shape of the
+    other two: `owned` is an empty list because the served surface owns no durable state (owner's
+    ruling, 2026-09-07); `expected_from_agent` is every working file YOU own in YOUR repository,
+    each with the document that states its shape, which of its fields are the only copy of something
+    (`owned`), and which are a dated snapshot of somewhere else (`cached`); `derived`
+    is what this machine rebuilds and you should never carry, each with the call that rebuilds it.
+
+    **Descriptive only.** There is no sync protocol here and no tool that pushes a file to this
+    server, by the same ruling. Getting a changed file onto the machine is a redeploy — `deploy.md`
+    — and `reload_inputs` is how you see that it landed.
+
+    The manifest is scanned for contact-shaped strings before anything from it is served — the
+    same scan `tools/check_targets.py` runs over a target — and a hit refuses by JSON path without
+    repeating the value. The scan is inside `_load_manifest`, so it covers `reload_inputs`' rows as
+    well as this resource: both read the file through that one function. Nothing in a hand-written
+    manifest of field NAMES should ever trip it; the scan is what makes that a checked fact rather
+    than a confident sentence.
+    """
+    try:
+        return _load_manifest()
+    except Refused as exc:
+        return {"refused": str(exc)}
+
+
+@mcp.tool(annotations=READ_ONLY)
+def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
+    """Re-read every declared input from disk and report what it holds — and what moved, if you say.
+
+    **What this does NOT do: refresh the disk.** Nothing here fetches from git, from your machine,
+    or from anywhere else — the served surface owns no durable state and pushes nothing, so getting
+    a changed file onto this machine is a redeploy (`deploy.md`). This tool is the read that tells
+    you whether it landed.
+
+    **You carry the baseline, exactly the way you carry `exclude` and a `trace_id`.** Call it with
+    no arguments and you get `snapshot` — one entry per input, `present`/`count`/`sha256`. Hand that
+    same object back as `since` on your next call and every row also carries `before`, `after` and
+    `changed`. The server keeps nothing between the two calls, which is not an omission but the
+    whole design: a baseline held HERE would be one shared object with no per-caller identity (this
+    server cannot distinguish two holders of its bearer token), so the first agent to call would
+    consume the change and the second would be told nothing moved. It would also be silently
+    destroyed by every idle stop — `fly.toml` stops this machine at zero — and re-taken at wake
+    against whatever the disk held at that moment, so `changed: false` would mean "since some
+    instant you cannot observe" while reading like "since your last look". Held by you, the window
+    is exactly the one you chose, and two identical calls give two identical answers.
+
+    One row per input in `state://contract`'s `expected_from_agent`, plus the JD corpus. `count` is
+    `*.json` files for a directory, non-blank lines for a `.jsonl`, and 1 for any other file;
+    `sha256` covers file bytes, and for a directory the names as well as the bytes. `machine_path`
+    is where this machine reads it, which is not always where your repository keeps it — the
+    manifest's `path` is that one.
+
+    A path that is not there is `present: false` and never an error: the deployed IMAGE carries no
+    bench and no judgments ledger (`.dockerignore` keeps both out), though `deploy.md` seeds
+    `/data/profiles` onto the volume, so which of those you see depends on whether the seed was run.
+    A path that exists and cannot be read carries `error` with null counts instead.
+
+    Honest limit, because a report is only as good as what reads it: `targets/`,
+    `relationships.jsonl` and `scoping/session.json` are declared inputs of this PRACTICE that no
+    tool on this SERVER reads today — the skills read them through the filesystem. A change to one
+    of those rows is a true fact about the machine and changes no served answer. `state://contract`
+    is what says which is which.
+    """
+    try:
+        entries = _declared_inputs()
+        after, taken = _take_snapshots(entries)
+    except Refused as exc:
+        return {"refused": str(exc)}
+    before, unknown = _prior(since, [entry["block"] for entry in entries])
+    rows = []
+    for entry in entries:
+        block = entry["block"]
+        was = before.get(block)
+        rows.append({
+            "block": block,
+            "label": entry["label"],
+            "machine_path": str(_input_path(entry)),
+            "is_dir": entry["is_dir"],
+            "before": was,
+            "after": after[block],
+            "changed": was is not None and was != after[block],
+        })
+    changed = [row["block"] for row in rows if row["changed"]]
+    payload = {
+        "reloaded_at": taken,
+        "inputs": rows,
+        "snapshot": after,
+        "changed": changed,
+        "compared_against": sorted(before) or None,
+        "binding": LOCAL_BINDING,
+    }
+    if unknown:
+        payload["unknown_blocks"] = unknown
+        payload["unknown_blocks_note"] = (
+            f"`since` carried {unknown}, which this server declares no input for (or carried "
+            "something that is not a snapshot object). Nothing was compared for those names "
+            "\N{EM DASH} read `state://contract` for the blocks it does declare."
+        )
+    if not before:
+        payload["note"] = (
+            "no `since` was supplied, so every `before` is null and every `changed` is false \N{EM DASH} "
+            "that is the absence of a comparison, not the absence of a change. Pass `snapshot` "
+            "back as `since` on your next call to get one."
+        )
+    elif not changed:
+        payload["note"] = (
+            "nothing moved between the snapshot you supplied and the disk right now. That is a "
+            "measured fact, not a default: every count and digest above was re-taken just now."
+        )
+    return payload
 
 
 # --- transport: stdio unless asked otherwise (the Fly deployment, 2026-09-01) ------------------

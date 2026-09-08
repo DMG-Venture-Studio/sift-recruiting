@@ -203,19 +203,33 @@ write `targets/` inherit it rather than each re-deciding (chair's ruling 2026-09
 a convention by the architecture review the same day). What follows is only its application to a
 target.
 
-| | Fields | Why |
-|---|---|---|
-| **Owned** | `events[]` and their `confirmed_by`, `date`, `summary`; `implied_seats`; `postings_seen[].first_seen`; `buyers[].why`; `decays`; `retrieved`; `origin` | Not re-fetchable. `newswire_fetch` reads a rolling window of ~20 items per feed, so three days after a release the event that created this target is gone from the capture surface entirely — if it is not written here it is not anywhere. A confirmation, a corrected event date and a dated reading of `source-rules.md` are judgments made once. `first_seen` is the day a predicted seat appeared. |
-| **Cached** | `postings_seen[].title`; `board`; `domain`; `sector`; `company_type`; `company_stage`; `stack`; `buyers[].name`; `buyers[].title`; `buyers[].apollo_id` | Re-fetchable, so they are a snapshot as of `retrieved` and are never presented as current. **Nothing `vendor_enrich` fills accretes here without its own date**: Apollo's funding record lags the wire by months (`source-rules.md`), and a stale copy reads as current, which is worse than no copy. A `board: null` is the hunt having run and failed — itself a recorded fact. **`buyers[].name`, `.title` and `.apollo_id` are the same kind of cache**: delete them and the same `counterparty-source` title pass at the same domain returns them again at 0 credits — people change seats, so writing them refreshes `retrieved` and nothing after that presents them as current. `buyers[].why` is the one buyer field that does not belong here — see Owned. |
-| **Read, never stored** | `warmth` | The standing example the rule generalizes from: a fact a live surface can answer at render time is read at render time. |
+**The three rows themselves now live in the manifest, not here.** `mcp/state_contract.json` —
+served as the `state://contract` resource — carries the **Owned**, **Cached** and **Read, never
+stored** rows with their reasons, verbatim as they stood on this page until #62, at
+`expected_from_agent` → the `targets` block → `fields`. Read them there; this file cites them and
+no longer states them, so there is one source of truth for what a store owns rather than one per
+contract document, and an agent holding only the wire can read the rows at all (#62, resolving
+dmg-sift#609 and closing the move #59 asked for).
 
-**No served tool writes this directory.** `targets/` is written by the skills through the
-filesystem, and the served write surface is not this file's to describe: read it off
-`../../recruiting-service/references/tool-contract.md`, which is where what the server serves is
-stated. The ruling this contract depends on is that the surface stays read-only apart from the
-ledger append (chair, 2026-09-07), so that a deployment holding the résumés never becomes a state
-owner — see `deploy.md`. Nothing mechanical enforces it yet; if `tool-contract.md` ever lists a
-second write, this paragraph is the one that went stale.
+**No served tool writes this directory — and since #61 no served tool writes anything at all.**
+`targets/` is written by the skills through the filesystem, and the served write surface is not this
+file's to describe: read it off `../../recruiting-service/references/tool-contract.md`, which is
+where what the server serves is stated. The ruling this contract depends on is the owner's of
+2026-09-07, recorded verbatim on #13: *the served surface owns no durable state; every served tool
+is read-only or pure compute* — so a deployment holding the résumés never becomes a state owner
+(see `deploy.md`).
+
+**This paragraph said "read-only apart from the ledger append" until #62, and it had been wrong
+since the day #61 landed.** That append became `make_judgment`, which returns the row for the
+practice to append in its own repository, so the count of served writes went from one to **zero**
+while this sentence went on claiming one. The trigger underneath it — *if `tool-contract.md` ever
+lists a second write, this paragraph is the one that went stale* — could only fire upward, and the
+change that actually falsified the paragraph went the other way. **A trigger stated as a
+one-directional inequality is half a trigger.** So, as an equality: the number of writes
+`tool-contract.md` lists is **zero**, and this paragraph is stale the moment it is anything else,
+in either direction. Nothing mechanical enforces the count; the check that can actually fail is the
+two greps in `../../deployment-audit/SKILL.md`, which read the served code rather than this
+sentence.
 
 ## What `verify.py` does and does not do with a target
 

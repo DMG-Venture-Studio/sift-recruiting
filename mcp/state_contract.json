@@ -1,0 +1,329 @@
+{
+  "_readme": [
+    "The state-contract manifest this practice publishes at state://contract (#62), applying the",
+    "owner's ruling of 2026-09-07 recorded verbatim on #13: the served surface owns no durable",
+    "state, the consuming agent owns every working file below in its own repository, and the",
+    "machine holds only the corpus and derived caches.",
+    "",
+    "DESCRIPTIVE. There is no sync protocol and no push tool (the ruling, verbatim). Nothing here",
+    "moves a byte onto this machine; a redeploy does that (deploy.md), and reload_inputs is how you",
+    "see that it landed.",
+    "",
+    "READERS, so a rename here is not a silent break (convention C2):",
+    "  - mcp/server.py `_load_manifest` — reads, shape-checks the three sections, and SCANS every string leaf for contact-shaped values, refusing by JSON path without repeating the value. Both readers below go through it, so neither can publish an unscanned byte of this file.",
+    "  - mcp/server.py `_declared_inputs` — joins to exactly `block`, `label`, `path` and `is_dir`",
+    "    on each expected_from_agent entry. `schema` and `fields` are prose for a human or an agent",
+    "    and are read by nothing; rename any of the first four and reload_inputs refuses on every",
+    "    input.",
+    "  - mcp/server.py `state_contract` — serves the whole file after the contact scan.",
+    "  - Three prose citers: skills/hiring-triggers/references/target-contract.md (its Owned/Cached",
+    "    rows moved here), skills/recruiting-service/references/tool-contract.md, and",
+    "    skills/deployment-audit/SKILL.md.",
+    "",
+    "A DATED MIRROR, not a shared implementation. Hand-written because this server is the ADR-0004",
+    "hand-wired exception and has no Config to build a manifest from. It mirrors the shape",
+    "sift/mcp/state_contract.py publishes in the generator, READ 2026-09-08 at dmg-sift PR #642.",
+    "That makes this file a cache in exactly C11's sense — re-fetchable from the generator, and a",
+    "claim about its date ever after — so treat the date as the thing that expires. Nothing walks or",
+    "re-verifies it: this file lives under mcp/ rather than skills/, so tools/relock.py never sees",
+    "it, and the rows below left a 14-day staleness window to arrive somewhere with none.",
+    "",
+    "HOW THIS DIVERGES FROM THE SHAPE IT MIRRORS — all of it, because a partial account is worse",
+    "than none:",
+    "  1. `fields` carries three keys past the generator's FieldRules, which holds two disjoint",
+    "     lists of names and nothing else: `read_never_stored`, `why` and `rule`. They exist because",
+    "     the target contract's Owned/Cached table moved here whole, and FieldRules has nowhere to",
+    "     put a reason. The generator's three keys (owned, cached, rules_declared) mean exactly what",
+    "     they mean there, and owned and cached stay disjoint — so a reader written against the",
+    "     generator's manifest reads this one correctly and simply sees less.",
+    "  2. `schema` DIVERGES BY TYPE, and this is the one that can bite silently. The generator's",
+    "     `_schema_for` returns a LIST for `sourcing` and `judgments` (the row keys) and a dict with",
+    "     `required_fields`/`scope_key` or the four bench keys for `targets`/`bench`. Every `schema`",
+    "     here is a dict. A generator-written reader doing `list(entry['schema'])` on `sourcing` gets",
+    "     this file's own key names, not the nine row keys — read `row_keys` instead.",
+    "  3. `_readme` is a top-level key `build_manifest` does not emit. It is the first thing a cold",
+    "     agent reads off the wire, which is why it is here rather than in a comment JSON cannot",
+    "     carry.",
+    "",
+    "`schema` never restates a shape a file already states: it names the file, and the mechanical key",
+    "list a checker enforces, and nothing else. Read the named document for the rules and reasons."
+  ],
+  "owned": [],
+  "expected_from_agent": [
+    {
+      "block": "targets",
+      "label": "surfaces.targets.dir",
+      "path": "targets/",
+      "is_dir": true,
+      "schema": {
+        "document": "skills/hiring-triggers/references/target-contract.md",
+        "checker": "tools/check_targets.py",
+        "required_fields": [
+          "id",
+          "company",
+          "origin",
+          "events",
+          "implied_seats",
+          "retrieved"
+        ],
+        "id_rule": "stated in full at target-contract.md's `id` — the company-slug rule, and implemented once at tools/check_targets.py `slugify`. Not restated here: the first draft of this entry did restate it, dropped the punctuation strip, and would have turned \"Medici Brands, Inc.\" into `medici-brands,` against the committed `medici-brands.json`. The file name is `<id>.json`.",
+        "note": "`events` must be non-empty when `origin` is `trigger`; three motions write this directory and no served tool does."
+      },
+      "fields": {
+        "rules_declared": true,
+        "owned": [
+          "events[]",
+          "events[].confirmed_by",
+          "events[].date",
+          "events[].summary",
+          "implied_seats",
+          "postings_seen[].first_seen",
+          "buyers[].why",
+          "decays",
+          "retrieved",
+          "origin"
+        ],
+        "cached": [
+          "postings_seen[].title",
+          "board",
+          "domain",
+          "sector",
+          "company_type",
+          "company_stage",
+          "stack",
+          "buyers[].name",
+          "buyers[].title",
+          "buyers[].apollo_id"
+        ],
+        "read_never_stored": [
+          "warmth"
+        ],
+        "why": {
+          "owned": "Not re-fetchable. `newswire_fetch` reads a rolling window of ~20 items per feed, so three days after a release the event that created this target is gone from the capture surface entirely — if it is not written here it is not anywhere. A confirmation, a corrected event date and a dated reading of `source-rules.md` are judgments made once. `first_seen` is the day a predicted seat appeared.",
+          "cached": "Re-fetchable, so they are a snapshot as of `retrieved` and are never presented as current. **Nothing `vendor_enrich` fills accretes here without its own date**: Apollo's funding record lags the wire by months (`source-rules.md`), and a stale copy reads as current, which is worse than no copy. A `board: null` is the hunt having run and failed — itself a recorded fact. **`buyers[].name`, `.title` and `.apollo_id` are the same kind of cache**: delete them and the same `counterparty-source` title pass at the same domain returns them again at 0 credits — people change seats, so writing them refreshes `retrieved` and nothing after that presents them as current. `buyers[].why` is the one buyer field that does not belong here — see Owned.",
+          "read_never_stored": "The standing example the rule generalizes from: a fact a live surface can answer at render time is read at render time."
+        },
+        "rule": "A store owns what cannot be re-fetched; everything else is a dated convenience nobody may trust stale — convention C11, `docs/architecture/conventions.md`, chair's ruling 2026-09-07. The three rows above are C11's application to a target and were this practice's #19 sweep; they lived in `target-contract.md` until #62 moved them here."
+      }
+    },
+    {
+      "block": "bench",
+      "label": "surfaces.bench.dir",
+      "path": "profiles/",
+      "is_dir": true,
+      "schema": {
+        "document": "skills/recruiting-support/references/candidate-profile-contract.md",
+        "template": "skills/recruiting-support/assets/candidate-profile.template.json",
+        "required_fields": [
+          "id",
+          "narrative",
+          "elicitation_status",
+          "market"
+        ],
+        "query_fields": [
+          "category",
+          "titles",
+          "stack",
+          "search_plan"
+        ],
+        "note": "`contract.json`'s `query_fields` block declares the four above — `category` with a vocabulary, `titles` and `stack` optional (#86), `search_plan` with a shape rule per block. Every preference is stated twice, in agreement: in `preferences[]` and as a flat top-level field. Nothing in this repository runs that check yet; the contract document says so and says until when."
+      },
+      "fields": {
+        "rules_declared": true,
+        "owned": [
+          "narrative",
+          "market",
+          "elicitation_status",
+          "elicited",
+          "elicitation_notes",
+          "preferences",
+          "category",
+          "titles",
+          "stack",
+          "resume_source",
+          "credentials",
+          "location_state"
+        ],
+        "cached": [
+          "search_plan"
+        ],
+        "read_never_stored": [],
+        "why": {
+          "owned": "The elicited record: what one person said in one conversation, in their own words. `elicitation_notes[*].answer_literal` is the sentence behind every enum, and `category`, `titles` and `stack` are elicited in the playbook's category step and never lifted from a résumé — nothing can re-derive a guess here, and a plan built on a guessed category is wrong in a way that looks fine.",
+          "cached": "`search_plan` is derived by `search-init` from `category` plus the elicited preferences through `categories.md`'s defaults — re-derivable, never hand-edited, and dated by its own `written` key. It is C11's cached shape exactly: a plan whose `written` predates the profile's `elicited` is stale by name, which is what `search_plan`'s `plan_stale` refusal reports.",
+          "read_never_stored": "None declared for this block."
+        },
+        "rule": "Same C11 rule as `targets`. The owned/cached split here is the elicited record against what `search-init` re-derives from it."
+      }
+    },
+    {
+      "block": "sourcing",
+      "label": "surfaces.sourcing.path",
+      "path": "sourcing.jsonl",
+      "is_dir": false,
+      "schema": {
+        "document": "skills/posted-demand/references/agency-domains.md",
+        "writer": "skills/coverage/scripts/coverage.py record",
+        "row_keys": [
+          "sweep",
+          "motion",
+          "source",
+          "query",
+          "returned",
+          "new_to_pool",
+          "dead_on_verify",
+          "excluded",
+          "scope"
+        ],
+        "note": "Nine keys, no others — the shape the merged `coverage.py` reads (dmg-sift #508). One line per (sweep, motion, source, query). The parser enforces one arithmetic rule: no disposition may exceed `returned`. A row spelling `excluded` as `agency` is refused by line number."
+      },
+      "fields": {
+        "rules_declared": true,
+        "owned": [
+          "sweep",
+          "motion",
+          "source",
+          "query",
+          "returned",
+          "new_to_pool",
+          "dead_on_verify",
+          "excluded",
+          "scope"
+        ],
+        "cached": [],
+        "read_never_stored": [],
+        "why": {
+          "owned": "Every key is a count taken at one moment against a source that has moved on since. Nothing can re-run a sweep as it was: the board's postings changed, and `new_to_pool` summed across a window IS the thickness number every coverage reading is computed from. A row not written is a sweep that, to every later reading, did not happen.",
+          "cached": "None. There is nothing on this row that anything can re-fetch.",
+          "read_never_stored": "None declared for this block."
+        },
+        "rule": "Same C11 rule. Every field lands owned because a coverage row is a dated measurement, and a measurement is the archetypal thing nothing can re-fetch."
+      }
+    },
+    {
+      "block": "judgments",
+      "label": "surfaces.judgments.path",
+      "path": "judgments.jsonl",
+      "is_dir": false,
+      "schema": {
+        "document": "skills/recruiting-service/references/tool-contract.md",
+        "writer": "skills/recruiting-support/scripts/record.py (`build_row`)",
+        "row_keys": [
+          "candidate",
+          "role",
+          "judgment",
+          "note",
+          "recorded",
+          "machine"
+        ],
+        "optional_keys": [
+          "unlisted"
+        ],
+        "note": "`make_judgment` returns exactly this row, shaped by `record.py` itself against a scratch ledger, and YOU append it to your own `judgments.jsonl` and commit it — the served surface writes nothing (owner's ruling, 2026-09-07). `unlisted: true` and a non-null `machine` are mutually exclusive, and `unlisted` is reachable only from `record.py`'s CLI, where it is attributable to a person."
+      },
+      "fields": {
+        "rules_declared": true,
+        "owned": [
+          "candidate",
+          "role",
+          "judgment",
+          "note",
+          "recorded",
+          "machine",
+          "unlisted"
+        ],
+        "cached": [],
+        "read_never_stored": [],
+        "why": {
+          "owned": "A human's judgment on one pair on one day, against a ranking that no longer exists. `machine` is the snapshot of that ranking's own side — rank, score, model, marks as they were — and re-ranking tomorrow gives different numbers against a corpus that has changed, so it is a record of a moment, not a cache of one. `note` is the only place a reason is ever written down. A row you do not append is a row nobody recorded.",
+          "cached": "None. The trace `machine` was built from is a derived cache and is listed under `derived`; the snapshot copied out of it onto this row is not — it is the evidence the judgment was made against.",
+          "read_never_stored": "None declared for this block."
+        },
+        "rule": "Same C11 rule. `machine` is the interesting case and it lands owned: it is a copy, but a copy of something that cannot be re-taken."
+      }
+    },
+    {
+      "block": "relationships",
+      "label": "surfaces.relationships.path",
+      "path": "relationships.jsonl",
+      "is_dir": false,
+      "schema": {
+        "declared_by": "#77",
+        "document": "skills/recruiting-support/SKILL.md (The warmth record)",
+        "readers": [
+          "skills/so-what/scripts/pairs.py (`read_warmth`)",
+          "skills/recruiting-support/scripts/float.py (`read_warmth`)"
+        ],
+        "row_keys": [
+          "entity",
+          "warmth",
+          "basis",
+          "recorded"
+        ],
+        "note": "The shape the two readers agree on today, carried here until #77 writes the contract: one JSON object per line; `entity` is the key and later lines win, so a re-stated relationship is the current one; `warmth` is `warm` or `cold` and nothing else; `basis` is required so a reading can never be a bare assertion. An entity with no line reads `cannot_check`, which is NOT `cold` — nobody has said. The entity-to-company join is the part #77 is open on; do not infer one from this entry."
+      },
+      "fields": {
+        "rules_declared": true,
+        "owned": [
+          "entity",
+          "warmth",
+          "basis",
+          "recorded"
+        ],
+        "cached": [],
+        "read_never_stored": [],
+        "why": {
+          "owned": "Only a person's own statement may put a line in this file. A CRM's data about a company is not the same fact as someone at this firm knowing someone there, so there is no surface anywhere that could re-fetch a single one of these fields.",
+          "cached": "None.",
+          "read_never_stored": "None declared for this block — this file is the far side of `targets`' `warmth` row, which is read from here at render time and never stored on a target."
+        },
+        "rule": "Same C11 rule. Stated by this manifest rather than by the file's own contract because it has none yet — #77."
+      }
+    },
+    {
+      "block": "scoping_session",
+      "label": "surfaces.scoping_session.path",
+      "path": "scoping/session.json",
+      "is_dir": false,
+      "schema": {
+        "declared_by": "the practice",
+        "top_level_keys": [
+          "phases",
+          "complete",
+          "interview",
+          "exit_ramp"
+        ],
+        "note": "The scoping interview's own resumable state, written by the generator's scoping driver and carried in this repository as the record of how this practice was scoped. No document in this repository states its shape beyond the keys above, and this manifest does not invent one."
+      },
+      "fields": {
+        "rules_declared": false,
+        "owned": [],
+        "cached": [],
+        "read_never_stored": [],
+        "why": {
+          "owned": "No rules written down yet — `rules_declared: false` is what says so, and it is not the same claim as every field being owned.",
+          "cached": "See above.",
+          "read_never_stored": "See above."
+        },
+        "rule": "C11 has not been applied to this file. That is the honest state, not a gap this manifest may fill by guessing."
+      }
+    }
+  ],
+  "derived": [
+    {
+      "item": "the pool's embedding cache (`<pool>.embeddings.json`, and the bench's beside it)",
+      "rebuild": "call match_roles or match_bench again — the next ranking re-embeds whatever is not cached",
+      "reason": "Vectors keyed to the embedding model currently in use, written as a SIBLING of the corpus directory. Stale the instant that model changes, so nothing outside a ranking should hold a copy. The corpus it is built from — the JD pool the operator seeds per `deploy.md` — is not on this manifest at all: it is the corpus this machine indexes, not a working file the agent commits."
+    },
+    {
+      "item": "the in-memory pool index one ranking builds",
+      "rebuild": "call match_roles or match_bench again",
+      "reason": "This server holds nothing across calls by design — every tool re-reads its inputs fresh and forks a subprocess — so the index exists for the length of one call and there is nothing to carry."
+    },
+    {
+      "item": "ranking traces (`$RECRUITING_RANKINGS_DIR`, `/data/rankings` on the machine)",
+      "rebuild": "call match_roles or match_bench again and judge against the trace_id that call returns",
+      "reason": "One JSON file per ranking, written so `make_judgment` can validate a pair without ranking it again. Nothing about a trace outlives the ranking that produced it: rank again and an equivalent trace comes back under a new id. Delete the directory to reclaim space; the next ranking recreates what it needs. NOTE for an agent holding résumés in mind: a `match_roles` trace holds a whole candidate profile, because that is what was ranked."
+    }
+  ]
+}

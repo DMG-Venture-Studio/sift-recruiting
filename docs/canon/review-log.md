@@ -1251,3 +1251,267 @@ the standing verdict at the commit that merges is **conformant**.
   addendum's Block 2 fix also put outside the declared footprint.
 - **W6 stands, unfired and unfiled by this lane** — retention on `/data/rankings` is in the PR body
   for the orchestrator, per the standing rule that a lane files nothing.
+
+---
+
+## 2026-09-08 — `ticket/62` @ 9e5bda4 vs `origin/main`
+
+"#62: reload_inputs and the state-contract manifest; the target contract's rows move" (three
+commits: `556d6e3` content, `54c4238` the lock re-stamp, `9e5bda4` the manifest shape check).
+
+### Decisions read in full
+
+The owner's state-ownership ruling of 2026-09-07, verbatim on #13 (the served surface owns no
+durable state; every served tool read-only or pure compute; add `reload_inputs`; add
+`state://contract` with owned / expected-from-agent / derived, descriptive only, no sync protocol,
+no push tool; the target contract lives in the manifest) · issue #62 and its handoff comment ·
+`docs/architecture/conventions.md` C11 (and C7, C13 where they bear) ·
+`~/Documents/fili/sift/docs/adr/0004-a-generated-repository-runs-the-generators-server.md` ·
+`~/Documents/fili/sift/sift/mcp/state_contract.py` (read-only reference) ·
+`~/Documents/fili/sift/CLAUDE.md` · `deploy.md:240-305`, `fly.toml`, `Dockerfile`, `no-infra.md` ·
+`skills/hiring-triggers/references/target-contract.md` at `origin/main` and at HEAD.
+
+Gates run, not re-reported: `python3 tools/relock.py` exits 0 (eleven skills clean, four targets
+clean). `tools/render_scripts.py --check` refuses for want of `$SIFT_GENERATOR` and is not this
+diff's to satisfy. The deployment audit's two greps were run against HEAD and against
+`origin/main:mcp/server.py`: **hit text identical on both halves**, so the diff's claim at
+`deployment-audit/SKILL.md:76-80` is true as written.
+
+**AC-1 and AC-2 re-proved independently**, in-memory `fastmcp` client against HEAD, not taken from
+the PR body: `state://contract` returns `owned: []`, six `expected_from_agent` blocks, the targets
+block's Owned/Cached/Read-never-stored rows, and three `derived` items naming the embedding cache,
+the per-call index and the ranking traces (AC-1). Against a scratch ledger on `$RECRUITING_JUDGMENTS`,
+appending one row and calling `reload_inputs` gives `judgments` `count 2 -> 3`, a changed digest and
+`changed: true` (AC-2). The moved rows are **verbatim**: all three `why` cells are byte-identical to
+`origin/main`'s table, and the field lists differ only by `events[].confirmed_by`/`.date`/`.summary`
+being written out in full — a qualification, not a drift.
+
+### Findings
+
+1. **Block — `idempotentHint: True` on a tool whose second identical call gives a different answer,
+   against this file's own stated standard for that annotation.** `mcp/server.py:2134` gives
+   `reload_inputs` the shared `READ_ONLY` annotation (`:219`), which asserts `idempotentHint: True`.
+   The tool advances the baseline on every call (`:2178-2182`), so a repeat of the same call reports
+   `changed: false` where the first reported `changed: true` — and the evidence is gone, because
+   nothing keeps the older snapshot. Measured: three calls, the second `['judgments']`, the third
+   `[]`, no disk change between them. `mcp/server.py:204-218` already ruled on this annotation for
+   the ranking trace and set the standard — *"kept true-to-the-answer, and the strain written down
+   here rather than left for a reader to find"* — where the strain was only in the cache behind the
+   answer. Here it **is** the answer, and nothing is written down. A client that retries an
+   idempotent-hinted call, which is what the hint exists to license, destroys the one report it
+   asked for. **Fix (preferred):** stop advancing the baseline — take it once at start-up and leave
+   it, so `changed` means "since this process started", which is stable, repeat-safe, and is the
+   question a seeding operator actually has. **Fix (minimum):** annotate
+   `READ_ONLY | {"idempotentHint": False}` and add the strain to the block at `:204-218`.
+
+2. **Block — four documents state that this server holds nothing across calls; one of them is
+   written by this diff and served over the wire, and this diff is what makes them false.**
+   `mcp/server.py:1908-1909` adds `_SNAPSHOTS` / `_SNAPSHOT_AT`, module-level mutable state that
+   persists between calls and is written by a served tool. Standing against it:
+   `mcp/state_contract.json:218` (**new in this diff, and served as `state://contract`**) — "This
+   server holds nothing across calls by design"; `mcp/server.py:237-240` ("LIFESPANS: none … this
+   server holds nothing across calls by design"), a block this diff edits two bullets below;
+   `skills/recruiting-service/references/tool-contract.md:22` and `:213-214`; and
+   `skills/deployment-audit/SKILL.md:110-111`, whose "no composed lifespans (nothing on this server
+   holds state across calls)" **is re-stamped with "#62" in this diff while the claim it carries
+   goes false**. The owner's ruling is about *durable* state and an in-memory table is not durable,
+   so the ruling itself is not broken — the honesty floor is. This is the shape of #61's own Block 1
+   one layer over: the audit skill that exists to check the property now points an auditor at an
+   invariant the audited code no longer satisfies, with nothing telling the auditor what to
+   conclude on finding `_SNAPSHOTS`. **Fix:** one qualifying clause in each of the five sites
+   ("holds no model, no connection and no caller state across calls; `reload_inputs` keeps one
+   in-memory snapshot table, not durable, lost on every restart"), and one line in the audit skill
+   saying that table is expected. Finding 1's preferred fix shrinks this to "written once at import,
+   never by a served call", which is far easier to state truthfully.
+
+3. **Concern — two served docstrings say the deployed machine carries no bench; the runbook seeds
+   one.** `mcp/server.py:2056-2057` ("a deployed machine legitimately carries no bench and no ledger
+   (`.dockerignore` keeps both out of the image …)") and `:2152-2153` ("a deployed machine carries
+   no bench and no judgments ledger by design"). `.dockerignore` keeps `profiles/` out of the
+   **image**; `Dockerfile:38` and `fly.toml:63` point `RECRUITING_BENCH_DIR` at `/data/profiles`, and
+   `deploy.md:241` sftp-puts every profile onto the volume as a numbered step. So on any seeded
+   deployment the bench is present, and an agent told otherwise will read a `present: true` bench row
+   as an anomaly. `deployment-audit/SKILL.md:82-88` gets this right ("out of the image"). The ledger
+   half is correct (`deploy.md:255-262`). **Fix:** name the image, not the machine, and split the
+   two cases — the bench is seeded onto the volume, the ledger is not seeded at all.
+
+4. **Concern — the baseline's lifetime is undisclosed exactly where the tool's headline use depends
+   on it.** `mcp/server.py:2140-2148` sells the tool as "the answer to 'I committed a judgment an
+   hour ago; is this server seeing it?'" and "what no other tool gives you is the BEFORE". The
+   BEFORE dies with the process, and `fly.toml:91-93` is `auto_stop_machines = "stop"`,
+   `min_machines_running = 0` — the machine sleeps when idle and re-takes the baseline off the
+   current disk on every wake, and a redeploy does the same. So for the question in the docstring the
+   answer is almost always `changed: false` against a baseline seconds old. The payload does carry
+   `compared_against` and the no-change note names the timestamp, which is the honest half and is why
+   this is not a Block. The live case that does work is the one nobody wrote down: an `fly ssh sftp`
+   seed of `/data/pool` or `/data/profiles` mid-session (`deploy.md:240-247`). **Fix:** one line in
+   the docstring and in `tool-contract.md`'s new row — read `compared_against` first; a baseline
+   seconds old says nothing about an hour ago; the seed-landed check is what this is good for.
+
+5. **Concern — `mcp/state_contract.json` is a dated cache of a shape it does not own, and it carries
+   no date.** ADR-0004's stated class is exactly this: *"two implementations of one protocol produce
+   agreement until the day they do not, and nothing in either repository is positioned to notice."*
+   The hand-wired exception is intact (no runtime `sift` import; `_checker()` at `:1912` reaches this
+   repository's own `tools/check_targets.py`, `sys.dont_write_bytecode` covers the `__pycache__`
+   hazard), so the second implementation is *permitted* — but `_readme` (`:8-11`) presents the mirror
+   as current ("It mirrors the shape `sift/mcp/state_contract.py` publishes") with no date and no
+   generator version. That is C11's own rule broken by the file that publishes C11's rows: a cache
+   with no date reads as live. The coupling crosses repositories, so C7's first two outs (generate
+   it, check it) are unavailable and the third is the one on offer. **Recorded here as accepted, with
+   the blast radius named: if `build_manifest` adds, renames or retypes a top-level key, an
+   `expected_from_agent` key or a `FieldRules` key, this practice serves a manifest that no longer
+   has the shape its own `_readme` claims, and nothing in either tree reds.** **Fix:** date the
+   mirror in `_readme` — "as `sift/mcp/state_contract.py` stood at dmg-sift #623, read 2026-09-08".
+
+6. **Concern — the manifest's account of its own divergence is wrong, in the served artifact.**
+   `mcp/state_contract.json:11-16` says "**Two** keys inside `fields` go past the generator's
+   FieldRules … `read_never_stored` and `why`". There are **three**: every block also carries `rule`
+   (checked on all six). And the file adds a fourth **top-level** key, `_readme` itself, which
+   `build_manifest` does not emit and which the paragraph does not mention — so the claim two lines
+   later, that "a reader written against the generator's manifest reads this one correctly and simply
+   sees less", is the one sentence a strict reader could falsify first. This is the passage a
+   consumer relies on to know what it may assume. **Fix:** say three, name `rule`, name the
+   top-level key. (Separately: `_readme` is not the repository's declared comment-key form — C4's
+   `$`-prefixed keys, stripped in the declaration reader — and it is not stripped before serving.)
+
+7. **Concern — a shape retyped where the file that states it was already cited, and the retype is
+   wrong.** `mcp/state_contract.json:35`'s `id_rule` restates the slug derivation in prose —
+   "lowercase `company`, drop one trailing legal suffix, join with hyphens" — and omits the
+   punctuation strip that makes it work. `tools/check_targets.py:135-140` strips `[.,]` **before**
+   matching, and `LEGAL_SUFFIXES` holds `inc`, not `inc.`; without the strip, "Medici Brands, Inc."
+   yields `medici-brands,` where the practice's own committed record is `medici-brands.json`. This is
+   the ticket's does-NOT-count line ("a manifest entry retyped where a file already states the
+   shape — it should cite it"), and the entry already carries the citation, so the retype is pure
+   surplus. Blast radius is bounded: `check_targets.py:194` compares `id` against `slugify(company)`
+   and reds, so the cost is a wasted round trip, not a bad record. **Fix:** delete the derivation,
+   keep the citation, and point at `tools/check_targets.py`'s `slugify` as the mechanical half.
+
+8. **Note — the C11 rows left a staleness window and landed in a file no window covers.** They lived
+   in `skills/hiring-triggers`, stamped at 14 days in `skills-lock.json`; `mcp/state_contract.json`
+   is outside `skills/`, so `tools/relock.py` will never call these rows stale again. The move is the
+   owner's ruling and is not in question — the dropped window is a consequence nothing in the diff
+   records. Cheapest guard that already exists: `deployment-audit/SKILL.md`'s new step 5 reads the
+   resource live, so an audit is now the thing that would notice.
+
+9. **Note — one ungrammatical clause, in three served places.** "which of its fields are the only
+   copy of something **against which** are a dated cache" — `mcp/server.py:106` (the `INSTRUCTIONS`
+   block, the first text a cold agent reads), `:2107-2108` (the resource docstring), and the same
+   construction in `tool-contract.md:97-98`. Reads as a broken sentence at the exact point the
+   owned/cached distinction is being taught. **Fix:** "and which are a dated cache".
+
+10. **Note — `_ENV_RESOLVERS` (`mcp/server.py:1897-1902`) is a hand-kept list guarded in one
+    direction only.** A resolver naming a block the manifest does not declare refuses by name
+    (`:2004-2010`), which is the right half. The unguarded half: a future reader that resolves its
+    own path from a new environment variable and is not added to this table would leave
+    `reload_inputs` reporting `ROOT / <declared path>` — "a report about a different file than the
+    reader reads", which the diff's own comment at `:1898` calls worse than no report. Complete
+    today (all four env-resolving input readers are in the table; `_rankings_dir` and `_contract` are
+    not declared inputs). Noted so the next env var is added in two places.
+
+### Held and honoured
+
+The ruling is implemented where it counts, and the two hardest parts of it are implemented well.
+`owned` is not merely empty — `_load_manifest` (`9e5bda4`, `mcp/server.py:1972-1977`) **refuses a
+non-empty `owned` by name, citing the ruling**, so the ruling's central clause has a mechanical
+enforcement rather than a promise. Nothing in the diff pushes, syncs, fetches from git, or writes
+outside the trace directory: both audit greps come back identical to `origin/main`, and the
+"descriptive only, no sync protocol, no push tool" clause is stated in the resource docstring
+(`:2111-2114`), in `tool-contract.md:110-112`, and as a new row in the *will never tell you* list
+(`tool-contract.md:198-201`) — the right column.
+
+`reload_inputs`' input list is **derived from the served manifest rather than kept beside it**
+(`_declared_inputs`, `:1987-2016`), which is C10's shape applied to the one place this feature could
+have grown a second hand-kept list, and the pool's absence from `expected_from_agent` is argued from
+the generator's own `Surfaces` having no `pool` block rather than patched over with a seventh entry.
+The resource is scanned through `check_targets.EMAIL_RE`/`PHONE_RE` before it is served and **refuses
+by JSON path without repeating the value** (`:1934-1955`) — the right call for a refusal that goes
+out over the wire, and the reason the second walk exists is stated where the walk is. A missing path
+is `present: false` and a present-but-unreadable path carries `error` with null counts (`:2053-2070`):
+"no silent skips", correctly applied to both halves.
+
+The stale-paragraph correction the re-pass on #81 asked for is done properly rather than patched:
+`target-contract.md:222-232` names the defect (the trigger could only fire upward), restates it as an
+equality on a count of zero, and hands the actual enforcement to the two greps in the audit skill
+rather than to its own sentence — a prose trigger replaced by a mechanical one, which is the shape
+C7 asks for. `target-contract.md` keeps its C11 paragraph and its ten citations resolve; the two
+line-range citations that had to move (`mcp/server.py:251`, `tool-contract.md:224`) were re-pointed
+to `:214-232` and land on the right paragraph. The two senses of "declare" are separated in three
+places, and the `targets` entry's own `schema.note` carries the fence that matters ("no served tool
+does") **inside the served artifact**, so an agent holding only the wire is not left with the
+ambiguity. `contract.json` 2.1.0 is a correct minor under `tool-contract.md`'s own stated rule, the
+tool count (14) and resource count (23 = 22 skill resources + `state://contract`) check out live,
+and no rendered script under `skills/*/scripts/` is touched.
+
+### Verdict
+
+**Not yet conformant — two Blocks, neither of them in what the ruling asked for.** The ruling's
+surface is built as written and the manifest is the honest artifact it was supposed to be: `owned`
+empty and mechanically refused otherwise, the target contract's rows moved verbatim, descriptive
+only, nothing pushed and nothing written. Both Blocks are the same organ failing: the cross-call
+snapshot table that makes `before` possible is annotated as idempotent when a repeat call destroys
+the answer (finding 1), and is contradicted by four standing statements that this server holds
+nothing across calls — one of them written by this diff and served, one of them re-stamped with #62
+while going false (finding 2). Freezing the baseline at start-up closes most of both. Findings 3-7
+are sentences that are wrong about the machine, the mirror, or themselves; each is one line.
+
+### Watch-items carried forward
+
+- **W6** (from `ticket/61`) — retention on `/data/rankings`. Still unfiled. This diff's `derived`
+  row (`mcp/state_contract.json:220-222`) now says out loud that a `match_roles` trace holds a whole
+  candidate profile and that deleting the directory is safe, which is more than the tree said
+  before, and still not a retention decision.
+- **W10 (new)** — the cross-repository manifest mirror, per finding 5. `mcp/state_contract.json` is
+  a second implementation of `sift.mcp.state_contract.build_manifest`'s output shape with no
+  detector on either side. Accepted with the blast radius named above; fires the day the generator's
+  manifest changes shape.
+
+### Addendum — 2026-09-08, at the final commit `0d5af7e` (`ticket/62`, rebased onto `origin/main`)
+
+The verdict above was taken at `9e5bda4`, before the fixes it asked for. **Both Blocks are closed by
+one change and the standing verdict at the commit that merges is conformant.**
+
+- **Block 1 (`idempotentHint` on a tool whose repeat call changed its own answer) and Block 2 (four
+  documents saying this server holds nothing across calls) had one cause, and it is deleted.**
+  `_SNAPSHOTS` / `_SNAPSHOT_LOCK` / `_SNAPSHOT_AT` / `_startup_snapshot` are gone. `reload_inputs`
+  now takes `since` — the `snapshot` object a previous call returned — and computes `before` /
+  `after` / `changed` against what the caller handed it. The architecture review reached the same
+  Block independently and named the seam: this file already established it for `exclude` and
+  `trace_id`, and the ruling itself priced carrying your own session state as acceptable. So the
+  annotation is honest (two identical calls now return byte-identical answers, shown in the PR
+  body), and the four standing statements are **true again** rather than carrying a qualifying
+  clause each — which is the better close, since a clause per site is four more sentences to keep
+  honest. AC-2 survives the change: a row appended to `judgments.jsonl` still reports
+  `count 2 → 3` and `changed: true`, now against a baseline the caller chose.
+- **Finding 1 (the proof could not see the third call) is answered by the same change.** The
+  evidence now runs the same `since` twice on both sides of the append, so the retry case the old
+  proof structurally could not reach is the case the new tool cannot get wrong.
+- **Concern 3 (the bench on a deployed machine)** — corrected in both docstrings: `.dockerignore`
+  keeps `profiles/` out of the **image**, but `Dockerfile`/`fly.toml` point `RECRUITING_BENCH_DIR`
+  at `/data/profiles` and `deploy.md` seeds it, so an absent bench means the seed has not been run,
+  where an absent ledger is the settled state.
+- **Concern 4 (the baseline's undisclosed lifetime)** — dissolved rather than documented: there is
+  no server-side baseline to have a lifetime.
+- **Concern 5 (an undated mirror)** — `_readme` now dates the mirror (read 2026-09-08 at dmg-sift
+  PR #642), says plainly that it is a C11 cache of a shape it does not own, and states that nothing
+  walks or re-verifies it because the file lives under `mcp/` rather than `skills/`.
+- **Concern 6 (a wrong account of its own divergence)** — corrected and completed: three `fields`
+  keys past `FieldRules`, not two (`read_never_stored`, `why`, `rule`), plus `_readme` itself, plus
+  the one neither review's first pass had priced — `schema` diverges by **type**, list vs dict,
+  from what the generator emits for `sourcing` and `judgments`.
+- **Concern 7 (a shape retyped where the citation was already there, and retyped wrong)** — the
+  `id_rule` is now a citation to `target-contract.md`'s rule and `check_targets.slugify`. The
+  finding is exact and was verified: the retype would have produced `medici-brands,` for
+  "Medici Brands, Inc." against the committed `medici-brands.json`.
+- **Note 9 (the ungrammatical clause)** taken in all three served places, `INSTRUCTIONS` included.
+  **Note 10 / architecture finding 5 (`_ENV_RESOLVERS` guarded one way)** — the docstring claimed a
+  two-directional refusal it did not have; it now says what is true, that one direction is
+  *eliminated by derivation* and only the other needs a check, and `tool-contract.md`'s published
+  refusal list is corrected to match (it had listed an impossible refusal and omitted two real ones
+  that arrived in `9e5bda4`).
+- **Note 8 (the rows left the lock's staleness window)** stands, unfired and unfiled by this lane —
+  it is in the PR body for the orchestrator, per the standing rule that a lane files nothing.
+  `_readme` states the gap in the file itself so it is at least visible from the artifact.
+
+---
+
+**Addendum 2, 2026-09-08 (`871aa1a`).** The theseus re-pass on PR #96 found that the contact scan sat at one of the manifest's **two** publishers — `state_contract` scanned, `_declared_inputs` did not, so a contact planted in a `label` was refused by the resource and returned on every `reload_inputs` row. Reproduced, then closed by moving the scan into `_load_manifest`, which both readers go through; both now refuse by JSON path with the value withheld. Standing verdict at `871aa1a`: conformant.
