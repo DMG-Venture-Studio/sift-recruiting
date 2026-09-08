@@ -688,3 +688,34 @@ W1-W6, W8, W9 stand as recorded. W7 remains promoted (C12). New:
 **Promoted this pass:** C13 ("a runtime module cites its store's contract; the contract cites the
 convention") on five sightings across #21 and #23, after the ruling was recorded in this log and
 reproduced in the next diff.
+
+**Addendum, 2026-09-08 (`844db51`).** Findings 1, 3 and 4 are fixed in the shipped commit:
+
+- **1 (C1/C10, the hand-kept category list)** — the constant is gone. `category_cells` reads the
+  keys off the record's own `implied_seats` (`skills/so-what/scripts/pairs.py:275-282`), which the
+  gate already guarantees, and the profile's `category` is checked against `contract.json`'s
+  declared vocabulary (`:435-437`) rather than a copy. Proved on a fixture: a fifth key on a target
+  is reported as its own row instead of being silently omitted, and an off-enum profile category
+  refuses by name.
+- **3 (C3, the half-covered refusal contract)** — both halves closed at `:189-209`. A malformed
+  `relationships.jsonl` line refuses by its 1-based number instead of raising a bare
+  `JSONDecodeError` out of `main`, and a `warm`/`cold` row with no `basis` refuses rather than
+  rendering the bare assertion the record's contract exists to make impossible. The empty-directory
+  case is closed alongside them: a mistyped `--targets` refuses instead of printing `0 of 0`.
+- **4 (C8, the re-derived join key)** — `judgments.jsonl:1` carries role `5385506008`, the board's
+  own `postings_seen[].posting_id`, with the note recording that `pool_id` is still `null` and the
+  pool id is not knowable until `posted-demand` graduates the posting. The slug rule is no longer
+  re-implemented here, and `SKILL.md` states the read-off-the-target rule for future rows.
+
+**Finding 2 (dependency direction) was fixed in-lane before the PR opened** — see the C13 evidence
+correction in `conventions.md`, which this addendum is paired with.
+
+**Findings 8, 9 and 10 carry coordinates computed against `08b7350` that do not resolve in the
+shipped tree**, because the fixes above moved the file. Re-read them before acting: 9's substance
+(`CategoryRead` carrying the target-level `posting` branch) and 10's (`ROOT = parents[3]`) are both
+gone — the `posting` branch is reported once at target level, and the module now takes both stores
+and the contract as required arguments like its siblings, encoding no repo layout. **8's substance
+stands** and remains W12's first occurrence: the decay reasoning is still stated in prose beside the
+script that enforces it, in `SKILL.md`, `card-shape.md` and `pairs.py`.
+
+Verified by the theseus re-pass before merge.

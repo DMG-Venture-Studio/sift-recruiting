@@ -186,9 +186,16 @@ are the same altitude.
 Fix shape, always one line: cite the store's own contract row (`target-contract.md`'s **Read, never
 stored** / **Cached** rows), not the convention number.
 
-Promoted 2026-09-07 (`ticket/23`) on five sightings across two tickets, after the ruling was recorded
-in `review-log.md` and reproduced in the very next diff: `candidate-marketing/SKILL.md:149` (#21,
-ruled and since deleted), `candidate-marketing/references/brief-shape.md:105` (#21, still standing),
-and `so-what`'s `SKILL.md:92`, `references/card-shape.md:31` and `scripts/pairs.py:26` (#23). A
-ruling that lives only in the log is one a lane has to have read; this file is the one it is checked
-against.
+Promoted 2026-09-08 (`ticket/23`) on five sightings across two tickets, after the ruling was recorded
+in `review-log.md` and reproduced in the very next diff. **Three of the five no longer stand**, and
+the count is the evidence for promoting, not a census of live defects:
+
+| sighting | state |
+|---|---|
+| `candidate-marketing/SKILL.md:149` (#21) | ruled, and since deleted |
+| `candidate-marketing/references/brief-shape.md:105` (#21) | **the one standing instance** — still cites `(C11)` |
+| `so-what`'s `SKILL.md`, `references/card-shape.md`, `scripts/pairs.py` (#23) | **fixed in-lane before the PR opened**, on the architecture review's finding 2; all three now cite the contract's own **Cached** / **Read, never stored** rows (`SKILL.md:98-99`, `card-shape.md:31,34`, `pairs.py:26-27`) |
+
+A ruling that lives only in the log is one a lane has to have read; this file is the one it is
+checked against — and #23 is the case that argues it, because the lane reproduced the ruling three
+times and then cleared it the same day the convention was written down.

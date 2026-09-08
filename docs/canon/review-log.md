@@ -612,6 +612,30 @@ warmth reader returns the superseded line where the practice's own generated rea
 current one — a false statement to the operator on one of the five non-optional floors, demonstrable
 on a two-line fixture. Fix that, settle findings 2 through 5, and this is conformant.
 
+**Addendum, 2026-09-08 (`844db51`).** The Block is fixed: `read_warmth` reads the whole file and
+keeps the last matching line, so a re-stated relationship renders as the current one and this skill
+and `float.py` now agree about recency (`skills/so-what/scripts/pairs.py:166-186`); the split-out
+`_warmth_line` refuses a malformed line by its 1-based number and refuses a `warm`/`cold` row with
+no `basis`, rather than degrading either to `cannot_check` (`:189-209`). Both halves were
+demonstrated on the two-line fixture this review named — it returned `cold` before and returns
+`warm` after. Findings 2 through 5 are settled in the same commit: the buyer-led audience-warmth
+note lands at `pairs.py:423-428` and `references/card-shape.md:35`, and states that the target
+contract carries no structured firm field on a `buyers` row, so the reader will not guess one; the
+decay no longer excludes a whole target (it suppresses `implied_seat`/`buyer_led` and leaves
+`posting`, with the contract's silence reported rather than resolved); `buyer_led` now tells the
+caller to confirm the cell against `buyers[].why`, because this reader does not read
+`source-rules.md`; and the tier table asks what is *reachable* while the SKILL states plainly that
+reachability is not the practice's choice and that the choice has no home on disk.
+
+**The note under "On the four stated calls" is superseded.** The approval does exist and is now on
+the ticket: comment 4 on #23, carrying the four calls and two riders — third-party names in the
+committed tree stay in the free surface's obfuscated form with no email or phone anywhere, and the
+findings go in the PR body one line each rather than being fixed in-lane. Both are honoured in the
+shipped diff. The review's own precedent — a ruling is recorded as a comment on the ticket it
+governs — is what the lane applied on being told.
+
+Verified by the theseus re-pass before merge. Standing verdict on this merge: **conformant**.
+
 ### Watch-items carried forward
 
 - **W1′** (refines W1) — the fence now has one reader, but `target-contract.md:96-99` and
