@@ -1,9 +1,18 @@
 # The served tools — input, output, refusal, and blind spot
 
-`contract.json` carries this practice's `version` — `1.1.0` as of #25, its first stated value
-(minor: `coverage_report` and `search_plan` added below, nothing removed). Bump it minor for an
-added tool or field, major for anything that changes what an existing one does, whenever this file
-changes with it.
+`contract.json` carries this practice's `version` — **`2.0.0` as of #61** (major: `record_judgment`
+is **removed** and `make_judgment` replaces it, and the two ranking tools take an `exclude` list and
+return a `trace_id`; `1.1.0` was #25's, which only added two tools). Bump it minor for an added tool
+or field, major for anything that changes what an existing one does, whenever this file changes with
+it.
+
+**The headline of 2.0.0: this surface has no write.** The owner ruled it on 2026-09-07 — *the served
+surface owns no durable state; every served tool is read-only or pure compute* — so a judgment is
+now something the service **hands you**, and appending it to your own `judgments.jsonl` and
+committing it is yours to do. Two consequences you have to plan for, both stated in the ruling
+rather than discovered later: carry the ids you have already judged into the next ranking through
+`exclude`, because this server remembers nothing between calls; and a row you do not append is a row
+nobody recorded.
 
 Count them live (`tools/list`) rather than trusting a number here — it has drifted before. As of
 this file's own last edit the count is 13, plus `vendor_*` when a host opts into Apollo (#16).
@@ -15,14 +24,31 @@ you send is remembered between calls, and there is no session to build up.
 
 | Tool | Takes | Returns | Refuses when | Will never tell you |
 |---|---|---|---|---|
-| `pool_stats()` | — | Corpus counts and the vocabulary actually in use | — | Whether the corpus is *representative*. Counts are not coverage. |
-| `match_roles(profile_json, k=10)` | A whole candidate profile as a JSON string | `match.py rank --json`: rows with score, tier, marks, `gated_out`, model, `ranked_from`, `provenance_note`, and **`warnings`** | Pool empty or absent; the record carries no `narrative` | That a better role exists off-corpus. Rank 1 of N is closest of N on file. |
-| `match_bench(jd_json, k=10)` | A whole role record as a JSON string | Same shape, bench side | Same | Same — and note marks are computed record-against-query, so which side you rank from changes what can fire. |
+| `pool_stats()` | — | Corpus counts, the vocabulary actually in use, and the judgment tallies of whatever ledger is declared as an input (`present: false` and a note when there is none — a deployed machine carries no ledger) | — | Whether the corpus is *representative*. Counts are not coverage. |
+| `match_roles(profile_json, k=10, exclude=[])` | A whole candidate profile as a JSON string; `exclude` names pool ids to leave out (the roles you have already judged this session) | `match.py rank --json`: rows with score, tier, marks, `gated_out`, model, `ranked_from`, `provenance_note`, **`warnings`**, plus **`trace_id`**, `excluded` and `exclude_unmatched` | Pool empty or absent; the record carries no `narrative` | That a better role exists off-corpus. Rank 1 of N is closest of N *still in play* — the excluded ones were never ranked. |
+| `match_bench(jd_json, k=10, exclude=[])` | A whole role record as a JSON string; `exclude` names bench ids | Same shape, bench side | Same | Same — and note marks are computed record-against-query, so which side you rank from changes what can fire. |
 | `calibrate(profile_json, ablate_terms="")` | A profile, optional terms to ablate | What the ranking is actually keying on | As above | Whether the thing it keys on is the thing you meant. |
-| `gaps_report()` | — | What the ledger's judgments imply is missing | — | Anything about `unlisted` rows — it excludes them by design. |
+| `gaps_report()` | — | What the ledger's judgments imply is missing | No ledger to read where the server looks — it is a declared *input* now, not a file this service maintains | Anything about `unlisted` rows — it excludes them by design; and anything about a judgment you made but have not appended and deployed. |
 | `validate_record(record_json)` | A **role** record | What conformed, and **what it did not check** | Malformed JSON | Whether a *profile* conforms — it does not check profiles. Read the "did not check" list; it is the honest half of the answer. |
 | `coverage_report(candidate_id="", window_days=0, expected_thickness=0)` | `candidate_id` alone (reads that candidate's own `search_plan.coverage`), or `window_days`+`expected_thickness` with no `candidate_id` (whole-practice) | The factory's reading over `sourcing.jsonl` per source and motion — thickness, yield trend, one of HEALTHY/SOURCE_EXHAUSTED/THIN_MARKET/NOTHING_POSTED — plus `scope`/`binding` | No `sourcing.jsonl` yet; a `candidate_id` with no bench profile, or one with no `search_plan.coverage`; neither a candidate nor both numbers | What to do about a reading — that is the `coverage` skill's own domain judgment (spec §4.6), never this tool's. |
 | `search_plan(candidate_id)` | A candidate id | That candidate's own `search_plan` block (`contract.json`'s `query_fields.search_plan` schema), plus `scope`/`binding` | `not_elicited` (playbook never run), `plan_missing` (elicited, no plan — run search-init #24), `plan_stale` (`written` predates `elicited`); an unknown candidate | Whether the plan is still the right one for this market — only that it is not stale by its own dates. |
+
+### `exclude` and `trace_id` — the two halves of a session you carry yourself
+
+**`exclude` is removal, not filtering.** The ids you name are taken out of the directory *before*
+`match.py rank` runs, so `k` and `ranked_from` both count what is left and `provenance_note` says
+so. They come back in `excluded`; an id that matched no record comes back in `exclude_unmatched`
+**and as a warning**, because an exclusion that silently matched nothing looks exactly like one that
+worked. This is the ruling's known cost, priced deliberately: mid-session you carry your judged set
+into each ranking call, and at the scale one recruiting practice runs that is a list of ids in a
+request body.
+
+**`trace_id` names the ranking, and a judgment belongs to one.** Every ranking is cached on the
+machine under that id — the query record, every ranked row *before* the cut to `k`, `ranked_from`,
+the model, and the exclusions — and `make_judgment` reads the machine's side of your judgment out of
+it rather than ranking again. So the row you get records the ranking you were actually looking at,
+including a row below your `k` cut. A trace is a derived cache: a redeploy clears them, and the
+refusal says so rather than pretending the id was malformed.
 
 ### `warnings` — read them, and pass them on
 
@@ -41,20 +67,30 @@ reader of the rows can recover afterwards:
 An empty list means none of the above applied; it is not a quality score. Surface these to your user
 in your own words — a warning absorbed silently is the same as one that never fired.
 
-## Write — one tool, and it is the sharp one
+## The judgment tool — and it writes nothing
 
 | Tool | Takes | Returns | Refuses when | Will never tell you |
 |---|---|---|---|---|
-| `record_judgment(candidate_id, role_id, judgment, note="", unlisted=False)` | Two ids, a judgment word, free-text note | The ledger row that landed, plus `scope`/`binding` (see below) | Either id missing from bench/pool, naming the side, the id, the directory and how many records were in it. **Today the `unlisted` path skips this entirely — sift-recruiting#8 fixes it, undeployed as of 2026-09-04.** | That the row you just wrote is one `gaps` and `train` will exclude (`unlisted=True`), or that the candidate was never elicited |
+| `make_judgment(trace_id, candidate_id, role_id, judgment, note="")` | The `trace_id` a ranking returned, the pair, a judgment word, free-text note | `record` (the finished `judgments.jsonl` row), `append_to`, `scope`/`binding`, and `ranked_at` (when that ranking ran) | The trace id is not one this server minted or is not on this machine; the query side is not the id the trace ranked for; the pair is not a row that ranking produced (and it says so if you excluded it); anything `record.py` itself refuses — the judgment word, the date, the ledger contract, or either id missing from bench/pool, naming the side, the id, the directory and how many records were in it | Whether you actually appended the row. **Nothing here writes: if you do not append it, nobody recorded it**, and the next `pool_stats` will not know either way |
 
-The row schema is `candidate, role, judgment, note, recorded, machine` plus `unlisted` when set —
-that is what lands in `judgments.jsonl`. **The tool's *response* additionally carries `scope`
-(`candidate:<candidate_id>`) and `binding` (`"local"`)** on success only, never on a refusal —
-wave 5's scope-and-provenance stamp (#25), mirrored on the response because the ledger's own
-schema is the generator's file, not this repository's to change. **`recorded` is an ISO date, not
-a timestamp** — day granularity, supplied by the caller. There is **no author field and no session
-field on the ledger row itself**: it cannot say who wrote a row. If provenance matters to you, it
-has to go in the note, deliberately.
+**You append it.** `record` is one JSON line for your own repository's `judgments.jsonl`; write it,
+commit it, and the server sees it only when its inputs are refreshed (a redeploy today; #62's
+`reload_inputs` mid-session). The row schema is `candidate, role, judgment, note, recorded, machine`
+— shaped by `record.py` itself against a scratch file that is deleted before the call returns, so it
+is byte-for-byte the line the CLI would have appended.
+
+**`unlisted` is not a parameter any more, and cannot be.** The machine's side comes out of the
+trace, so a pair in a trace always has one; a pair outside a trace is refused rather than recorded
+without one. The deliberate off-corpus note stays available to a human at `record.py`, where it is
+attributable to a person.
+
+**The response's own fields.** `scope` (`candidate:<candidate_id>`) and `binding` (`"local"`) are
+wave 5's scope-and-provenance stamp (#25), on success only, never on a refusal. `ranked_at` is the
+trace's own timestamp: a judgment made today against a week-old ranking is honest only if the week
+is visible. **`recorded` is an ISO date, not a timestamp** — day granularity, and today's date on
+the machine that shaped the row. There is **no author field and no session field on the row
+itself**: it cannot say who made a judgment. If provenance matters to you, it has to go in the note,
+deliberately.
 
 ## Outward — two tools, and they discover nothing
 
@@ -102,6 +138,9 @@ Name these plainly rather than approximating them:
 - **Create or update a pool record.** `validate_record` checks one; nothing admits it.
 - **Float a candidate through the guarded path.** `float.py` is not exposed. See §3.
 - **Read a record back by id.** Every ranking tool takes the record *as input*; there is no getter.
+- **Append a judgment, or anything else.** `make_judgment` hands you the row; the file it belongs
+  in is yours. Nothing served here writes any file you own — that is the 2026-09-07 ruling, not a
+  gap waiting to be filled.
 - **Source, discover or search for roles.** There is no crawler. See the SKILL's own section.
 - **Learn who called before you.** Stateless, no author fields, and one shared bearer token with no
   per-client identity — the server cannot distinguish two callers at all.
@@ -122,11 +161,15 @@ This server is still the ADR-0004 hand-wired exception — no runtime `sift` dep
   pairs, not the seven an earlier note expected; wave 4 landed more skills than that note knew.
 - **`surfaces.sourcing` → `coverage_report`, `surfaces.bench` → `search_plan`.**
   **`surfaces.targets` is deliberately not declared** — `list_targets`/`upsert_target` stay
-  unserved. `targets/` stays written by skills through the filesystem, and `record_judgment`
-  stays the surface's one write (chair's ruling 2026-09-07,
+  unserved. `targets/` stays written by skills through the filesystem (chair's ruling 2026-09-07,
   `../../hiring-triggers/references/target-contract.md:212-218`; convention C11,
-  `../../../docs/architecture/conventions.md`). A served `make_judgment` replacing
-  `record_judgment` is filed as its own ticket, not this one's.
+  `../../../docs/architecture/conventions.md`).
+- **And since #61, no served write at all.** `record_judgment` was the one, until the owner's
+  ruling of the same day generalised the same principle to every file: *the served surface owns no
+  durable state.* `make_judgment` replaced it as pure compute, the ranking tools took an `exclude`
+  list so an agent can carry its own judged set, and `RECRUITING_JUDGMENTS` came out of both the
+  `Dockerfile` and `fly.toml` — so `/data/judgments.jsonl` is read and written by nothing served.
+  What the machine may hold is the corpus and derived caches (embeddings, index, `rankings/`).
 
 ## What is arriving, and when — do not design around today's gaps
 
@@ -137,9 +180,9 @@ which half you are standing on today:
 
 | Capability | Today | Arriving |
 |---|---|---|
-| **Typed, actionable errors** | A tool failure can surface as a dropped SSE stream, which you cannot reason about. Treat any transport drop as *unknown outcome*, never as failure — the write may have landed. | Machinery already exists factory-side (`errors.Refusal` subclasses fastmcp's `ToolError` and reaches the client verbatim). The gap is that this hand-wired server lets exceptions bubble. Wave 5. |
+| **Typed, actionable errors** | A tool failure can surface as a dropped SSE stream, which you cannot reason about. Treat any transport drop as *unknown outcome* — though since #61 nothing served writes, so a dropped call can have left nothing behind but a trace file. | Machinery already exists factory-side (`errors.Refusal` subclasses fastmcp's `ToolError` and reaches the client verbatim). The gap is that this hand-wired server lets exceptions bubble. Wave 5. |
 | **Request logging** (client address + tool name) | None. Uvicorn's default access log only, whose source address is always the platform proxy. Nothing can attribute a call. | New `on_call_tool` middleware, factory-side. Net-new. Wave 5. |
-| **Row provenance** (server timestamp + caller identity) | No author, no session; `recorded` is a caller-supplied ISO **date**. `record_judgment`'s *response* (never the ledger row) now carries a `scope`/`binding` stamp (`candidate:<id>` / `"local"`) — #25's hand-wired mirror of the factory's scope-and-provenance shape, on the response only. | Middleware supplies who-and-when per call; the ledger writes those two server-owned fields. Net-new. Wave 5. |
+| **Row provenance** (server timestamp + caller identity) | No author, no session; `recorded` is an ISO **date**. `make_judgment`'s response (never the row) carries the `scope`/`binding` stamp (`candidate:<id>` / `"local"`) — #25's hand-wired mirror of the factory's shape — plus `ranked_at`, the trace's own timestamp. | Middleware supplies who-and-when per call. Note what the state ruling changed here: the server never writes the row, so a server-owned "who wrote this" field has nowhere to land — the practice's own commit history is the provenance. Wave 5. |
 | **Per-agent tokens** | One shared bearer, no scopes, no expiry, no issuer. Every holder is the same principal. | Net-new and the largest of the four. Until it lands, the honest "who" is *holder of the shared bearer at server clock* — better than nothing, not an identity. |
 
 The practical consequence for you today: **you are the provenance.** Say in your own output which

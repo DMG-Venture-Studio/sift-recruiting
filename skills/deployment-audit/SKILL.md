@@ -35,8 +35,22 @@ never establish **who**. Say that plainly at the top of any finding; it is usual
    finding: an audit of a drifted image is an audit of the wrong code.
 3. **Read the code before the data.** What a tool *can* do bounds what any caller can have done.
    `../recruiting-service/references/tool-contract.md` has the served tools — count them live
-   (`tools/list`) rather than trusting a number here. `record_judgment` is still the surface's one
-   write; a served `make_judgment` replacing it is filed as its own ticket, not landed.
+   (`tools/list`) rather than trusting a number here. **Since #61 there is no served write at
+   all**, and that is one grep rather than a reading:
+
+       grep -nE "write_text|open\(.*['\"]w|copyfile|symlink" mcp/server.py
+
+   Every hit must be inside a `tempfile.TemporaryDirectory()` block (the query file a script
+   reads, the stand-in pool an `exclude` list builds, `calibrate`'s projected texts, the scratch
+   ledger `make_judgment` shapes its row against) or in `_write_trace`, which writes one ranking
+   cache under `$RECRUITING_RANKINGS_DIR` — `/data/rankings`, derived and rebuildable. **A hit
+   naming anything else — a path under `/app`, the pool, the bench, a ledger — is a regression
+   against the owner's ruling of 2026-09-07** ("the served surface owns no durable state; every
+   served tool is read-only or pure compute"), and it is the finding, not a detail.
+
+   The deployed half of the same check is static, in this repository: neither `Dockerfile` nor
+   `fly.toml` sets `RECRUITING_JUDGMENTS` any more, so nothing served reads or writes
+   `/data/judgments.jsonl`. Confirm the image is current (check 2 above) before believing either.
 4. **Served skills match the lock.** `resources/list` should carry one `SKILL.md` + one `_manifest`
    pair per directory under `skills/` (nine as of this file's own last edit — count it live, the
    same "trust the walk, not a number" rule as `tools/relock.py`), and each `SKILL.md`'s content
@@ -46,12 +60,24 @@ never establish **who**. Say that plainly at the top of any finding; it is usual
 5. **Volume last, and only if you must.** `scripts/volume-inventory.sh` starts the machine, reads,
    and stops it. That is a production action — see the contamination warning below.
 
-**What wave 5 declares here (#25):** no composed lifespans (nothing on this server holds state
-across calls); the scope rule is the `candidate_id` argument, `"bench"` as the session default;
-`surfaces.sourcing` → `coverage_report` and `surfaces.bench` → `search_plan` are declared,
+**What wave 5 declares here (#25, #61):** no composed lifespans (nothing on this server holds
+state across calls); the scope rule is the `candidate_id` argument, `"bench"` as the session
+default; `surfaces.sourcing` → `coverage_report` and `surfaces.bench` → `search_plan` are declared,
 `surfaces.targets` deliberately is not, so `list_targets`/`upsert_target` are never on the tool
-list to audit. See `../recruiting-service/references/tool-contract.md`'s own wave-5 section for
+list to audit; and no served tool writes anything, so `make_judgment` returns a judgment row rather
+than appending one. See `../recruiting-service/references/tool-contract.md`'s own wave-5 section for
 the full statement.
+
+**What that changes for an audit of the volume.** The question "who wrote these rows" no longer has
+a version this deployment can even be suspected of: no served tool appends to a ledger, so a
+judgment row's provenance is a commit in the practice's own repository, where an author and a date
+do exist. What the volume holds is the corpus and derived caches — `/data/pool`, `/data/profiles`,
+the embedding caches, and `/data/rankings`, one JSON file per ranking. A trace under
+`/data/rankings` carries the query record and every ranked row, so it is evidence a ranking
+happened and what it saw; it is still not evidence of **who** asked, for the same structural reason
+everything else here is not. An old `/data/judgments.jsonl` left over from before #61 is inert:
+nothing reads it, nothing writes it, and its mtime dates the last write by a surface that no longer
+exists.
 
 ## Contamination — you are in the evidence now
 

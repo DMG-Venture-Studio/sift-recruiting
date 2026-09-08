@@ -239,7 +239,6 @@ not belong in a registry.
 
     for f in pool/*.json;     do fly ssh sftp put "$f" "/data/pool/$(basename "$f")";     done
     for f in profiles/*.json; do fly ssh sftp put "$f" "/data/profiles/$(basename "$f")"; done
-    [ -f judgments.jsonl ] && fly ssh sftp put judgments.jsonl /data/judgments.jsonl
 
 `fly ssh sftp shell` gives an interactive session if you would rather drive it by hand.
 
@@ -252,8 +251,27 @@ seed. Note where it actually lives: the three example roles are skill assets, no
     done
     fly ssh sftp put profiles/matt-fili.json /data/profiles/matt-fili.json
 
-`judgments.jsonl` needs no seeding; `record.py` creates it on the first judgment, and it is the
-one file on this volume that cannot be regenerated from anywhere else.
+**The ledger is not seeded, and since #61 nothing served reads or writes one on this volume.** The owner ruled on
+2026-09-07 that the served surface owns no durable state: `make_judgment` validates a judgment
+against the ranking that produced it and *returns* the row, and the practice appends it to its own
+`judgments.jsonl` and commits it. Nothing served reads or writes `/data/judgments.jsonl`, and
+neither `Dockerfile` nor `fly.toml` sets `RECRUITING_JUDGMENTS` any more, so `pool_stats` and
+`gaps_report` read the repository's own file under `/app` — which `.dockerignore` excludes from the
+image, so on a deployed machine `pool_stats` reports the ledger absent by name and `gaps_report`
+refuses by name until an operator supplies one as a declared input. That is the honest state, not
+a gap: a redeploy is what refreshes an input, and #62's `reload_inputs` is what will refresh it
+mid-session. An old `/data/judgments.jsonl` from before this change is now inert — take a snapshot,
+then delete it once you have copied it into the practice's repository.
+
+**Where the pool and the bench live is not settled here.** They stay on the volume in this change;
+whether résumés belong on the machine at all is #62's and the owner's, not this runbook's to
+answer.
+
+**What the volume holds now:** the corpus (`/data/pool`, `/data/profiles`), the embedding caches
+beside them, and `/data/rankings` — one JSON file per ranking, written by `match_roles` and
+`match_bench` so a later `make_judgment` can validate a pair without ranking it again. Every one of
+those is derived and rebuildable; nothing prunes `/data/rankings` yet, so delete the directory to
+reclaim the space (the next ranking recreates what it needs) rather than treating it as state.
 
 **Confirm the seed landed** by calling `pool_stats` (step 5b above). It reports what it can read
 and names any file it could not parse, rather than skipping it quietly.
@@ -278,9 +296,12 @@ Then destroy the stale volume once the machine is running against the new one an
 reports what you expect. Take a manual snapshot before any restore, so the state you are
 abandoning is still recoverable if the restore turns out to be the wrong one.
 
-The judgments ledger is the thing these snapshots are really for. The pool and the bench can be
-re-seeded from the operator's copy; `judgments.jsonl` is ground truth that exists nowhere else,
-and `train.py` unlocks on it at thirty two-sided rows.
+The corpus is what these snapshots are for now. The judgments ledger used to be — it was ground
+truth that existed nowhere else — and since #61 it lives in the practice's own repository under
+version control, which is a better home than a nightly volume snapshot: `train.py` still unlocks at
+thirty two-sided rows, but on the copy the practice committed. The pool and the bench can be
+re-seeded from the operator's copy, and `/data/rankings` and the embedding caches are derived, so
+what a restore really buys you is the corpus as of that day.
 
 ## Key rotation
 
