@@ -10,12 +10,21 @@ Each is a caller reaching a write surface without the thing that gives the write
 
 ---
 
-## 1. `record_judgment(unlisted=True)` writes a row every reader excludes
+## 1. A judgment with no machine side is a row every reader excludes
 
-**What happens.** The `unlisted` path goes straight to `record.py --unlisted` (`mcp/server.py:170`)
-and **never looks the candidate up in the bench directory** — the id is not checked, because the
-flag's whole meaning is "this pair is outside the corpora." The row lands with `machine: null` and
-you get it back as JSON.
+**Read this section as history with a live lesson.** The served tool it describes,
+`record_judgment(unlisted=True)`, **no longer exists** — #61 replaced `record_judgment` with
+`make_judgment`, which takes no `unlisted` and cannot produce a row without a machine side (the
+machine's side comes out of the ranking trace, so a pair in a trace always has one and a pair
+outside one is refused). The failure below is therefore unreachable from this service as of
+2026-09-07. It is kept because the shape is still live one door over: `record.py --unlisted` at the
+CLI writes exactly this row, deliberately, when a human chooses it — and the reasons it produces
+nothing are unchanged.
+
+**What happened (2026-09-04, on the deployed service).** The `unlisted` path went straight to
+`record.py --unlisted` and **never looked the candidate up in the bench directory** — the id was
+not checked, because the flag's whole meaning is "this pair is outside the corpora." The row landed
+with `machine: null` and came back as JSON.
 
 **Why it produces nothing.** From `record.py`'s own docstring:
 
@@ -31,21 +40,21 @@ file and nothing more.
 `{"candidate": "dana-okonkwo-reyes-001", "judgment": "floated", "machine": null, "unlisted": true}`.
 Three successful calls; zero rows any reader will join.
 
-**Status: fixed in the wrapper, not yet deployed.** sift-recruiting#8 makes the served
-`record_judgment` resolve **both** ids on every path, so a dangling id refuses whether or not
-`unlisted` is set — the rule being *`unlisted` lifts the machine-snapshot requirement, never the
-reference check*. Until that merges **and deploys**, everything above is live behaviour on
-`sift-recruiting.fly.dev`. The same rule is filed factory-side as dmg-sift#512 so it survives the
-wave-5 server rebuild rather than living only in a wrapper that is about to be replaced.
+**Status: closed twice over.** sift-recruiting#8 first made the served `record_judgment` resolve
+**both** ids on every path — the rule being *`unlisted` lifts the machine-snapshot requirement,
+never the reference check* — and #61 then removed the tool entirely: `make_judgment` hands both
+directories to `record.py` on every call, so the reference check is the CLI's own, and there is no
+flag to lift anything. The same rule is filed factory-side as dmg-sift#512 so it survives the
+wave-5 server rebuild.
 
 **When `unlisted` is right.** When the pair genuinely is outside both corpora — an off-corpus
 referral, a role you heard about that is not in the pool — and you *intend* a human-side-only
 record. That is a real and honest use. It is the default-by-accident that is wrong.
 
 **What to do instead: admit, then float — never float first and admit later.** Put the candidate
-in the bench and the role in the pool, *then* record
-without the flag: the listed path runs a fresh `match.py rank --snapshot` for exactly that pair and
-the row carries score, rank, tier, pool size, model and marks as of the day the human decided. If
+in the bench and the role in the pool, *then* rank and judge: `make_judgment` reads the machine's
+side out of the ranking's own trace, so the row carries score, rank, tier, pool size, model and
+marks **as the human saw them**, and `ranked_at` says when that ranking ran. If
 you cannot write those files (see §3 of the tool contract), **say so and stop** — do not reach for
 `unlisted` to make the call succeed. The reverse order produces a dangling row now and a
 reconciliation problem forever.
@@ -59,12 +68,13 @@ into a live shared corpus.
 
 ## 2. There is no way to create a candidate profile through this service
 
-**What happens.** Nothing. That is the point. The service exposes nine tools and **not one of them
-writes a bench profile.** `validate_record` checks a *role* record and writes nothing at all.
+**What happens.** Nothing. That is the point. Not one served tool writes a bench profile (count
+them live with `tools/list`; the count has drifted before). `validate_record` checks a *role* record and writes nothing at all.
 
 **Why it produces the failure it does.** A caller who has just learned about a candidate — from an
-email, a conversation, a résumé it cannot attach — has exactly one writable free-text field on the
-whole surface: `record_judgment`'s `note`. So that is where the candidate goes. In the live
+email, a conversation, a résumé it cannot attach — has exactly one free-text field on the whole
+surface that reaches a row at all: `make_judgment`'s `note` (`record_judgment`'s, in the live
+instance below). So that is where the candidate goes. In the live
 instance, an entire professional history, a target-role definition, revenue bands and geography
 preferences were written into three judgment notes, because the caller had no other door.
 
@@ -96,7 +106,8 @@ candidate whose profile does not state an elicitation:
 > floating outright: "run the elicitation playbook first, or record with `--unelicited`".
 
 **Why it produces nothing.** `record.py` has **no elicitation gate at all** (grep it: zero hits).
-`record_judgment` drives `record.py`, not `float.py`. **There is no float tool on this service.**
+`make_judgment` shapes its row with `record.py`, not `float.py`. **There is no float tool on this
+service.**
 
 So the guard exists, it is well written, and this surface cannot call it. A judgment recorded
 through this service has never passed it — not because it was overridden, but because the guarded

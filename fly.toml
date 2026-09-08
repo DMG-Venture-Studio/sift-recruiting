@@ -47,15 +47,21 @@ primary_region = "iad"
 [build]
   dockerfile = "Dockerfile"
 
-# The three living state trees point into the volume. RECRUITING_CONTRACT is deliberately absent:
-# contract.json is authored practice knowledge that ships with the code, not living state — the
-# same reason the skills are not on the volume — so the server's own in-image default finds it.
-# The transport variables are already set in the image; they are repeated here as the deployed
-# shape, in the one file an operator reads to see what this machine is.
+# The corpus and the derived caches point into the volume. RECRUITING_JUDGMENTS is gone (#61):
+# the owner ruled on 2026-09-07 that the served surface owns no durable state, so the judgments
+# ledger is the practice's own repository file and nothing served reads or writes the machine's.
+# This block is not decoration — it OVERRIDES the image's own ENV at run time, so a variable left
+# here would keep the volume's ledger wired to the readers no matter what the Dockerfile says.
+# RECRUITING_RANKINGS_DIR is the ranking cache a make_judgment validates against: derived,
+# rebuildable, and nothing prunes it yet. RECRUITING_CONTRACT is deliberately absent: contract.json
+# is authored practice knowledge that ships with the code, not living state — the same reason the
+# skills are not on the volume — so the server's own in-image default finds it. The transport
+# variables are already set in the image; they are repeated here as the deployed shape, in the one
+# file an operator reads to see what this machine is.
 [env]
   RECRUITING_POOL_DIR = "/data/pool"
   RECRUITING_BENCH_DIR = "/data/profiles"
-  RECRUITING_JUDGMENTS = "/data/judgments.jsonl"
+  RECRUITING_RANKINGS_DIR = "/data/rankings"
   MCP_TRANSPORT = "http"
   MCP_HOST = "0.0.0.0"
   MCP_PORT = "8080"

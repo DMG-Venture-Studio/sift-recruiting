@@ -239,7 +239,6 @@ not belong in a registry.
 
     for f in pool/*.json;     do fly ssh sftp put "$f" "/data/pool/$(basename "$f")";     done
     for f in profiles/*.json; do fly ssh sftp put "$f" "/data/profiles/$(basename "$f")"; done
-    [ -f judgments.jsonl ] && fly ssh sftp put judgments.jsonl /data/judgments.jsonl
 
 `fly ssh sftp shell` gives an interactive session if you would rather drive it by hand.
 
@@ -252,8 +251,39 @@ seed. Note where it actually lives: the three example roles are skill assets, no
     done
     fly ssh sftp put profiles/matt-fili.json /data/profiles/matt-fili.json
 
-`judgments.jsonl` needs no seeding; `record.py` creates it on the first judgment, and it is the
-one file on this volume that cannot be regenerated from anywhere else.
+**The ledger is not seeded, and since #61 nothing served reads or writes one on this volume.** The
+owner ruled on 2026-09-07 that the served surface owns no durable state: `make_judgment` validates
+a judgment against the ranking that produced it and *returns* the row, and the practice appends it
+to its own `judgments.jsonl` and commits it. Nothing served reads or writes `/data/judgments.jsonl`,
+and neither `Dockerfile` nor `fly.toml` sets `RECRUITING_JUDGMENTS` any more.
+
+**So say the consequence plainly, because it is the state of the deployed machine and not a
+temporary gap: this deployment reads no judgments ledger.** `pool_stats` reports it absent by name
+(`present: false` with a note) and `gaps_report` refuses by name. `_ledger()` falls back to the
+repository's own `judgments.jsonl` under `/app`, and `.dockerignore` excludes that file from the
+image the same way it excludes `pool/` and `profiles/` — so a redeploy cannot supply this input
+either, and nothing in this runbook pretends otherwise.
+
+**Two ways to change that, both decisions rather than steps, so neither is written as a command
+here.** Ship the practice's committed ledger inside the image (drop one line from `.dockerignore`
+— which puts practice data in a published image layer, the thing that file exists to prevent), or
+put a copy on the volume and point `$RECRUITING_JUDGMENTS` at it as a **read-only input** (which
+puts the ledger back on the machine the ruling just took it off, though nothing served would write
+it). #62's `reload_inputs` is the mid-session refresh for whichever input is declared; it does not
+decide this. Until someone decides, the readers honestly report that they have nothing to read.
+
+An old `/data/judgments.jsonl` from before this change is inert — nothing reads it and nothing
+writes it. Take a snapshot, copy it into the practice's repository, then delete it.
+
+**Where the pool and the bench live is not settled here.** They stay on the volume in this change;
+whether résumés belong on the machine at all is #62's and the owner's, not this runbook's to
+answer.
+
+**What the volume holds now:** the corpus (`/data/pool`, `/data/profiles`), the embedding caches
+beside them, and `/data/rankings` — one JSON file per ranking, written by `match_roles` and
+`match_bench` so a later `make_judgment` can validate a pair without ranking it again. Every one of
+those is derived and rebuildable; nothing prunes `/data/rankings` yet, so delete the directory to
+reclaim the space (the next ranking recreates what it needs) rather than treating it as state.
 
 **Confirm the seed landed** by calling `pool_stats` (step 5b above). It reports what it can read
 and names any file it could not parse, rather than skipping it quietly.
@@ -278,9 +308,12 @@ Then destroy the stale volume once the machine is running against the new one an
 reports what you expect. Take a manual snapshot before any restore, so the state you are
 abandoning is still recoverable if the restore turns out to be the wrong one.
 
-The judgments ledger is the thing these snapshots are really for. The pool and the bench can be
-re-seeded from the operator's copy; `judgments.jsonl` is ground truth that exists nowhere else,
-and `train.py` unlocks on it at thirty two-sided rows.
+The corpus is what these snapshots are for now. The judgments ledger used to be — it was ground
+truth that existed nowhere else — and since #61 it lives in the practice's own repository under
+version control, which is a better home than a nightly volume snapshot: `train.py` still unlocks at
+thirty two-sided rows, but on the copy the practice committed. The pool and the bench can be
+re-seeded from the operator's copy, and `/data/rankings` and the embedding caches are derived, so
+what a restore really buys you is the corpus as of that day.
 
 ## Key rotation
 
@@ -338,7 +371,9 @@ anywhere this file's author could find; route 2, above, is what is actually depl
 - **The two-machine split** — a zero-egress matcher and a boards-only sourcer on a private
   network. This round is one machine by the owner's decision.
 - **Running as a non-root user.** The container runs as root, which matches the ownership of a
-  Fly volume mount and keeps the ledger writable without a chown dance at boot. Worth doing
+  Fly volume mount and keeps the volume's derived caches — `/data/rankings` and the embedding
+  caches beside the corpus — writable without a chown dance at boot. (It used to say "the ledger";
+  since #61 there is no ledger on the volume, and the smaller claim is the true one.) Worth doing
   properly when the split above happens.
 - **Factory-side provisioning.** `fly.toml` and the `Dockerfile` live here, in the generated
   repository. Scoping Fly as a target — "launch to infrastructure" as an aspect of the CLI — is

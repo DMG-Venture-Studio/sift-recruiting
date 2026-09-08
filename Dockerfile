@@ -22,12 +22,21 @@ FROM ghcr.io/astral-sh/uv:0.9.30-python3.11-bookworm-slim
 ARG GIT_SHA=unknown
 ARG GIT_BRANCH=unknown
 
-# The three living state trees, per the deployment plan's topology. RECRUITING_CONTRACT is
-# deliberately NOT set: contract.json is authored practice knowledge that ships with the code,
-# the same reason the skills are not on the volume, so the server's own default finds it here.
+# What points into the volume, per the deployment plan's topology and the owner's 2026-09-07
+# ruling on state ownership: the corpus, and the derived caches the server rebuilds. There is no
+# RECRUITING_JUDGMENTS here any more (#61) — the served surface owns no durable state, so the
+# judgments ledger is the practice's own repository file, read as a declared input when one is
+# supplied and never written from here; nothing served reads or writes /data/judgments.jsonl.
+# RECRUITING_RANKINGS_DIR is where match_roles/match_bench cache the ranking a later
+# make_judgment validates against: derived, rebuildable by ranking again, and nothing prunes it
+# yet — a retention window is a decision, not a default. RECRUITING_CONTRACT is deliberately NOT
+# set: contract.json is authored practice knowledge that ships with the code, the same reason the
+# skills are not on the volume, so the server's own default finds it here.
+#
+# Where the pool and the bench live is NOT settled by this change — that is #62's and the owner's.
 ENV RECRUITING_POOL_DIR=/data/pool \
     RECRUITING_BENCH_DIR=/data/profiles \
-    RECRUITING_JUDGMENTS=/data/judgments.jsonl \
+    RECRUITING_RANKINGS_DIR=/data/rankings \
     MCP_TRANSPORT=http \
     MCP_HOST=0.0.0.0 \
     MCP_PORT=8080 \

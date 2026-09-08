@@ -1,6 +1,6 @@
 ---
 name: recruiting-service
-description: How to drive the sift-recruiting MCP service correctly from outside it — what it accepts, what it returns, what it will silently accept and never use, and what it cannot do at all. Use BEFORE calling any recruiting-match tool (match_roles, match_bench, record_judgment, pool_stats, calibrate, gaps_report, validate_record, list_board_openings, check_posting_still_open), and whenever a call "worked" but you are not certain anything downstream will read the result. Not for running a sweep or writing a brief — those are the sourcing-sweep and role-brief skills, on the inside.
+description: How to drive the sift-recruiting MCP service correctly from outside it — what it accepts, what it returns, what it will silently accept and never use, and what it cannot do at all. Use BEFORE calling any recruiting-match tool (match_roles, match_bench, make_judgment, pool_stats, calibrate, gaps_report, validate_record, coverage_report, search_plan, edgar_search, newswire_fetch, list_board_openings, check_posting_still_open), and whenever a call "worked" but you are not certain anything downstream will read the result. Not for running a sweep or writing a brief — those are the sourcing-sweep and role-brief skills, on the inside.
 generated_from: hand-built 2026-09-04, from the access audit that found three judgment rows written for a candidate with no profile — a call that succeeded, returned a row, and produced nothing any reader will ever join
 ---
 
@@ -77,5 +77,5 @@ are matching on nothing, and the service will say so rather than let you.
 
 - **`references/silent-success.md`** — the three calls that succeed and produce nothing usable, each
   with the code path and the live instance. **Read this before any write.**
-- **`references/tool-contract.md`** — all nine tools: what each takes, returns, refuses, and will
+- **`references/tool-contract.md`** — every served tool: what each takes, returns, refuses, and will
   never tell you.

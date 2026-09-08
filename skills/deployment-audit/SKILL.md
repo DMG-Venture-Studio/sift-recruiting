@@ -35,8 +35,44 @@ never establish **who**. Say that plainly at the top of any finding; it is usual
    finding: an audit of a drifted image is an audit of the wrong code.
 3. **Read the code before the data.** What a tool *can* do bounds what any caller can have done.
    `../recruiting-service/references/tool-contract.md` has the served tools — count them live
-   (`tools/list`) rather than trusting a number here. `record_judgment` is still the surface's one
-   write; a served `make_judgment` replacing it is filed as its own ticket, not landed.
+   (`tools/list`) rather than trusting a number here. **Since #61 no served tool writes anything a
+   caller owns**: not the ledger, not a pool record, not a bench record. The only durable writes
+   the served surface makes are the corpus's own derived caches — the embedding cache `match.py`
+   writes beside the pool or the bench — and one ranking trace per ranking under
+   `$RECRUITING_RANKINGS_DIR`.
+
+   Check it in two greps, because this server writes two ways and **either grep alone is blind to
+   half of it**:
+
+       # (a) in-process, through a file handle
+       grep -nE "write_text|open\(.*['\"]w|copyfile|symlink" mcp/server.py
+
+       # (b) through a subprocess, by handing a rendered script a path to write to
+       grep -n "_run(\|--ledger" mcp/server.py
+
+   **(a)** Every hit must write inside a `tempfile.TemporaryDirectory()` — its own, or one handed
+   in as a `tmp: Path` from the frame above (`_pool_without` takes one from `_rank_full`; check the
+   caller, not just the hit) — or be `_write_trace`, whose destination is `_rankings_dir()`. A hit
+   writing anywhere else is the finding.
+
+   **(b)** is the half that matters, and the half a file-handle grep cannot see: every durable
+   write this server has ever made to a caller's file went through argv, not through a file
+   handle. Of the rendered scripts, only `record.py record` writes, and it writes where `--ledger`
+   points. That argument must be a path built inside a `TemporaryDirectory`
+   (`_shaped_row`). `gaps.py gaps --ledger` reads and does not write — check the verb, not the
+   flag.
+
+   **The negative control, and it is why this check is worth running.** Run (b) against a pre-#61
+   `mcp/server.py` (`git show <sha>:mcp/server.py | grep -n -- --ledger`) and it fires:
+   `record --ledger str(_ledger())` — the append to `/data/judgments.jsonl` that #61 removed. Run
+   (a) against that same tree and it comes back clean, three hits, all inside temporary
+   directories. **An auditor running only (a) would have certified "no served write" on the exact
+   tree where the write was.** If you ever find yourself reporting this property from one grep,
+   you are reporting the shape of the check, not the state of the code.
+
+   The deployed half is static, in this repository: neither `Dockerfile` nor `fly.toml` sets
+   `RECRUITING_JUDGMENTS` any more, so nothing served reads or writes `/data/judgments.jsonl`.
+   Confirm the image is current (check 2 above) before believing any of it.
 4. **Served skills match the lock.** `resources/list` should carry one `SKILL.md` + one `_manifest`
    pair per directory under `skills/` (nine as of this file's own last edit — count it live, the
    same "trust the walk, not a number" rule as `tools/relock.py`), and each `SKILL.md`'s content
@@ -46,12 +82,26 @@ never establish **who**. Say that plainly at the top of any finding; it is usual
 5. **Volume last, and only if you must.** `scripts/volume-inventory.sh` starts the machine, reads,
    and stops it. That is a production action — see the contamination warning below.
 
-**What wave 5 declares here (#25):** no composed lifespans (nothing on this server holds state
-across calls); the scope rule is the `candidate_id` argument, `"bench"` as the session default;
-`surfaces.sourcing` → `coverage_report` and `surfaces.bench` → `search_plan` are declared,
+**What wave 5 declares here (#25, #61):** no composed lifespans (nothing on this server holds
+state across calls); the scope rule is the `candidate_id` argument, `"bench"` as the session
+default; `surfaces.sourcing` → `coverage_report` and `surfaces.bench` → `search_plan` are declared,
 `surfaces.targets` deliberately is not, so `list_targets`/`upsert_target` are never on the tool
-list to audit. See `../recruiting-service/references/tool-contract.md`'s own wave-5 section for
+list to audit; and no served tool writes anything, so `make_judgment` returns a judgment row rather
+than appending one. See `../recruiting-service/references/tool-contract.md`'s own wave-5 section for
 the full statement.
+
+**What that changes for an audit of the volume.** The question "who wrote these rows" no longer has
+a version this deployment can even be suspected of: no served tool appends to a ledger, so a
+judgment row's provenance is a commit in the practice's own repository, where an author and a date
+do exist. What the volume holds is the corpus and derived caches — `/data/pool`, `/data/profiles`,
+the embedding caches, and `/data/rankings`, one JSON file per ranking. A trace under
+`/data/rankings` carries the query record, every ranked row, the `k` the caller was actually shown
+and the timestamp it was written — so it is evidence that a ranking happened, what it saw, and how
+much of it reached the caller. It is still not evidence of **who** asked, for the same structural
+reason everything else here is not. Those four fields exist for this reader: `_write_trace` in
+`mcp/server.py` names the audit as their consumer, so a change to them should reach this file. An old `/data/judgments.jsonl` left over from before #61 is inert:
+nothing reads it, nothing writes it, and its mtime dates the last write by a surface that no longer
+exists.
 
 ## Contamination — you are in the evidence now
 
