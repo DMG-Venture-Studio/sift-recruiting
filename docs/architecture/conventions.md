@@ -305,14 +305,17 @@ A file with more than one registration mechanism states which the reconciler cov
 does not — an uncovered mechanism is fine when it is named and a hazard when it is merely absent.
 
 Established deliberately 2026-09-08 (`cluster/fresh-run`, #112) rather than on three sightings,
-because `@served` / `REGISTRATION_ORDER` / `_register` (`mcp/server.py:323`, `:2494`, `:2502`) is the
-first instance of this seam class in the tree and the next lane to copy it will copy the tuple, which
-is the half that is safe on its own only by accident.
+because `mcp/server.py`'s `served` / `REGISTRATION_ORDER` / `_register` is the first instance of this
+seam class in the tree and the next lane to copy it will copy the tuple, which is the half that is
+safe on its own only by accident. **Cited by name and not by line, deliberately:** this file is read
+against every future diff and a coordinate in it is stale on the next commit — which is exactly what
+happened to the three this convention was promoted with, inside the same cluster. Line numbers belong
+in `review-log.md`, where an entry is dated and its coordinates are true of the commit it names.
 
 **Obligation 2 amended the same day, at `60b343e`, and the tree is why.** As first written it said
 only "invoke the reconciler after every definition it is meant to see". The lane satisfied that
-exactly — `_register(REGISTRATION_ORDER)` is `mcp/server.py:2643`, the last statement in the module,
-with a comment giving the reason — and the defect the obligation exists to prevent was still live:
+exactly — the `_register(REGISTRATION_ORDER)` call is the last statement in the module, with a
+comment giving the reason — and the defect the obligation exists to prevent was still live:
 a `@served` function injected between that line and `if __name__` imports without a word. A rule that
 can be fully met and still leave its own defect standing is under-specified, so it now names the
 mitigation as a mitigation and says where the closure lives. Recorded rather than rewritten, on

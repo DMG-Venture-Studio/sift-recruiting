@@ -2413,3 +2413,164 @@ ticketed. W7 is C12. W13, W17 closed. W14 does not fire — this diff adds no mo
   `plugin.json`'s `skills` array (W11) and `REGISTRATION_ORDER`, and is **withheld**: those are three
   different defects (a name join, a hand-kept list, an order) wearing one sentence, and a convention
   that loose cannot be checked against.
+
+### Addendum — 2026-09-08, at the final commit `93e851c` (`cluster/fresh-run`)
+
+The entry above was taken at `fd8ad31`, which is no longer this branch's head. Four commits landed
+after it: `337b467` (the lane's fixes), `ba9bac8` (a canon-conformance pass over the same module),
+`60b343e` (the lock re-stamp) and `93e851c`, which landed *while this addendum was being written* and
+is read below. **Judged as a combined shape, not as my fixes plus their fixes.**
+
+**Standing verdict at `93e851c`: net deepening, and stronger than at `fd8ad31`.** Five of the seven
+concerns are closed outright, one is correctly untouched by decision, and **two are reported closed
+and are not** — both one line, both below. Re-verified by running: the fourteen tools still come back
+in `REGISTRATION_ORDER`'s order, `_said` redacts `https://user:token@host` to `<redacted>`,
+`check_targets` exits 0, the scan exits 0 leaving no `__pycache__`.
+
+#### Closed, and two of them better than the fix asked for
+
+- **Concern 2 — taken, and the canon pass added a layer without re-splitting the seam.** Both bare
+  branches now carry the bearing clause (`:2291-2299` and `:2302-2310`) and `_head:2213-2221` names all
+  three modes its `None` hides. `_said:2208` and `_URL_CREDENTIAL:2205` are new on that path and
+  redact credentials out of a remote URL before git's message is published to a bearer-token holder
+  — a property the seam needed and nobody had asked for.
+- **Concern 3 — the strongest single artifact in the branch.** `jd-input-contract.md:15-34` names
+  five readers, each claim checked against code rather than asserted (`match.py`'s `TEXT_FIELD`, and
+  the fact that a record's id comes from the file name, which is what makes the file-name rule
+  load-bearing), and states the 180-day-versus-no-window arithmetic in the cell that has to act on
+  it. C2's corollary and C12.1 paid in one edit.
+- **Concerns 5 and 6 — taken as asked.** `.dockerignore:1-10` states both halves so neither file
+  reads as a contradiction. `_next_acts:1014` takes four counts and leads with the unparseable line.
+- **Concern 4 — correctly untouched**, as a prerequisite recorded against a cut this PR does not
+  make. That is the right disposition and not a deferral.
+
+#### Re-pass findings
+
+1. **Concern — Concern 1 is half-taken, and the half that landed asserts the property the tree does
+   not have.** `_clone_root:175` exists and `_repo_root:208` goes through it, but `_pull:2254` still
+   reads `os.environ.get(REPO_DIR_VAR)` directly — the line is unchanged since `aefe5cc`, verified by
+   `git log -L`. So the variable still has two readers (`:184`, `:2254`), which *is* the finding, and
+   `_clone_root` has exactly one caller. Its docstring at `:181-182` says "One reader, two callers,
+   and the collapse happens in exactly one of them", which is false of this tree — and the caller it
+   names by name is the one that does not call it. **A statement that reads as done and is not, with
+   nothing that reds, is the class this repository calls its own signature defect; here it is inside
+   the fix for it.** **Minimal fix, one line:** `root = _clone_root()` at `:2254`, which also lets
+   `path = Path(root)` at `:2265` become `path = root`, because `_clone_root` already did that
+   conversion.
+
+2. **Concern — Concern 7 is reduced from 121 lines to two and reported as closed; the class is still
+   open, and proven live.** `_register(REGISTRATION_ORDER)` is now `:2646`, the last statement in the
+   module, with a comment giving the reason — a real and large improvement. But a `@served` function
+   injected between `:2646` and `if __name__` at `:2649` **imports without a word**, verified here by
+   doing it. The lane proved the weaker claim its message states ("below the *tuple*"), which does
+   raise. `_register`'s docstring `:2513-2520` describes the hazard correctly and then reads as
+   having closed it. **The residual is not closable at import by a `globals()` walk** — any
+   call-site-bounded walk carries it, and the two obvious closures each cost more than they buy:
+   parsing `__file__` reintroduces import-time filesystem work that `ticket/62`'s Block removed with
+   `_startup_snapshot`, and registering from the entry point moves the hole rather than closing it.
+   **The closing move is one tier up, where reading source costs nothing and is already the idiom:
+   four lines in `tools/relock.py` beside its `check_targets.main()` call, AST-parsing
+   `mcp/server.py` for `@served` and comparing that set to `REGISTRATION_ORDER`.** That is C10's own
+   prescription for `_bindings_name_check` and W21's for the manifest key check — **the third time
+   this tier has been the answer**, which is what makes it worth taking rather than carrying.
+   **Meanwhile, one clause: `_register`'s docstring should say the walk is bounded and where the rest
+   of the guard lives.**
+
+3. **C15's obligation 2 is amended in the same pass, and this tree is the evidence.** As I wrote it,
+   obligation 2 said "invoke the reconciler after every definition it is meant to see". The lane
+   satisfied that **exactly** — last statement in the module, comment and all — and finding 2 above is
+   still live. **A rule that can be fully met and still leave its own defect standing is
+   under-specified, and that is my error, not the lane's.** The amended obligation names the
+   last-statement placement as the *mitigation* it is rather than the closure it is not, states why a
+   `globals()` walk cannot have the property, and says where the closure lives. Corrected in place
+   and dated on C13's precedent: the spirit is unchanged, the mechanics were wrong. The heading moved
+   with it, because the old one asserted the property the rule now says is unobtainable at that tier.
+
+4. **Watch (W26) — the dated-read is per-tool, and the manifest already over-claims what one copy
+   buys.** `pool_stats:1135`'s `commit` is right and canon prescribed the exact expression. But
+   `mcp/state_contract.json`'s new `_readme` paragraph says *"pool_stats returns `commit` so a
+   ranking can name the tree it read"* — and a ranking cannot: `match_roles` returns a `trace_id` and
+   no commit, so naming its tree takes a second call, across which another caller's `reload_inputs`
+   can move it. Six tools answer from the clone (canon's own count). **The deep placement is the
+   store that exists for this already**: `_write_trace` carries `created` and this server's own facts
+   beside `match.py`'s report, and its docstring already argues that *"evidence with no date and no
+   cut reads as live"*. One line there dates every ranking at its source instead of per tool.
+   **Trigger: the second tool to grow its own `commit` field** — at which point the fact is being
+   copied per-tool rather than stamped once where the answer is recorded.
+
+#### The two questions asked
+
+**Is `pool_stats` reaching into the git seam acceptable, or should the seam be named?** Acceptable,
+and it is `_head` paying off rather than being reached into. Measured at HEAD: the git seam
+`:2188-2314` defines six names and shares two (`ROOT`, `REPO_DIR_VAR`); exactly two of the six cross
+its boundary inbound — `pool_stats → _head` and `reload_inputs → _pull` — and four (`_git`, `_said`,
+`PULL_TIMEOUT`, `_URL_CREDENTIAL`) are reached by nobody outside it. `subprocess.run` for git happens
+in one place and git's output is read in two, each for a different question. That is an interface,
+not a leak. `_head` is named for the fact and not for its first caller, so C5's inverse leak does not
+apply and a second caller costs nothing. **Do not name a composed `_working_tree_commit()` yet** —
+one-adapter-hypothetical: `_pull` wants before/after around a motion, not "the working tree's
+commit", so the composition has one caller. W26 is the trigger that would change that, and it points
+at the trace rather than at a new name.
+
+**Is `_said` + `_git` + `_head` + `_pull` one adapter or four things pretending to be one?** One
+adapter, layered. Deletion test on each: `_git` has two callers and is the only home of the timeout,
+the `check=False` and the `noqa` (keep); `_head` has three callers (keep); `_pull` is the motion with
+one caller and is not a wrapper (keep); `_said` is the borderline one — one caller, one expression —
+and it survives on C14's own criterion, that an adapter's product is the reason rather than the
+substitution. `_URL_CREDENTIAL`'s comment and `_said`'s docstring are what make the redaction a
+checkable property, and inlining a regex `sub` into a dict literal inside a `return` puts both
+nowhere. **It does not re-split the seam I asked to be closed:** that split was two readers of one
+*source*; `_said` adds a layer and zero second readers. Layers inside one adapter are what depth
+looks like — the thing to watch is a caller that skips one, and no caller does.
+
+#### A note this review owes on its own behalf
+
+`08-contact-shape-scan.py` resolved `CHECKER` from `__file__` while `ROOTS` stayed relative to the
+caller's cwd, for the length of one commit. **Canon caught it; I did not, and I had the reason to
+look.** The `ticket/27` entry, Addendum 2, residual (b) had *ruled that asymmetry acceptable* on a
+stated premise — "`ROOTS` is already cwd-relative" — and #117 removed the premise by fixing one half.
+I read the file at `fd8ad31` with that ruling in hand and re-applied the conclusion without
+re-checking what it rested on. **The general shape, and it is the reusable half: a prior review's
+acceptance rests on a premise, and the diff that reopens it is the one that changes the premise, not
+the one that changes the accepted thing.** The fix at `:96-101` is better than a path correction —
+it refuses when every root is absent, because "scanned nothing, found nothing, exit 0" is C10's
+signature defect wearing a passing exit code, and now cannot happen.
+
+#### `93e851c`, which landed mid-addendum, and C15 handed back
+
+That commit's message asks this review to rule on one thing and closes two others; all three are read
+here rather than left to the next pass.
+
+- **`pool_stats`' `commit` docstring — taken by canon, and it is the better half of W26.** It said
+  null meant "reading its own tree rather than a checkout"; `_head`'s own docstring, added in the
+  same pair, says null covers three facts. It now names all three and points at `reload_inputs`' `pull`
+  block as the tool that tells them apart. **That is the right resolution of the half of W26 I had
+  downgraded to a Watch, and it lands where I would have put it: the tool that cannot distinguish the
+  cases says so and names the one that can, instead of guessing the reassuring one.** W26's remaining
+  half — that a *ranking* still cannot name its tree, and that the manifest's `_readme` says it can —
+  stands unchanged, and the fix is still one line in `_write_trace`.
+- **`state_contract.json`'s consumed blank line** — restored. Not a module-shape matter; noted because
+  the first thing a cold agent reads off the wire is the one place a run-together paragraph costs
+  something.
+- **C15's stale closing sentence and coordinates — mine, and ruled on above.** The sentence is
+  corrected by the amendment; the three coordinates are not re-pointed but **removed**, and the
+  convention now cites `served` / `REGISTRATION_ORDER` / `_register` by name. The reason is the
+  episode itself: a coordinate inside `conventions.md` was stale within one commit of being written,
+  and this is a file read against every future diff. Line numbers belong in this log, where an entry
+  is dated and its coordinates are true of the commit it names. **The same rule applied to itself —
+  C13's correction is the precedent and it was about exactly this.**
+
+**Both open findings re-verified at `93e851c`, not carried forward on the older reading.**
+`os.environ.get(REPO_DIR_VAR)` still appears twice (`mcp/server.py:184`, `:2254`), and a `@served`
+function injected between the `_register` call (`:2646`) and `if __name__` (`:2649`) still imports
+without a word, while one injected *above* the call raises by name — the guard's edge is exactly where
+finding 2 says it is.
+
+#### Watch-items at this addendum
+
+W1 (with finding 4's prerequisite), W16, W22, W23, W24, W25 stand as recorded. **W23 is unfired and
+slightly stronger**: `_next_acts`' two `skill://` URIs still resolve. **W26 added** (finding 4).
+Findings 1 and 2 above are the two open lines and both are inside `mcp/server.py`, this cluster's own
+footprint. **Net effect on depth: deepening, and the two open lines do not change that** — one is a
+resolver with one reader too many and one is a guard with a two-line blind spot, and neither is a
+seam in the wrong place.

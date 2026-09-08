@@ -2251,8 +2251,8 @@ def _pull() -> dict:
       answers would hold that request open until the client gave up, and the caller would have no
       idea which half was stuck.
     """
-    root = os.environ.get(REPO_DIR_VAR)
-    if not root:
+    path = _clone_root()
+    if path is None:
         return {
             "pulled": False,
             "commit_before": None,
@@ -2262,7 +2262,6 @@ def _pull() -> dict:
                 f"reading its own tree at {ROOT}. Everything below is what is on that disk now."
             ),
         }
-    path = Path(root)
     before = _head(path)
     if before is None:
         return {
