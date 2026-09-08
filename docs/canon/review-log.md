@@ -1254,10 +1254,10 @@ the standing verdict at the commit that merges is **conformant**.
 
 ---
 
-## 2026-09-08 — `ticket/62` @ 123a936 vs `origin/main`
+## 2026-09-08 — `ticket/62` @ 0ac7269 vs `origin/main`
 
 "#62: reload_inputs and the state-contract manifest; the target contract's rows move" (three
-commits: `1b95fc2` content, `3099339` the lock re-stamp, `123a936` the manifest shape check).
+commits: `9958aea` content, `f97ad44` the lock re-stamp, `0ac7269` the manifest shape check).
 
 ### Decisions read in full
 
@@ -1411,7 +1411,7 @@ being written out in full — a qualification, not a drift.
 ### Held and honoured
 
 The ruling is implemented where it counts, and the two hardest parts of it are implemented well.
-`owned` is not merely empty — `_load_manifest` (`123a936`, `mcp/server.py:1972-1977`) **refuses a
+`owned` is not merely empty — `_load_manifest` (`0ac7269`, `mcp/server.py:1972-1977`) **refuses a
 non-empty `owned` by name, citing the ruling**, so the ruling's central clause has a mechanical
 enforcement rather than a promise. Nothing in the diff pushes, syncs, fetches from git, or writes
 outside the trace directory: both audit greps come back identical to `origin/main`, and the
@@ -1465,9 +1465,9 @@ are sentences that are wrong about the machine, the mirror, or themselves; each 
   detector on either side. Accepted with the blast radius named above; fires the day the generator's
   manifest changes shape.
 
-### Addendum — 2026-09-08, at the final commit `b9a8b0c` (`ticket/62`, rebased onto `origin/main`)
+### Addendum — 2026-09-08, at the final commit `6c1de01` (`ticket/62`, rebased onto `origin/main`)
 
-The verdict above was taken at `123a936`, before the fixes it asked for. **Both Blocks are closed by
+The verdict above was taken at `0ac7269`, before the fixes it asked for. **Both Blocks are closed by
 one change and the standing verdict at the commit that merges is conformant.**
 
 - **Block 1 (`idempotentHint` on a tool whose repeat call changed its own answer) and Block 2 (four
@@ -1507,11 +1507,11 @@ one change and the standing verdict at the commit that merges is conformant.**
   two-directional refusal it did not have; it now says what is true, that one direction is
   *eliminated by derivation* and only the other needs a check, and `tool-contract.md`'s published
   refusal list is corrected to match (it had listed an impossible refusal and omitted two real ones
-  that arrived in `123a936`).
+  that arrived in `0ac7269`).
 - **Note 8 (the rows left the lock's staleness window)** stands, unfired and unfiled by this lane —
   it is in the PR body for the orchestrator, per the standing rule that a lane files nothing.
   `_readme` states the gap in the file itself so it is at least visible from the artifact.
 
 ---
 
-**Addendum 2, 2026-09-08 (`a69dc2d`).** The theseus re-pass on PR #96 found that the contact scan sat at one of the manifest's **two** publishers — `state_contract` scanned, `_declared_inputs` did not, so a contact planted in a `label` was refused by the resource and returned on every `reload_inputs` row. Reproduced, then closed by moving the scan into `_load_manifest`, which both readers go through; both now refuse by JSON path with the value withheld. Standing verdict at `a69dc2d`: conformant.
+**Addendum 2, 2026-09-08 (`ff1b0e4`).** The theseus re-pass on PR #96 found that the contact scan sat at one of the manifest's **two** publishers — `state_contract` scanned, `_declared_inputs` did not, so a contact planted in a `label` was refused by the resource and returned on every `reload_inputs` row. Reproduced, then closed by moving the scan into `_load_manifest`, which both readers go through; both now refuse by JSON path with the value withheld. Standing verdict at `ff1b0e4`: conformant.

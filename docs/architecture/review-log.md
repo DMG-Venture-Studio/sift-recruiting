@@ -1311,12 +1311,12 @@ serves**.
 
 ---
 
-## 2026-09-08 — `ticket/62` @ 123a936 vs `origin/main`
+## 2026-09-08 — `ticket/62` @ 0ac7269 vs `origin/main`
 
 "The practice publishes `state://contract` and `reload_inputs`; the target contract's Owned/Cached
 rows move into the manifest (#62)"
 
-Reviewed at three commits: `1b95fc2` (content), `3099339` (lock re-stamp), `123a936` (the manifest
+Reviewed at three commits: `9958aea` (content), `f97ad44` (lock re-stamp), `0ac7269` (the manifest
 is shape-checked where it is read), which landed mid-review and closes what would otherwise have
 been this entry's second Block — see *Checked and cleared*.
 
@@ -1443,7 +1443,7 @@ been this entry's second Block — see *Checked and cleared*.
    The bolded clause **cannot happen**: a manifest block with no entry in `_ENV_RESOLVERS` is not
    refused, it is resolved to `ROOT / path` by `_input_path` (`:2017-2020`), which is the correct
    behaviour and the whole reason `_declared_inputs` derives its list from the manifest. And since
-   `123a936` two real refusals are unlisted: a non-empty `owned` (`:1976-1981`) and a section typed
+   `0ac7269` two real refusals are unlisted: a non-empty `owned` (`:1976-1981`) and a section typed
    as anything but a list of objects (`:1982-1984`). `_declared_inputs`'s own docstring
    (`:1990-1993`) carries the same overclaim — "Both directions are refused by name below" — when
    one direction is *eliminated by derivation* (the better answer) and only the other is refused.
@@ -1551,8 +1551,8 @@ been this entry's second Block — see *Checked and cleared*.
   C10's defect: a list that stays green when something lands outside it. The only correction is
   finding 5's prose, which describes this as two refusals when it is one refusal and one
   impossibility — the impossibility being the better half.
-- **`123a936` closes what would have been this entry's second Block, and closes it at the right
-  altitude.** At `1b95fc2`, `_load_manifest` validated key *presence* only, so an
+- **`0ac7269` closes what would have been this entry's second Block, and closes it at the right
+  altitude.** At `9958aea`, `_load_manifest` validated key *presence* only, so an
   `expected_from_agent` typed as a string or an object reached `entry.get(...)` as an
   `AttributeError` — raised at **module import**, from `_startup_snapshot()` at `:2210`, i.e. the
   server would not start, while `_startup_snapshot`'s own docstring promised "it never stops the
@@ -1656,9 +1656,9 @@ half closed on `main` (#63); its write-under-`/app` half stays closed at the wri
   unchanged in spirit — cite the store's own contract row, never the convention number — and the
   correction says where the row now is.
 
-### Addendum — 2026-09-08, at the final commit `b9a8b0c` (`ticket/62`, rebased onto `origin/main`)
+### Addendum — 2026-09-08, at the final commit `6c1de01` (`ticket/62`, rebased onto `origin/main`)
 
-The verdict above was taken at `123a936`. **The Block is closed by the deletion this review named,
+The verdict above was taken at `0ac7269`. **The Block is closed by the deletion this review named,
 and the canon review reached the same Block independently from the annotation side.**
 
 - **Block 1 — `_SNAPSHOTS` is gone**, with `_SNAPSHOT_LOCK`, `_SNAPSHOT_AT`, `_startup_snapshot`
@@ -1696,4 +1696,4 @@ and the canon review reached the same Block independently from the annotation si
 
 ---
 
-**Addendum 2, 2026-09-08 (`a69dc2d`).** One fix from the theseus re-pass on PR #96, and it is this review's own seam question answered from the other side: the manifest had **two** publishers and the contact scan guarded one. `_declared_inputs` lifts `block`/`label`/`path`/`is_dir` onto every `reload_inputs` row, unscanned. The scan moved into `_load_manifest` — the one function both readers cross — so a third reader inherits it by construction rather than by whoever adds it remembering, and the call-site block was deleted rather than duplicated. `str()` added around the block key in the stranded-resolver comprehension. Standing verdict at `a69dc2d`: the Block stays closed and the section stays where C9 puts it.
+**Addendum 2, 2026-09-08 (`ff1b0e4`).** One fix from the theseus re-pass on PR #96, and it is this review's own seam question answered from the other side: the manifest had **two** publishers and the contact scan guarded one. `_declared_inputs` lifts `block`/`label`/`path`/`is_dir` onto every `reload_inputs` row, unscanned. The scan moved into `_load_manifest` — the one function both readers cross — so a third reader inherits it by construction rather than by whoever adds it remembering, and the call-site block was deleted rather than duplicated. `str()` added around the block key in the stranded-resolver comprehension. Standing verdict at `ff1b0e4`: the Block stays closed and the section stays where C9 puts it.
