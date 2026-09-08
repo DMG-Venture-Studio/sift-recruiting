@@ -66,9 +66,14 @@ uv run --script skills/coverage/scripts/read_coverage.py report \
     --ledger sourcing.jsonl --profile profiles/<id>.json
 ```
 
-Prints one line per (motion, source) slice: the reading, its yield and trend, and the move —
-`--json` for the machine-readable form `search-init` re-plans from. Two honesty cases, both stated
-rather than silently producing an empty table:
+Prints one line per (motion, source) slice: the reading, its yield and trend, and the move — plus,
+whenever the slice's `returned` is above zero, `dropped <excluded>/<returned>` — the share of what
+that slice returned the capturing motion's own reading rules kept out (a slice with nothing returned
+has no share to state, so it prints none). A slice at or above `DROP_HEAVY_FRACTION` (0.2, one in
+five — the 2026-09-07 `globenewswire/financing` drop, 4 of 19, is the case that set it) also carries
+`[drop-heavy <name>]` beside its reading. `--json` carries the same two numbers as `excluded` and
+`dropped_share` per slice, plus `drop_heavy`, for the machine-readable form `search-init` re-plans
+from. Two honesty cases, both stated rather than silently producing an empty table:
 
 - **Rows exist for this candidate but none fall inside the window** — say so, and say it is not a
   reading at all, not a guessed `HEALTHY`.
@@ -88,6 +93,14 @@ rather than silently producing an empty table:
 
 This table is the whole of this skill's domain judgment. It writes nothing — `search-init` is what
 turns a reading into a re-planned `search_plan`; this skill only reports.
+
+**A `drop-heavy` feed is not a fifth reading, and its move is not this table's.** It rides beside
+whatever reading the slice already carries and names a capture-quality problem, never a thickness
+one: the feed's own declared kind is wrong often enough that reading against it drops a real share
+of what it returns. The move is to narrow that feed's kind claim in
+`../hiring-triggers/references/source-rules.md` — never to treat it as `SOURCE_EXHAUSTED`, which the
+factory reserves for yield collapse and would send the practice to widen sourcing for a problem that
+widening cannot fix.
 
 ## After running it
 

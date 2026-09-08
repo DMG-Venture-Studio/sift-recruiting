@@ -431,6 +431,42 @@ READING_TO_MOVE: Final[dict[CoverageReading, str]] = {
 }
 """Spec §4.6's four moves, verbatim. The only meaning this skill adds to a factory reading."""
 
+DROP_HEAVY_FRACTION: Final = 0.2
+"""A slice whose own rules kept out at least this share of what a source returned reads drop-heavy.
+
+Calibrated to the 2026-09-07 `globenewswire/financing` drop that motivated this reading (4 of 19,
+~21%, `../hiring-triggers/references/source-rules.md`): a capture-quality signal, never
+`SOURCE_EXHAUSTED`, which the factory reserves for yield collapse (#49). The move for a drop-heavy
+feed is to narrow that feed's kind claim in `source-rules.md`, not to widen sourcing."""
+
+DROP_HEAVY_LABEL: Final = "drop-heavy"
+
+
+def _dropped_by_group(
+    rows: Sequence[SweepRow], grouped_by: str, window_days: int, today: dt.date | None
+) -> dict[str, tuple[int, int]]:
+    """`(returned, excluded)` summed per group, over the same window `coverage_report` filters to.
+
+    `excluded` has no home in the vendored `CoverageSlice` above, so this mirrors its cutoff filter
+    rather than touching it — the reading arithmetic stays exactly what was vendored; this is new,
+    reading-adjacent bookkeeping the CLI needs to print a slice's own drop share beside the reading.
+    """
+    cutoff = (today or dt.date.today()) - dt.timedelta(days=window_days)
+    totals: dict[str, list[int]] = {}
+    for row in rows:
+        if row.swept_on <= cutoff:
+            continue
+        bucket = totals.setdefault(getattr(row, grouped_by), [0, 0])
+        bucket[0] += row.returned
+        bucket[1] += row.excluded
+    return {name: (returned, excluded) for name, (returned, excluded) in totals.items()}
+
+
+def _dropped_stats(returned: int, excluded: int) -> tuple[float, bool]:
+    """A slice's dropped share and whether it crosses `DROP_HEAVY_FRACTION` — zero if nothing came back."""
+    share = round(excluded / returned, 4) if returned else 0.0
+    return share, returned > 0 and share >= DROP_HEAVY_FRACTION
+
 
 def _load_profile_coverage(profile_path: Path) -> tuple[str, int, int]:
     """A profile's own id + search_plan.coverage.{window_days,expected_thickness} — never invented.
@@ -463,14 +499,25 @@ def _rows_for_scope(rows: Sequence[SweepRow], candidate_id: str) -> list[SweepRo
     return [row for row in rows if candidate_id in row.scope]
 
 
-def _slice_lines(label: str, slices: Sequence[CoverageSlice]) -> list[str]:
-    """One printable line per slice: its reading, its numbers, and the move it earns."""
-    return [
-        f"{label} [{one.grouped_by}={one.name}]: {one.reading.value} (yield {one.yield_rate} "
-        f"{one.yield_trend.value}, {one.new_to_pool}/{one.returned} new) -> "
-        f"{READING_TO_MOVE[one.reading]}"
-        for one in slices
-    ]
+def _slice_lines(
+    label: str, slices: Sequence[CoverageSlice], dropped: Mapping[str, tuple[int, int]]
+) -> list[str]:
+    """One printable line per slice: its reading, its numbers, its own drop share, and the move."""
+    lines = []
+    for one in slices:
+        line = (
+            f"{label} [{one.grouped_by}={one.name}]: {one.reading.value} (yield {one.yield_rate} "
+            f"{one.yield_trend.value}, {one.new_to_pool}/{one.returned} new) -> "
+            f"{READING_TO_MOVE[one.reading]}"
+        )
+        returned, excluded = dropped.get(one.name, (0, 0))
+        if returned > 0:
+            _, drop_heavy = _dropped_stats(returned, excluded)
+            line += f" [dropped {excluded}/{returned}]"
+            if drop_heavy:
+                line += f" [{DROP_HEAVY_LABEL} {one.name}]"
+        lines.append(line)
+    return lines
 
 
 def cmd_report(args: argparse.Namespace) -> int:
@@ -520,6 +567,9 @@ def cmd_report(args: argparse.Namespace) -> int:
             print(f"{label}: {note}")
         return 0
 
+    dropped_by_motion = _dropped_by_group(scoped_rows, MOTION_GROUPING, report.window_days, today)
+    dropped_by_source = _dropped_by_group(scoped_rows, SOURCE_GROUPING, report.window_days, today)
+
     if args.json:
         payload = coverage_report_dict(report)
         payload["candidate"] = candidate_id
@@ -528,6 +578,16 @@ def cmd_report(args: argparse.Namespace) -> int:
              "move": READING_TO_MOVE[CoverageReading(s["reading"])]}
             for s in (*payload["by_motion"], *payload["by_source"])
         ]
+        for group_dicts, dropped in (
+            (payload["by_motion"], dropped_by_motion),
+            (payload["by_source"], dropped_by_source),
+        ):
+            for one in group_dicts:
+                returned, excluded = dropped.get(one["name"], (0, 0))
+                share, drop_heavy = _dropped_stats(returned, excluded)
+                one[EXCLUDED_KEY] = excluded
+                one["dropped_share"] = share
+                one["drop_heavy"] = drop_heavy
         print(json.dumps(payload, indent=2))
         return 0
 
@@ -536,7 +596,10 @@ def cmd_report(args: argparse.Namespace) -> int:
         f"expected thickness of {report.expected_thickness} (found {report.thickness}) \N{EM DASH} "
         f"{report.thickness_verdict.value}. {report.thresholds}."
     )
-    for line in (*_slice_lines(label, report.by_motion), *_slice_lines(label, report.by_source)):
+    for line in (
+        *_slice_lines(label, report.by_motion, dropped_by_motion),
+        *_slice_lines(label, report.by_source, dropped_by_source),
+    ):
         print(f"  {line}")
     return 0
 

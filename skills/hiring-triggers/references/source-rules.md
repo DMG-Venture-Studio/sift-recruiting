@@ -17,7 +17,7 @@ of the four categories, **what move confirms it**, and **how long the implicatio
 
 | source | kind | entity rule | implied seats by category | confirmation move | decay |
 |---|---|---|---|---|---|
-| `globenewswire/financing`, `prn/financing`, `prn/vc`, `edgar/form-d` | `growth_round` | **The company that raised.** The investor is context and a `buyers` seed — never the target. | **ic**: headcount in the function the round names · **functional_leader**: first-time VP/Head of that function · **executive**: C-level upgrade within 6–12 months · **over_market_executive**: the sponsor's talent team is the buyer, not the company | The company's own newsroom, **or a Form D on EDGAR**. Not a second wire copy of the same release. | 180d |
+| `globenewswire/financing`, `prn/financing`, `prn/vc`, `edgar/form-d` | `growth_round` | **The company that raised.** The investor is context and a `buyers` seed — never the target. Four classes on `globenewswire/financing` are not raises at all — see "What a financing feed carries that is not a financing" below. | **ic**: headcount in the function the round names · **functional_leader**: first-time VP/Head of that function · **executive**: C-level upgrade within 6–12 months · **over_market_executive**: the sponsor's talent team is the buyer, not the company | The company's own newsroom, **or a Form D on EDGAR**. Not a second wire copy of the same release. | 180d |
 | PE firm press pages, `prn/m&a`, `globenewswire/27` | `pe_platform` | **The platform company.** The sponsor is a `buyers` seed. | **ic**: consolidation engineering · **functional_leader**: buy-and-build operations heads · **executive**: the function leadership the sponsor installs in year one · **over_market_executive**: the sponsor's operating-partner bench is the buyer | The sponsor's own release, then the platform's ATS slug. | 365d |
 | PE firm press pages, `prn/m&a`, `globenewswire/27` | `pe_add_on` | **The platform that acquired**, not the business acquired. The seat is at the platform, integrating. | **ic**: data and systems integration · **functional_leader**: an integration lead per shared service · **executive**: only when the add-on is large relative to the platform | The sponsor's or the platform's own release. | 270d |
 | `prn/personnel`, `globenewswire/86`, `edgar/8-k` (Item 5.02) | `new_ceo` | The company. | **ic**: follows the functional leader, not the CEO — do not fan out to ICs on this alone · **functional_leader**: the new CEO's own function first · **executive**: C-suite restaffing across year one | The company's newsroom; the 8-K if it files. **The 8-K moved into this row's source column on 2026-09-07**: #14's AC-2 rules that an Item 5.02 naming a CEO appointment IS this event, not merely its confirmation, and three were captured live that day (Sprouts Farmers Market, AETERNUM HEALTH, Niki BioSolutions). It stays a confirmation move for the press sources. | 365d |
@@ -30,6 +30,28 @@ of the four categories, **what move confirms it**, and **how long the implicatio
 | Press, `globenewswire/29`, the company's newsroom | `expansion` | The company expanding — a new site, market or facility. | **ic**: headcount at the named site or function · **functional_leader**: a local or functional head · **executive**: rarely; do not imply one | The company's own newsroom, and a posting on its board at the named location. | 180d |
 | `globenewswire/29`, `prn` partnerships | `partnership` | **The party whose delivery obligation the release describes.** Both names appear; only one of them has to staff something. If the release does not make that clear, the event is `unruled` — say so rather than picking. | **ic**: delivery and integration engineering at the obligated party · **functional_leader**: alliance or partnership leadership · **executive**: none | Both parties' own releases; a posting naming the partner. | 90d — the thinnest signal in this table, and it should expire first |
 | `posted-demand` | `agency_posting` | **The employer**, if it can be identified from the description. If it cannot, there is no target: the posting is dropped with a line in the sweep report. | The posted seat, for the matching category — **read off the posting itself**, not from this row. | None needed: the posting *is* the evidence. Identifying the employer is the work; confirming the event is not. | The posting's own life. `decays` is the date the posting states, or `null` — never inferred. The board check is what settles it. |
+
+## What a financing feed carries that is not a financing (2026-09-07)
+
+A feed's declared `kind` is a claim about the feed, not the item — the entity-rule cell above still
+has to be read against the item's own text. Measured on `globenewswire/financing`: nineteen items
+returned, every one stamped `growth_round` by feed subject, and four were not financings
+(`field-reports/audits/2026-09-07-hiring-triggers-run.md`). Four classes, one tell each, so the next
+reader drops the same way rather than re-deriving it from the item text cold:
+
+- **`inducement_grant`** — tell: the release cites Nasdaq Listing Rule 5635(c)(4) or otherwise
+  grants equity to a new hire as an inducement. Two seen live 2026-09-07.
+- **`distribution_agreement`** — tell: the release describes a commercial distribution or supply
+  arrangement between two named companies; no capital changes hands into either.
+- **`fee_notice`** — tell: a regulatory fee filing, e.g. a mining company's annual BLM
+  unpatented-mining-claim fee — a payment obligation, not a raise.
+- **`other`** — tell: none of the above fits, and it is still not a raise; name the actual reason in
+  the run report rather than filing it here unstated.
+
+A dropped item is `excluded` on that feed's `sourcing.jsonl` row (`../SKILL.md`, "After the run —
+the report") with its class as the reason. **A class here is never a new event `kind`** — it
+explains why an item was dropped from `growth_round`, and the rows above are still the only place a
+`kind` is assigned.
 
 ## The correction: `growth_round` is detected by press and EDGAR, not by Apollo
 
