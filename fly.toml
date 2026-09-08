@@ -15,19 +15,21 @@
 # UV_OFFLINE is set for the run stage. Apollo is not on it at all: enrichment lives with
 # whatever agent drives the practice, never on this machine.
 #
-# Since #14-#17 (cycle 8) the code also DECLARES four capture connectors — EDGAR (efts.sec.gov),
-# the two press wires (globenewswire.com, prnewswire.com) and Apollo (mcp.apollo.io) — but each
-# mounts only when the variable it's gated on resolves, and this deployed image sets none of them:
+# Since #14-#17 (cycle 8) the code also DECLARES two more capture connectors that this server can
+# reach — EDGAR (efts.sec.gov) and the two press wires (globenewswire.com, prnewswire.com) — gated
+# on one variable, and this deployed image sets it to nothing:
 #
 #     SIFT_RECRUITING_CONTACT   unset -> EDGAR + both press wires stay unreached
-#     SIFT_RECRUITING_APOLLO    unset -> Apollo stays unmounted (and per
-#                               field-reports/2026-09-07-fly-headless-apollo-session.md, no Fly
-#                               machine could hold an authorized Apollo session even if it were set)
+#
+# Apollo is not one of them and carries no gate at all (#95, the 2026-09-08 ruling): mount_apollo()
+# and the SIFT_RECRUITING_APOLLO variable that gated it are deleted, so nothing on this machine
+# mounts, reaches, or holds a session with Apollo by any transport.
+# connectors/apollo.connector.json stays only as the practice's declaration for the consuming
+# agent's own toolset part.
 #
 # So this machine's actual egress today is still the three board hosts above, by construction
 # rather than by promise — same as the model host and PyPI. Setting SIFT_RECRUITING_CONTACT would
-# open EDGAR and the two press wires; setting SIFT_RECRUITING_APOLLO would attempt the Apollo
-# mount, which cannot succeed on this platform regardless.
+# open EDGAR and the two press wires.
 #
 # Fly has no built-in egress firewall. So for this round that list is POLICY, NOT ENFORCEMENT.
 # Nothing in this file blocks a single outbound packet, and nothing below should be read as if

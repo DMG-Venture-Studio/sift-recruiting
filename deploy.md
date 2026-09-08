@@ -44,17 +44,20 @@ its own box, with its own key; this machine matches and holds no vendor credenti
 here that morning is removed as part of the same ruling. Evidence and ruling:
 `field-reports/2026-09-07-fly-headless-apollo-session.md`.
 
-**Since #14-#17 (cycle 8) the code also *declares* four capture connectors** — EDGAR
-(`efts.sec.gov`), the two press wires (`globenewswire.com`, `prnewswire.com`) and Apollo
-(`mcp.apollo.io`) — each gated on a variable this deployed image sets to nothing:
+**Since #14-#17 (cycle 8) the code also *declares* two more capture connectors that this server can
+reach** — EDGAR (`efts.sec.gov`) and the two press wires (`globenewswire.com`, `prnewswire.com`) —
+gated on one variable this deployed image sets to nothing:
 
 - `$SIFT_RECRUITING_CONTACT` unset means EDGAR and both press wires stay unreached. Setting it
   (e.g. `sift-recruiting (you@example.com)`, the SEC's own required form) would open all three.
-- `$SIFT_RECRUITING_APOLLO` unset means the *hosted-MCP* connector stays unmounted, and setting it
-  still would not mount it headlessly on any platform — measured, and re-confirmed on 2026-09-08
-  when `mcp.apollo.io/mcp` rejected a live Apollo API key with `401 invalid_token`. Under the
-  2026-09-08 ruling this gate, and `mount_apollo()` behind it, are slated for deletion: nothing on
-  this machine mounts Apollo by any transport. Until that lands the variable is simply never set.
+
+**Apollo is not one of them, and carries no gate at all (#95, the 2026-09-08 ruling).**
+`mount_apollo()` and the `$SIFT_RECRUITING_APOLLO` variable that gated it are deleted: nothing on
+this machine mounts, reaches, or holds a session with Apollo by any transport.
+`connectors/apollo.connector.json` stays only as the practice's declaration of the vendor surface,
+read by the served Apollo skill (`skills/recruiting-service/references/apollo-toolset.md`) so the
+consuming agent's own toolset part knows what to call, by flat name — never mounted, proxied, or
+reached from this repository.
 
 So today's intended egress is the three board hosts above, by construction rather than by promise,
 the same way the model host and PyPI were removed. `api.apollo.io` is reached by the consuming

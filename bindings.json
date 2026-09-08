@@ -1,11 +1,12 @@
 {
   "counterparty-source": {
     "tools": [
-      "vendor_people_search"
+      "apollo_people_search"
     ],
-    "notes": "Who to address at a target company. `vendor_people_search` (Apollo's people index, proxied under this repository's namespace) answers 'who holds this title at this domain' at 0 credits, returning person ids and the employer \u2014 never an email and never a phone. It is the same endpoint the record-source row names, carrying both capability tags, because finding companies by stack and finding the right seat at a named one are one endpoint with different arguments. THE REVEAL IS NOT BOUND HERE: Apollo's own `apollo_people_match` (an UPSTREAM name \u2014 this server serves no such tool) is the only step that spends at the reveal, and the connector declaration does not expose it at all, so an enrichment that would turn a person into a contact cannot be reached from this slot until `so-what`'s tier ruling opens it and adds it here deliberately.",
+    "notes": "Who to address at a target company. `apollo_people_search` answers 'who holds this title at this domain' at 0 credits, returning person ids and the employer \u2014 never an email and never a phone. PROVIDED BY THE CONSUMER, NOT MOUNTED HERE: the owner ruled 2026-09-08 that Apollo I/O lives with the consuming agent as a toolset part on its own machine, holding its own key (field-reports/2026-09-07-fly-headless-apollo-session.md, 'Recommendation'); this repository holds no Apollo credential and mounts no Apollo connector, so this row names the tool the consuming agent's own part serves, by its flat name, never a tool this server can list. It is the same endpoint the record-source row names on the connector's own declaration (connectors/apollo.connector.json), carrying both capability tags, because finding companies by stack and finding the right seat at a named one are one endpoint with different arguments. THE REVEAL IS NOT BOUND HERE: Apollo's own `apollo_people_match` is the only step that spends at the reveal, and the connector declaration does not expose it at all, so an enrichment that would turn a person into a contact cannot be reached from this slot until `so-what`'s tier ruling opens it and adds it here deliberately.",
     "cost": {
-      "kind": "free"
+      "kind": "free",
+      "basis": "provided_by: consumer \u2014 this tool is served by the consuming agent's own toolset part, never by this repository. The generator's schema is gaining a formal `provided_by` field (dmg-sift #651/PR #654); this hand-wired repository does not consume the generator's schema at runtime, so the marker is carried in prose here until that field is something this repository reads. Evidence: field-reports/2026-09-07-fly-headless-apollo-session.md, 'Recommendation \u2014 ruled 2026-09-08'."
     }
   },
   "outreach-channel": {
