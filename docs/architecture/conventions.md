@@ -153,6 +153,24 @@ amended target contract forward-references this file for it. Instances already c
 (`retrieved` + `verifier` on every record), the append-only `judgments.jsonl`, `warmth`, and now
 `targets/`.
 
+**Corollary, added 2026-09-08 (`ticket/62`): a store's contract includes its lifetime, and a store
+whose lifetime is shorter than the change it exists to detect is not a store.** The dated-cache half
+above asks *when was this taken*; this asks *how long does it survive*, and on a wake-on-request
+deployment the two are different questions. `fly.toml` sets `auto_stop_machines = "stop"` with
+`min_machines_running = 0`, so anything held in process memory dies on every idle stop —
+`deploy.md:143-144` already ruled on exactly that for MCP sessions, measured rather than assumed,
+which is why the server is `stateless_http=True`. A module-level dict holding "what the disk looked
+like last time" therefore answers only for changes that happened while the process happened to be
+awake, and the caller cannot see whether it was. Two more obligations follow from the same line, and
+both are one sentence at the store: **who owns the state** (one shared bearer token means the
+previous reading belongs to an anonymous other caller, and this caller's read destroys it), and
+**what the annotations then claim** — `idempotentHint: True` is false for any tool whose answer
+depends on whether it was called before. Sightings: the MCP session (designed away), `_rankings_dir()`
+(the good shape — a store whose docstring states how long a trace lives and on what medium), and
+`mcp/server.py`'s `_SNAPSHOTS` (the missing one). Where a caller can hold the previous reading
+itself, that is the deeper seam and this repository already has it under its own heading:
+`exclude` and `trace_id`, "the two halves of a session you carry yourself."
+
 ## C12 — A citation across skill directories is a dependency the lock cannot see; state the edge, never copy across it
 
 `skills-lock.json` hashes one directory at a time. A file in skill A that cites a file in skill B
@@ -198,6 +216,16 @@ are the same altitude.
 Fix shape, always one line: cite the store's own contract row (`target-contract.md`'s **Read, never
 stored** / **Cached** rows), not the convention number.
 
+**Correction, 2026-09-08 (`ticket/62`): those three rows moved.** They now live in
+`mcp/state_contract.json` at `expected_from_agent` → `targets` → `fields`, served as the
+`state://contract` resource, with `target-contract.md` carrying a pointer. The prescription is
+unchanged — cite the store's own contract row, never the convention number — but a citer written
+against the old location now resolves through one hop, and the six that exist
+(`tools/check_targets.py:63`, `so-what`'s `SKILL.md:98-99`, `card-shape.md:31,34`, `pairs.py:27`)
+were all written on this fix shape. When one of those files is next edited, point it at where the row
+is. The moved rows are also the first content in this repository to sit under no staleness window; see
+`review-log.md` 2026-09-08, W16.
+
 Promoted 2026-09-08 (`ticket/23`) on five sightings across two tickets, after the ruling was recorded
 in `review-log.md` and reproduced in the very next diff. **Three of the five no longer stand**, and
 the count is the evidence for promoting, not a census of live defects:
@@ -211,3 +239,27 @@ the count is the evidence for promoting, not a census of live defects:
 A ruling that lives only in the log is one a lane has to have read; this file is the one it is
 checked against — and #23 is the case that argues it, because the lane reproduced the ruling three
 times and then cleared it the same day the convention was written down.
+
+## C14 — An artifact reached through two interfaces gets exactly one adapter *per contract* — not one per mechanism
+
+A generated or foreign artifact consumed both as a CLI and as an imported module is being reached
+through two interfaces, and the second one is usually unversioned, undocumented, and not this
+repository's to edit. It gets **one named adapter**: the path is inserted once rather than per call,
+an `ImportError` leaves as the same `Refused` a subprocess failure produces, and the docstring is the
+single place a reader learns the second contract exists at all.
+
+The unit is the **contract**, not the four lines of `sys.path`-and-`import_module`. Two adapters
+whose bodies are nearly identical are correct when they cross two different contracts, because the
+adapter's product is the docstring naming which contract you are crossing and a refusal string that
+names what is missing and why it matters. Collapsing them into `_imported(dir, name)` saves four
+lines and leaves both of those with nowhere to live, and gives two unrelated failures one message.
+C5 still governs the naming: one concrete case gets a singular name and no parameter it does not
+iterate over.
+
+Promoted 2026-09-08 (`ticket/62`), on the shape `ticket/61`'s addendum recorded in full and reserved
+this number for. Three occurrences of the first contract — `validate_record`'s inline `import verify`,
+`_coverage_module`, `_match_module` — became `mcp/server.py:397`'s `_rendered(name)`, which reaches
+the generator's rendered scripts. `mcp/server.py:1912`'s `_checker()` is the first instance against a
+**different** contract (`tools/check_targets.py`, this repository's own, sharing `EMAIL_RE` and
+`PHONE_RE`), and it is what establishes that the unit is the contract: its reason to exist is not
+fragility but that a pattern must have exactly one home, and it says so on the line.

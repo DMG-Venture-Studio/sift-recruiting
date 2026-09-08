@@ -77,8 +77,13 @@ never establish **who**. Say that plainly at the top of any finding; it is usual
    **`reload_inputs` (#62) adds no hit to either grep, and that is the point of running them
    rather than reading its name.** A tool whose whole job is inputs is exactly the one you would
    expect to write, and it does not: it opens every declared input with `read_bytes`/`read_text`
-   and holds its snapshots in memory. `state://contract` is a resource and reads one file. Run
-   both greps against this tree and against the pre-#62 tree; the hit lists are identical.
+   and returns what it read. `state://contract` is a resource and reads one file. Run both greps
+   against this tree and against the pre-#62 tree; the hit lists are identical.
+
+   **It holds nothing between calls either, which is why the clause below still says so.** The
+   first draft of #62 kept the previous snapshot in a module-level table; both gate reviewers
+   blocked it and it was removed before merge. If you ever find a module-level mutable in this
+   file, that is a finding — `mcp/server.py`'s own section banner names the three reasons.
 4. **Served skills match the lock.** `resources/list` should carry one `SKILL.md` + one `_manifest`
    pair per directory under `skills/` (nine as of this file's own last edit — count it live, the
    same "trust the walk, not a number" rule as `tools/relock.py`), and each `SKILL.md`'s content
@@ -94,13 +99,17 @@ never establish **who**. Say that plainly at the top of any finding; it is usual
      declared there and absent on disk is the ordinary state on this deployment, not a finding
      (`.dockerignore` keeps `profiles/` and `judgments.jsonl` out of the image on purpose), but it
      is the state you should be able to *state*, not discover.
-   - Call **`reload_inputs()`**. One row per declared input with `present`, `count` and `sha256`.
-     This is the cheapest honest answer to "is this machine reading what we think it is reading",
-     and it costs one request and no SSH session. It is **read-only** and refreshes nothing: it
-     compares the machine against itself at the last look, so `changed: false` means *nothing on
-     this disk moved*, never *this machine is current with the repository*. A file committed and
-     not redeployed reads `changed: false`, correctly. Only the served SHA (check 2) answers
-     currency.
+   - Call **`reload_inputs()`**. One row per declared input with `present`, `count` and `sha256`
+     under `after`, plus a `snapshot` object to carry. This is the cheapest honest answer to "is
+     this machine reading what we think it is reading", and it costs one request and no SSH
+     session. It is **read-only and pure compute** — it refreshes nothing and remembers nothing.
+     Pass a previous call's `snapshot` back as `since` to get `before`/`changed`; with no `since`
+     every `changed` is false, which is the absence of a comparison and not the absence of a
+     change. **Note for an auditor specifically:** since the baseline is the one YOU carry, two
+     calls of your own bracket exactly the window you are auditing, and no other holder of the
+     bearer token can consume your comparison out from under you. `changed: false` still never
+     means *this machine is current with the repository* — only the served SHA (check 2)
+     answers currency.
 
    Both are new in `contract.json` 2.1.0, and both are read-only — running them is not a
    production write, though `reload_inputs` will wake a stopped machine the same way check 2 does.

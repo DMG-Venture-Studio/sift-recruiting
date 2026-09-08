@@ -103,7 +103,8 @@ INSTRUCTIONS = (
     "(this surface owns no durable state), `expected_from_agent` names every working file YOU own "
     "\u2014 targets/, profiles/, sourcing.jsonl, judgments.jsonl, relationships.jsonl, "
     "scoping/session.json \u2014 with the document that states each shape and which of its fields "
-    "are the only copy of something against which are a dated cache, and `derived` names what this "
+    "are the only copy of something, and which are a dated snapshot of somewhere else; and "
+    "`derived` names what this "
     "machine rebuilds and you should never carry. It is DESCRIPTIVE: there is no sync protocol and "
     "no tool that pushes a file here. reload_inputs() re-reads those inputs from disk and reports "
     "path, count and sha256 before and after with `changed`, so you can see whether a redeploy "
@@ -1874,9 +1875,20 @@ def search_plan(candidate_id: str) -> dict:
 
 # --- state://contract and reload_inputs: the manifest, and the mid-session re-read (#62) --------
 # The owner's ruling of 2026-09-07 (verbatim on #13) named both of these. The manifest is
-# DESCRIPTIVE — "no sync protocol, no push tool" — and `reload_inputs` is read-only: it re-takes a
-# snapshot of each declared input and reports what moved. Neither of them refreshes disk. How disk
-# is refreshed is `deploy.md`'s line (a redeploy), and it stays there.
+# DESCRIPTIVE — "no sync protocol, no push tool" — and `reload_inputs` is PURE COMPUTE over the
+# disk and whatever baseline its caller hands it. Neither of them refreshes disk. How disk is
+# refreshed is `deploy.md`'s line (a redeploy), and it stays there.
+#
+# NOTHING BELOW HOLDS STATE ACROSS CALLS, and the first draft of this section did. It kept the
+# previous snapshot in a module-level table so `reload_inputs()` could report a `before` with no
+# argument. Both gate reviewers blocked it on 2026-09-08 and the same three reasons: one shared
+# table behind a bearer token with no per-caller identity means the first caller consumes the
+# change and the second is told nothing moved; `fly.toml` stops this machine at zero, so the
+# baseline dies on every idle sleep and is re-taken at wake against a disk nobody observed, while
+# still reading as "since your last look"; and a tool annotated `idempotentHint: True` whose second
+# identical call answers differently BECAUSE the first one ran is the annotation saying something
+# false. The caller carries the baseline instead — the seam this file already established for
+# `exclude` and `trace_id`, and the one the ruling itself priced as acceptable.
 
 STATE_CONTRACT = ROOT / "mcp" / "state_contract.json"
 TOOLS_DIR = ROOT / "tools"
@@ -1903,11 +1915,6 @@ _ENV_RESOLVERS = {
     "sourcing": _sourcing_ledger,
     "judgments": _ledger,
 }
-
-_SNAPSHOT_LOCK = threading.Lock()
-_SNAPSHOTS: dict[str, dict] = {}
-_SNAPSHOT_AT = ""
-
 
 def _checker():
     """`tools/check_targets.py`, imported in-process for the two patterns this file borrows.
@@ -1941,14 +1948,24 @@ def _contact_shaped_paths(value: object, path: str = "$") -> list[str]:
     never the value, so a manifest that somehow acquired a contact is refused without the refusal
     itself publishing the contact. The patterns come from that module and are not restated here.
     """
-    checker = _checker()
+    return _walk_for_contacts(value, _checker(), path)
+
+
+def _walk_for_contacts(value: object, checker, path: str) -> list[str]:
+    """The recursive half of `_contact_shaped_paths`, with the import already resolved.
+
+    Split so the adapter is crossed once at the boundary rather than re-entered at every node of
+    the walk. `_checker()` is cheap after the first call (`sys.modules` answers it), but a seam
+    inside a recursion is a seam in the wrong place, and the next reader should not have to prove
+    it is cheap before trusting the walk.
+    """
     hits: list[str] = []
     if isinstance(value, dict):
         for key, sub in value.items():
-            hits.extend(_contact_shaped_paths(sub, f"{path}.{key}"))
+            hits.extend(_walk_for_contacts(sub, checker, f"{path}.{key}"))
     elif isinstance(value, list):
         for i, sub in enumerate(value):
-            hits.extend(_contact_shaped_paths(sub, f"{path}[{i}]"))
+            hits.extend(_walk_for_contacts(sub, checker, f"{path}[{i}]"))
     elif isinstance(value, str) and (checker.EMAIL_RE.search(value) or checker.PHONE_RE.search(value)):
         hits.append(path)
     return hits
@@ -1988,9 +2005,14 @@ def _declared_inputs() -> list[dict]:
     """The pool plus every `expected_from_agent` block, each with the path its reader reads.
 
     This is the one list `reload_inputs` walks, and it is derived from the served manifest rather
-    than kept beside it: a block declared in the manifest and unwatched here, or watched here and
-    undeclared there, is exactly the drift a second hand-kept list produces. Both directions are
-    refused by name below rather than resolved by guessing which list was right.
+    than kept beside it, so the two cannot drift the way a second hand-kept list would. The two
+    directions are NOT symmetrical, and the asymmetry is the better half of the design:
+
+    - A block declared in the manifest with no entry in `_ENV_RESOLVERS` cannot go unwatched. It
+      resolves to `ROOT / path` — the manifest's own declaration — so that failure is
+      eliminated by derivation rather than caught by a check.
+    - A resolver naming no block IS refused below, because that one cannot be derived away: it
+      means this server re-reads a path the manifest never tells an agent it owns.
     """
     entries = [dict(POOL_INPUT)]
     for entry in _load_manifest()["expected_from_agent"]:
@@ -2053,10 +2075,14 @@ def _file_snapshot(path: Path) -> dict:
 def _snapshot(entry: dict) -> dict:
     """One input as it is on disk right now: `present`, `count`, `sha256`, and `error` when unread.
 
-    A path that is not there is `present: false` and never an error: a deployed machine legitimately
-    carries no bench and no ledger (`.dockerignore` keeps both out of the image, and `deploy.md`
-    says so), and answering that with an exception would make the ordinary state look broken. A path
-    that is there and cannot be READ is a different fact and says so in `error` with null counts,
+    A path that is not there is `present: false` and never an error, because on a deployed machine
+    that is an ordinary state rather than a fault, and answering it with an exception would make the
+    ordinary look broken. Be precise about WHICH ordinary state, though, because the image and the
+    volume differ: `.dockerignore` keeps `profiles/` and `judgments.jsonl` out of the IMAGE, but
+    `Dockerfile`/`fly.toml` point `RECRUITING_BENCH_DIR` at `/data/profiles` and `deploy.md`'s
+    seeding step sftp-puts every profile there — so an absent bench means the seed has not been
+    run, while an absent ledger is the settled state `deploy.md` names two decisions for. A path
+    that is there and cannot be READ is a third fact and says so in `error` with null counts,
     because a corrupt input reported as absent is a corrupt input nobody goes looking for.
     """
     path = _input_path(entry)
@@ -2069,32 +2095,32 @@ def _snapshot(entry: dict) -> dict:
         return {"present": True, "count": None, "sha256": None, "error": str(exc)}
 
 
-def _take_snapshots() -> tuple[dict[str, dict], str]:
-    """Every declared input snapshotted once, with the timestamp the set was taken at."""
-    taken = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    return {entry["block"]: _snapshot(entry) for entry in _declared_inputs()}, taken
+def _take_snapshots(entries: Sequence[dict]) -> tuple[dict[str, dict], str]:
+    """Every declared input snapshotted once, with the timestamp the set was taken at.
 
-
-def _startup_snapshot() -> None:
-    """Take the baseline at import, so the FIRST `reload_inputs` can already report a change.
-
-    A baseline taken lazily on first call would make every first call answer `changed: false` no
-    matter what happened to the disk, which is the one answer that cannot be wrong and cannot be
-    useful. Cost, stated: this hashes the declared inputs once at start-up — a tiny-corpus practice
-    by scoping verdict (`no-infra.md`), so it is milliseconds, and it is the only work this file
-    does at import beyond registration. A manifest that will not load leaves the baseline empty and
-    `reload_inputs` refuses by name; it never stops the server, because every other tool here works
-    perfectly well without a manifest.
+    Takes its entries rather than re-deriving them: the caller has already parsed the manifest to
+    build the row list, and a second parse could disagree with the first if the file changed in
+    between — which would surface as a `KeyError` out of a tool whose contract says a refusal is a
+    value, not a traceback.
     """
-    global _SNAPSHOT_AT
-    try:
-        snapshots, taken = _take_snapshots()
-    except (Refused, OSError):
-        _SNAPSHOT_AT = ""  # `reload_inputs` refuses by name; the other thirteen tools are unaffected
-        return
-    with _SNAPSHOT_LOCK:
-        _SNAPSHOTS.update(snapshots)
-        _SNAPSHOT_AT = taken
+    taken = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return {entry["block"]: _snapshot(entry) for entry in entries}, taken
+
+
+def _prior(since: object, blocks: Sequence[str]) -> tuple[dict[str, dict], list[str]]:
+    """The caller's own previous snapshot, and any key in it this server declares no input for.
+
+    An unusable key is REPORTED rather than dropped, and it takes the declared block names to know
+    which those are: a caller carrying a stale or mistyped key — from a manifest that has since
+    lost a block, or from a fat finger — otherwise gets `changed: false` for a file nobody looked
+    at, which is the one answer that looks like good news and means nothing. A value that is not an
+    object is unusable for the same reason and is reported the same way.
+    """
+    if not isinstance(since, dict):
+        return {}, []
+    declared = set(blocks)
+    known = {str(k): v for k, v in since.items() if str(k) in declared and isinstance(v, dict)}
+    return known, sorted(str(k) for k in since if str(k) not in known)
 
 
 @mcp.resource("state://contract", mime_type="application/json")
@@ -2104,8 +2130,8 @@ def state_contract() -> dict:
     Read this before you decide what to carry. Three sections, and the first is the shape of the
     other two: `owned` is an empty list because the served surface owns no durable state (owner's
     ruling, 2026-09-07); `expected_from_agent` is every working file YOU own in YOUR repository,
-    each with the document that states its shape and which of its fields are the only copy of
-    something (`owned`) against which are a dated snapshot of somewhere else (`cached`); `derived`
+    each with the document that states its shape, which of its fields are the only copy of something
+    (`owned`), and which are a dated snapshot of somewhere else (`cached`); `derived`
     is what this machine rebuilds and you should never carry, each with the call that rebuilds it.
 
     **Descriptive only.** There is no sync protocol here and no tool that pushes a file to this
@@ -2132,82 +2158,91 @@ def state_contract() -> dict:
 
 
 @mcp.tool(annotations=READ_ONLY)
-def reload_inputs() -> dict:
-    """Re-read every declared input from disk and report what moved since the last look.
+def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
+    """Re-read every declared input from disk and report what it holds — and what moved, if you say.
 
     **What this does NOT do: refresh the disk.** Nothing here fetches from git, from your machine,
     or from anywhere else — the served surface owns no durable state and pushes nothing, so getting
     a changed file onto this machine is a redeploy (`deploy.md`). This tool is the read that tells
-    you whether it landed, and it is the answer to "I committed a judgment an hour ago; is this
-    server seeing it?"
+    you whether it landed.
 
-    You rarely need it for a tool's own answer: every reader here re-reads its inputs fresh on
-    every call, so `pool_stats` already reflects whatever is on disk at the moment you call it.
-    What no other tool gives you is the BEFORE — this one keeps the snapshot it last took and
-    reports `count` and `sha256` on both sides with `changed`, so "nothing has changed" is a fact
-    you can act on rather than the same numbers twice with no way to tell.
+    **You carry the baseline, exactly the way you carry `exclude` and a `trace_id`.** Call it with
+    no arguments and you get `snapshot` — one entry per input, `present`/`count`/`sha256`. Hand that
+    same object back as `since` on your next call and every row also carries `before`, `after` and
+    `changed`. The server keeps nothing between the two calls, which is not an omission but the
+    whole design: a baseline held HERE would be one shared object with no per-caller identity (this
+    server cannot distinguish two holders of its bearer token), so the first agent to call would
+    consume the change and the second would be told nothing moved. It would also be silently
+    destroyed by every idle stop — `fly.toml` stops this machine at zero — and re-taken at wake
+    against whatever the disk held at that moment, so `changed: false` would mean "since some
+    instant you cannot observe" while reading like "since your last look". Held by you, the window
+    is exactly the one you chose, and two identical calls give two identical answers.
 
     One row per input in `state://contract`'s `expected_from_agent`, plus the JD corpus. `count` is
-    `*.json` files for a directory, non-blank lines for a `.jsonl`, and 1 for any other file.
-    A path that is not there is `present: false` and never an error — a deployed machine carries no
-    bench and no judgments ledger by design, and `deploy.md` says which two decisions would change
-    that. A path that exists and cannot be read carries `error` with null counts instead.
+    `*.json` files for a directory, non-blank lines for a `.jsonl`, and 1 for any other file;
+    `sha256` covers file bytes, and for a directory the names as well as the bytes. `machine_path`
+    is where this machine reads it, which is not always where your repository keeps it — the
+    manifest's `path` is that one.
 
-    Honest limit, because a report is only as good as what reads it: `targets/`, `relationships.jsonl`
-    and `scoping/session.json` are declared inputs of this PRACTICE that no tool on this SERVER
-    reads today — the skills read them through the filesystem. A change to one of those rows is a
-    true fact about the machine and changes no served answer. `state://contract` is what says which
-    is which.
+    A path that is not there is `present: false` and never an error: the deployed IMAGE carries no
+    bench and no judgments ledger (`.dockerignore` keeps both out), though `deploy.md` seeds
+    `/data/profiles` onto the volume, so which of those you see depends on whether the seed was run.
+    A path that exists and cannot be read carries `error` with null counts instead.
+
+    Honest limit, because a report is only as good as what reads it: `targets/`,
+    `relationships.jsonl` and `scoping/session.json` are declared inputs of this PRACTICE that no
+    tool on this SERVER reads today — the skills read them through the filesystem. A change to one
+    of those rows is a true fact about the machine and changes no served answer. `state://contract`
+    is what says which is which.
     """
-    global _SNAPSHOT_AT
     try:
         entries = _declared_inputs()
-        after, taken = _take_snapshots()
+        after, taken = _take_snapshots(entries)
     except Refused as exc:
         return {"refused": str(exc)}
-    with _SNAPSHOT_LOCK:
-        before = dict(_SNAPSHOTS)
-        baseline_at = _SNAPSHOT_AT
-        _SNAPSHOTS.clear()
-        _SNAPSHOTS.update(after)
-        _SNAPSHOT_AT = taken
+    before, unknown = _prior(since, [entry["block"] for entry in entries])
     rows = []
     for entry in entries:
         block = entry["block"]
         was = before.get(block)
-        now = after[block]
         rows.append({
             "block": block,
             "label": entry["label"],
-            "path": str(_input_path(entry)),
+            "machine_path": str(_input_path(entry)),
             "is_dir": entry["is_dir"],
             "before": was,
-            "after": now,
-            "changed": was is not None and was != now,
+            "after": after[block],
+            "changed": was is not None and was != after[block],
         })
     changed = [row["block"] for row in rows if row["changed"]]
     payload = {
         "reloaded_at": taken,
-        "compared_against": baseline_at or None,
         "inputs": rows,
+        "snapshot": after,
         "changed": changed,
+        "compared_against": sorted(before) or None,
         "binding": LOCAL_BINDING,
     }
-    if not baseline_at:
+    if unknown:
+        payload["unknown_blocks"] = unknown
+        payload["unknown_blocks_note"] = (
+            f"`since` carried {unknown}, which this server declares no input for (or carried "
+            "something that is not a snapshot object). Nothing was compared for those names "
+            "\N{EM DASH} read `state://contract` for the blocks it does declare."
+        )
+    if not before:
         payload["note"] = (
-            "no baseline was taken at start-up (the manifest would not load then), so every "
-            "`before` is null and every `changed` is false on this call and true-or-false on the "
-            "next. This call has taken the baseline."
+            "no `since` was supplied, so every `before` is null and every `changed` is false \N{EM DASH} "
+            "that is the absence of a comparison, not the absence of a change. Pass `snapshot` "
+            "back as `since` on your next call to get one."
         )
     elif not changed:
         payload["note"] = (
-            f"nothing on disk has moved since {baseline_at}. That is a measured fact, not a "
-            "default: every count and digest above was re-taken just now."
+            "nothing moved between the snapshot you supplied and the disk right now. That is a "
+            "measured fact, not a default: every count and digest above was re-taken just now."
         )
     return payload
 
-
-_startup_snapshot()
 
 # --- transport: stdio unless asked otherwise (the Fly deployment, 2026-09-01) ------------------
 # Unset $MCP_TRANSPORT is the plugin manifest's path and every local use: `mcp.run()`, stdio, the

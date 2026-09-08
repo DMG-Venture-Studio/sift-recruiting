@@ -34,7 +34,7 @@ you send is remembered between calls, and there is no session to build up.
 | `validate_record(record_json)` | A **role** record | What conformed, and **what it did not check** | Malformed JSON | Whether a *profile* conforms — it does not check profiles. Read the "did not check" list; it is the honest half of the answer. |
 | `coverage_report(candidate_id="", window_days=0, expected_thickness=0)` | `candidate_id` alone (reads that candidate's own `search_plan.coverage`), or `window_days`+`expected_thickness` with no `candidate_id` (whole-practice) | The factory's reading over `sourcing.jsonl` per source and motion — thickness, yield trend, one of HEALTHY/SOURCE_EXHAUSTED/THIN_MARKET/NOTHING_POSTED — plus `scope`/`binding` | No `sourcing.jsonl` yet; a `candidate_id` with no bench profile, or one with no `search_plan.coverage`; neither a candidate nor both numbers | What to do about a reading — that is the `coverage` skill's own domain judgment (spec §4.6), never this tool's. |
 | `search_plan(candidate_id)` | A candidate id | That candidate's own `search_plan` block (`contract.json`'s `query_fields.search_plan` schema), plus `scope`/`binding` | `not_elicited` (playbook never run), `plan_missing` (elicited, no plan — run search-init #24), `plan_stale` (`written` predates `elicited`); an unknown candidate | Whether the plan is still the right one for this market — only that it is not stale by its own dates. |
-| `reload_inputs()` | — | One row per declared input — the six blocks in `state://contract`'s `expected_from_agent` plus the JD corpus — each with `path`, `is_dir`, and `before`/`after` (`present`, `count`, `sha256`) with `changed`; plus `reloaded_at`, `compared_against` and the `changed` block list | The manifest cannot be read or is missing a section; it declares a block this server does not resolve, or omits one it does | **Whether anything on this machine is out of date with your repository.** It compares this machine against ITSELF at the last look. A file you committed an hour ago and have not redeployed shows `changed: false`, correctly and unhelpfully. |
+| `reload_inputs(since={})` | Optionally the `snapshot` object a previous call returned | One row per declared input — the six blocks in `state://contract`'s `expected_from_agent` plus the JD corpus — each with `machine_path`, `is_dir`, `after` (`present`, `count`, `sha256`) and, when you passed `since`, `before` and `changed`; plus `reloaded_at`, the `snapshot` to carry, the `changed` block list, and `unknown_blocks` for any name in `since` this server declares no input for | The manifest cannot be read, is not an object, is missing a section, has a section typed as anything but a list of objects, declares a non-empty `owned`, or omits a block this server resolves a path for | **Whether this machine is current with your repository.** It compares the disk against the baseline *you* supplied, nothing more. A file you committed an hour ago and have not redeployed shows `changed: false`, correctly. Only the served SHA answers currency. |
 
 ### `exclude` and `trace_id` — the two halves of a session you carry yourself
 
@@ -111,6 +111,23 @@ is which before you build on one.
 contact-shape patterns `tools/check_targets.py` runs over a target, and a hit refuses by JSON path
 **without repeating the value**. A manifest of field names should never trip it; the scan is what
 makes that a checked fact rather than a confident sentence.
+
+### `reload_inputs` — you carry the baseline, the same way you carry `exclude`
+
+Call it with no arguments and you get `snapshot`: one entry per declared input, `present` / `count`
+/ `sha256`. **Hand that same object back as `since` on your next call** and every row also carries
+`before`, `after` and `changed`. Nothing is remembered here between the two calls.
+
+That is the design and not a missing feature, for the same reason `exclude` is yours to carry. A
+baseline held on the server would be **one shared object behind one shared bearer token with no
+per-caller identity** — so the first agent to call would consume the change and the second would be
+told nothing moved. It would also die on every idle stop (`fly.toml` stops this machine at zero) and
+be re-taken at wake against whatever the disk held at that instant, so `changed: false` would mean
+"since a moment you cannot observe" while reading like "since your last look". Held by you, the
+window is the one you chose and two identical calls give two identical answers.
+
+Read `machine_path` as what it says: where **this machine** reads that input, which is not always
+where your repository keeps it. The manifest's `path` is that one.
 
 ## The judgment tool — and it writes nothing
 

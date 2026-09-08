@@ -1307,3 +1307,351 @@ serves**.
   watch; the write-under-`/app` half is closed at the writer by `sys.dont_write_bytecode`.
   Watch 9's stale paragraph (`target-contract.md:213-218`) is out of this lane's footprint and is in
   the PR body for the orchestrator.
+
+
+---
+
+## 2026-09-08 — `ticket/62` @ 123a936 vs `origin/main`
+
+"The practice publishes `state://contract` and `reload_inputs`; the target contract's Owned/Cached
+rows move into the manifest (#62)"
+
+Reviewed at three commits: `1b95fc2` (content), `3099339` (lock re-stamp), `123a936` (the manifest
+is shape-checked where it is read), which landed mid-review and closes what would otherwise have
+been this entry's second Block — see *Checked and cleared*.
+
+### Modules touched
+
+| Module | Change | Couples to |
+|---|---|---|
+| `mcp/state_contract.json` | **new** (226) | read by `mcp/server.py:_load_manifest` (`:1957`) and `_declared_inputs` (`:1987`), served by `state_contract()` (`:2101`); cited in prose by `skills/hiring-triggers/references/target-contract.md:205-212`, `skills/recruiting-service/references/tool-contract.md:78-113`, `skills/deployment-audit/SKILL.md:76-107`; mirrors `~/Documents/fili/sift/sift/mcp/state_contract.py` (read-only, not this repository's) |
+| `mcp/server.py` | 1974 → 2330 (+356), one new section `:1877-2210` | `ROOT`, `Refused`, `READ_ONLY`, `LOCAL_BINDING`, `mcp`, and the four path resolvers `_pool_dir`/`_bench_dir`/`_sourcing_ledger`/`_ledger` — plus a **new** in-process import of `tools/check_targets.py` (`_checker`, `:1912`) beside the existing `_rendered` (`:397`) |
+| `skills/hiring-triggers/references/target-contract.md` | Owned/Cached/Read-never-stored table **removed** (‑8/+22), stale write paragraph corrected | the three rows now live only in `mcp/state_contract.json`; six inbound citations across the tree still name "`target-contract.md`'s **Cached** row" |
+| `skills/recruiting-service/references/tool-contract.md` | +38 (version, tool row, resource section) | `contract.json` 2.1.0; `reload_inputs`'s published refusal list |
+| `skills/deployment-audit/SKILL.md` | +26 (check 5 split, wave-5 paragraph) | `state://contract`, `reload_inputs`; carries the "nothing on this server holds state across calls" clause |
+| `contract.json`, `skills-lock.json` | 2.0.0 → 2.1.0; three stamps re-taken | — |
+
+### Findings
+
+1. **Block — a store with no contract, whose lifetime is shorter than the change it exists to
+   detect, on a machine whose deploy file rules that memory does not survive.** `_SNAPSHOTS` /
+   `_SNAPSHOT_AT` (`mcp/server.py:1908-1909`) are the **first cross-call mutable state in this
+   file**, and everything `reload_inputs` offers beyond `after` rests on them. Four consequences,
+   each checkable:
+
+   - **The deployment already ruled on exactly this shape.** `fly.toml` sets
+     `auto_stop_machines = "stop"` with `min_machines_running = 0`, and `deploy.md:143-144` says
+     why in the same words this finding needs: *"A stateful MCP session lives in the machine's
+     memory, so the stop below would destroy it... measured on 2026-09-01, not assumed. Stateless
+     costs nothing here because every tool is pure request/response."* An idle stop destroys
+     `_SNAPSHOTS`; `_startup_snapshot()` (`:2210`) re-takes the baseline at wake, **against the
+     disk as it is at that moment**. So on the deployed machine `changed` can only ever be true
+     for a write that happens while the process is already up, and `compared_against` is often
+     milliseconds old. The `note` at `:2196-2199` — "nothing on disk has moved since
+     `{baseline_at}`. That is a measured fact, not a default" — then reads as reassurance over a
+     window the caller did not choose and cannot see the size of.
+   - **A redeploy is a restart, so the tool's own headline case is the one it cannot answer.**
+     `reload_inputs`'s docstring says the answer to "I committed a judgment an hour ago; is this
+     server seeing it?" — that is answered by `after` alone. The `before` half answers only
+     "did the disk move *while this process was up*", which on this topology means: an operator
+     sftp-seeding `/data/pool` (`deploy.md:240-250`) **without** the machine having slept in
+     between. Whether it slept is invisible to the caller, so the same operator action yields
+     `changed: true` or `changed: false` depending on something nobody can observe.
+   - **The baseline is shared across callers who cannot see each other.** `tool-contract.md:199-201`
+     already publishes "**Learn who called before you.** Stateless, no author fields, and one
+     shared bearer token with no per-client identity — the server cannot distinguish two callers at
+     all." `before` is now precisely a fact about the previous caller, unattributed, and the
+     previous caller's call **destroyed** the baseline this one would have wanted (`:2171-2172`).
+     Two agents on the shared token: A consumes the change, B is told `changed: false`. That is
+     green-and-silent, which is the defect this repository names as its own signature.
+   - **Four statements in the tree are now false or strained, one of them edited by this very
+     diff.** `mcp/server.py:237-240` ("LIFESPANS: none... this server holds nothing across calls by
+     design"); `mcp/server.py:640` ("this server holds nothing between calls"); **`skills/deployment-audit/SKILL.md:110-111`** ("no composed lifespans (nothing on this server holds
+     state across calls)") — the diff edits that paragraph to add "#62" and leaves the clause
+     standing; and `READ_ONLY`'s `idempotentHint: True` (`:219`), which `reload_inputs` takes at
+     `:2134`, where two identical calls now return different payloads *because the first mutated
+     the server*. The file already owns the right shape for pricing exactly this: the HONESTY NOTE
+     at `:205-218` does it for `readOnlyHint` and the ranking tools' trace ids.
+
+   **Minimal fix, and it is a deletion, not a rewrite.** Apply the deletion test to the store:
+   remove `_SNAPSHOTS`, `_SNAPSHOT_LOCK`, `_SNAPSHOT_AT`, `_startup_snapshot` and its import-time
+   call, and return `after` only. ~35 lines, the file's only cross-call state, its only import-time
+   filesystem work, and all four false statements go with them, and nothing is lost that the caller
+   cannot reconstruct — because **this file already established the seam for cross-call
+   continuity and documents it under its own heading**: `tool-contract.md`'s "`exclude` and
+   `trace_id` — the two halves of a session you carry yourself". The caller holds the previous
+   response and diffs it; that baseline is attributable, survives a machine stop, and is the
+   caller's own. If the before-half is kept by decision instead, it is four lines: give `_SNAPSHOTS`
+   the contract paragraph `_rankings_dir()` has (C11 — the line is drawn once, at the store's own
+   contract, and for this store the line is its **lifetime**), drop `idempotentHint` for this one
+   tool inline the way `:205-218` prices `readOnlyHint`, correct `:237-240` and
+   `deployment-audit/SKILL.md:110-111`, and say in the payload when `compared_against` is a
+   wake-time baseline rather than a session-time one.
+
+2. **Concern — C2 and its corollary, in the diff that adds the reader, on a brand-new declaration.**
+   `mcp/state_contract.json`'s `_readme` (`:2-21`) names its origin, the generator it mirrors and
+   its own policy — and names **not one of its five readers**: `_load_manifest` (`server.py:1957`),
+   `_declared_inputs` (`:1987`), and the three prose citers (`target-contract.md:205-212`,
+   `tool-contract.md:78-113`, `deployment-audit/SKILL.md:76-107`). C2's second half is unpaid too:
+   `_declared_inputs` joins to exactly four keys — `block`, `label`, `path`, `is_dir` — and nothing
+   in the file says those four are load-bearing while `schema` and `fields` are prose. Rename
+   `block` to `name` for tidiness and `reload_inputs` refuses on every input. C2's corollary
+   (added 2026-09-07 on `ticket/24`) rules this precisely: *the naming lands in the diff that adds
+   the reader*, because three consecutive reviews deferred it and the result is `categories.md`.
+   This is the cheapest such moment the repository will ever get — the declaration is one commit
+   old, the prose block already exists, and no `Readers` section exists anywhere in the tree today
+   to copy, so this diff would set the shape. **Fix: six lines in `_readme` — two code readers with
+   the four keys each joins to, three prose citers with what each takes.**
+
+3. **Concern — the rows moved out of the lock's window, and six inbound citations now resolve
+   through a pointer, including the one `conventions.md` prints as the model fix.** The
+   Owned / Cached / Read-never-stored table left
+   `skills/hiring-triggers/references/target-contract.md` (14-day window, hashed and re-verified by
+   `tools/relock.py`) for `mcp/state_contract.json`, which is in **no** lock entry, carries **no**
+   `verified` date and is walked by nothing. The review cadence on this practice's application of
+   C11 to `targets/` went from 14 days to never in one commit. Six citers still name the rows where
+   they used to be: `tools/check_targets.py:63`, `skills/so-what/SKILL.md:98`, `:99`,
+   `skills/so-what/references/card-shape.md:31`, `:34`, `skills/so-what/scripts/pairs.py:27` — and
+   the last four are the three files C13's promotion table (`conventions.md:209`) records as
+   **fixed in-lane the day before**, on this review's own prescribed fix shape ("cite the store's
+   own contract row"). They do not dangle — `target-contract.md:205-212` is a well-written pointer —
+   but the chain is now `so-what` (30d) → `hiring-triggers` (14d) → a file under no window, which is
+   C12's arithmetic with the terminus outside the lock entirely. **The move itself is a decision
+   (#59, dmg-sift#609, and the handoff plan) and this review does not re-litigate it.** Fix, two
+   lines: `tools/check_targets.py:62-65`'s comment names the manifest as where its two tuples'
+   authority now lives (it is the mechanical half and its citation is the load-bearing one), and
+   the manifest acquires a window — either an entry `tools/relock.py` can stamp, or the
+   `hiring-triggers` window explicitly extended to cover it and said so in both files.
+
+4. **Concern — the rows are now machine-readable for the first time and the detector C7 has wanted
+   since #19 was not taken.** `tools/check_targets.py:62-65` hard-codes
+   `CACHED_FIELDS = ("domain", "sector", "company_type", "company_stage", "stack", "board")` and
+   `BUYER_CACHED_FIELDS = ("name", "title", "apollo_id")` as a prose mirror of a Markdown table.
+   That table is now **JSON**, at `state_contract.json` → `targets` → `fields.cached`, with the same
+   ten paths. C7's three options are: generated, a check in `tools/` that fails on divergence, or
+   recorded here as accepted with the blast radius named. Before this diff only the third was
+   available; after it the second is four lines in a PEP-723 script that already declares no
+   dependencies. This is the diff's biggest unclaimed piece of leverage and the reason finding 3's
+   window gap matters less if it is taken: **the checker reads the manifest, and a row edited in
+   one place reds in the other.** Blast radius if it is not taken: the manifest is served to cold
+   agents as this practice's statement of what a target owns, the checker enforces a different
+   list, and nothing joins them.
+
+5. **Concern — the published refusal list and the implementation disagree in three places.**
+   `tool-contract.md:37` says `reload_inputs` refuses when "the manifest cannot be read or is
+   missing a section; **it declares a block this server does not resolve**, or omits one it does".
+   The bolded clause **cannot happen**: a manifest block with no entry in `_ENV_RESOLVERS` is not
+   refused, it is resolved to `ROOT / path` by `_input_path` (`:2017-2020`), which is the correct
+   behaviour and the whole reason `_declared_inputs` derives its list from the manifest. And since
+   `123a936` two real refusals are unlisted: a non-empty `owned` (`:1976-1981`) and a section typed
+   as anything but a list of objects (`:1982-1984`). `_declared_inputs`'s own docstring
+   (`:1990-1993`) carries the same overclaim — "Both directions are refused by name below" — when
+   one direction is *eliminated by derivation* (the better answer) and only the other is refused.
+   Fix: one sentence in each, saying derivation removes the first direction rather than refusing it.
+
+6. **Concern — the manifest discloses its smaller divergence from the generator and is silent on
+   its larger one.** `_readme:11-17` carefully prices the two keys `fields` carries past the
+   generator's `FieldRules` (`read_never_stored`, `why`) and claims a generator-written reader
+   "reads this one correctly and simply sees less" — which is **true for `fields`**: the three
+   generator keys keep their meaning, `owned` and `cached` stay disjoint, and the additions are
+   additive. But `schema` diverges by **type**, not by extra keys: `sift/mcp/state_contract.py`'s
+   `_schema_for` returns a **list** for `sourcing` and `judgments` (the nine sweep keys, the ledger
+   fields) and a dict with `scope_key`/`plan_key` for `targets`/`bench`; this manifest returns a
+   dict everywhere. A generator-written reader doing `list(entry["schema"])` on `sourcing` gets
+   `["document", "writer", "row_keys", "note"]` — four plausible strings instead of the nine keys,
+   silently. Fix: one line in `_readme` naming the `schema` divergence as the larger one and saying
+   a generator-written reader must not iterate `schema`.
+
+   On the ticket's question — **the `fields` widening is defensible; the fork risk is in the
+   convergence direction, not the compatibility one.** `why` and `read_never_stored` are now the
+   only copy of content this diff deleted from `target-contract.md`, held in a file whose own header
+   says it mirrors a shape with nowhere to put them. The day this practice stops being the ADR-0004
+   hand-wired exception and a `Config` builds this manifest, those reasons have no source and are
+   gone from the tree. That is not this lane's to fix and it is not a reason to keep the copy in two
+   places; it is a reason to **file the upstream issue now** (dmg-sift: `FieldRules` grows a reason
+   and a third list) while the two shapes are one commit apart.
+
+7. **Watch — `_take_snapshots` re-derives its own input list, so the manifest is read twice per call
+   with an unguarded join between the two reads.** `reload_inputs:2164-2165` calls
+   `_declared_inputs()` and then `_take_snapshots()` (`:2072-2075`), which calls `_declared_inputs()`
+   again — two `read_text` + two `json.loads` of the same file, and `after[block]` at `:2178` joins
+   the *first* read's entries to the *second* read's snapshots. A manifest edited between them is a
+   `KeyError` out of a tool whose contract says a refusal is a value (C3). Blast radius is small on
+   the deployed machine (the manifest is baked into the image) and real locally, where the file is
+   hand-edited. Fix: `_take_snapshots(entries)` takes the list it was given — one parameter, both
+   call sites already hold it, and the double parse goes with it. **Trigger for promoting past a
+   watch: a second helper in this section that re-derives `_declared_inputs()` rather than
+   receiving it.**
+
+8. **Watch — `path` names two different facts on the two surfaces this section serves, and neither
+   says so.** `state://contract` publishes `"path": "profiles/"` — the path in **your**
+   repository — while `reload_inputs` reports `"path": "/data/profiles"` — the path on **this**
+   machine, from `_ENV_RESOLVERS`. Both are correct and the resolver choice is argued well at
+   `:1896-1899`. But a cold agent comparing the two surfaces has no line telling it they are two
+   facts, and this section already had to spend two long paragraphs (`server.py:1261-1270`,
+   `tool-contract.md:224-233`) disambiguating a second overloaded word, "declare". Two overloaded
+   words in one 356-line section is the sign that the section is serving two audiences — the
+   agent's repository and this machine — through one vocabulary. **Trigger: a third overloaded term,
+   or the first caller-visible bug traced to the two senses of `path`.**
+
+9. **Watch — `_contact_shaped_paths` re-enters its import adapter on every node of the walk.**
+   `:1934-1955` calls `_checker()` at the top of each recursive invocation, so a manifest of N JSON
+   nodes does N `sys.path` membership scans and N `importlib.import_module` lookups. Harmless today
+   (small file, `sys.modules` hit) and structurally backwards: the seam is inside the loop. One
+   parameter (`checker` passed down, or resolved once by `state_contract()` and handed in) puts it
+   at the boundary. Folded into the cleared ruling on the walk below.
+
+### Checked and cleared — not findings
+
+- **`_checker` beside `_rendered` is the right seam, and it is the first live test of the convention
+  `ticket/61`'s addendum queued for promotion.** The ticket asks whether this is duplication. It is
+  not, and the reason is that the adapter's leverage is **the contract it names, not the four lines
+  of mechanism it runs**. `_rendered` (`:397-417`) exists because the generator's rendered scripts
+  have a second, unversioned, undocumented contract that this repository may not edit; its docstring
+  is the single place a reader learns that contract exists. `_checker` (`:1912-1932`) exists because
+  `EMAIL_RE` and `PHONE_RE` must have exactly one home in a repository that owns both sides. Merging
+  them into `_imported(dir, name)` would save four lines and leave the two docstrings — the actual
+  product — with nowhere to live, and would produce one refusal string for two unrelated failures.
+  **One adapter per contract, not per mechanism.** `_checker()`'s parameterless signature is also C5
+  read correctly: one concrete case, named for it, no plural announced. This is the third occurrence
+  of the pattern and it is promoted to `conventions.md` as **C14** in this pass, extended by exactly
+  this reading — see *Promotions*.
+- **`_contact_shaped_paths` is the right split, and the reason given for it is the wrong one.** The
+  docstring argues the values must not go over the wire. That is true and it is not what the split
+  buys: the server controls its own refusal string either way, so it could call
+  `check_targets._contact_shaped_strings` and drop the values. What actually rules out the call is
+  the **shape of what it returns** — `f"{path} looks contact-shaped: {value!r}"`, one formatted
+  sentence — so consuming it path-only means re-deriving structure from prose, which is strictly
+  worse than a second walk. So: cleared as written, **and the deeper move is available and cheap**,
+  and it is the one `ticket/61` praised as the best structural move in that diff (delegate downward
+  rather than mirror): have `check_targets._contact_shaped_strings` return `(path, value)` pairs and
+  let its single call site (`check_targets.py:271`) do the formatting; the server's helper then
+  collapses to one comprehension over the checker's own walk and the two regexes stop being the only
+  thing shared. Two modules that must change together for one reason — a third contact pattern, a
+  non-string leaf — become one. Not raised as a finding because `check_targets.py` is out of this
+  lane's stated footprint and the duplication is 13 lines that are argued on the line; recorded as
+  the shape to take when either module next changes.
+- **The section belongs in `mcp/server.py`, and it is core growth, not a candidate seam — same
+  ruling as `ticket/61`, same test.** C9 governs (one file by decision; seams recorded, not cut).
+  Applying W1's own measure: the new section shares **eight** names with the rest of the file
+  (`ROOT`, `Refused`, `READ_ONLY`, `LOCAL_BINDING`, `mcp`, and the four path resolvers
+  `_pool_dir`/`_bench_dir`/`_sourcing_ledger`/`_ledger`), where W1's capture block shares three.
+  The four resolvers are the point: `reload_inputs` exists to report **what the readers in this file
+  read**, so a cut would have to export the resolver vocabulary or restate it, and restating it is
+  the drift the `_ENV_RESOLVERS` docstring correctly refuses. 2330 lines is well past W1's "~1400"
+  trigger and W1's recorded cut (`mcp/capture.py`) is still the right one and still not this lane's;
+  this diff strengthens the case for taking it by adding to the core rather than to the capture
+  block. **Answer to the ticket's fifth question: yes, it belongs here.**
+- **Deriving `reload_inputs`'s input list from the served manifest is the right seam, and it is the
+  best structural decision in the diff.** `_declared_inputs` (`:1987-2014`) makes "what the manifest
+  declares" and "what the server watches" the same list by construction, so one of the two drift
+  directions cannot occur at all, and the other — a resolver in this file naming no block in the
+  manifest — refuses by name (`:2004-2010`). That is C1's shape between a declaration and its
+  reader, and it is why the alternative (a second hand-kept list beside the manifest) would have been
+  C10's defect: a list that stays green when something lands outside it. The only correction is
+  finding 5's prose, which describes this as two refusals when it is one refusal and one
+  impossibility — the impossibility being the better half.
+- **`123a936` closes what would have been this entry's second Block, and closes it at the right
+  altitude.** At `1b95fc2`, `_load_manifest` validated key *presence* only, so an
+  `expected_from_agent` typed as a string or an object reached `entry.get(...)` as an
+  `AttributeError` — raised at **module import**, from `_startup_snapshot()` at `:2210`, i.e. the
+  server would not start, while `_startup_snapshot`'s own docstring promised "it never stops the
+  server, because every other tool here works perfectly well without a manifest." That is C3
+  verbatim ("shape violations in declaration data are inputs like any other") with the blast radius
+  at its worst. The fix put the check in `_load_manifest` — the declaration reader, C4's altitude —
+  rather than catching `Exception` at the import-time caller, and it separates a malformed file from
+  a **forbidden claim** (a non-empty `owned` refuses by naming the ruling it contradicts, `:1976-1981`),
+  which is a distinction worth having. Residual, sub-watch: a non-hashable `block` value still
+  escapes as `TypeError` from the set comprehension at `:2004`; `str()` there closes it.
+- **Dependency direction holds, and `tools/` is in the image.** The new section imports downward
+  only — it reads the four existing resolvers and defines nothing the earlier 1876 lines depend on;
+  nothing in the repository imports `mcp/server.py`, so the import-time snapshot surprises no
+  importer. `_checker()` resolving on the deployed machine was checked rather than assumed:
+  `.dockerignore` excludes `pool/`, `profiles/`, `judgments.jsonl`, `*.embeddings.json`, `rankings/`
+  and build artifacts, **not** `tools/`, and the Dockerfile does `COPY . /app` — so
+  `tools/check_targets.py` is present and `state://contract` does not refuse itself into
+  unavailability in production. Had it been excluded, "nothing is served unscanned" would have meant
+  "nothing is served."
+- **The manifest cites rather than restates, everywhere except where it had nowhere to cite.**
+  `_readme:19-20` states the policy ("`schema` never restates a shape a file already states") and the
+  entries keep it: the bench block cites `contract.json`'s `query_fields` rather than copying the
+  vocabulary; `sourcing` cites `agency-domains.md` and the merged `coverage.py`; `judgments` cites
+  `record.py`'s `build_row`; `scoping_session` refuses to invent a shape and says
+  `rules_declared: false`, which is C11's honest-absence posture rather than a guess. The `row_keys`
+  and `required_fields` lists are the exception and they are the checker-enforced key lists the
+  policy explicitly permits — which is finding 4's opening, not a contradiction of this one.
+- **`_dir_snapshot`'s walk is bounded by what is under review, which is C10's corollary read
+  correctly.** `*.json` only, dotfiles skipped, filename hashed beside content because `_id_of`
+  derives an id from a filename, and the embedding cache excluded by *placement* (a sibling of the
+  corpus, per `match.py`'s `EMBEDDING_CACHE_SUFFIX`) rather than by a name filter that could drift.
+  The `_digest` docstring's claim of sameness with `tools/relock.py` is loose since #63 — relock
+  hashes committed content, this hashes bytes on disk — but the choice here is right: "what is this
+  machine reading" is a bytes-on-disk question, not a tracked-content one.
+- **`present: false` is not an error, and that is the honest call.** A deployed machine legitimately
+  carries no bench and no ledger by `.dockerignore` and `deploy.md`; answering the ordinary state
+  with an exception would make it look broken, and a path that exists and cannot be read is
+  correctly a third answer (`error`, null counts) rather than folded into absence.
+
+### Verdict
+
+**Net shallowing at the served surface, and net deepening in the declarations — and the two are
+separable, which is why the fix is small.** The manifest and its reader are well shaped: the input
+list is derived rather than mirrored, the declaration reader refuses shape violations at its own
+altitude, the entries cite documents instead of copying them, and one honest `rules_declared: false`
+does more for a cold agent than six confident guesses would. Against that, `reload_inputs` bought a
+`before` column by giving a stateless, sleep-when-idle surface its first cross-call memory — a store
+whose contract nobody wrote, whose lifetime is one wake cycle, whose baseline is destroyed by
+whichever anonymous caller went last, and which falsifies four statements in the tree including one
+this diff edits and one the deployment audit exists to check. Delete that column and the diff is
+unambiguously deepening; keep it and the surface's own no-durable-state ruling is true only of
+files. The second thing to fix is not in the code at all: a brand-new declaration with five readers
+and a `Readers` line for none of them is how `categories.md` happened, and this is the one commit
+where it costs six lines.
+
+### Watch-items carried forward
+
+W2-W5, W8, W9, W10, W11, W12 stand as recorded. W6 remains fired and ticketed. W7 is C12. W13's lock
+half closed on `main` (#63); its write-under-`/app` half stays closed at the writer.
+
+- **W1 — fired a third time; the recorded cut is unchanged and this diff argues for it again.**
+  `mcp/server.py` is 2330 lines. The new section is core (eight shared names, four of them the path
+  resolvers), so it is not a second candidate seam; `mcp/capture.py` remains the recorded cut.
+- **W14 — `_SNAPSHOTS` as an undeclared store.** Finding 1. **Trigger if the before-half is kept:
+  the first support question of the form "it said nothing changed but I know I changed it", or a
+  second module-level mutable in this file.**
+- **W15 — `mcp/state_contract.json` is the first declaration in this repository to live inside
+  `mcp/` rather than at the root beside `contract.json`, `bindings.json` and `embedding.json`, and
+  the first to have no `$RECRUITING_*` override.** It is now the authoritative statement of C11 for
+  six stores across the whole practice, cited by three skill directories, and a candidate reader in
+  `tools/` (finding 4). Placement is defensible while `mcp/server.py` is its only code reader and
+  it mirrors `sift/mcp/state_contract.py`'s own location. **Trigger: the second code reader outside
+  `mcp/` — at which point the one-line move to `ROOT / "state_contract.json"` is what keeps the
+  direction unambiguous, and it gets more expensive with every inbound citation.**
+- **W16 — the manifest holds content with no staleness window.** Finding 3. **Trigger: the first
+  edit to `mcp/state_contract.json` that is not accompanied by an edit to the document the affected
+  block's `schema` names** — at which point the manifest and the contract it was moved out of have
+  independently drifted with nothing stamping either against the other.
+
+### Promotions
+
+- **C14 promoted this pass**, verbatim from the shape `ticket/61`'s addendum recorded and reserved
+  the number for, and extended by this diff's second contract: *an artifact reached through two
+  interfaces gets exactly one adapter per contract — not one per mechanism.* Three occurrences of
+  the first contract (`validate_record`'s inline `import verify`, `_coverage_module`, `_match_module`)
+  became `_rendered`; `_checker` is the first instance of the rule applied to a **different**
+  contract, and it is what establishes that the unit is the contract rather than the four lines of
+  `sys.path`-and-import.
+- **C11 gains a dated corollary** — *a store's contract includes its lifetime, and a store whose
+  lifetime is shorter than the change it exists to detect is not a store.* Established deliberately
+  rather than on three sightings, though three exist on this deployment: the MCP session
+  (`deploy.md:143-144`, measured 2026-09-01 and designed away with `stateless_http=True`),
+  `_rankings_dir()`'s two stated properties (the good shape — a store that says how long it lives),
+  and `_SNAPSHOTS` (the missing one). **Finding 1 does not stand on this corollary** — it stands on
+  four statements already in the tree that the diff makes false, on `idempotentHint`, and on
+  `deploy.md`'s own ruling — the corollary is written down so the next lane has the rule before it
+  reaches for a module global.
+- **C13's fix-shape line needs a factual correction, made in the same pass**: the rows it tells
+  citers to name (`target-contract.md`'s **Cached** / **Read, never stored**) moved to the manifest
+  in this diff, so the prescribed citation now resolves through a pointer. The prescription is
+  unchanged in spirit — cite the store's own contract row, never the convention number — and the
+  correction says where the row now is.
