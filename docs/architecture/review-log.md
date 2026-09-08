@@ -1695,3 +1695,5 @@ and the canon review reached the same Block independently from the annotation si
   recorded as the shape to take when either module next changes; it is out of footprint here.
 
 ---
+
+**Addendum 2, 2026-09-08 (`a69dc2d`).** One fix from the theseus re-pass on PR #96, and it is this review's own seam question answered from the other side: the manifest had **two** publishers and the contact scan guarded one. `_declared_inputs` lifts `block`/`label`/`path`/`is_dir` onto every `reload_inputs` row, unscanned. The scan moved into `_load_manifest` — the one function both readers cross — so a third reader inherits it by construction rather than by whoever adds it remembering, and the call-site block was deleted rather than duplicated. `str()` added around the block key in the stranded-resolver comprehension. Standing verdict at `a69dc2d`: the Block stays closed and the section stays where C9 puts it.

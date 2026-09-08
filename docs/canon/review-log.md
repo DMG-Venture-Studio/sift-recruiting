@@ -1513,3 +1513,5 @@ one change and the standing verdict at the commit that merges is conformant.**
   `_readme` states the gap in the file itself so it is at least visible from the artifact.
 
 ---
+
+**Addendum 2, 2026-09-08 (`a69dc2d`).** The theseus re-pass on PR #96 found that the contact scan sat at one of the manifest's **two** publishers — `state_contract` scanned, `_declared_inputs` did not, so a contact planted in a `label` was refused by the resource and returned on every `reload_inputs` row. Reproduced, then closed by moving the scan into `_load_manifest`, which both readers go through; both now refuse by JSON path with the value withheld. Standing verdict at `a69dc2d`: conformant.
