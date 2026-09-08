@@ -36,13 +36,13 @@
       "name": null,
       "title": "talent or operating partner, Greenoaks",
       "apollo_id": null,
-      "why": "co-lead on the round, per the release. Seeded by the growth_round row, and NOT actionable while confirmed_by is null — an unconfirmed event is a research task first."
+      "why": "co-lead on the round, per the release. Seeded by the growth_round row, and NOT actionable while confirmed_by is null — an unconfirmed event is a research task first. SEED NOT FILLED, and that is the finding: the counterparty title pass at greenoaks.com on 2026-09-07 (talent partner, head of talent, operating partner, director of talent, head of platform) returned ZERO — this firm carries no talent or operating seat in the vendor's index. The seniority widening pass returned eight: six partners, a director of investor relations and a chief compliance officer. No row is written from them because the release names the firm and not the partner who led the deal, so picking one would be inventing the buyer; identifying that partner is the research task. 0 credits."
     },
     {
-      "name": null,
-      "title": "talent or operating partner, Valor Equity Partners",
-      "apollo_id": null,
-      "why": "co-lead on the round, per the release. Same caveat: seeded, not actionable until the event is confirmed."
+      "name": "Philippe Kh***n",
+      "title": "Operating Partner, Valor Equity Partners",
+      "apollo_id": "5ef13d77f15cf000019ee511",
+      "why": "co-lead on the round, per the release. Same caveat: seeded, not actionable until the event is confirmed — filling this row is research, and this buyer may not be named in a brief while confirmed_by is null. SEED FILLED 2026-09-07 by counterparty-source at 0 credits (#21): the title pass at valorep.com returned this one person, so he is the stated buyer rather than a candidate for being one. name is the free surface's masked last_name_obfuscated value verbatim; apollo_id is the durable locator; the reveal is not exposed. No email and no phone in the response."
     }
   ],
   "decays": "2027-03-01",

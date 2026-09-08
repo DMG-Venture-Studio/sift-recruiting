@@ -43,10 +43,22 @@
   ],
   "buyers": [
     {
-      "name": null,
-      "title": "talent or operating partner, Delta-v Capital",
-      "apollo_id": null,
-      "why": "Lead investor on the round. The growth_round row makes the sponsor's talent team the over_market_executive buyer rather than HiddenLayer itself, which is why implied_seats.over_market_executive is empty and this row exists instead. counterparty-source fills name and apollo_id at 0 credits; no reveal, so no email and no phone."
+      "name": "Sean Im",
+      "title": "Operating Partner, Delta-v Capital",
+      "apollo_id": "653e82e7cd7e9d0001f232bb",
+      "why": "Lead investor on the round. The growth_round row makes the sponsor's talent team the over_market_executive buyer rather than HiddenLayer itself, which is why implied_seats.over_market_executive is empty and this row exists instead. SEED FILLED 2026-09-07 by counterparty-source at 0 credits (#21): the title pass at deltavcapital.com over the portfolio_talent_teams / vc_talent_partners title set returned this one person, so he is the stated buyer rather than a candidate for being one. name is the free surface's last_name_obfuscated value verbatim, which masks longer names; apollo_id is the durable locator, and resolving the name is a reveal the connector declaration does not expose at all. No email and no phone in the response."
+    },
+    {
+      "name": "Dan Wi***s",
+      "title": "Partner, Delta-v Capital",
+      "apollo_id": "66faa22a75b53c000180db80",
+      "why": "Found 2026-09-07 by the seniority widening pass at deltavcapital.com, NOT by the title pass — a candidate for being the buyer, and judged one: Delta-v carries no talent seat in the index at all, so at a firm this size the deal partners are who route a person into a portfolio company. Which partner led this round is not stated in the release and is a research task, so this row is a decision-maker at the sponsor and not the confirmed sponsor of this deal. 0 credits; masked last name; no email, no phone."
+    },
+    {
+      "name": "Colin Ba***y",
+      "title": "Partner, Delta-v Capital",
+      "apollo_id": "66fa8e234baae60001cc8d96",
+      "why": "Same pass, same reasoning as the row above: the second of two deal partners at a sponsor with no talent function. Recorded because a buyer list of one at a firm this size is a list that has not been read. The fund's COO/CFO and its two vice presidents were returned by the same pass and are deliberately NOT here — the first runs the fund's own operations and the other two are deal-team, and neither decides whether a portfolio company meets an executive. 0 credits; masked last name; no email, no phone."
     }
   ],
   "decays": "2027-03-01",

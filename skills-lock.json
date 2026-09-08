@@ -1,4 +1,9 @@
 {
+  "skills/candidate-marketing": {
+    "sha256": "e74350eefcee40b428e888874e402c0c580b10481445e37558266105a2873f60",
+    "verified": "2026-09-08",
+    "stale_after_days": 30
+  },
   "skills/company-discovery": {
     "sha256": "7ffe72627472c8f7386c74194ef293d8e96cce1fcceb052c6baa6732942d350e",
     "verified": "2026-09-07",
