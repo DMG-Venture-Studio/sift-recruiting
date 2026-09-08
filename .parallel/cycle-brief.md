@@ -146,16 +146,23 @@ PR.
   ticket).
 - **#27 acceptance** last.
 
-## State as of 2026-09-08 morning (orchestrator)
-- **Wave 4 complete**: #18 #19 #20 #21 #22 #23 #24 all landed (#23 as PR #69, #24 as PR #85 with
-  three synthetic fixtures under `profiles/fixtures/`). **Wave 5 on the practice**: #25 (PR #64) and
-  #61 (PR #81 — `make_judgment`, `exclude` + trace on the two ranking tools, contract 2.0.0) landed.
-- **Now (midday)**: #62 (PR #96) and #86 (PR #93) landed — contract 2.1.0, the manifest served,
-  `reload_inputs` with a caller-carried baseline. #95 (Apollo declared, not mounted — the owner's
-  2026-09-08 ruling, PR #92 merged) is running. #27 acceptance follows #95; its Apollo item waits
-  on the consumer's toolset part (Tower). #55 is the practice's own call (a convention), not the
-  owner's. Mech follow-ups on the bench: #87–#91, #97, #98, #65–#68, #71–#80, #82–#84, #94.
-- **Owner's call**: #55 (named third parties in the committed repository and image).
+## State as of 2026-09-08 afternoon (orchestrator)
+- **Waves 3–5 landed; the v2 acceptance run landed.** Wave 4: #18–#24. Wave 5: #25 (PR #64), #61
+  (PR #81, `make_judgment` + `exclude` + trace, contract 2.0.0), #62 (PR #96) and #86 (PR #93,
+  contract 2.1.0, the manifest served, `reload_inputs` with a caller-carried baseline), #95 (PR #92,
+  Apollo declared and not mounted, the owner's 2026-09-08 ruling). **#27 (PR #100) merged after a
+  theseus re-pass** — seven §11 conditions with an artifact per MET, two real targets, one fixture
+  quarantined; the deployed column stays open until the owner redeploys and seeds fixtures (the two
+  commands are in the report). The re-pass withdrew finding 11 (the tool returned the filing; the
+  run's cross-reference missed it) and the correction is in the record.
+- **Filed from #27's body and re-pass, one per ticket**: #101 #102 #103 #104 #106 #107 #108 #110
+  #111 (mech, agent-ready) and #105, #109 (judgment). #105 — one board read's `new_to_pool` credited
+  to every candidate in its scope — is the strongest and inverted the run's own condition 5.
+- **Bench (re-entry order)**: #105 and #102 first (the coverage number and the invisible postings);
+  then #101 #103 #106 #109; then #87–#91, #97, #98, #104, #107, #108, #110, #111, #65–#68, #71–#80,
+  #82–#84, #94. #55 is the practice's own call (a convention), not the owner's.
+- **Owner's actions outstanding**: remove the Apollo key from Doppler/Fly; redeploy and seed the
+  fixtures for #27's deployed column; the §11 elicitation sitting for the two synthetic profiles.
 
 ## Restraint (cycle 8)
 - No live trial this cycle (owner's direction: pure focus); cycle 9 audits the wave-5 surface.
