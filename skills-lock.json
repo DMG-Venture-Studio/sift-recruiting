@@ -15,7 +15,7 @@
     "stale_after_days": 30
   },
   "skills/deployment-audit": {
-    "sha256": "58d6c9345131dcf97476074f0dfad105097bb6ab1ea39a1926c0eb5361b954dd",
+    "sha256": "122dad47a2c6e4f7d9a1852527028f16073d957b91cfb0359b75ae4276467082",
     "verified": "2026-09-08",
     "stale_after_days": 90
   },
@@ -30,7 +30,7 @@
     "stale_after_days": 14
   },
   "skills/recruiting-service": {
-    "sha256": "6ff87cc1d75f939049f4a064d68b590a5a586856fb8ad08856049e6c2166bc09",
+    "sha256": "8537752dc1ac4fe950a29a914482228b7e83786155ee81b4895184fa6b3e250f",
     "verified": "2026-09-08",
     "stale_after_days": 90
   },
