@@ -73,22 +73,50 @@ never establish **who**. Say that plainly at the top of any finding; it is usual
    The deployed half is static, in this repository: neither `Dockerfile` nor `fly.toml` sets
    `RECRUITING_JUDGMENTS` any more, so nothing served reads or writes `/data/judgments.jsonl`.
    Confirm the image is current (check 2 above) before believing any of it.
+
+   **`reload_inputs` (#62) adds no hit to either grep, and that is the point of running them
+   rather than reading its name.** A tool whose whole job is inputs is exactly the one you would
+   expect to write, and it does not: it opens every declared input with `read_bytes`/`read_text`
+   and holds its snapshots in memory. `state://contract` is a resource and reads one file. Run
+   both greps against this tree and against the pre-#62 tree; the hit lists are identical.
 4. **Served skills match the lock.** `resources/list` should carry one `SKILL.md` + one `_manifest`
    pair per directory under `skills/` (nine as of this file's own last edit — count it live, the
    same "trust the walk, not a number" rule as `tools/relock.py`), and each `SKILL.md`'s content
    should match what `skills-lock.json` has stamped. A served skill that disagrees with the lock is
    a deploy running stale content; a lock entry with no served resource is a skill nothing can read
    at all.
-5. **Volume last, and only if you must.** `scripts/volume-inventory.sh` starts the machine, reads,
+5. **Ask the machine what it thinks it has, before you go and look (#62).** Two surfaces answer
+   without an SSH session, and either one beats a guess about the volume:
+
+   - Read the **`state://contract`** resource. It is the machine's own statement of what it owns
+     (nothing), what it expects the practice to bring, and what it rebuilds. Compare its
+     `expected_from_agent` blocks against what the image and the volume actually carry — a block
+     declared there and absent on disk is the ordinary state on this deployment, not a finding
+     (`.dockerignore` keeps `profiles/` and `judgments.jsonl` out of the image on purpose), but it
+     is the state you should be able to *state*, not discover.
+   - Call **`reload_inputs()`**. One row per declared input with `present`, `count` and `sha256`.
+     This is the cheapest honest answer to "is this machine reading what we think it is reading",
+     and it costs one request and no SSH session. It is **read-only** and refreshes nothing: it
+     compares the machine against itself at the last look, so `changed: false` means *nothing on
+     this disk moved*, never *this machine is current with the repository*. A file committed and
+     not redeployed reads `changed: false`, correctly. Only the served SHA (check 2) answers
+     currency.
+
+   Both are new in `contract.json` 2.1.0, and both are read-only — running them is not a
+   production write, though `reload_inputs` will wake a stopped machine the same way check 2 does.
+6. **Volume last, and only if you must.** `scripts/volume-inventory.sh` starts the machine, reads,
    and stops it. That is a production action — see the contamination warning below.
 
-**What wave 5 declares here (#25, #61):** no composed lifespans (nothing on this server holds
+**What wave 5 declares here (#25, #61, #62):** no composed lifespans (nothing on this server holds
 state across calls); the scope rule is the `candidate_id` argument, `"bench"` as the session
 default; `surfaces.sourcing` → `coverage_report` and `surfaces.bench` → `search_plan` are declared,
 `surfaces.targets` deliberately is not, so `list_targets`/`upsert_target` are never on the tool
 list to audit; and no served tool writes anything, so `make_judgment` returns a judgment row rather
-than appending one. See `../recruiting-service/references/tool-contract.md`'s own wave-5 section for
-the full statement.
+than appending one. **Do not read `state://contract`'s `targets` entry as that decision being
+reversed** — the manifest declares what the AGENT owns and publishes no tool at all, where
+`surfaces.targets` in the generator's sense publishes `upsert_target`. Two senses of one word; the
+tool list is the one that settles it, and `upsert_target` is not on it. See
+`../recruiting-service/references/tool-contract.md`'s own wave-5 section for the full statement.
 
 **What that changes for an audit of the volume.** The question "who wrote these rows" no longer has
 a version this deployment can even be suspected of: no served tool appends to a ledger, so a
