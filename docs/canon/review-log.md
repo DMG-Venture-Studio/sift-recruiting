@@ -1934,3 +1934,278 @@ conformant.** Two notes, neither blocking, both one clause:
   that the sample is capped and is not an enumeration, and that it therefore adds a little and
   settles nothing — which is what the sentence's own "still absence of evidence" already says.
 
+---
+
+## 2026-09-08 — `cluster/fresh-run` @ fd8ad31 vs `origin/main` (5075169)
+
+One PR closing four tickets — #112 (registration order), #116 (the empty front door), #118 (the
+volume holds a clone and `reload_inputs` pulls it), #117 (the acceptance run's working files reset).
+Five commits: `6352ec9` #112, `fe1ca49` #116, `aefe5cc` #118, `9d4eb71` #117, `fd8ad31` the lock
+re-stamp. Every citation below is to the committed blob at `fd8ad31`, not to the worktree, which
+drifted mid-review as the lane landed architecture-review fixes; see the closing note.
+
+### Decisions read in full
+
+The owner's state-ownership ruling of 2026-09-07 (verbatim on #613 / #13) as carried by
+`~/Documents/fili/sift/docs/adr/0007-a-generated-repository-carries-its-own-durable-state.md` —
+addendum, "What this supersedes, exactly", "What would falsify this" — and its companion amendment
+in `~/Documents/fili/sift/docs/adr/0005-a-served-repository-is-public-until-it-says-otherwise.md` ·
+`docs/architecture/conventions.md` C1, C2, C5, C7, C9, C10, C11 (with its 2026-09-08 corollary),
+C12, C13, C14 · `~/Documents/fili/sift/CLAUDE.md` (standing orders: no silent skips, one finding one
+ticket, the pairing rule) · issues #112 #116 #117 #118 and the orchestrator's plan comment on #116
+(2026-09-08) · `deploy.md`, `fly.toml`, `Dockerfile`, `.dockerignore`, `.gitignore`,
+`mcp/state_contract.json`, `skills/recruiting-service/references/tool-contract.md` at `origin/main`
+and at `fd8ad31`.
+
+Gates run, not re-reported: `python3 tools/check_targets.py` exits 0 on the empty directory with the
+new named line; `python3 tools/relock.py` exits 0 (eleven skills clean, targets clean);
+`08-contact-shape-scan.py` from the repository root scans 30 files, 0 hits, exit 0.
+`tools/render_scripts.py` still refuses for want of `$SIFT_GENERATOR` and does not bear —
+`git diff origin/main..HEAD -- 'skills/*/scripts/'` is empty. This repository has no CI and no test
+suite; those three tools are the whole mechanical tier.
+
+Re-proved independently rather than taken from the PR body, by importing `mcp/server.py`
+in-process: the served tool list is 14 in `REGISTRATION_ORDER`'s exact order with `pool_stats`
+first; `pool_stats` carries `next` and branches empty/filled; `reload_inputs` reports seven blocks
+with `pool` first. Against a bare origin and two clones on disk: AC-1 holds (`pulled: true`,
+`commit_before` → `commit_after`, `changed: ["bench"]`, no redeploy) and AC-2 holds (no
+`$RECRUITING_REPO_DIR`, not a checkout, diverged branches — each named in `pull_error`,
+`pulled: false`, every input still counted and digested). `_register` refuses in both directions on
+a doctored tuple. So `deploy.md:538-540`'s rows 14–16 are true as written.
+
+### Findings
+
+1. **Block — a served sentence this diff makes measurably false, in a paragraph that now argues
+   against the thing it sits in.** `mcp/server.py:2320` (served as `reload_inputs`' description)
+   and `skills/recruiting-service/references/tool-contract.md:145` both end the
+   carry-your-own-baseline paragraph with *"two identical calls give two identical answers."*
+   Measured against a real origin, same `since`, no other actor between the calls: call 1 returns
+   `commit_before: a921323 → commit_after: d7dc077`, call 2 returns `d7dc077 → d7dc077`. The
+   answers differ because the first call moved the disk. `mcp/server.py:293-296` concedes exactly
+   this (*"the first call of two identical ones may move the clone and the second will not, so
+   `commit_after` can differ between them"*) and nothing connects the two.
+   **The rest of the paragraph is worse than stale.** `mcp/server.py:2314-2316` gives the reason
+   the baseline may not live on the server: *"a baseline held HERE would be one shared object with
+   no per-caller identity (this server cannot distinguish two holders of its bearer token), so the
+   first agent to call would consume the change and the second would be told nothing moved."* Every
+   clause is now true of `/data/repo` itself: one shared tree, no per-caller identity, advanced by
+   whichever caller calls `reload_inputs` first. That is `conventions.md`'s C11 corollary
+   (2026-09-08, `ticket/62`) **who owns the state** obligation verbatim, and C11's own prescription
+   is that it is one sentence at the store. **Fix:** correct the two sentences ("the inputs you
+   asked about are re-read either way; the `pull` block is what can differ"), and add one sentence
+   at the store (`mcp/state_contract.json`'s `_readme`) saying the clone is shared across callers
+   and any caller's `reload_inputs` moves it.
+
+2. **Block — the served enumeration of what the agent owns still says six blocks, and the one it
+   omits is the block this change added and made the second act of a fresh run.**
+   `mcp/server.py:114-116` — the INSTRUCTIONS a cold client reads before it calls anything — lists
+   `targets/, profiles/, sourcing.jsonl, judgments.jsonl, relationships.jsonl, scoping/session.json`
+   and no `pool/`. `skills/recruiting-service/references/tool-contract.md:90-92` lists the same six.
+   The manifest holds seven (verified live: `pool, targets, bench, sourcing, judgments,
+   relationships, scoping_session`), `tool-contract.md:40` in the same file says "the seven blocks",
+   and the STARTING FROM EMPTY paragraph three screens above at `mcp/server.py:80-83` lists `pool/`
+   as the agent's. Both files are inside #118's declared footprint and both were edited in this
+   diff. This is #62's Block 2 one ticket over — a served document made false by the diff that
+   serves it. **Fix:** add `pool/` to both lists.
+
+3. **Concern — the clone is a dated cache and only one of its seven readers reports the date.**
+   C11's second bullet: a cache *"carries the date it was taken and is never presented as current.
+   A cache with no date is worse than no cache, because it reads as live."* Before this change the
+   machine's working files moved only on a redeploy, and `/health`'s `sha` answered "what is this
+   machine reading". Now they move on any caller's request, and `pool_stats`
+   (`mcp/server.py:1094` and the payload above it), `match_roles`, `match_bench`,
+   `coverage_report`, `search_plan` and `gaps_report` all answer from the clone with no commit and
+   no timestamp; only `reload_inputs`' `pull` block carries one, transiently. The denominator
+   sentence the whole of #116 is built on — "the closest of the N on file" — is a reading of a tree
+   at an unstated commit. **Fix, one line:** `pool_stats` returns `commit: _head(_repo_root())`
+   beside its counts, which makes every denominator dated; plus the sentence from finding 1 at the
+   store.
+
+4. **Concern — two restatements of the old egress count survive inside the file whose ticket was
+   the egress line, and one of them is served to a caller.** `mcp/server.py:1312-1313`:
+   *"deploy.md and fly.toml both promise that the machine holding the résumés talks to three board
+   hosts."* `mcp/server.py:1329-1331`, inside the refusal `_contact()` raises to a client:
+   *"deploy.md and fly.toml still describe intended egress as three board hosts and name neither
+   this variable nor efts.sec.gov, globenewswire.com and prnewswire.com."* Both false now —
+   `fly.toml:9-11` and `deploy.md:28-29` say four. `mcp/server.py` is in #118's footprint.
+   **Fix:** two words in each. Out of footprint and therefore a ticket rather than an edit:
+   `skills/deployment-audit/references/reachable-hosts.md:5` — the served reference that answers
+   "what can this machine reach" — still lists three board hosts and no `github.com`.
+
+5. **Concern — "`pool/` is gitignored" survives in three live places, one of them fifteen lines
+   from the sentence that corrects it.** `deploy.md:414` ("`pool/` itself is gitignored") sits in
+   the seeding section whose opening this same diff rewrote to say *"`pool/` is tracked in git since
+   #118"* (`deploy.md:399`). `field-reports/2026-09-08-v2-acceptance/README.md:26` still explains a
+   committed artifact by "because `pool/` is gitignored", in the table this diff edited; the new
+   paragraph at `:6-12` covers deleted paths but not a reason that went false. `.dockerignore:4-5`
+   describes `pool/` as *"already gitignored"* — and the new `.gitignore:6-7` points a reader
+   straight at it (*"see the note at the top of that file"*). **Fix:** three clauses.
+   The smaller half of the same finding: the seeding fallback's own commands (`deploy.md:405-419`)
+   still `sftp put` into `/data/pool` and `/data/profiles`, which `fly.toml:87-88` no longer points
+   any reader at. The caveat at `deploy.md:388-393` warns that the per-input variables must be
+   repointed, but the commands were left naming the dead paths and the caveat does not say that
+   repointing them means editing `fly.toml` and redeploying.
+
+6. **Concern — the file's own headline inventory of what the machine may hold was not reopened.**
+   `mcp/server.py:18-19`: *"What this machine may hold is the corpus and derived caches (embeddings,
+   index, rankings), all rebuildable; none of it is owned state."* Since this diff the machine also
+   holds a git clone at `/data/repo` and a private deploy key at `/data/.ssh` (`fly.toml:100`,
+   `deploy.md:305-315`). The clone is rebuildable and the argument for it is made well at
+   `mcp/server.py:183-187`; the key is re-materialisable from a Fly secret and `deploy.md:479` says
+   so. Neither is in the paragraph that states the ruling, which is the first thing a reader of this
+   file meets. **Fix:** one clause.
+
+7. **Concern — a gate that refused loudly on `origin/main` now exits 0 having scanned nothing.**
+   `field-reports/2026-09-08-v2-acceptance/08-contact-shape-scan.py:33` made the checker path
+   resolve from `__file__`, with a comment at `:30-32` saying a cwd-dependent path *"breaks the
+   first time someone runs it from anywhere else"* — but `ROOTS` (`:42-48`) stayed cwd-relative.
+   Run from the repository root: 30 files, 0 hits, exit 0. Run from anywhere else: five
+   `NOT SCANNED` lines, then *"scanned 0 file(s) … contact-shaped strings found: 0"*, **exit 0**.
+   On `origin/main` the same run raised `SystemExit` out of `check_planted.load_checker` ("is <cwd>
+   this repository's root?"). The half that was cwd-safe was removed and the half that was not was
+   kept, so a check that could not silently pass now can — `CLAUDE.md`'s "a check that runs and
+   cannot fail". **Fix:** resolve `ROOTS` from `CHECKER.parent.parent`, or exit 2 when a declared
+   root is absent.
+
+8. **Concern — `_register`'s refusal closes the class above its own call site and not below it.**
+   Measured: a `@served` function missing from the tuple refuses at import, a tuple entry carrying
+   no `@served` refuses at import, a duplicate refuses. But `_register(REGISTRATION_ORDER)` runs at
+   `mcp/server.py:2443` and 121 lines follow it, and a `@served` function defined below that line
+   gets `__served__`, is never registered, and nothing says so — verified by defining one. There is
+   no instance today; the residual is the shape, and it is the shape the docstring at
+   `mcp/server.py:2417-2423` claims to have closed. **Fix, one moved line:** call `_register`
+   immediately above `if __name__ == "__main__":` (`mcp/server.py:2547`), where nothing can follow
+   it. *(Closed in the worktree after this review began — see the closing note.)*
+
+9. **Concern — the version bump contradicts the rule stated six lines above it, and the
+   reconciliation is not written.** `skills/recruiting-service/references/tool-contract.md:9-10`:
+   *"Bump it minor for an added tool or field, major for anything that changes what an existing one
+   does."* `:3-5` records the bump as minor while saying, in the same parenthesis, that
+   `reload_inputs` *"now pulls the working-files clone before it reads"* — a change to what an
+   existing tool does, plus a change to its served descriptor (`openWorldHint` false → true). Minor
+   is nonetheless the answer I would take, on ADR 0005's own precedent (*"The contract version does
+   not move: no tool's shape changed"* — a behaviour change with no shape change did not move the
+   version at all there, and whether it should was filed rather than taken). But the rule as written
+   says otherwise and a cold agent applies the rule as written. **Fix:** one clause in the rule
+   sentence distinguishing "changes an existing tool's output shape" (major) from "widens what it
+   does behind the same shape" (minor), and say which this is.
+
+10. **Note — raw `git` stderr goes over the wire unscanned, and the Dockerfile invites the one
+    remote shape that puts a credential in it.** `mcp/server.py:2230` returns
+    `(run.stderr or run.stdout).strip()[:1000]` as `pull_error`. The reasoning at
+    `mcp/server.py:2176-2181` is right — git's own sentence beats a re-classification of it — and
+    `mcp/server.py:390` already does this for the rendered scripts, so the shape is pre-existing.
+    What is new is `Dockerfile:57-59`, which installs `ca-certificates` so *"an HTTPS remote works
+    too if an operator prefers one"*: git echoes the remote URL in its failure text, and an HTTPS
+    remote carrying a token would land in `pull_error` for any holder of the bearer token. Every
+    other string this server publishes off a declaration goes through the contact scan
+    (`_load_manifest`). **Fix:** one sentence in `deploy.md`'s fresh-run section that the remote is
+    SSH and never an HTTPS URL carrying a token, or strip `://[^@]*@` before returning.
+
+11. **Note — the `_readme`'s new item 4 says a row is unchanged that this diff changed.**
+    `mcp/state_contract.json:58` ends *"`derived`'s embedding-cache row still describes the cache
+    BESIDE this directory, and is unchanged."* That row's `reason` was rewritten in this same diff.
+    The `item` and `rebuild` cells are unchanged and that is what was meant. One word.
+
+12. **Note — the unapplied C11 reading for `pool` is recorded only in the manifest cell that
+    declines it.** `mcp/state_contract.json:88-97`'s `why` is the best-argued deferral in this file
+    and the call is right (below), but `CLAUDE.md`'s standing order is one finding, one ticket. File
+    it, with the `check_posting_still_open` argument the cell already makes.
+
+13. **Note — `demos/stateful-board/README.md:13`** describes its corpus directory as "copied where
+    `pool/` is not gitignored", now a distinction without a difference. Out of footprint.
+
+### The four judgments the lane asked to be weighed
+
+- **`readOnlyHint: True` on a tool that runs `git pull`.** The ownership half is sound and not a
+  stretch. `--ff-only` means no server-authored byte can enter the tree and none can leave it; the
+  origin is the record; `deploy.md:474-482` prices a volume snapshot honestly ("a restore buys back
+  a clone at an older commit"). Against ADR 0007's addendum — *"Narrow 'working files' to inputs the
+  repository may read when declared; the repository owns no durable state"* — a replica of declared
+  inputs is a read, not an ownership, and it is genuinely the third category: re-fetchable by
+  cloning again. ADR 0007's falsification condition is not tripped either: it is scoped in its own
+  words to *"regressions in this generator's own code"*, and this is the practice's hand-wired
+  server, not `sift`. The annotation itself is covered by this file's established standard at
+  `mcp/server.py:265-272` (the ranking tools write a cache and a trace and are read-only anyway),
+  and `openWorldHint` correctly flips. **What does not survive is the note's stated reason.** It
+  argues the hint is about "state the CALLER cares about" and that the clone is not that — but the
+  clone is one shared tree behind one shared bearer token, so one caller's `reload_inputs` moves
+  what another caller's next `match_roles` ranks. That is findings 1 and 3: a gap in what is said,
+  not in what was decided.
+- **`rules_declared: false` on the `pool` block.** The honest move, and not an invention:
+  `scoping_session` already carries it (`mcp/state_contract.json:346,350-355`) and
+  `tool-contract.md:95-96` publishes what it means ("that block has not had the conversation yet,
+  which is not the same claim as every field being owned"). The `why` cell earns it by naming the
+  case that makes the split genuinely hard — `mandate` and `context` are prose this practice wrote
+  and become the only copy the day the posting closes, while `title` and `company` are the posting's
+  own words that `check_posting_still_open` re-reads until that same day. Guessing a split there
+  would have been a ruling dressed as a manifest row. Finding 12 is the only thing owed.
+- **Deferred registration rather than moving definitions.** Conforms. C9 is untouched (one file, one
+  script, the manifest and the Dockerfile still name it), C10 is honoured in the shape it asks for —
+  `_register` walks `globals()` rather than carrying a second list, and says so — and the refusal
+  fires in both directions, measured. The order shipped is the order #112's plan named. The residual
+  is finding 8, and it is one moved line.
+- **`contract.json` 2.1.0 → 2.2.0 with the reference moved in the same change.** The pairing rule is
+  kept and the size is defensible; the rule sentence that contradicts it is finding 9. Two claims in
+  the served text did stay false — findings 1 and 2 — and both are in the document the bump moved.
+
+### Held and honoured
+
+- **The does-NOT-count list is clean.** `next` is a list of short strings and not a paragraph
+  (verified live); every act names *your own clone* rather than a bare path; `_pull` never raises on
+  any of the four failure modes and the re-read always happens (verified on all four); `pool/` is
+  tracked rather than "ignored for now"; `profiles/matt-fili.json` and `scoping/session.json` are
+  kept; no skill outside `recruiting-service` is touched; no `fly` command was run and no secret
+  set, and `deploy.md:287-288` says so on the line.
+- **The reasoning that was true and stopped being true is reopened where it lived, not worked
+  around.** `POOL_INPUT`'s special case in code became a manifest block, and
+  `mcp/server.py:1919-1926` states in full what changed and why the old reason no longer holds;
+  `_declared_inputs` carries no special case afterwards. That is the shape C1 and C2 ask for.
+- **The falsifying scenario is carried into the runbook rather than left on the ticket.**
+  `deploy.md:39-41` and `fly.toml:13-19` both state that if the machine must stay zero-egress this
+  design is wrong, and `deploy.md:106-109` refuses to let the four-host list read as a control.
+- **`_root_for` is one resolver, and the precedence is argued rather than defended**
+  (`mcp/server.py:193-202`); seven blocks verified resolving under the clone with the per-input
+  variables unset, and the two the deployment sets still winning.
+- **`tools/check_targets.py:285-293` turns an empty pass into a spoken one** rather than an exit
+  code that reads identically to "checked six and all clean" in `relock.py`'s output. That is the
+  C10 instinct applied to a report rather than to a scope.
+- **The reset preserves rather than duplicates.** `field-reports/2026-09-08-v2-acceptance/README.md:6-12`
+  is one paragraph naming the reset and the two paths that no longer exist, and the struck row for
+  the quarantine says what it held and where the surviving record is.
+
+### Verdict
+
+**Not conformant at `fd8ad31`, on two Blocks, both one-line fixes.** Nothing here misreads the
+owner's ruling and nothing here reintroduces owned state: the clone is a replica the origin can
+rebuild, `--ff-only` fences the direction, and the change says so in every file a reader meets it
+in. What fails is the honesty floor this repository holds itself to. A sentence served to every
+client — *"two identical calls give two identical answers"* — is measurably false at
+`mcp/server.py:2320` and `tool-contract.md:145`, and the paragraph it closes now argues, clause for
+clause, against the shared mutable tree this change put on the machine; and the served list of what
+the agent owns still says six blocks at `mcp/server.py:114-116` and `tool-contract.md:90-92` while
+the manifest this diff extended says seven, omitting the one the design makes the second act of a
+fresh run. Both are this repository's signature defect, and both were reachable by reading the diff
+against the file it edits.
+
+**Note on the tree.** `mcp/server.py`, `docs/architecture/conventions.md` and
+`docs/architecture/review-log.md` were modified in the worktree while this review ran, as the lane
+took the architecture review's findings (`_clone_root`, unreadable counts in `next`, wider `_head`
+and `_pull` messages). Finding 8 is closed there; findings 1–7 and 9–13 all still stand in that
+tree, re-checked. This verdict is at `fd8ad31` and a fresh addendum is owed at the final commit.
+
+### Watch-items carried forward
+
+- **W17** — the clone is one shared tree behind one shared bearer token, and no read of it is dated.
+  Findings 1 and 3 fix the sentence and the stamp; the standing question they leave is whether a
+  ranking should record the working-file commit it ranked against, the way it already records a
+  `trace_id`. Fires the first time two agents drive this deployment in the same hour.
+- **W18** — `pool`'s C11 split is unapplied, and the block whose records become unre-fetchable *all
+  at once* (the day `check_posting_still_open` reports the posting closed) is the one case the
+  existing owned/cached vocabulary does not obviously fit. Finding 12 files it; the ruling is
+  someone's to make on purpose.
+- **W19** — `skills/deployment-audit/references/reachable-hosts.md:5` answers "what can this machine
+  reach" with three hosts. Out of every footprint in this cluster; it is a ticket, and the next
+  change to that skill should take it.
+- **W6 (still open)** — retention on `/data/rankings`, now joined by `/data/repo`
+  (`deploy.md:558-560` names the second and defers it with its reason).

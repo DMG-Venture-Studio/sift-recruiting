@@ -4,7 +4,9 @@
 # is a public posting, so git is the right home for one. The `*.embeddings.json` caches beside the
 # pool stay ignored — they are derived, keyed to one embedding model, and stale the instant it
 # changes. `.dockerignore` still keeps `pool/` and `profiles/` out of the published image, and
-# that is a different question with a different answer: see the note at the top of that file.
+# that is a different question with a different answer — a private git host is not a registry.
+# The note at the top of `.dockerignore` states both halves so the pair cannot read as a
+# contradiction from either side.
 __pycache__/
 .venv/
 *.embeddings.json

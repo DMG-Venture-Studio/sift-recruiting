@@ -167,6 +167,19 @@ TIMEOUT = 600
 REPO_DIR_VAR = "RECRUITING_REPO_DIR"
 
 
+def _clone_root() -> Path | None:
+    """The working-files clone on this machine, or None when no clone is configured.
+
+    **The single reader of `$RECRUITING_REPO_DIR`.** `_repo_root` below collapses "no clone" into
+    `ROOT`, because every path resolver wants a path and not a maybe; `_pull` needs precisely the
+    bit that collapse throws away, and read the variable itself until the architecture review on
+    this change observed that a resolver with two readers is not a resolver. One reader, two
+    callers, and the collapse happens in exactly one of them.
+    """
+    root = os.environ.get(REPO_DIR_VAR)
+    return Path(root) if root else None
+
+
 def _repo_root() -> Path:
     """Where this machine reads the practice's working files: the volume's clone, or this tree.
 
@@ -187,7 +200,7 @@ def _repo_root() -> Path:
     ruling, the same shelf as the embedding cache and `/data/rankings`, not owned state that
     appeared on the machine.
     """
-    return Path(os.environ.get(REPO_DIR_VAR) or ROOT)
+    return _clone_root() or ROOT
 
 
 def _root_for(relative: str, env_var: str = "") -> Path:
@@ -326,8 +339,10 @@ def served(**registration):
 # composition module (sift.mcp.composition.compose) would otherwise decide (#25) ----------------
 #
 # This server is the ADR-0004 promotion-time exception: no runtime dependency on `sift`, no
-# `build_server`, every tool below is a plain @mcp.tool function that either shells to a fresh
-# subprocess or reads a file fresh on every call. Nothing here is composed, so "declares the
+# `build_server`, every tool below is a plain function marked `@served` and registered by name in
+# `REGISTRATION_ORDER` at the foot of this file (#112 — it read "a plain @mcp.tool function" until
+# then), and each either shells to a fresh subprocess or reads a file fresh on every call. Nothing
+# here is composed, so "declares the
 # wave-5 shape" means stating it in this file's own terms rather than calling `compose()`:
 #
 # - LIFESPANS: none. The generator's `embeddings`/`records` steps exist to hold a model or a
@@ -991,8 +1006,14 @@ NO_FILE_TOOLS = (
 )
 
 
-def _next_acts(pool_count: int, bench_count: int) -> list[str]:
+def _next_acts(pool_count: int, bench_count: int, pool_bad: int, bench_bad: int) -> list[str]:
     """The first acts this practice's state allows, in order — `pool_stats`' `next` block.
+
+    **The unreadable counts are arguments because they change the answer, not the wording.** This
+    took two counts until the architecture review on this change: three unparseable files in the
+    pool read as `0 role(s) in the pool` and got `LOAD_ACT`, which is the wrong first act — the
+    roles are there and they do not parse. `pool_stats` says two lines up that a file it cannot
+    read is "named, never skipped"; `next` was skipping them.
 
     Empty and filled are different answers, not the same answer with different numbers. On empty
     this is a to-do list: what to write, where to write it, and what makes this machine read it.
@@ -1003,8 +1024,16 @@ def _next_acts(pool_count: int, bench_count: int) -> list[str]:
     instructions are read once at connect, and this is returned at the moment an agent has just
     learned there is nothing on file and is about to go looking for a way to fix that.
     """
+    acts: list[str] = []
+    if pool_bad or bench_bad:
+        acts.append(
+            f"{pool_bad} file(s) in the pool and {bench_bad} on the bench DO NOT PARSE. They are "
+            "not in the counts below and nothing ranks them \N{EM DASH} `unreadable` above names "
+            "each one and the error it raised. Fix those first: a record that does not parse is a "
+            "record that is silently not there."
+        )
     if pool_count and bench_count:
-        return [
+        return acts + [
             f"{pool_count} role(s) in the pool and {bench_count} profile(s) on the bench "
             "\N{EM DASH} enough to rank.",
             THEN_RANK,
@@ -1014,10 +1043,10 @@ def _next_acts(pool_count: int, bench_count: int) -> list[str]:
             "hands it back; you append it to judgments.jsonl in your clone and commit it.",
             REPO_SENTENCE,
         ]
-    acts = [
+    acts.append(
         f"{pool_count} role(s) in the pool, {bench_count} profile(s) on the bench \N{EM DASH} a "
         "first match needs at least one of each. In order:"
-    ]
+    )
     if not bench_count:
         acts.append(ELICIT_ACT)
     if not pool_count:
@@ -1091,7 +1120,10 @@ def pool_stats() -> dict:
         },
         "judgments": _judgment_tallies(ledger, counts, two_sided),
         "staleness": "not reported here — run verify.py, which reads this corpus's `retrieved` key",
-        "next": _next_acts(len(pool["records"]), len(bench["records"])),
+        "next": _next_acts(
+            len(pool["records"]), len(bench["records"]),
+            len(pool["unreadable"]), len(bench["unreadable"]),
+        ),
     }
 
 
@@ -2148,7 +2180,13 @@ def _git(*args: str, cwd: Path) -> subprocess.CompletedProcess:
 
 
 def _head(root: Path) -> str | None:
-    """The clone's current commit, or None when there is no clone to ask."""
+    """The clone's current commit, or None when there is no clone this server can ask.
+
+    None covers three different facts — no checkout at that path, no `git` on the machine, and a
+    `rev-parse` that did not finish — and the caller's message names all three rather than
+    picking one, because guessing which would be a confident sentence about a machine nobody is
+    watching.
+    """
     try:
         run = _git("rev-parse", "HEAD", cwd=root)
     except (OSError, subprocess.SubprocessError):
@@ -2201,9 +2239,10 @@ def _pull() -> dict:
             "commit_before": None,
             "commit_after": None,
             "pull_error": (
-                f"${REPO_DIR_VAR} is {path}, which is not a git checkout this server can read "
-                "(no clone there, or git is not installed on this machine). Nothing was pulled; "
-                "the counts below are whatever is on that disk."
+                f"${REPO_DIR_VAR} is {path}, which this server could not read a commit from: "
+                "there is no clone there, or `git` is not installed on this machine, or the read "
+                "did not finish. Nothing was pulled; the counts below are whatever is on that "
+                "disk right now."
             ),
         }
     try:
@@ -2219,15 +2258,26 @@ def _pull() -> dict:
             ),
         }
     except OSError as exc:
-        return {"pulled": False, "commit_before": before, "commit_after": before,
-                "pull_error": f"git could not be run: {exc}"}
+        return {
+            "pulled": False,
+            "commit_before": before,
+            "commit_after": before,
+            "pull_error": (
+                f"git could not be run ({exc}), so this read is of the clone at {before[:12]}, "
+                "as it already stood. Nothing on this machine is broken by that."
+            ),
+        }
     after = _head(path) or before
     if run.returncode != 0:
+        said = (run.stderr or run.stdout).strip()[:1000] or f"git pull exited {run.returncode} with nothing to say"
         return {
             "pulled": False,
             "commit_before": before,
             "commit_after": after,
-            "pull_error": (run.stderr or run.stdout).strip()[:1000] or f"git pull exited {run.returncode}",
+            "pull_error": (
+                f"the pull did not run, so this read is of the clone at {after[:12]}, as it "
+                f"already stood. git said: {said}"
+            ),
         }
     return {"pulled": True, "commit_before": before, "commit_after": after}
 
@@ -2422,6 +2472,14 @@ def _register(order: Sequence) -> None:
     annotations, so a read-only binding would quietly lose it. Both are compared rather than
     trusted, and the comparison walks this module rather than a second hand-kept list, the same
     shape `tools/relock.py` took when it stopped iterating a list it could not see past.
+
+    **The walk is bounded by the CALL SITE, not by the tuple**, which is why the one call sits at
+    the very foot of this file rather than beside `REGISTRATION_ORDER`. `globals()` holds what has
+    been defined so far; called from just under the tuple, a `@served` function added anywhere
+    below would be in neither `marked` nor `listed` and *both halves of this guard would stay
+    silent* — a guard that goes quiet exactly when a tool is added is worse than none. Caught by
+    the architecture review on this change, and the reason C15 says the walk must cover the whole
+    module.
     """
     marked = {name for name, obj in globals().items() if hasattr(obj, "__served__")}
     listed = [fn.__name__ for fn in order]
@@ -2438,9 +2496,6 @@ def _register(order: Sequence) -> None:
         )
     for fn in order:
         mcp.tool(**fn.__served__)(fn)
-
-
-_register(REGISTRATION_ORDER)
 
 
 # --- transport: stdio unless asked otherwise (the Fly deployment, 2026-09-01) ------------------
@@ -2542,6 +2597,12 @@ def _serve_http() -> None:
         # session worth keeping, and a woken machine answers the first request it is handed.
         stateless_http=True,
     )
+
+
+# Last statement in the module, deliberately: `_register` walks `globals()`, so everything it must
+# see has to be defined above it. See its docstring — placing this beside the tuple is what makes
+# the guard silent for the next tool anyone adds.
+_register(REGISTRATION_ORDER)
 
 
 if __name__ == "__main__":

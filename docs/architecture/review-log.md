@@ -2148,3 +2148,268 @@ repository's.
 this branch at any commit — and **positive at the store boundaries**, now with the `capture/` boundary
 argued on falsifiability as well as unrecoverability. W17 closed; W18 (with the lifetime clause
 above), W19, W20 and W21 stand as recorded.
+
+---
+
+## 2026-09-08 — `cluster/fresh-run` @ fd8ad31 vs `origin/main`
+
+"A fresh run starts on nothing, meets the right tool first, and can get a file to the machine
+(#112 #116 #118 #117)"
+
+Reviewed at `fd8ad31`, the branch head (`6352ec9` #112, `fe1ca49` #116, `aefe5cc` #118, `9d4eb71`
+#117, `fd8ad31` lock re-stamp). Verified by running, not by reading: `_register`'s three guards each
+fire (missing / unmarked / duplicated), the served tool list comes back in `REGISTRATION_ORDER`'s
+order, `_pull()` with no `$RECRUITING_REPO_DIR` refuses by name, `_next_acts` returns both branches,
+`tools/check_targets.py` exits 0 on the new empty-targets path, and the contact scan exits 0 leaving
+no `__pycache__` — the property Addendum 2 of the `ticket/27` entry established survives #117 moving
+the crossing.
+
+### Modules touched
+
+| Module | Change | Couples to |
+|---|---|---|
+| `mcp/server.py` | 2226 → 2564 (+338 net, ~470 changed) | see the three regions measured below |
+| — `served` / `REGISTRATION_ORDER` / `_register` (`:305`, `:2398`, `:2416`) | new; 14 in-place `@mcp.tool` calls become markers | every served tool by name; `mcp`; **not** `@mcp.resource` at `:2263` |
+| — `_repo_root` / `_root_for` (`:170`, `:193`) | new; single resolver behind `_pool_dir` `_bench_dir` `_ledger` `_sourcing_ledger` `_input_path` | `ROOT`; `$RECRUITING_REPO_DIR`; `Dockerfile:37-41`, `fly.toml:85-88` |
+| — `_git` / `_head` / `_pull` (`:2142`, `:2150`, `:2159`) | new; the file's first subprocess that is not a rendered script | git's CLI; `reload_inputs:2339` (one caller); `fly.toml`'s egress paragraph; `PULL_TIMEOUT:2139` |
+| — `_next_acts` + 5 constants (`:963-1027`) | new | `pool_stats:1094` (one caller); two `skill://` paths; `INSTRUCTIONS:80-90`; `skills/recruiting-service/SKILL.md:19-41` |
+| — `POOL_INPUT` retired (`:1919-1926` is now a comment) | `_declared_inputs:2058` opens `entries = []` | the manifest, and nothing else |
+| `mcp/state_contract.json` | seventh `expected_from_agent` block (`pool`), fourth recorded divergence | `jd-input-contract.md` (copied, unstamped — see finding 3); `_ENV_RESOLVERS["pool"]`; `.gitignore`; `pool/README.md` |
+| `field-reports/…/08-contact-shape-scan.py` | crossing into `tools/check_targets.py` moved in-file | `tools/check_targets.py:67-68` directly; no longer `check_planted.py` |
+| `tools/check_targets.py:285-293` | early return naming an empty targets directory | `tools/relock.py:186` |
+| `pool/README.md`, `targets/README.md` | new | first non-`*.json` files in either store |
+| `.gitignore` / `.dockerignore` | `pool/` left the first; the second still says it did not | finding 5 |
+
+**Region measurement, by AST, both directions** — the same method W1 was recorded on:
+
+| Region | Defines | Shares |
+|---|---|---|
+| capture, `:1317-1757` (W1's recorded cut) | 20 | **5** — `CONNECTORS`, `CONTACT_VAR`, `READ_ONLY_EXTERNAL`, `ROOT`, `served` |
+| manifest + reload, `:1916-2443` | 23 | **25** — including all fourteen tools, because `REGISTRATION_ORDER` lives there |
+| the resolvers, `:167-260` | 8 | **1** — `ROOT` |
+
+### Findings
+
+1. **Concern — depth regression. `$RECRUITING_REPO_DIR` has two readers, and the one that matters
+   most reaches around the resolver.** `_repo_root` (`mcp/server.py:190`) and `_pull`
+   (`:2185`) both call `os.environ.get(REPO_DIR_VAR)`. `_repo_root:181-183` and `_root_for:196-197`
+   each claim one answer for the whole file, and the ticket brief asks for exactly that — but
+   `_repo_root` collapses "no clone configured" into `ROOT`, and `_pull` is the one caller that
+   needs that bit, so it re-read the source instead. The interface is one bit too narrow and the
+   caller compensated by going past it. Blast radius is small today and grows on the first change:
+   if `_repo_root` ever gains a fallback (a `/data/repo` default, say), `_pull` reports "no clone to
+   pull" about a root every other reader in the file is reading. **Minimal fix, one function, C5
+   governing the name:** `_clone_root() -> Path | None` becomes the single reader of the variable,
+   `_repo_root` returns `_clone_root() or ROOT`, and `_pull` opens on `_clone_root()`.
+
+2. **Concern — coupling leak. Two of `_pull`'s five branches hand git's words up without absorbing
+   them down.** The docstring's argument at `:2172-2177` is right and should stand: git already
+   names all four failures and a mapping table would be a second vocabulary to keep in step. But
+   "keep git's sentence" and "absorb the quirk" are not in tension. Three branches
+   (`:2191-2194`, `:2203-2207`, `:2216-2219`) each end with the clause that makes the refusal
+   actionable — *what you are reading instead, and that nothing is broken*. `:2230` hands through
+   `(run.stderr or run.stdout).strip()[:1000]` and nothing else, and `:2223`'s `git could not be
+   run: {exc}` the same. C14's line is that an adapter's product is a refusal naming what is missing
+   *and why it matters*; on those two branches the second half is missing. **Minimal fix:** append
+   the same constant sentence the other three carry. Sub-point, one clause: `_head:2152-2155`
+   catches `TimeoutExpired` alongside `OSError`, so a `rev-parse` that hangs on a lock lands in
+   `:2204`'s message, which offers only "no clone there, or git is not installed" — name the third
+   mode.
+
+3. **Concern — W16 has fired, verbatim on its recorded trigger.** The new `pool` block's
+   `schema.required_fields` (eight names), `schema.id_rule` and `schema.note` (the derived-`narrative`
+   rule and the agency rule) are copies of
+   `skills/recruiting-support/references/jd-input-contract.md:27-34, 32, 48, 62`, and that document
+   is not touched anywhere in this diff. W16's trigger was "the first edit to
+   `mcp/state_contract.json` that is not accompanied by an edit to the document the affected block's
+   `schema` names." C12.3's arithmetic is at its worst here: `skills/recruiting-support` carries
+   `stale_after_days: 180` and `mcp/state_contract.json` carries **no window at all**, so the copy
+   outlives the original by an unbounded margin. C2's corollary is unpaid in the same place —
+   `jd-input-contract.md` has no Readers section and does not name the manifest, and the corollary
+   says the naming lands in the diff that adds the reader. **Minimal fix, one line, and do not
+   delete the copy** (a mechanical key list is what `schema` is *for*, by the manifest's own stated
+   rule): a Readers line in `jd-input-contract.md` naming `mcp/state_contract.json` →
+   `expected_from_agent` → `pool` and the two fields it copies.
+
+4. **Concern — one-way dependency inverted at W1's recorded cut line. `REGISTRATION_ORDER` makes
+   the cut cost more than it did yesterday.** Before this diff the capture block was a leaf: it took
+   `mcp`, `ROOT` and `READ_ONLY_EXTERNAL` from the top of the file and registered itself, so
+   `mcp/capture.py` was a one-way import with `server.py` needing nothing back. After it,
+   `server.py:2406-2409` needs `edgar_search` and `newswire_fetch` **by name** from the foot of the
+   file, while `capture.py` would need `served` (`:305`), `READ_ONLY_EXTERNAL` (`:279`), `ROOT`,
+   `CONNECTORS` and `CONTACT_VAR` from `server.py`. That is a cycle. The measurement above shows it:
+   the capture region's shared-name count went 3 → 5 and `served` is the one that closes the loop.
+   **This is not a request to cut anything — C9 governs and the file stays one file.** It is a line
+   in W1: the recorded cut now has a prerequisite, and it is cheap while it is written down and
+   expensive when a lane discovers it mid-extraction.
+
+5. **Concern — C7. `.gitignore` and `.dockerignore` now contradict each other, and this diff's own
+   cross-reference walks the reader into it.** `.gitignore:1-7` records that `pool/` left that file
+   and closes with "see the note at the top of that file". The note at the top of that file,
+   `.dockerignore:4`, says `pool/` and the embedding caches are "already gitignored" — false for
+   `pool/` as of this commit. Cross-file coupling stated in prose, no detector, and the prose drifted
+   in the same commit that created the pointer. The argument on that side gets *stronger*, not
+   weaker: a tracked `pool/` is present in every working copy by construction, so the build-context
+   exclusion is doing more work than it was. **Minimal fix: four words at `.dockerignore:4`.**
+
+6. **Concern — `_next_acts` is built from two counts when the state has three facts, and the third
+   is the one it is wrong about.** `pool_stats:1094` passes `len(pool["records"])` and
+   `len(bench["records"])` — readable records only. `pool["unreadable"]` (`:1051-1056`) is not
+   passed. A practice with three pool files that do not parse gets `next` opening "0 role(s) in the
+   pool" and then `LOAD_ACT` — told to write a first record when it already has three and they are
+   broken, which is the wrong first act and the expensive kind of wrong on a cold start.
+   `pool_stats`' own docstring at `:1046` says "Files that do not parse are named, never skipped";
+   `next` skips them. **Minimal fix: pass the two unreadable counts and prepend one line to the
+   not-yet-rankable branch when either is non-zero.** No new module, no new constant.
+   **On the shape itself, which is the question asked: built-from-counts is right, and the
+   empty/filled branch is a legible seam rather than a hidden mode.** Each branch's first line
+   states the counts it branched on, the same counts sit in the payload beside it, so a reader can
+   always tell which answer it got and why; the five constants are the only home of those sentences;
+   `_next_acts` has exactly one caller and `next` is derived at call time from the same expressions
+   that produce `readable`, so the checklist and the numbers cannot disagree. The defect is the
+   **arity of the input**, not the branch.
+
+7. **Concern — C10, read precisely: `_register`'s walk is bounded by its call site, not by the
+   module.** `_register:2431` walks `globals()` for `__served__`, which is the right shape and the
+   docstring correctly names `tools/relock.py` as the precedent. But it is invoked at `:2443` and
+   ~120 lines of module follow it. A `@served` function added below that line is in neither
+   `marked` (not yet in `globals()`) nor `listed` (not in the tuple), so it registers nothing and
+   **both halves of the guard stay silent** — a tool no client can call, with nothing saying so,
+   which is the exact failure the docstring says it exists to prevent. The foot of a file is where
+   people add things. **Minimal fix: move the `_register(REGISTRATION_ORDER)` call to just above
+   `if __name__ == "__main__":`**, after every top-level definition. Nothing between the two lines
+   inspects `mcp`, so the move is free.
+
+### Verdict
+
+**Net deepening, and the deepest thing in it is not in the ticket titles.** `_root_for` is a real
+resolver — one function, one answer, eight definitions behind one inbound name — and the brief's
+"one root-resolution function every reader calls, not seven env lookups" is delivered as asked, with
+exactly one caller reaching around it (finding 1). `_next_acts` has one caller and one home for its
+sentences. `_pull` has one caller, one refusal shape, and it survives the refusal path — `:2343`
+returns `{"refused": ..., "pull": pull}`, so a manifest that will not parse still tells the caller
+whether the clone moved, which is the harder half and the diff got it.
+
+**Answering the four questions in order.**
+
+**(1) The deferred-registration seam is the right shape, and the alternative was the worse one.**
+"What a tool is" (annotations, tags — facts about the tool) and "where it sits in the door" (a fact
+about how this practice is met) genuinely are two decisions, and `@served` splits them on exactly
+that line while leaving the annotations on the function. Physically moving ~400 lines would encode a
+front-door decision *in file layout*, where nothing states it and inserting a function silently
+rewrites it — a seam in the wrong place by construction, and the failure mode #112 exists to fix.
+Definition order differing from registration order is only a hazard when nothing reconciles them;
+here `_register` does, at import, with three guards that all fire, by walking the module rather than
+keeping a second list. The legibility cost is paid. Two residuals, neither a finding: the file now
+has two registration mechanisms and `_register` checks only the tool half (correct today — one
+resource, ordering moot — but say so on the line), and `:329`'s "every tool below is a plain
+@mcp.tool function" is now false and is the cheapest correction in the diff.
+
+**(2) No, this change does not make the case for splitting `mcp/server.py`; it makes W1's recorded
+cut more expensive (finding 4), and the numbers say the cut is still capture.** 2564 lines, past
+every stated ceiling and past it before this change. The manifest/reload half is not a seam at all —
+23 defines against 25 shared names, the most-connected region in the file, and `REGISTRATION_ORDER`
+is why. The ranking core is the file's reason to exist. The resolvers at `:167-260` are technically
+now the thinnest seam in the tree — 8 defines, one inbound name — and this diff created that, but
+thinness is not the trigger and leverage is: 95 lines behind one import buys nothing, 440 behind five
+buys a file a person can read. **`mcp/capture.py` remains the recorded cut, unchanged, with finding
+4's prerequisite attached.**
+
+**(3) `_pull` is in the right module, on three grounds, and the strongest is the one nobody asked
+about.** It has one caller and that caller is in this file, so extracting it produces a pass-through
+wrapper that fails the deletion test. It does not violate the design at `:334-336` — it forks and
+holds nothing, `_head` re-asks git rather than caching, and no module-level mutable was added, so
+W14 does not fire. And `_git` standing beside `_run:379` as a *second* subprocess adapter is C14
+doing its job rather than a duplication: two adapters, two contracts (the generator's rendered CLI
+and git's CLI), each with its own timeout constant and its own failure vocabulary — C14's own line is
+that the unit is the contract, not the mechanism. The refusal shape's coupling to `reload_inputs` is
+correct; the leaks are findings 1 and 2. **The thing worth naming that no ticket claims:
+`SkillsDirectoryProvider(roots=ROOT / "skills")` at `:159` still resolves under `ROOT` and not
+`_repo_root()`.** That is the diff's cleanest boundary call — the clone carries working files and
+never served code — and it is precisely why `_root_for` can claim to be the one resolver every
+reader goes through without the sentence going false the first time a skill is served off a pulled
+tree.
+
+**(5) Moving `pool` out of code and into the manifest is a net removal of coupling, and it closes a
+hole the last review opened by half.** `_declared_inputs:2058` opens `entries = []`; the special case
+is gone and `POOL_INPUT` passes the deletion test with nothing lost. The unclaimed win: on `main`,
+`POOL_INPUT`'s `label` and `path` were lifted onto a `reload_inputs` row **unscanned** — the
+contact-shape scan lives inside `_load_manifest` and a code literal never went through it. That is
+the same defect Addendum 2 of the `ticket/62` entry closed for the other lifted fields ("the manifest
+had two publishers and the contact scan guarded one"), and this diff closes the last unscanned
+publisher by construction rather than by adding a second scan. What is added is prose coupling:
+four files now state where `pool/` lives and who owns it, and two of them have already drifted
+(finding 5).
+
+Findings 1, 2, 6 and 7 are each one function or one clause. Findings 3, 4 and 5 are a line in a file
+that already exists. **Nothing here is a rewrite and nothing here is a seam move.**
+
+### Watch-items carried forward
+
+W2–W5, W8, W9, W10, W11, W12, W15, W18, W19, W20, W21 stand as recorded. W6 remains fired and
+ticketed. W7 is C12. W13, W17 closed. W14 does not fire — this diff adds no module-level mutable.
+
+- **W1 — fired a fourth time, and it now carries a prerequisite.** 2564 lines. `mcp/capture.py` is
+  still the recorded cut and the AST measurement above re-derives it rather than assuming it. **New,
+  from finding 4: the cut is no longer one move.** `served`, `READ_ONLY`, `READ_ONLY_EXTERNAL` and
+  `Refused` go to a leaf module both files import *first*; only then does `mcp/capture.py` come out,
+  or the extraction is circular. Written down here so the cost is known before a lane meets it.
+- **W16 — fired (finding 3), and stays as a watch at count two** (`targets` in #62, `pool` here).
+  What fires next is not the trigger again but the consequence: **the first divergence between a
+  `schema.required_fields` list and the document its `schema.document` names**, found by eye rather
+  than by anything mechanical — at which point the four-line check against `state_contract.json`
+  that findings 4 of the `ticket/62` entry and W21 both already ask for stops being optional.
+- **W22 — the served first-acts list has three homes, and one of them is across a 90-day window.**
+  `INSTRUCTIONS` (`mcp/server.py:80-90`), `_next_acts`' five constants (`:963-992`), and
+  `skills/recruiting-service/SKILL.md:19-41`. The first two are argued for at `_next_acts:1005-1007`
+  — the instructions are read once at connect, `next` is returned at the moment it matters — and
+  that argument holds; delivering one fact at two moments is not duplication. The third crosses a
+  directory boundary the per-directory lock cannot join: `skills/recruiting-service` is
+  `stale_after_days: 90`, `mcp/server.py` has no window, and C12.3's arithmetic applies. `SKILL.md`
+  does point at `pool_stats()`'s `next` as the state-aware version, which is half of C12's absorption
+  — it does not say which governs on disagreement. **Trigger: the first edit to `_next_acts`'
+  constants that does not re-stamp `skills/recruiting-service`**, at which point the SKILL's copy
+  publishes an order the server no longer serves.
+- **W23 — a `skill://` URI in served prose is a path join that nothing recomputes.** Four in the
+  file (`:100`, `:132`, `:969`, `:977`); two are new and both new ones sit inside `next`, which is
+  the first thing a cold agent on an empty practice reads and acts on. All four resolve today
+  (verified here). `_source_map_check():1698` is this file's existing shape for a startup check that
+  reds on a broken join and prints before a transport starts. **Trigger: the first rename or move
+  under `skills/*/references/` that this file names, or a third `skill://` added to a tool
+  payload** — a dangling one sends a cold agent hunting for a file that is not there, which is #116's
+  own failure mode one layer down.
+- **W24 — a store directory now holds a non-record file, and one reader in the tree takes every
+  plain file.** `pool/README.md` and `targets/README.md` are the first non-`*.json` files in either
+  store. Every reader that matters globs `*.json` and is unaffected (`mcp/server.py:476,490,560,1052,
+  1118,2099`; `tools/check_targets.py:285`). The exception is
+  `skills/recruiting-support/scripts/calibrate.py:931-933`, whose `_read_pool` takes every plain file
+  in the directory it is handed. **Not a break today**: the served `calibrate` (`mcp/server.py:1117-
+  1124`) builds a temp directory of `.txt` from `*.json`, so the README never reaches it, and
+  `skills/recruiting-support/SKILL.md:38,40` documents the argument as `--pool <dir of text files>`,
+  never `pool/`. **Trigger: the second non-record file in a store directory, or the first documented
+  invocation pointing a plain-file reader at `pool/`.**
+- **W25 — `mcp/state_contract.json` now records four divergences from the shape it mirrors, and the
+  divergence list is the only thing joining them.** Recorded in the declaration rather than worked
+  around in code is the right direction and `_readme` items 1–4 each argue their case. Four is where
+  "mirrors the generator's `Surfaces`" stops describing the file. **Trigger: the fifth divergence, or
+  the first that changes a block's shape rather than adding one** — at which point the manifest is
+  its own contract and should say so instead of describing itself as a mirror.
+
+### Promotions
+
+- **C15 established deliberately this pass**, on one sighting rather than three, under the
+  conventions file's second clause. The reason to write it now rather than wait: `@served` +
+  `REGISTRATION_ORDER` + `_register` is a *new seam class* in this repository, it is load-bearing on
+  the front door that the last three tickets have all been about, and a lane copying the pattern
+  without the guard reproduces this repository's signature defect — a tool that exists and nothing
+  can call, staying green. The rule is stated in `conventions.md` so a diff can be checked against
+  it without asking the author what was meant.
+- **Nothing else promoted, and the near-misses are named so the next pass does not re-derive them.**
+  Findings 3 and 5 are C12.3 and C7 firing on instances those conventions already describe by name —
+  a convention doing its job, not a new one. Finding 7 is C10 read at its edge (a walk bounded by
+  time rather than by a list has C10's failure mode), which is a corollary worth a line **only if it
+  is seen again**; one sighting, deliberately not written. A candidate sentence — "what a cold caller
+  is shown is a declaration, checked against what exists" — would cover `bindings.json`'s slots (C8),
+  `plugin.json`'s `skills` array (W11) and `REGISTRATION_ORDER`, and is **withheld**: those are three
+  different defects (a name join, a hand-kept list, an order) wearing one sentence, and a convention
+  that loose cannot be checked against.

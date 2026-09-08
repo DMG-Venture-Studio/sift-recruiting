@@ -263,3 +263,38 @@ the generator's rendered scripts. `mcp/server.py:1912`'s `_checker()` is the fir
 **different** contract (`tools/check_targets.py`, this repository's own, sharing `EMAIL_RE` and
 `PHONE_RE`), and it is what establishes that the unit is the contract: its reason to exist is not
 fragility but that a pattern must have exactly one home, and it says so on the line.
+
+## C15 — When definition order and registration order are deliberately different, one function reconciles them at import, and its walk covers the whole module
+
+A file may register its served surface in an order its own layout does not produce. That is
+legitimate and sometimes required: the order a cold client meets a practice is a decision about the
+front door, and encoding it in file layout puts it where nothing states it and where inserting a
+function silently rewrites it. What makes the split legal is not the order tuple — it is the
+**reconciler**: one function that compares *what is marked* against *what is listed* and refuses at
+import when they disagree, in both directions.
+
+Both directions, because they fail differently and both fail silently:
+
+- **Marked and not listed** — a tool that exists and nothing can call. This repository's signature
+  defect, wearing a passing import.
+- **Listed and not marked** — registered without its annotations, so a read-only binding quietly
+  loses it and the loss is invisible on both sides of the wire.
+
+Two obligations follow, and the second is the one that is easy to miss:
+
+1. **The marked side is a walk, not a second list** — C10, applied to the surface a client sees.
+   Enumerate the module; do not keep a register of the things you register.
+2. **The walk's window is the whole module.** A walk of `globals()` is bounded by *where it is
+   called*, not by the file, and that has C10's failure mode with none of C10's visibility:
+   anything defined below the call sits in neither set and both halves of the check stay silent. The
+   foot of a file is where people add things. Invoke the reconciler after every definition it is
+   meant to see.
+
+A file with more than one registration mechanism states which the reconciler covers and which it
+does not — an uncovered mechanism is fine when it is named and a hazard when it is merely absent.
+
+Established deliberately 2026-09-08 (`cluster/fresh-run`, #112) rather than on three sightings,
+because `@served` / `REGISTRATION_ORDER` / `_register` (`mcp/server.py:305`, `:2398`, `:2416`) is the
+first instance of this seam class in the tree and the next lane to copy it will copy the tuple, which
+is the half that is safe on its own only by accident. The instance conforms to obligation 1 and not
+to obligation 2; see `review-log.md` 2026-09-08, finding 7.

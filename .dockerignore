@@ -1,9 +1,13 @@
 # What must never reach an image registry. The volume carries the corpus; the image never does.
 #
-# This matters more than .gitignore does: a Docker build context is read off the filesystem, not
-# off git, so `pool/` and the `*.embeddings.json` files — already gitignored, and present in any
-# working copy that has been used — would otherwise be baked into a published layer. Résumés and
-# job descriptions do not belong in a registry, and neither do vectors computed from them.
+# THIS FILE AND .gitignore ANSWER DIFFERENT QUESTIONS, and since #118 they answer them
+# differently: `pool/` is TRACKED in git (a job description is a public posting, and the agent
+# commits one as the second act of a fresh run) and still excluded here. There is no
+# contradiction — a private repository read through a read-only deploy key is not a published
+# image layer, and only one of the two is a registry. A Docker build context is also read off the
+# filesystem rather than off git, so this list has to name `profiles/`, `judgments.jsonl` and the
+# `*.embeddings.json` caches itself no matter what git does with them. Résumés and job
+# descriptions do not belong in a registry, and neither do vectors computed from them.
 pool/
 profiles/
 judgments.jsonl
