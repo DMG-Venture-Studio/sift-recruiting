@@ -571,19 +571,21 @@ declared and disabled), so the tier map is not new work.
   one names the consumer's tools. It is honest only because Tower's tool names are flat and unique
   across parts.
 
-**Three details pending the owner's confirmation** — his first answers and Tower's structure
-differ, and Tower's reasons are in front of him:
+**Three details, confirmed by the owner 2026-09-08** after Tower's reasons were put to him:
 
-- Secret name: Tower declares one name per part — `TOWER_APOLLO_API_KEY` in `tarmac-dev/dev` — and
-  its push gate refuses a part whose declared key is missing from that project. He answered
-  `APOLLO_API_KEY`.
-- Fresh vs. moved: Tower's rule is that no credential crosses a project boundary — `sift-dev` is the
-  matcher's project; mpc-desk's key is minted fresh. He answered "I'll just move it."
-- Scope: write-capable by his ruling; Tower's floor then requires the hold above before any write —
-  so Tower proposes a read-scoped key now and a write-capable one when the hold lands.
+- Secret name: **`TOWER_APOLLO_API_KEY`**, in `tarmac-dev/dev`. Tower declares one name per part and
+  its push gate refuses a part whose declared key is missing from the fleet's project.
+- **Minted fresh**, not moved: no credential crosses a project boundary — `sift-dev` is the matcher's.
+  The key on `sift-recruiting` today is removed and deleted; the owner mints mpc-desk's in Apollo,
+  scoped read-only to `mixed_people/api_search` plus the health route the live proof calls, and
+  places it via stdin.
+- Sequencing: **reads now, writes behind the hold, and the hold pulled ahead** of Tower's roadmap
+  items 12–14. No write-capable key is bound to the agent's box until the hold exists. The owner's
+  HITL requirement is thereby met mechanically — a `propose` row — not by the agent's judgment.
 
-**Immediate actions:** remove `APOLLO_API_KEY` from `sift-recruiting`'s Fly secrets *after* it is
-removed from the `sift-dev/dev` Doppler config (the sync is continuous and would re-land it);
+**Immediate actions:** remove `APOLLO_API_KEY` from the `sift-dev/dev` Doppler config and then from
+`sift-recruiting`'s Fly secrets, in that order (the sync is continuous and would re-land it), and
+delete that key in Apollo's console — it has no home under the ruling;
 `deploy.md`'s egress section amended in this change to say so; two tickets — sift side (declaration
 role change, `mount_apollo()` deletion, the served Apollo skill, bindings naming — mech-tier) and
 Tower side (the toolset part, theirs, queued on their board waiting on this ruling).
