@@ -1962,9 +1962,25 @@ def _load_manifest() -> dict:
         raise Refused(f"cannot read the state contract at {STATE_CONTRACT}: {exc}") from None
     except ValueError as exc:
         raise Refused(f"{STATE_CONTRACT} is not valid JSON: {exc}") from None
+    if not isinstance(manifest, dict):
+        raise Refused(f"{STATE_CONTRACT} is not a JSON object")
     missing = [key for key in ("owned", "expected_from_agent", "derived") if key not in manifest]
     if missing:
         raise Refused(f"{STATE_CONTRACT} is missing the section(s) {missing} a manifest must carry")
+    # Shape-checked here rather than trusted, because this file is hand-written: a `fields` block
+    # typed as an object instead of a list would otherwise surface as an AttributeError from a walk
+    # three frames down, and this server's whole refusal posture is that a bad input is named where
+    # it is read. `owned` is checked for emptiness because a non-empty one is not a malformed
+    # manifest, it is a manifest making a claim the ruling forbids.
+    if manifest["owned"]:
+        raise Refused(
+            f"{STATE_CONTRACT} declares {manifest['owned']} as owned by this server. The served "
+            "surface owns no durable state (owner's ruling, 2026-09-07) — `owned` is empty or this "
+            "manifest is wrong about which of the two it is describing."
+        )
+    for key in ("expected_from_agent", "derived"):
+        if not isinstance(manifest[key], list) or not all(isinstance(e, dict) for e in manifest[key]):
+            raise Refused(f"{STATE_CONTRACT}'s `{key}` must be a list of objects")
     return manifest
 
 
@@ -2072,11 +2088,13 @@ def _startup_snapshot() -> None:
     """
     global _SNAPSHOT_AT
     try:
-        with _SNAPSHOT_LOCK:
-            _SNAPSHOTS.update(_take_snapshots()[0])
-            _SNAPSHOT_AT = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        snapshots, taken = _take_snapshots()
     except (Refused, OSError):
-        _SNAPSHOT_AT = ""
+        _SNAPSHOT_AT = ""  # `reload_inputs` refuses by name; the other thirteen tools are unaffected
+        return
+    with _SNAPSHOT_LOCK:
+        _SNAPSHOTS.update(snapshots)
+        _SNAPSHOT_AT = taken
 
 
 @mcp.resource("state://contract", mime_type="application/json")
