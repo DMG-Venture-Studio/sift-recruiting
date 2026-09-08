@@ -1,0 +1,113 @@
+{
+  "id": "dana-enterprise-cio",
+  "fixture": true,
+  "narrative": "A CIO who has run technology for a 12,000-person regional health system through an ERP replacement and the two years of clean-up after it. The mandate they want next is the same shape and one size larger: a technology organisation that has been treated as a cost centre, and a board that has decided it is done treating it that way. Has survived one turnaround and does not want another; wants established or growth, and wants the seat to own its own budget rather than negotiate for it quarterly.",
+  "preferences": [
+    {
+      "dimension": "sector",
+      "value": [
+        "healthcare",
+        "healthcare_adjacent",
+        "life_sciences"
+      ],
+      "weight": "must",
+      "kind": "membership",
+      "answer_literal": "healthcare, or something that serves healthcare — I am not starting over on the domain"
+    },
+    {
+      "dimension": "company_stage",
+      "value": "established",
+      "weight": "want",
+      "answer_literal": "established. I have done the turnaround and I am not doing another one"
+    }
+  ],
+  "sector": [
+    "healthcare",
+    "healthcare_adjacent",
+    "life_sciences"
+  ],
+  "company_stage": "established",
+  "titles": [
+    "CIO",
+    "Chief Information Officer",
+    "SVP Technology"
+  ],
+  "category": [
+    "executive"
+  ],
+  "elicitation_notes": {
+    "fixture": "Synthetic. Authored 2026-09-08 by the #24 working session for spec §11's enterprise-CIO archetype; not a person, and the answer_literal lines below are written, not recorded.",
+    "category": {
+      "answer_literal": "owning the function and its budget — I am past running one piece of it"
+    },
+    "board_versus_operator": "operator — 'I want to run it, not sit above it'",
+    "running_from": "a board that read the technology line as a cost centre for six years"
+  },
+  "elicited": "2026-08-28",
+  "elicitation_status": "elicited",
+  "market": "healthcare technology leadership, enterprise",
+  "search_plan": {
+    "written": "2026-09-08",
+    "demand_visibility": [
+      "trigger_inferred",
+      "posted"
+    ],
+    "market_thickness": "thin",
+    "buyer": [
+      "ceo_board"
+    ],
+    "posted_demand": {
+      "titles": [
+        "CIO",
+        "Chief Information Officer",
+        "SVP Technology"
+      ],
+      "boards": "all"
+    },
+    "hiring_triggers": {
+      "kinds": [
+        "new_ceo",
+        "exec_departure",
+        "interim_in_seat",
+        "pe_platform",
+        "carve_out",
+        "ipo_prep",
+        "post_incident",
+        "growth_round"
+      ],
+      "sectors": [
+        "healthcare",
+        "healthcare_adjacent",
+        "life_sciences"
+      ]
+    },
+    "company_discovery": {
+      "stack": null,
+      "stage": [
+        "growth",
+        "hypergrowth",
+        "established",
+        "turnaround"
+      ],
+      "headcount": [
+        "200,1000",
+        "1000,5000",
+        "5000,10000"
+      ]
+    },
+    "candidate_marketing": {
+      "buyers": [
+        "post_round_ceos",
+        "carve_out_boards",
+        "retained_search_firms"
+      ],
+      "comp_structure": {
+        "cash_floor_stated": false
+      }
+    },
+    "coverage": {
+      "window_days": 30,
+      "expected_thickness": 1
+    }
+  }
+}

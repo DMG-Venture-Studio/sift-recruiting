@@ -44,6 +44,11 @@
     "verified": "2026-09-01",
     "stale_after_days": 180
   },
+  "skills/search-init": {
+    "sha256": "b456fffb9ecea934c500a16cb769446f32b46b87296132ac8684fa2e87914a74",
+    "verified": "2026-09-08",
+    "stale_after_days": 90
+  },
   "skills/so-what": {
     "sha256": "30ec5222f362bf6896e140cc3a4db7ef497d0f619c8f150f0af9af86c3b245b5",
     "verified": "2026-09-08",

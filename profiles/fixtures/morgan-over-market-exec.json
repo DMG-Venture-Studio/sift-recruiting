@@ -1,0 +1,126 @@
+{
+  "id": "morgan-over-market-exec",
+  "fixture": true,
+  "narrative": "An operating executive whose last package — cash plus carry across two PE holds — is above what any posted healthcare operating role will state, and who knows it. Took a services business from 400 to 2,200 people across one platform build and three add-ons, then ran the integration nobody wanted. Open to a smaller cash number against real equity, but only where the equity is stated up front rather than promised: the elicitation's whole load is on that sentence. Also elicits as a candidate for a conventional executive seat, so both configurations apply.",
+  "preferences": [
+    {
+      "dimension": "company_type",
+      "value": "pe_vc_portfolio",
+      "weight": "want",
+      "answer_literal": "sponsor-backed. I know how that clock works and I am not learning a new one"
+    },
+    {
+      "dimension": "sector",
+      "value": [
+        "healthcare",
+        "healthcare_adjacent"
+      ],
+      "weight": "want",
+      "kind": "membership",
+      "answer_literal": "healthcare services, or something selling into it"
+    }
+  ],
+  "company_type": "pe_vc_portfolio",
+  "sector": [
+    "healthcare",
+    "healthcare_adjacent"
+  ],
+  "titles": [
+    "COO",
+    "Chief Operating Officer",
+    "EVP Operations"
+  ],
+  "category": [
+    "executive",
+    "over_market_executive"
+  ],
+  "elicitation_notes": {
+    "fixture": "Synthetic. Authored 2026-09-08 by the #24 working session for spec §11's over-market-executive archetype; not a person, and the answer_literal lines below are written, not recorded.",
+    "category": {
+      "answer_literal": "the number is the problem — nothing posted is going to print it, and I would still take the right seat"
+    },
+    "comp_structure": {
+      "cash_floor_stated": {
+        "answer_literal": "there is a cash floor and I will say it out loud — I am not going to waste anyone's afternoon pretending otherwise"
+      },
+      "equity_appetite_stated": {
+        "answer_literal": "above the floor I would rather have the equity, but it has to be written down before I am in the room"
+      }
+    },
+    "board_versus_operator": "operator, 'for one more hold'",
+    "founder_ambitions": "asked; answer was 'not this cycle'"
+  },
+  "elicited": "2026-08-28",
+  "elicitation_status": "elicited",
+  "market": "healthcare services operating leadership, sponsor-backed",
+  "search_plan": {
+    "written": "2026-09-08",
+    "demand_visibility": [
+      "trigger_inferred",
+      "posted",
+      "candidate_created"
+    ],
+    "market_thickness": "thin",
+    "buyer": [
+      "ceo_board",
+      "investor"
+    ],
+    "posted_demand": {
+      "titles": [
+        "COO",
+        "Chief Operating Officer",
+        "EVP Operations"
+      ],
+      "boards": "all"
+    },
+    "hiring_triggers": {
+      "kinds": [
+        "new_ceo",
+        "exec_departure",
+        "interim_in_seat",
+        "pe_platform",
+        "carve_out",
+        "ipo_prep",
+        "post_incident",
+        "growth_round"
+      ],
+      "sectors": [
+        "healthcare",
+        "healthcare_adjacent"
+      ]
+    },
+    "company_discovery": {
+      "stack": null,
+      "stage": [
+        "growth",
+        "hypergrowth",
+        "established",
+        "turnaround"
+      ],
+      "headcount": [
+        "200,1000",
+        "1000,5000",
+        "5000,10000",
+        "10000,50000"
+      ]
+    },
+    "candidate_marketing": {
+      "buyers": [
+        "post_round_ceos",
+        "carve_out_boards",
+        "retained_search_firms",
+        "pe_operating_partners",
+        "portfolio_talent_teams",
+        "vc_talent_partners"
+      ],
+      "comp_structure": {
+        "cash_floor_stated": true,
+        "equity_appetite_stated": true
+      }
+    },
+    "coverage": {
+      "window_days": 30,
+      "expected_thickness": 1
+    }
+  }
+}

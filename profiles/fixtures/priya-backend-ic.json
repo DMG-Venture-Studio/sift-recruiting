@@ -1,0 +1,109 @@
+{
+  "id": "priya-backend-ic",
+  "fixture": true,
+  "narrative": "A backend engineer whose value is one stack, run deep rather than wide. Eight years in PHP, six of them in Laravel, including two major-version upgrades of a monolith carrying a payments path — the kind of work that is invisible when it goes well and career-defining when it does not. Has deliberately not taken the lead role twice: the interest is in the system, not the org chart. Wants the next seat to be senior-or-staff individual contribution on a codebase big enough to have opinions, and is open to a PHP shop that is not on Laravel if the problems are the same shape.",
+  "preferences": [
+    {
+      "dimension": "functional_focus",
+      "value": [
+        "backend",
+        "platform"
+      ],
+      "weight": "want",
+      "kind": "membership",
+      "answer_literal": "backend, or platform work that is mostly backend — I do not want to own a front end"
+    },
+    {
+      "dimension": "remote_posture",
+      "value": "remote_friendly",
+      "weight": "must",
+      "answer_literal": "remote, and I have been for five years"
+    }
+  ],
+  "remote_posture": "remote_friendly",
+  "titles": [
+    "Senior Laravel Engineer",
+    "Staff Backend Engineer",
+    "Senior PHP Engineer"
+  ],
+  "stack": [
+    "Laravel",
+    "PHP",
+    "Symfony"
+  ],
+  "category": [
+    "ic"
+  ],
+  "elicitation_notes": {
+    "fixture": "Synthetic. Authored 2026-09-08 by the #24 working session for spec §11's IC archetype; not a person, and the answer_literal lines below are written, not recorded.",
+    "category": {
+      "answer_literal": "doing the work — I want to be the person who actually knows the codebase"
+    },
+    "stack_depth": "took a Laravel monolith through 5.x to 9.x, twice, with a payments path on it",
+    "adjacency_tolerance": "a PHP shop without Laravel is fine; Symfony is fine; I would not take a Rails job to learn Rails",
+    "sector": "not asked — the search is stack-led and no sector preference was elicited"
+  },
+  "elicited": "2026-08-30",
+  "elicitation_status": "elicited",
+  "market": "senior backend engineering, PHP/Laravel",
+  "search_plan": {
+    "written": "2026-09-08",
+    "demand_visibility": [
+      "posted"
+    ],
+    "market_thickness": "thick",
+    "buyer": [
+      "ta_team",
+      "hiring_manager"
+    ],
+    "posted_demand": {
+      "titles": [
+        "Senior Laravel Engineer",
+        "Staff Backend Engineer",
+        "Senior PHP Engineer"
+      ],
+      "boards": "all"
+    },
+    "hiring_triggers": {
+      "kinds": [
+        "growth_round",
+        "expansion",
+        "erp_or_transformation_program",
+        "partnership",
+        "agency_posting"
+      ],
+      "sectors": null
+    },
+    "company_discovery": {
+      "stack": [
+        "Laravel",
+        "PHP",
+        "Symfony"
+      ],
+      "stage": [
+        "growth",
+        "hypergrowth",
+        "established"
+      ],
+      "headcount": [
+        "50,200",
+        "200,1000",
+        "1000,5000"
+      ]
+    },
+    "candidate_marketing": {
+      "buyers": [
+        "hiring_managers"
+      ],
+      "comp_structure": null
+    },
+    "coverage": {
+      "window_days": 30,
+      "expected_thickness": 8
+    }
+  },
+  "functional_focus": [
+    "backend",
+    "platform"
+  ]
+}
