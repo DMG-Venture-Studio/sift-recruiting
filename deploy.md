@@ -35,8 +35,12 @@ removed by construction rather than by promise:
   set for the run stage, so a dependency fetch cannot happen on a running machine — it fails at
   build instead. Verified: the image ranks the example corpus under `docker run --network none`.
 
-Apollo is not on the list at all. Enrichment lives with whatever agent drives the practice; it
-never runs here.
+**Apollo WAS not on the list at all, and as of 2026-09-08 it is.** Read the rest of this section
+with that in front of you: the owner provisioned a Doppler sync that places `APOLLO_API_KEY` in this
+app's Fly secrets, the secret is Deployed, and this machine has made a live authenticated call to
+`api.apollo.io` (evidence: `field-reports/2026-09-07-fly-headless-apollo-session.md`). Enrichment no
+longer lives only with whatever agent drives the practice. The intended-egress list is now four
+hosts, not three.
 
 **Since #14-#17 (cycle 8) the code also *declares* four capture connectors** — EDGAR
 (`efts.sec.gov`), the two press wires (`globenewswire.com`, `prnewswire.com`) and Apollo
@@ -44,25 +48,40 @@ never runs here.
 
 - `$SIFT_RECRUITING_CONTACT` unset means EDGAR and both press wires stay unreached. Setting it
   (e.g. `sift-recruiting (you@example.com)`, the SEC's own required form) would open all three.
-- `$SIFT_RECRUITING_APOLLO` unset means Apollo stays unmounted. Setting it would not mount the
-  vendor's hosted MCP headlessly on any platform (`field-reports/2026-09-07-fly-headless-apollo-session.md`
-  measured that); the one path that would work unattended — Apollo's REST API with a static key —
-  is deliberately not taken here, for the reason the next paragraph gives.
+- `$SIFT_RECRUITING_APOLLO` unset means the *hosted-MCP* connector stays unmounted, and setting it
+  still would not mount it headlessly on any platform — measured, and re-confirmed on 2026-09-08
+  when `mcp.apollo.io/mcp` rejected a live Apollo API key with `401 invalid_token`. **But that gate
+  no longer describes this machine's relationship to Apollo.** The path that works unattended —
+  Apollo's REST API with a static `x-api-key` — is now taken: the key is deployed here and the call
+  has been made. `mount_apollo()`'s gate governs one connector, not the machine's reach.
 
-So today's actual egress is still the three board hosts above, by construction rather than by
-promise, the same way the model host and PyPI were removed.
+So today's actual egress is the three board hosts **plus `api.apollo.io`**. Three of them remain
+by-construction; the fourth is now open by credential, and no variable in this repository gates it.
 
-**And it does not run here by choice, not by impossibility — the distinction matters.** Measured on
-2026-09-07: the *vendor's hosted MCP*, `https://mcp.apollo.io/mcp`, which is what
+**Two surfaces, and only one of them refuses.** Measured 2026-09-07 and re-confirmed 2026-09-08:
+the *vendor's hosted MCP*, `https://mcp.apollo.io/mcp`, which is what
 `connectors/apollo.connector.json` proxies, genuinely cannot be held headlessly — Apollo advertises
 `client_credentials` but strips it from a registered client and answers `unauthorized_client` when
-it is used, offers no device-code flow, and routes its only remaining grant through a browser
-consent page behind a loopback redirect. But Apollo's *REST API* authenticates with a static
-`x-api-key` and Apollo's own docs point headless agents at it, so this machine could reach Apollo
-unattended if it held such a key. It does not hold one deliberately: that key is long-lived and
-often master-scoped — its blast radius is the whole Apollo account rather than the four declared
-surfaces — and this is the machine that holds the résumés. The evidence, and the one leg still
-unmeasured, are in `field-reports/2026-09-07-fly-headless-apollo-session.md`; the ruling is #31.
+it is used, offers no device-code flow, routes its only remaining grant through a browser consent
+page behind a loopback redirect, and rejects a valid API key as a bearer with `401 invalid_token`.
+Apollo's *REST API* has none of those problems: a static `x-api-key`, which Apollo's own docs point
+headless agents at.
+
+**On 2026-09-08 this machine used it.** `POST api.apollo.io/api/v1/mixed_people/api_search` from
+machine `83e220f77d6668` in `iad` returned `200` and 30,261 matches at **zero credits**, with last
+names masked and no email or phone in any row. So the honest statement is no longer "Apollo never
+runs here" but: **this machine can reach Apollo, holds the credential to do it, and has.**
+
+What that costs, stated plainly because the egress compromise above is the place an operator meets
+it: the key is static and long-lived, and it is account-level rather than per-user, so nothing on
+this deployment can attribute an Apollo call to a person — the same blind spot
+`skills/deployment-audit/SKILL.md` documents for `/mcp` callers, now extended to the vendor. (An
+earlier draft of this section said such keys are "often master-scoped"; that was wrong. Apollo's
+keys are **scoped by default** — its own guidance is "use a scoped key limited to the endpoints your
+integration calls" — so blast radius is whatever endpoints this key was granted, not the account.)
+Full evidence in `field-reports/2026-09-07-fly-headless-apollo-session.md`. #31's ruling said "no
+token on the machine"; that is no longer the deployed state, and #31's AC-2 — storage and rotation
+as its own ticket — is now owed.
 
 **Everything else about that list is policy, not enforcement.** Fly has no built-in egress
 firewall, and nothing in this repository blocks a single outbound packet. A process on this
