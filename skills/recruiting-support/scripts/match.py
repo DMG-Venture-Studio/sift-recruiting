@@ -35,6 +35,14 @@ each one may take. `validate` checks records against them and exits non-zero if 
 what a sweep runs before a record enters the pool. A rank reports a record that reads fine and does
 not conform, with its reasons, rather than ranking it as though nobody had noticed.
 
+Field rules come in two blocks, one per record class. `fields` governs a record in the pool;
+`query_fields` governs the record a pool is ranked FOR, and `validate --query FILE` checks against
+that one. The two classes are different shapes, so checking either against the other's rules would
+refuse it for not carrying fields it was never meant to have. A rule may describe a nested object
+with `shape`, and a violation inside one is reported by dotted path
+(`search_plan.market_thickness is ...`); an object whose rule declares no shape is still a
+violation, because nothing ranks on one.
+
 Vectors are cached in a file beside the pool directory (roles/ caches to roles.embeddings.json),
 keyed by the model and the record's own text, so a rank over a pool nobody edited embeds the query
 alone rather than the whole pool again. Changing the model changes every key, so no vector another
@@ -45,7 +53,8 @@ Usage:
                   [--hybrid | --no-hybrid] [--rerank-top-tier] [--text-field FIELD]
                   [--no-embed-cache] [--top N] [--json]
     match.py rank --query record.json --pool DIR --contract contract.json --snapshot RECORD_ID
-    match.py validate --contract contract.json (--pool DIR | --record FILE [--record FILE ...])
+    match.py validate --contract contract.json (--pool DIR | --record FILE [--record FILE ...]
+                      | --query FILE [--query FILE ...])
 
 --snapshot prints one ranked record as the machine's side of a judgment, the exact object
 record.py reads: `match.py rank ... --snapshot r-9 | record.py record --machine - ...`.
@@ -75,8 +84,10 @@ QUERY_PREFERENCES_KEY = 'preferences'  # where a query states its own weights (#
 PREFERENCE_DIMENSION_KEY = 'dimension'
 PREFERENCE_WEIGHT_KEY = 'weight'
 FIELDS_KEY = 'fields'  # the contract's field-rule half (#465)
+QUERY_FIELDS_KEY = 'query_fields'  # the same, for the ranked-for record (#510)
 REQUIRED_KEY = 'required'
 VOCABULARY_KEY = 'vocabulary'
+SHAPE_KEY = 'shape'  # what a field whose value is an object holds (#510)
 BM25_K1 = 1.5  # BM25's own literature default, spliced in
 BM25_B = 0.75  # BM25's own literature default, spliced in
 _BM25_TOKEN_RE = re.compile('[^\\W\\d_]+', re.UNICODE)  # spliced
@@ -1322,34 +1333,46 @@ class FieldContractError(ValueError):
     """
 
 
-def read_field_rules(raw: object) -> dict[str, dict[str, Any]]:
-    """The `{"fields": {...}}` half of a matching contract, checked as far as this can.
+def read_field_rules(raw: object, *, key: str = FIELDS_KEY) -> dict[str, dict[str, Any]]:
+    """One field-rule block of a matching contract, checked as far as this can.
+
+    `key` names which block: `FIELDS_KEY` for what a pool record must look like (the default, and
+    every caller that predates #510), `QUERY_FIELDS_KEY` for what the record a pool is ranked *for*
+    must look like. One reader rather than two so a fix to either lands in both — the reason this
+    module exists at all, one level up.
 
     `contract.MatchingContract` validates the same file properly on the served side; a PEP-723
-    script cannot carry pydantic, so this checks the three things a wrong answer would otherwise
-    hide: a `fields` block that is not an object of rules (every record would be checked against
-    nothing and read as conforming), a rule that is not an object, and a vocabulary that is not a
-    list of strings (nothing could ever match it, so every record would be refused).
+    script cannot carry pydantic, so this checks the four things a wrong answer would otherwise
+    hide: a block that is not an object of rules (every record would be checked against nothing and
+    read as conforming), a rule that is not an object, a vocabulary that is not a list of strings
+    (nothing could ever match it, so every record would be refused), and a `shape` that is not an
+    object of rules (the nested object it describes would go unchecked).
 
-    A contract with no `fields` block returns `{}` — a repository that has not declared its field
-    rules is a real state, and refusing to rank for it would strand every repository generated
-    before they existed.
+    A contract with no such block returns `{}` — a repository that has not declared its field rules
+    is a real state, and refusing to rank for it would strand every repository generated before
+    they existed.
     """
     if not isinstance(raw, dict):
         raise FieldContractError("a matching contract is an object; this file is not one")
-    block = raw.get(FIELDS_KEY)
+    block = raw.get(key)
     if block is None:
         return {}
     if not isinstance(block, dict):
         raise FieldContractError(
-            f"a contract's {FIELDS_KEY!r} is an object of field name to rule; this one is a "
+            f"a contract's {key!r} is an object of field name to rule; this one is a "
             f"{type(block).__name__}"
         )
     return {name: _checked_field_rule(name, rule) for name, rule in block.items()}
 
 
 def _checked_field_rule(name: str, rule: object) -> dict[str, Any]:
-    """One raw field rule, checked and normalized — see `read_field_rules` for the three."""
+    """One raw field rule, checked and normalized — see `read_field_rules` for the four.
+
+    Recursive through `SHAPE_KEY`: a rule describing a nested object holds the rules for that
+    object's own fields, which are rules of exactly this kind and are checked by exactly this
+    function. `name` carries the dotted path down, so a malformed rule three levels in is refused
+    by where it actually is rather than by its bare leaf name.
+    """
     if not isinstance(rule, dict):
         raise FieldContractError(
             f"the rule for field {name!r} is a {type(rule).__name__}, not an object"
@@ -1362,7 +1385,25 @@ def _checked_field_rule(name: str, rule: object) -> dict[str, Any]:
             f"field {name!r} declares a {VOCABULARY_KEY} that is not a list of strings, so no "
             f"record value could ever match it"
         )
-    return {REQUIRED_KEY: bool(rule.get(REQUIRED_KEY)), VOCABULARY_KEY: tuple(vocabulary)}
+    shape = rule.get(SHAPE_KEY) or {}
+    if not isinstance(shape, dict):
+        raise FieldContractError(
+            f"field {name!r} declares a {SHAPE_KEY} that is not an object of field name to rule, "
+            f"so the object it describes would go unchecked"
+        )
+    if shape and vocabulary:
+        raise FieldContractError(
+            f"field {name!r} declares both a {VOCABULARY_KEY} and a {SHAPE_KEY} \N{EM DASH} a "
+            f"value cannot be both one of a list of words and an object, so one of the two could "
+            f"never fire"
+        )
+    return {
+        REQUIRED_KEY: bool(rule.get(REQUIRED_KEY)),
+        VOCABULARY_KEY: tuple(vocabulary),
+        SHAPE_KEY: {
+            sub: _checked_field_rule(f"{name}.{sub}", sub_rule) for sub, sub_rule in shape.items()
+        },
+    }
 
 
 def _outside(value: object, vocabulary: Sequence[str]) -> bool:
@@ -1376,15 +1417,27 @@ def _value_violations(field: str, value: object, rule: Mapping[str, Any]) -> lis
     A list value is checked member by member, so a record whose sector reads
     `["healthcare", "fintch"]` is told which one is wrong rather than that the list is.
 
-    **A mapping is a violation, not a shape to inspect.** No comparison kind reads one:
-    `marks.effective_record_value` returns `record[field]` untouched, and a dict then reaches a
-    scalar comparison and marks `missed` with a Python `repr` in its detail. A record-side
-    query-relative form — the record's value depending on who is asking — is a real idea and a real
-    open ticket (#467); until something resolves it, a validator that accepted the shape would
-    certify records the ranking mis-marks, which is #465's own defect wearing the fix's clothes.
+    **A mapping is a violation unless its own rule declared a shape** (#510). No comparison kind
+    reads one: `marks.effective_record_value` returns `record[field]` untouched, and a dict then
+    reaches a scalar comparison and marks `missed` with a Python `repr` in its detail. A
+    record-side query-relative form — the record's value depending on who is asking — is a real
+    idea and a real open ticket (#467); until something resolves it, a validator that accepted the
+    shape would certify records the ranking mis-marks, which is #465's own defect wearing the fix's
+    clothes. A field whose rule declares `SHAPE_KEY` is the one exception, and it is not that case:
+    the contract has said what the object holds, so its fields are checked one level down and
+    reported by dotted path. Nothing ranks on it — a declared shape is a validation statement, not
+    a comparison — which is exactly why it does not reopen #467.
+
+    A declared shape also runs the other way: a field the contract says is an object, carrying
+    something that is not one, is a violation naming what it expected.
     """
     vocabulary = rule[VOCABULARY_KEY]
+    shape = rule.get(SHAPE_KEY) or {}
     allowed = sorted(vocabulary)
+    if shape:
+        if not isinstance(value, Mapping):
+            return [f"{field} is {value!r}, not an object with the field(s) {sorted(shape)}"]
+        return list(record_violations(value, shape, prefix=f"{field}."))
     if isinstance(value, Mapping):
         return [
             f"{field} is an object; a record's value is a scalar or a list \N{EM DASH} nothing "
@@ -1402,12 +1455,17 @@ def _value_violations(field: str, value: object, rule: Mapping[str, Any]) -> lis
 
 
 def record_violations(
-    record: Mapping[str, Any], rules: Mapping[str, Mapping[str, Any]]
+    record: Mapping[str, Any], rules: Mapping[str, Mapping[str, Any]], *, prefix: str = ""
 ) -> tuple[str, ...]:
     """Every way `record` fails the field rules its repository declared — empty means conforming.
 
     Every violation, not the first: a person formatting forty records wants one list, and the
     reason this check exists at all is that they do not catch the fortieth by eye.
+
+    `prefix` is how a nested object's violations say where they are: checking the object under
+    `search_plan` against that field's own declared shape passes `"search_plan."`, so a bad value
+    reads `search_plan.market_thickness is 'thinnish', not one of [...]` rather than naming a leaf
+    field the record does not have at top level. Empty for the record itself (#510).
 
     Domain-neutral by construction — the field names, the vocabularies and what counts as required
     all arrive in `rules`, which came out of the repository's own contract file.
@@ -1418,9 +1476,9 @@ def record_violations(
         value = record.get(field)
         if value in (None, "", [], {}):
             if rule[REQUIRED_KEY]:
-                violations.append(f"missing required field {field!r}")
+                violations.append(f"missing required field {(prefix + field)!r}")
             continue
-        violations += _value_violations(field, value, rule)
+        violations += _value_violations(prefix + field, value, rule)
     return tuple(violations)
 
 
@@ -1875,7 +1933,20 @@ def machine_snapshot(row: Mapping[str, Any], ranked_from: int, model: str) -> Ma
 
 
 def snapshot_dict(snapshot: MachineSnapshot) -> dict[str, object]:
-    """`snapshot` as the JSON object `record.py --machine` reads, key for key."""
+    """`snapshot` as the JSON object one ledger row's `machine` key holds, key for key.
+
+    Lives beside the dataclass for `mark_dict`'s own reason one class up: one serializer for one
+    shape is what keeps a written row and a read row the same keys. It was
+    `sift.render.tiny_corpus_artifact.match`'s until #626 needed it on the served side too — the
+    same move #527 made for everything else in this module, and for the same rule
+    (`docs/architecture/conventions.md` #14: a fact the rendered script and a `sift/` consumer both
+    need lives here, never in the first consumer).
+
+    The keys are `parse_machine_snapshot`'s own, which reads several of them with `raw["..."]` —
+    so a caller that hand-typed this dict and got one wrong would raise `KeyError` rather than the
+    `LedgerContractError` a refusal is built from. Building the dataclass and serializing it here
+    is what makes that impossible rather than merely tested.
+    """
     return {
         "score": snapshot.score,
         "rank": snapshot.rank,
@@ -2037,7 +2108,12 @@ def cmd_rank(args: argparse.Namespace) -> int:
 
 
 def _records_to_validate(args: argparse.Namespace) -> list:
-    """The path of every record --pool or --record named, in a stable order.
+    """Every path to check, paired with the contract block that governs it, in a stable order.
+
+    A pool record is checked against FIELDS_KEY and a query record against QUERY_FIELDS_KEY (#510)
+    — the two record classes a bipartite contract governs, the same two `rank --pool` and
+    `rank --query` already name. Both may be named in one invocation; each is checked against its
+    own block.
 
     Reads the JSON here rather than through `read_record`: a record can fail its field contract
     while carrying no text at all, and refusing it for the missing text would hide the reasons the
@@ -2048,29 +2124,43 @@ def _records_to_validate(args: argparse.Namespace) -> list:
         pool_dir = Path(args.pool)
         if not pool_dir.is_dir():
             raise MatchContractError(f"no pool directory at {pool_dir}")
-        named += sorted(p for p in pool_dir.glob("*.json") if not p.name.startswith("."))
-    named += [Path(name) for name in args.record or ()]
+        named += [
+            (p, FIELDS_KEY)
+            for p in sorted(pool_dir.glob("*.json"))
+            if not p.name.startswith(".")
+        ]
+    named += [(Path(name), FIELDS_KEY) for name in args.record or ()]
+    named += [(Path(name), QUERY_FIELDS_KEY) for name in args.query or ()]
     if not named:
         raise MatchContractError(
-            "nothing to validate — name a --pool directory or one or more --record files"
+            "nothing to validate — name a --pool directory, one or more --record files, "
+            "or one or more --query files"
         )
     return named
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
-    """Check every named record against this repository's own field contract (#465).
+    """Check every named record against this repository's own field contract (#465, #510).
 
     Exit 2 if any record fails, so a sweep that pipes records in can stop before one enters the
     pool. Every violation on every record is printed, never the first one: the reason this check
     exists is that a person reading forty records does not catch the fortieth.
+
+    A record named with --query is checked against the contract's query_fields block instead of
+    its fields block: the two record classes are different shapes, and checking either against the
+    other's rules would refuse it for not carrying fields it was never meant to have.
     """
     try:
-        rules = read_field_rules(_read_contract(args.contract))
-        paths = _records_to_validate(args)
+        raw_contract = _read_contract(args.contract)
+        rules = {
+            FIELDS_KEY: read_field_rules(raw_contract, key=FIELDS_KEY),
+            QUERY_FIELDS_KEY: read_field_rules(raw_contract, key=QUERY_FIELDS_KEY),
+        }
+        named = _records_to_validate(args)
     except (MatchContractError, FieldContractError) as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
-    results = [_validate_one(path, rules) for path in paths]
+    results = [_validate_one(path, rules[block], block=block) for path, block in named]
     failed = [result for result in results if result["violations"]]
     if args.json:
         print(json.dumps({"checked": len(results), "records": results}, indent=2))
@@ -2084,18 +2174,32 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 2 if failed else 0
 
 
-def _validate_one(path: Path, rules: dict) -> dict:
-    """One record file's verdict: where it is, and every way it fails — empty means conforming."""
+def _validate_one(path: Path, rules: dict, *, block: str = FIELDS_KEY) -> dict:
+    """One record file's verdict: where it is, which block judged it, and every way it fails.
+
+    `block` is reported so a caller reading the JSON can tell a pool record's verdict from a query
+    record's — the same file could be checked against either, and which one it was is the whole
+    difference between the two answers.
+    """
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        return {"record": str(path), "violations": [f"is not a readable JSON record: {exc}"]}
+        return {
+            "record": str(path),
+            "checked_against": block,
+            "violations": [f"is not a readable JSON record: {exc}"],
+        }
     if not isinstance(raw, dict):
         return {
             "record": str(path),
+            "checked_against": block,
             "violations": [f"holds a {type(raw).__name__}, not a record object"],
         }
-    return {"record": str(path), "violations": list(record_violations(raw, rules))}
+    return {
+        "record": str(path),
+        "checked_against": block,
+        "violations": list(record_violations(raw, rules)),
+    }
 
 
 def _mark_summary(row: Mapping) -> str:
@@ -2173,6 +2277,12 @@ def main() -> int:
     v.add_argument("--contract", required=True, help="the contract whose field rules to check")
     v.add_argument("--pool", default=None, help="a directory of JSON records to check")
     v.add_argument("--record", action="append", help="one record file; repeatable")
+    v.add_argument(
+        "--query",
+        action="append",
+        help="one record of the class a pool is ranked FOR, checked against the contract's "
+        "query_fields block instead of its fields block; repeatable",
+    )
     v.add_argument("--json", action="store_true")
     v.set_defaults(fn=cmd_validate)
     args = parser.parse_args()

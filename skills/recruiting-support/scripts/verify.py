@@ -17,7 +17,9 @@ closure evidence and date appended, moves to --archive (a sibling of --pool, nev
 the original pool file is removed only after the archive copy is written, so a record is never
 lost, only relocated. Also reports which remaining pool records are older than
 --stale-after-days, which are closing soon within --closing-soon-within-days of their own stated
-'closes' date (#431 -- null when a posting never states one, never inferred), and -- once
+'closes' date (#431 -- null when a posting never states one, never inferred), which are decaying
+soon within --decaying-soon-within-days of their own stated 'decays' date (#509 -- the day a
+record's own claim stops being worth acting on, stated or absent on the same terms), and -- once
 --archive holds dated closures -- the measured median days-to-close and the cadence that implies
 (at most half the median, so verify is likely to catch a closure near the middle of its open
 window rather than after it).
@@ -55,14 +57,18 @@ CLOSURE_EVIDENCE_KEY = 'closure_evidence'
 CLOSURE_DATE_KEY = 'closure_date'
 RECORDED_DATE_KEY = 'retrieved'
 CLOSES_DATE_KEY = 'closes'  # spliced in (#431)
+DECAYS_DATE_KEY = 'decays'  # spliced in (#509)
 RECORD_VERIFIER_KEY = 'verifier'  # spliced in (#425)
 MIN_CHURN_SAMPLE = 3  # spliced in (#412)
 CADENCE_FRACTION_OF_MEDIAN = 0.5  # spliced in (#412 AC-3)
 STALE_AFTER_DAYS = 60  # this corpus's own corpus.stale_after_days
 CLOSING_SOON_WITHIN_DAYS = 14  # corpus.closing_soon_within_days
+DECAYING_SOON_WITHIN_DAYS = 30  # corpus.decaying_soon_within_days
 FIELDS_KEY = 'fields'  # the contract's field-rule half (#465)
+QUERY_FIELDS_KEY = 'query_fields'  # the same, for the ranked-for record (#510)
 REQUIRED_KEY = 'required'
 VOCABULARY_KEY = 'vocabulary'
+SHAPE_KEY = 'shape'  # what a field whose value is an object holds (#510)
 
 
 class LivenessStatus(StrEnum):
@@ -107,8 +113,9 @@ class PoolRecord:
     `path` is `None` for a record not yet written to a pool file — a validated staging candidate,
     for instance — and the file's own path once it has one. `raw` is every field the record's own
     JSON carried, untouched; this module reads only `id`/`source_url`/`RECORDED_DATE_KEY`/
-    `RECORD_VERIFIER_KEY`/`CLOSES_DATE_KEY` out of it and never interprets anything else.
-    `closes` is `None` whenever the posting does not state one — never inferred (#431).
+    `RECORD_VERIFIER_KEY`/`CLOSES_DATE_KEY`/`DECAYS_DATE_KEY` out of it and never interprets
+    anything else. `closes` is `None` whenever the posting does not state one — never inferred
+    (#431), and `decays` is `None` on the same terms (#509).
     """
 
     id: str
@@ -118,6 +125,7 @@ class PoolRecord:
     path: Path | None
     raw: Mapping[str, object]
     closes: dt.date | None = None
+    decays: dt.date | None = None
 
 
 def _default_get(url: str) -> tuple[int, bytes]:
@@ -198,8 +206,9 @@ def verify_liveness(record: PoolRecord, *, get: Getter | None = None) -> Livenes
 def _parse_date(value: object, *, key: str, record_id: str) -> dt.date | None:
     """`value` as an ISO date under field `key`, or `None` when absent.
 
-    `key` names whichever date field is being parsed (`RECORDED_DATE_KEY`, `CLOSES_DATE_KEY`) so
-    one function serves both without either baking the other's field name into its own refusal.
+    `key` names whichever date field is being parsed (`RECORDED_DATE_KEY`, `CLOSES_DATE_KEY`,
+    `DECAYS_DATE_KEY`) so one function serves all three without any of them baking another's field
+    name into its own refusal.
     """
     if value is None:
         return None
@@ -257,6 +266,7 @@ def _record_from_raw(
         )
     recorded = _parse_date(raw.get(RECORDED_DATE_KEY), key=RECORDED_DATE_KEY, record_id=record_id)
     closes = _parse_date(raw.get(CLOSES_DATE_KEY), key=CLOSES_DATE_KEY, record_id=record_id)
+    decays = _parse_date(raw.get(DECAYS_DATE_KEY), key=DECAYS_DATE_KEY, record_id=record_id)
     verifier = _parse_verifier(raw.get(RECORD_VERIFIER_KEY), record_id=record_id)
     return PoolRecord(
         id=record_id,
@@ -266,6 +276,7 @@ def _record_from_raw(
         path=path,
         raw=raw,
         closes=closes,
+        decays=decays,
     )
 
 
@@ -434,6 +445,44 @@ def closing_soon(
 
 
 @dataclass(frozen=True)
+class DecayingSoonRecord:
+    """One pool record whose declared `decays` date falls inside the decaying-soon window (#509).
+
+    `days_until_decay` is negative when the record's own stated expiry has already passed and it is
+    still sitting in the open pool — surfaced rather than hidden, `ClosingSoonRecord`'s own rule and
+    for the same reason: an expired-but-still-listed record is the more urgent case, not a lesser
+    one.
+    """
+
+    record_id: str
+    decays: dt.date
+    days_until_decay: int
+
+
+def decaying_soon(
+    records: Sequence[PoolRecord], *, within_days: int, today: dt.date | None = None
+) -> tuple[DecayingSoonRecord, ...]:
+    """Every record in `records` whose declared `decays` date is at most `within_days` away.
+
+    Only records that state a `decays` date participate — stated-or-absent by contract (#509), so a
+    record silent about its own expiry is neither included nor excluded by a guess. Soonest (or most
+    overdue) first.
+
+    A deliberate near-copy of `closing_soon` rather than one function over both keys: the two dates
+    answer different questions (an outside deadline versus this record's own claim going cold), a
+    caller reads them in separate report sections against separate thresholds, and folding them
+    together would mean every call site naming which of the two it meant anyway.
+    """
+    checked_on = today or dt.date.today()
+    found = [
+        DecayingSoonRecord(record.id, record.decays, (record.decays - checked_on).days)
+        for record in records
+        if record.decays is not None and (record.decays - checked_on).days <= within_days
+    ]
+    return tuple(sorted(found, key=lambda d: d.days_until_decay))
+
+
+@dataclass(frozen=True)
 class ChurnEstimate:
     """The measured days-to-close distribution over `archive_dir`'s own dated closures."""
 
@@ -534,24 +583,27 @@ def build_verify_report(  # noqa: PLR0913
     *,
     stale_after_days: int,
     closing_soon_within_days: int,
+    decaying_soon_within_days: int,
     today: dt.date | None = None,
     # cq-allow: PLR0913 - each parameter is one report section's own input (where to read/archive,
-    # how to check liveness, the staleness and closing-soon thresholds, the clock); a bundling
-    # dataclass would just move the same six names one level down (2026-08-31)
+    # how to check liveness, the staleness, closing-soon and decaying-soon thresholds, the clock);
+    # a bundling dataclass would just move the same seven names one level down (2026-09-03)
 ) -> dict[str, object]:
     """The full report a `verify` invocation prints or serializes.
 
-    Liveness, staleness, cadence, and (#431) which remaining records are closing soon.
+    Liveness, staleness, cadence, which remaining records are closing soon (#431), and which are
+    decaying soon (#509).
 
     Runs `verify_pool` (which archives — a side effect), then re-reads what remains in `pool_dir` to
-    compute staleness and closing-soon (a just-archived record is gone, not stale or closing) and
-    reads `archive_dir` for churn.
+    compute staleness, closing-soon and decaying-soon (a just-archived record is gone, not stale,
+    closing or decaying) and reads `archive_dir` for churn.
     """
     checked_on = today or dt.date.today()
     report = verify_pool(pool_dir, archive_dir, check_liveness, today=checked_on)
     remaining, _ = read_pool(pool_dir)
     stale = stale_records(remaining, stale_after_days=stale_after_days, today=checked_on)
     closing = closing_soon(remaining, within_days=closing_soon_within_days, today=checked_on)
+    decaying = decaying_soon(remaining, within_days=decaying_soon_within_days, today=checked_on)
     churn = measured_churn(archive_dir)
     cadence_days, cadence_note = suggested_cadence_days(
         churn, default_stale_after_days=stale_after_days
@@ -584,6 +636,15 @@ def build_verify_report(  # noqa: PLR0913
             }
             for c in closing
         ],
+        "decaying_soon_within_days": decaying_soon_within_days,
+        "decaying_soon": [
+            {
+                "id": d.record_id,
+                "decays": d.decays.isoformat(),
+                "days_until_decay": d.days_until_decay,
+            }
+            for d in decaying
+        ],
         "churn": None
         if churn is None
         else {
@@ -612,34 +673,46 @@ class FieldContractError(ValueError):
     """
 
 
-def read_field_rules(raw: object) -> dict[str, dict[str, Any]]:
-    """The `{"fields": {...}}` half of a matching contract, checked as far as this can.
+def read_field_rules(raw: object, *, key: str = FIELDS_KEY) -> dict[str, dict[str, Any]]:
+    """One field-rule block of a matching contract, checked as far as this can.
+
+    `key` names which block: `FIELDS_KEY` for what a pool record must look like (the default, and
+    every caller that predates #510), `QUERY_FIELDS_KEY` for what the record a pool is ranked *for*
+    must look like. One reader rather than two so a fix to either lands in both — the reason this
+    module exists at all, one level up.
 
     `contract.MatchingContract` validates the same file properly on the served side; a PEP-723
-    script cannot carry pydantic, so this checks the three things a wrong answer would otherwise
-    hide: a `fields` block that is not an object of rules (every record would be checked against
-    nothing and read as conforming), a rule that is not an object, and a vocabulary that is not a
-    list of strings (nothing could ever match it, so every record would be refused).
+    script cannot carry pydantic, so this checks the four things a wrong answer would otherwise
+    hide: a block that is not an object of rules (every record would be checked against nothing and
+    read as conforming), a rule that is not an object, a vocabulary that is not a list of strings
+    (nothing could ever match it, so every record would be refused), and a `shape` that is not an
+    object of rules (the nested object it describes would go unchecked).
 
-    A contract with no `fields` block returns `{}` — a repository that has not declared its field
-    rules is a real state, and refusing to rank for it would strand every repository generated
-    before they existed.
+    A contract with no such block returns `{}` — a repository that has not declared its field rules
+    is a real state, and refusing to rank for it would strand every repository generated before
+    they existed.
     """
     if not isinstance(raw, dict):
         raise FieldContractError("a matching contract is an object; this file is not one")
-    block = raw.get(FIELDS_KEY)
+    block = raw.get(key)
     if block is None:
         return {}
     if not isinstance(block, dict):
         raise FieldContractError(
-            f"a contract's {FIELDS_KEY!r} is an object of field name to rule; this one is a "
+            f"a contract's {key!r} is an object of field name to rule; this one is a "
             f"{type(block).__name__}"
         )
     return {name: _checked_field_rule(name, rule) for name, rule in block.items()}
 
 
 def _checked_field_rule(name: str, rule: object) -> dict[str, Any]:
-    """One raw field rule, checked and normalized — see `read_field_rules` for the three."""
+    """One raw field rule, checked and normalized — see `read_field_rules` for the four.
+
+    Recursive through `SHAPE_KEY`: a rule describing a nested object holds the rules for that
+    object's own fields, which are rules of exactly this kind and are checked by exactly this
+    function. `name` carries the dotted path down, so a malformed rule three levels in is refused
+    by where it actually is rather than by its bare leaf name.
+    """
     if not isinstance(rule, dict):
         raise FieldContractError(
             f"the rule for field {name!r} is a {type(rule).__name__}, not an object"
@@ -652,7 +725,25 @@ def _checked_field_rule(name: str, rule: object) -> dict[str, Any]:
             f"field {name!r} declares a {VOCABULARY_KEY} that is not a list of strings, so no "
             f"record value could ever match it"
         )
-    return {REQUIRED_KEY: bool(rule.get(REQUIRED_KEY)), VOCABULARY_KEY: tuple(vocabulary)}
+    shape = rule.get(SHAPE_KEY) or {}
+    if not isinstance(shape, dict):
+        raise FieldContractError(
+            f"field {name!r} declares a {SHAPE_KEY} that is not an object of field name to rule, "
+            f"so the object it describes would go unchecked"
+        )
+    if shape and vocabulary:
+        raise FieldContractError(
+            f"field {name!r} declares both a {VOCABULARY_KEY} and a {SHAPE_KEY} \N{EM DASH} a "
+            f"value cannot be both one of a list of words and an object, so one of the two could "
+            f"never fire"
+        )
+    return {
+        REQUIRED_KEY: bool(rule.get(REQUIRED_KEY)),
+        VOCABULARY_KEY: tuple(vocabulary),
+        SHAPE_KEY: {
+            sub: _checked_field_rule(f"{name}.{sub}", sub_rule) for sub, sub_rule in shape.items()
+        },
+    }
 
 
 def _outside(value: object, vocabulary: Sequence[str]) -> bool:
@@ -666,15 +757,27 @@ def _value_violations(field: str, value: object, rule: Mapping[str, Any]) -> lis
     A list value is checked member by member, so a record whose sector reads
     `["healthcare", "fintch"]` is told which one is wrong rather than that the list is.
 
-    **A mapping is a violation, not a shape to inspect.** No comparison kind reads one:
-    `marks.effective_record_value` returns `record[field]` untouched, and a dict then reaches a
-    scalar comparison and marks `missed` with a Python `repr` in its detail. A record-side
-    query-relative form — the record's value depending on who is asking — is a real idea and a real
-    open ticket (#467); until something resolves it, a validator that accepted the shape would
-    certify records the ranking mis-marks, which is #465's own defect wearing the fix's clothes.
+    **A mapping is a violation unless its own rule declared a shape** (#510). No comparison kind
+    reads one: `marks.effective_record_value` returns `record[field]` untouched, and a dict then
+    reaches a scalar comparison and marks `missed` with a Python `repr` in its detail. A
+    record-side query-relative form — the record's value depending on who is asking — is a real
+    idea and a real open ticket (#467); until something resolves it, a validator that accepted the
+    shape would certify records the ranking mis-marks, which is #465's own defect wearing the fix's
+    clothes. A field whose rule declares `SHAPE_KEY` is the one exception, and it is not that case:
+    the contract has said what the object holds, so its fields are checked one level down and
+    reported by dotted path. Nothing ranks on it — a declared shape is a validation statement, not
+    a comparison — which is exactly why it does not reopen #467.
+
+    A declared shape also runs the other way: a field the contract says is an object, carrying
+    something that is not one, is a violation naming what it expected.
     """
     vocabulary = rule[VOCABULARY_KEY]
+    shape = rule.get(SHAPE_KEY) or {}
     allowed = sorted(vocabulary)
+    if shape:
+        if not isinstance(value, Mapping):
+            return [f"{field} is {value!r}, not an object with the field(s) {sorted(shape)}"]
+        return list(record_violations(value, shape, prefix=f"{field}."))
     if isinstance(value, Mapping):
         return [
             f"{field} is an object; a record's value is a scalar or a list \N{EM DASH} nothing "
@@ -692,12 +795,17 @@ def _value_violations(field: str, value: object, rule: Mapping[str, Any]) -> lis
 
 
 def record_violations(
-    record: Mapping[str, Any], rules: Mapping[str, Mapping[str, Any]]
+    record: Mapping[str, Any], rules: Mapping[str, Mapping[str, Any]], *, prefix: str = ""
 ) -> tuple[str, ...]:
     """Every way `record` fails the field rules its repository declared — empty means conforming.
 
     Every violation, not the first: a person formatting forty records wants one list, and the
     reason this check exists at all is that they do not catch the fortieth by eye.
+
+    `prefix` is how a nested object's violations say where they are: checking the object under
+    `search_plan` against that field's own declared shape passes `"search_plan."`, so a bad value
+    reads `search_plan.market_thickness is 'thinnish', not one of [...]` rather than naming a leaf
+    field the record does not have at top level. Empty for the record itself (#510).
 
     Domain-neutral by construction — the field names, the vocabularies and what counts as required
     all arrive in `rules`, which came out of the repository's own contract file.
@@ -708,9 +816,9 @@ def record_violations(
         value = record.get(field)
         if value in (None, "", [], {}):
             if rule[REQUIRED_KEY]:
-                violations.append(f"missing required field {field!r}")
+                violations.append(f"missing required field {(prefix + field)!r}")
             continue
-        violations += _value_violations(field, value, rule)
+        violations += _value_violations(prefix + field, value, rule)
     return tuple(violations)
 
 
@@ -785,6 +893,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
         verify_liveness,
         stale_after_days=args.stale_after_days,
         closing_soon_within_days=args.closing_soon_within_days,
+        decaying_soon_within_days=args.decaying_soon_within_days,
     )
     if args.json:
         print(json.dumps(report, indent=2))
@@ -818,6 +927,12 @@ def _print_verify_report(report: dict, archive_dir: Path) -> None:
             days = closing["days_until_close"]
             when = f"{days} day(s) left" if days >= 0 else f"{-days} day(s) overdue"
             print(f"  {closing['id']}: closes {closing['closes']} ({when})")
+    if report["decaying_soon"]:
+        print(f"decaying soon (within {report['decaying_soon_within_days']} day(s)):")
+        for decaying in report["decaying_soon"]:
+            days = decaying["days_until_decay"]
+            when = f"{days} day(s) left" if days >= 0 else f"{-days} day(s) past decay"
+            print(f"  {decaying['id']}: decays {decaying['decays']} ({when})")
     if report["churn"]:
         print(f"measured churn: {report['churn']['note']}")
     print(f"suggested verify cadence: {report['cadence_note']}")
@@ -876,6 +991,12 @@ def main() -> int:
         type=int,
         default=CLOSING_SOON_WITHIN_DAYS,
         help="flag a remaining record whose own 'closes' date is at most this many days away",
+    )
+    v.add_argument(
+        "--decaying-soon-within-days",
+        type=int,
+        default=DECAYING_SOON_WITHIN_DAYS,
+        help="flag a remaining record whose own 'decays' date is at most this many days away",
     )
     v.add_argument("--json", action="store_true")
     v.set_defaults(fn=cmd_verify)

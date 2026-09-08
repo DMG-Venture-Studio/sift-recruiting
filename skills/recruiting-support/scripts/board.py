@@ -510,7 +510,20 @@ def machine_snapshot(row: Mapping[str, Any], ranked_from: int, model: str) -> Ma
 
 
 def snapshot_dict(snapshot: MachineSnapshot) -> dict[str, object]:
-    """`snapshot` as the JSON object `record.py --machine` reads, key for key."""
+    """`snapshot` as the JSON object one ledger row's `machine` key holds, key for key.
+
+    Lives beside the dataclass for `mark_dict`'s own reason one class up: one serializer for one
+    shape is what keeps a written row and a read row the same keys. It was
+    `sift.render.tiny_corpus_artifact.match`'s until #626 needed it on the served side too — the
+    same move #527 made for everything else in this module, and for the same rule
+    (`docs/architecture/conventions.md` #14: a fact the rendered script and a `sift/` consumer both
+    need lives here, never in the first consumer).
+
+    The keys are `parse_machine_snapshot`'s own, which reads several of them with `raw["..."]` —
+    so a caller that hand-typed this dict and got one wrong would raise `KeyError` rather than the
+    `LedgerContractError` a refusal is built from. Building the dataclass and serializing it here
+    is what makes that impossible rather than merely tested.
+    """
     return {
         "score": snapshot.score,
         "rank": snapshot.rank,
