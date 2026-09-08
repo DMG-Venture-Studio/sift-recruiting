@@ -2646,3 +2646,8 @@ on an instance C10 already describes, which is a convention working rather than 
 **C15's closure half now has its first instance**: `check_registration_order` is the gate the amended
 obligation 2 says the reconciliation needs, built at the tier the amendment names, and the convention
 described the tree one commit after it was written to.
+
+**Addendum 3, 2026-09-08 (`e8e0a0b`).** The async word is taken (`tools/relock.py:180`) and
+`relock.py`'s docstring now says it runs two checks that are not the lock — both were named findings,
+neither is a new shape, and `relock` exits 0 on the tree. **Standing verdict unchanged and final at
+`e8e0a0b`: net deepening**, with W1's cut prerequisite and W16, W22–W26 carried as recorded.

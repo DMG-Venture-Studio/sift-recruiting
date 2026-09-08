@@ -2407,3 +2407,14 @@ shut by a gate that reds by name and says when it could not check at all. What r
 sentence in `relock.py`'s docstring, one status sentence to move out of `conventions.md`, and two
 Notes for the PR body (`demos/stateful-board/README.md:13`, and the unapplied-C11 hand-off for
 `pool`). None of the three is this lane's to take and none of them blocks the merge.
+
+**Addendum 3 — 2026-09-08, at `e8e0a0b`.** Two commits after `0d2ec1f`, both confirmed rather than
+re-reviewed: `1eab513` widens `check_registration_order` to `ast.AsyncFunctionDef` (measured here
+before the fix landed: an `@served async def` below the reconciler printed "the door is complete"
+and exited 0; after it, exit 2 naming the function, with a clean tree still exit 0), and `e8e0a0b`
+takes the one Note I left — `tools/relock.py`'s docstring now says it runs two checks that are not
+the lock, so a green skill set can still exit 2 for a reason the tool's name does not carry.
+Neither touches a Block, a served claim, or the ownership reasoning; `relock.py` exits 0 at this
+commit. Addendum 2's one new Concern (C15's status sentence) is closed in the architecture
+reviewer's own file and its two Notes are dispositioned to the PR body as recorded.
+**Standing verdict at `e8e0a0b`: conformant.**
