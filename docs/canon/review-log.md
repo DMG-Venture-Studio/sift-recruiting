@@ -2418,3 +2418,13 @@ Neither touches a Block, a served claim, or the ownership reasoning; `relock.py`
 commit. Addendum 2's one new Concern (C15's status sentence) is closed in the architecture
 reviewer's own file and its two Notes are dispositioned to the PR body as recorded.
 **Standing verdict at `e8e0a0b`: conformant.**
+
+**Addendum 4 — 2026-09-08, at `6674567`, final.** `6e1ab56` is docs-only (this addendum's
+predecessor and the architecture reviewer's). `6674567` is a docstring only — verified: the diff
+touches nothing but `check_registration_order`'s docstring, and `relock.py` exits 0. It names the
+window as the module's top level, records the measurement, and states why it is not widened —
+`ast.walk` would red on a `@served` nested inside another function, which never executes at import
+and is not a ghost tool — with the honest widening (walk module-level blocks) held for the day
+`mcp/server.py` stops defining every tool at top level. That is C10's shape exactly: a deliberate
+scope limit as a dated, reasoned entry rather than an absence.
+**Standing verdict at `6674567`: conformant.**

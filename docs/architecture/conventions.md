@@ -323,5 +323,8 @@ C13's precedent: the prescription's spirit is unchanged, its mechanics were wron
 **Both halves now have an instance, one commit after the amendment was written** (`0d2ec1f`):
 `mcp/server.py` carries the mitigation, and `tools/relock.py`'s `check_registration_order` is the
 closure — it parses the module, finds the reconciler's call, and reds on any marked function below
-it. Read that pair as the worked example of this convention. See `review-log.md` 2026-09-08, finding
+it. **Its window is module top level, deliberately** (`6674567`): a marked function nested inside
+another function never executes at import and is not a ghost tool, so widening the walk would red on
+a correct shape. A closure states the window it covers — that is the same obligation this convention
+puts on a file with more than one registration mechanism, one tier out. Read that pair as the worked example of this convention. See `review-log.md` 2026-09-08, finding
 7 and the two addenda.

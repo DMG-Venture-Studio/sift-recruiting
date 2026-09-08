@@ -2651,3 +2651,10 @@ described the tree one commit after it was written to.
 `relock.py`'s docstring now says it runs two checks that are not the lock — both were named findings,
 neither is a new shape, and `relock` exits 0 on the tree. **Standing verdict unchanged and final at
 `e8e0a0b`: net deepening**, with W1's cut prerequisite and W16, W22–W26 carried as recorded.
+
+**Addendum 4, 2026-09-08 (`6674567`).** Canon's residual on the C15 closure instance — the gate
+matches `tree.body`, so a marked function nested one block below the reconciler still reads as
+complete — is taken as a **named scope limit, which is the right call**: `ast.walk` would red on a
+marked function nested inside another function, which never executes at import and is no ghost tool.
+Docstring only, `relock` exits 0, and C15's closure-instance sentence now records the window.
+**Standing verdict unchanged and final at `6674567`: net deepening.**
