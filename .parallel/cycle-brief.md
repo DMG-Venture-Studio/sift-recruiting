@@ -155,6 +155,7 @@ PR.
   and hold nothing unmerged; delete them when convenient — not a lane.
 
 ## Lane standing rules (verbatim into every lane prompt)
+- **A review verdict is finished at the final commit (2026-09-07, from the re-pass on sift-recruiting#69).** After folding in canon-conformance's or architecture-reviewer's fixes, append a dated addendum to each log entry naming the final commit and the standing verdict — before opening the PR. A merged change whose last logged verdict is a Block is a stale claim born at merge.
 - **The lock is stamped against a commit (#63, 2026-09-07).** `tools/relock.py` hashes committed content and
   `--refresh` refuses a directory with uncommitted changes: commit the content first, then `--refresh`, then
   commit `skills-lock.json` — never stamp and commit in one step, and never run `--refresh` before the
