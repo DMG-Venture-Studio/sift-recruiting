@@ -292,3 +292,170 @@ W1-W8 stand as recorded. New:
   above — both readers named in both files, so a future column edit is at least discoverable by
   grep even though nothing yet fails it mechanically for `check_targets.py`'s copy.
 
+
+---
+
+## 2026-09-07 — `ticket/21` @ f49a8e2 vs `origin/main`
+
+"candidate-marketing: the supply-led motion and the buyer list (#21)" — wave 4, judgment tier.
+
+### Modules touched
+
+| Module | Change | Couples to |
+|---|---|---|
+| `skills/candidate-marketing/SKILL.md` | new (220) | `../recruiting-support/references/categories.md` (:23, :37), `.../candidate-profile-contract.md` (:60), `../recruiting-support/SKILL.md` (:45), `../hiring-triggers/references/target-contract.md` (:88, :142), `.../source-rules.md` (:94, **cells quoted**), `../hiring-triggers/SKILL.md` (:108), `../role-brief/SKILL.md` (:13); names `connectors/apollo.connector.json`, `tools/check_targets.py`, `tools/relock.py`, and `docs/architecture/conventions.md` C11 **by number** (:149) |
+| `skills/candidate-marketing/references/buyer-classes.md` | new (137) | the eight-class vocabulary (`contract.json:118-127`, restated in `categories.md:49-54`); `categories.md`'s `candidate-marketing` column (:17-26, **copied**); `source-rules.md` (:36, :43); `elicitation-playbook.md` (:53); `target-contract.md` (:87); names itself as the file `relock.py`'s window is set against (:131-137) |
+| `skills/candidate-marketing/references/brief-shape.md` | new (207) | `../../role-brief/SKILL.md` as **parent text with a stated precedence rule** (:3-9) and `role-brief/assets/` (:197); `candidate-profile-contract.md` (:74); `hiring-triggers/SKILL.md` (:188) |
+| `targets/hiddenlayer.json`, `targets/medici-brands.json` | `buyers[]` filled: 1 seed filled + 2 rows added; 1 seed filled + 1 seed left null with the finding written into `why` | `target-contract.md:163` (the `{name,title,apollo_id,why}` row) and `:171-183` (the Owned/Cached table); **not** `check_targets.py`, which validates no `buyers` key |
+| `tools/relock.py` | +1 (`skills/candidate-marketing: 30`) | the C10 walk it already is; the reason is argued on the line and copies no number |
+| `skills-lock.json` | new entry | per-directory hash; blind to all fifteen `../` citations above |
+
+Gate re-run at HEAD: `relock.py` (which folds `check_targets.py`) exits 0, nine skills and four
+targets clean.
+
+### Findings
+
+No Block. The three-file split is the right seam and the store decisions are read correctly; every
+finding below is a deletion, a row in an existing table, or a recorded move.
+
+1. **Concern — C1 / the split not paid for.** `SKILL.md:94-98` carries a Kind x
+   `over_market_executive` table, and `:100-105` a paragraph, that duplicate
+   `buyer-classes.md:40-49`'s `seeded by` column and `:70-81`'s gap section — the second
+   near-verbatim for ~40 words ("a target of such a kind that already carries a seeded `buyers`
+   array is usable, because the array is the fact and the cell is only the reasoning"). The
+   table also quotes two `source-rules.md` cells verbatim and adds a derived **Buyer-bearing**
+   yes/no column that exists nowhere else, so a `carve_out` row that later gains an
+   `over_market_executive` cell leaves this table saying "no" with nothing red. Extracting
+   `buyer-classes.md` buys locality only if the motion stops restating it; a three-way copy of the
+   kind-to-buyer mapping inside one skill is the indirection taken without the locality. Fix:
+   delete `SKILL.md:94-105`, keep `:92`'s sentence and point at `buyer-classes.md`'s `seeded by`
+   column and its gap section, both of which already carry more than the deleted text. The
+   deletion test cuts clean.
+
+2. **Concern — C11, the placement clause, plus a hole in its mechanical half.**
+   `SKILL.md:152-153` draws the owned/cached line for `buyers[]` from inside a writer, on the day
+   it wrote. The store's contract already forbids exactly that:
+   `target-contract.md:173-177` says the rule "lives as C11 in `docs/architecture/conventions.md`,
+   so the three motions that write `targets/` inherit it rather than each re-deciding." The
+   contract's own table places `buyers[].why` under **Owned** and leaves `name`, `title` and
+   `apollo_id` in neither column — so the inheritance broke in the direction the sentence
+   predicted. Two consequences, both live:
+   - `check_targets.py:52`'s `CACHED_FIELDS` mirrors the contract's Cached row, not this SKILL.md,
+     so `any_cached` (`:214`) never sees a filled buyer. A target carrying `name` and `apollo_id`
+     with no `retrieved` exits 0. C11's mechanical half has a hole precisely where this diff
+     writes.
+   - `company-discovery/SKILL.md:67-69` reads the contract, not this file, when it meets a slug a
+     `marketing` target already holds.
+   **The lane's reading is right and is recorded as ruled**: delete `name`/`title`/`apollo_id` and
+   they come back from `counterparty-source` at the same domain with the same title set at 0
+   credits — re-fetchable, therefore cache; delete `why` and a dated reading of `source-rules.md`
+   plus a judgment about who decides is gone — owned. The defect is postcode, not content. Fix:
+   the three field paths belong in `target-contract.md`'s **Cached** row, written the way
+   `postings_seen[].title` / `postings_seen[].first_seen` already split that same array-of-objects
+   shape; `check_targets.py` gains the nested path. Both are outside this lane's footprint, so the
+   in-footprint move is the one `buyer-classes.md:81` already models — name the contract's silence
+   as a gap and file it, rather than resolving it from the writer.
+   **The contract's silence is a gap, and it is this finding's fix, not a watch-item**: the table
+   already demonstrates the nested-path notation, so `buyers[]` was half-placed, not unplaceable.
+   - Sub-point, dependency direction: `SKILL.md:149` cites `C11, docs/architecture/conventions.md`
+     by convention **number**. That is a runtime skill reaching past its store's own contract into
+     this review's memory, and C-numbers are this file's index, not a stable interface. Second
+     citer (`target-contract.md:175` is the first, and is the correct altitude). **Ruling: a skill
+     cites the contract; the contract cites the convention.** One-way, and it already exists.
+
+3. **Concern — C1 / C12, a copy across a directory boundary.** `buyer-classes.md:17-26`'s
+   category x class matrix restates `categories.md`'s `candidate-marketing` column exactly, two
+   lines under `:14`'s "Read off `categories.md`'s `candidate-marketing` column" — the #19
+   finding-2 shape verbatim: the sentence disclaiming the copy sits on top of it. It is the copy
+   most likely to rot unseen, because `candidate-marketing` holds a 30-day window and
+   `categories.md` a 180-day one in a directory this lock cannot join (C12.3). It is also unused:
+   Step 1 reads `buyers` off the candidate's own plan, so the runtime path never needs the default
+   mapping at all. Fix: delete `:17-26`; `:14`'s pointer plus the big table's `class` column carry
+   everything that remains true. Related, same copy: `:9` sends a reader adding a ninth class to
+   `categories.md`, when the enum that validates is `contract.json:118-127` — and "a **fifth**
+   value", in a file titled "The eight buyer classes", is the tell that the sentence came from
+   `categories.md:15`, where four categories make "fifth" correct.
+
+4. **Concern — W6's recorded trigger has fired; the move is not this lane's to make.** W6 recorded:
+   "when the second `targets/` writer ships as a SKILL.md, `target-contract.md` moves out of
+   `hiring-triggers/` to a directory neither writer owns." There are now **three** — `hiring-triggers`,
+   `company-discovery` (shipped #20, after W6 was written) and `candidate-marketing` — and C11's
+   last clause makes the move a consequence rather than a preference. This is not a hypothetical
+   cost: finding 2's fix is out of this lane's footprint *because* the shared contract sits inside
+   a sibling skill's `references/`. Recorded as fired and ticketed, **not** to be done in #21.
+   Suggested destination when it is done: a directory neither writer owns, with `source-rules.md`
+   left where it is for now (it is `hiring-triggers`' own judgment, not a store contract).
+
+5. **Watch — the `buyers[]` row shape is unchecked.** `check_targets.py` validates that every
+   `postings_seen` row carries all four keys and validates no key of a `buyers` row, while this
+   diff makes `buyers[]` a written surface for the first time. Not this lane's file. **Trigger: the
+   first `origin: marketing` target** — `buyer-classes.md:83-98` declares that record shape
+   (`events: []`, partners in `buyers`) and nothing yet writes or checks one.
+
+### Checked and cleared — not findings
+
+- **The three-file split is the right seam, and it is depth rather than indirection.** SKILL.md is
+  the motion; `buyer-classes.md` is the domain judgment (eight classes x who/seeded-by/whose
+  domain/titles/what they decide); `brief-shape.md` is the deliverable's rules. The deletion test
+  on each reference passes on locality, not on line count: the title sets rot on their own clock
+  and are the file the directory's staleness window is set against (`buyer-classes.md:131-137`),
+  while `brief-shape.md` is read while drafting a document and never while running the motion.
+  Inlining either would put a 137-line judgment table and a 207-line rule set inside a step of a
+  motion that reads neither at that moment. Matches the `hiring-triggers/` precedent exactly
+  (SKILL.md + a judgment reference + a contract reference). Finding 1 is the split's price going
+  unpaid, not evidence against the split.
+- **The best-shaped coupling in the diff, worth naming as the counter-example C12 cites.**
+  `brief-shape.md:3-9` states its dependency on `role-brief/SKILL.md` as a parent-text relation
+  *and* states which governs on disagreement ("the inversion in this file is the one that governs a
+  candidate brief"). That is an adapter absorbing a parent downward. Findings 1 and 3 are the same
+  dependency with the absorption skipped.
+- **W9 has not fired.** No new positional parser of `source-rules.md` or `categories.md` lands
+  here: the only code change in the diff is one `WINDOWS` line, nothing reads
+  `buyer-classes.md`, and both tables are read by eye, in prose. The new coupling to those two
+  files is a **content copy** (findings 1 and 3), which is C1/C12's class and not W9's. W9's
+  trigger — divergent behaviour between the two existing parsers, or a third — stands unfired.
+- **The `WINDOWS` entry is correct at 30.** It matches `sourcing-sweep` and `coverage`, sits
+  correctly between the 14-day live lists and the 180-day framing files, and is set by the
+  directory's fastest-rotting file, which is what a per-directory window must be set by. The
+  reasoning is argued on the line and copies no number, and `buyer-classes.md:136-137` names the
+  coupling from the declaration's side without restating the value — C1's corollary done right.
+  The cost accepted: re-verifying at 30 days re-reads a 207-line `brief-shape.md` that rots at
+  `role-brief`'s 180-day rate. Correct trade; the alternative is a lock below directory
+  granularity.
+- **Dependency direction holds.** No core module imports the new skill; `relock.py`'s one line is a
+  declared window in a map that is already a walk (C10). `targets/` stays written by skills through
+  the filesystem, and the served write surface is untouched.
+- **`retrieved` is right on both targets** (`2026-09-07`, the day of the fill), so `SKILL.md:152-153`'s
+  refresh rule is satisfied — though same-day writes leave it unexercised, which is why finding 2's
+  mechanical half matters.
+- **`SKILL.md:158-159`'s claim about `check_targets.py` is accurate** — verified against
+  `_contact_shaped_strings`, which does walk every string leaf for an email or phone shape.
+- **`SKILL.md:166-178`'s "four things it will not let you skip"** is a précis of four of
+  `brief-shape.md`'s six rules with the authority named first ("`references/brief-shape.md` is the
+  authority ... Read it before drafting a word"). A précis under a named authority is the right
+  shape and not a C1 copy; it becomes one if it grows the remaining two rules or acquires their
+  content.
+
+### Verdict
+
+Net **deepening**. The seam is drawn in the right place — a motion, a domain-judgment declaration
+whose rot rate sets the directory's window, and a deliverable's rules stated as an inversion of a
+named parent — and the store reading behind `buyers[]` is correct on the deletion test in both
+directions. What the diff does not do is pay for the seam: the motion restates its own declaration
+in two places and the declaration restates a sibling's table in a third, all three across boundaries
+no lock can see, which is C12's exact shape and the reason C12 was promoted this pass.
+
+### Watch-items carried forward
+
+W1-W5, W8 stand as recorded. W9 stands, unfired (see above).
+
+- **W6 — fired, and re-recorded as an action.** No longer a watch: three `targets/` writers now
+  ship as SKILL.md. Finding 4 above. It stops being a watch-item when the move lands or a ticket
+  declines it with a reason.
+- **W7 — promoted to C12 this pass**, on three occurrences: #19's cross-skill citations, #45's
+  `check_targets.py`-against-two-tables, and this diff's fifteen `../` citations across four
+  siblings. C12 adds the clause the three occurrences share and W7 only implied: a citing skill
+  whose window is longer than the cited file's may not copy its content, because the copy outlives
+  the original by the difference.
+- **W10** — `buyers[]` has a declared row shape and no mechanical check, with a `marketing`-origin
+  record shape declared and never written. Finding 5's trigger.

@@ -140,3 +140,31 @@ Established deliberately 2026-09-07 (`ticket/19`) rather than on three sightings
 amended target contract forward-references this file for it. Instances already conforming: `pool/`
 (`retrieved` + `verifier` on every record), the append-only `judgments.jsonl`, `warmth`, and now
 `targets/`.
+
+## C12 — A citation across skill directories is a dependency the lock cannot see; state the edge, never copy across it
+
+`skills-lock.json` hashes one directory at a time. A file in skill A that cites a file in skill B
+therefore carries a dependency edge that reds nothing when B changes: A's hash is unchanged, A's
+window keeps running, and A's reader acts on a reading of B that B no longer supports. Three
+obligations, all cheap:
+
+1. **The cited file names its prose readers**, not only its code ones — C2's second half, extended
+   past `mcp/server.py` to the skills that cite it through `../`.
+2. **The citing file says what it takes** — a value, a rule, or the whole authority — so that an
+   edit to the cited file can be recognised as crossing the edge.
+3. **A citing skill whose staleness window is longer than the cited file's may not copy its
+   content.** The copy is guaranteed to outlive the original by the difference:
+   `skills/candidate-marketing` at 30d quoting `source-rules.md`'s cells at 14d means the quote can
+   be two windows stale before anything reds. This is C1 across a directory boundary, and the
+   staleness arithmetic is what makes it worse than C1 inside one file.
+
+The best-shaped instance in the tree is the counter-example worth naming:
+`candidate-marketing/references/brief-shape.md:7-9` states its relation to the file it depends on
+("`role-brief`'s own SKILL.md is the parent text and its rules hold except where inverted here")
+and states which governs on disagreement. That is an adapter absorbing a parent downward. A table
+of the parent's cells copied into the child is the same dependency with the absorption skipped.
+
+Promoted 2026-09-07 (`ticket/21`) on three occurrences: `hiring-triggers/SKILL.md`'s citations into
+`sourcing-sweep` and `recruiting-support` (#19, recorded as W7); `check_targets.py` against
+`source-rules.md` and `categories.md` (#45, W9's stated mitigation); `candidate-marketing`'s fifteen
+`../` citations across four sibling skills (#21).

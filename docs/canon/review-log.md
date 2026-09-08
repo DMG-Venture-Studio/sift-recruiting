@@ -209,3 +209,184 @@ than passing silently when a reference table goes missing.
 **Conformant**, with one Concern to carry forward (finding 1) that does not fail today's gate but
 will red a compliant record the first time one is written; not a reason to hold the PR, a reason to
 fix promptly.
+
+---
+
+## 2026-09-07 — `ticket/21` @ 55f52c3 vs `origin/main` (9c273fd)
+
+"candidate-marketing: the supply-led motion and the buyer list (#21)"
+
+### Decisions read in full
+
+Spec §4.5 (`~/Documents/fili/sift/docs/field-reports/2026-09-03-recruiting-v2-spec.md:317-327`) ·
+the #31 ruling and the lane-handoff and design-nod comments on issue #21 ·
+`skills/recruiting-support/references/categories.md` (the four categories, the
+`candidate_marketing.buyers` closed vocabulary, the `over_market_executive` row and its
+`hiring_triggers.kinds`) · `skills/hiring-triggers/references/target-contract.md` (the `buyers`
+row, "contact details are never here", the owned/cached/read-at-render-time table, the `events`
+floor for `origin: marketing`) · `skills/hiring-triggers/references/source-rules.md` (the whole
+table, the entity rule, `unruled`) · `skills/hiring-triggers/SKILL.md:137-142,238` (the
+`confirmed_by: null` fence) · `skills/role-brief/SKILL.md` (the six framing rules being inverted) ·
+`docs/architecture/conventions.md` C10 and C11 · `connectors/apollo.connector.json` (`$surfaces`,
+`$not_exposed`, the `apollo_mixed_people_api_search` transform) · `bindings.json`
+(`counterparty-source`, `record-enrichment`) · `~/Documents/fili/sift/CLAUDE.md`.
+
+Gates run, not re-reported: `python3 tools/check_targets.py` exits 0 (all four targets clean);
+`python3 tools/relock.py` exits 0 and re-runs the checker, `skills/candidate-marketing` clean at 0d
+against its new 30-day window. The lock's `verified: 2026-09-08` is `datetime.now(timezone.utc)`
+(`tools/relock.py:78`) on a 2026-09-07 CDT evening, not a future-dated claim. `mcp/`, `connectors/`
+and `bindings.json` are untouched, so nothing here mounts Apollo — the #31 ruling holds
+structurally, not only in prose. The Apollo run itself was not re-executed by this review.
+
+### Findings
+
+1. **Block — a buyer class claimed from a row that states none, and the citation says the row
+   states it.** `skills/candidate-marketing/references/buyer-classes.md:42` seeds
+   `pe_operating_partners` from "`pe_platform`, `pe_add_on` — the row states this bench by name".
+   The `pe_platform` row does (`source-rules.md:21`). The **`pe_add_on` row does not**
+   (`source-rules.md:22`): its implied-seats cell states `ic`, `functional_leader` and `executive`
+   only, with no `over_market_executive` cell — the same absence the file's own gap section
+   (`buyer-classes.md:51-62`) refuses to paper over for `carve_out`, `ipo_prep` and `new_ceo`, and
+   `pe_add_on` is not in that list. `categories.md`'s `over_market_executive` row does not carry
+   `pe_add_on` among its `hiring_triggers.kinds` either, so no over-market plan would legitimately
+   hold such a target. This breaks two of the skill's own stated rules in the same diff —
+   `SKILL.md:87` ("read off `source-rules.md`'s cell for the category, never assumed from the
+   kind") and `SKILL.md:189` ("Never invent a buyer for a target whose row states none. Report the
+   gap.") — and `SKILL.md:89-93`'s buyer-bearing table omits `pe_add_on` entirely, so the two files
+   shipped together disagree. **Fix:** drop `pe_add_on` from that cell, or move it into the gap
+   section with the same posture the other three get. One clause, inside this lane's own footprint.
+
+2. **Concern — a second cross-table disagreement crossed silently, while a third is loudly
+   refused.** `buyer-classes.md:45` seeds `post_round_ceos` off `growth_round` and searches **the
+   funded company's own domain**; the `growth_round` row's `over_market_executive` cell reads "the
+   sponsor's talent team is the buyer, **not the company**" (`source-rules.md:20`). Spec §4.5 and
+   `categories.md`'s `over_market_executive` row both name `post_round_ceos`, so the behaviour is
+   authorized — but it is exactly the "assumed from the kind" move `SKILL.md:87` forbids, and it is
+   resolved in prose with no cell to point at, in a file whose credibility rests on refusing that
+   move for `carve_out`/`ipo_prep`/`new_ceo`. **Fix:** one sentence in the gap section naming this
+   as the third disagreement and citing §4.5 + `categories.md` as the authority the cell's narrow
+   wording does not overturn. Same posture, applied consistently.
+
+3. **Concern — the one live-proven buyer row records a title set that does not contain the title it
+   returned.** `targets/hiddenlayer.json:49` says Sean Im came off "the title pass at
+   deltavcapital.com over the `portfolio_talent_teams` / `vc_talent_partners` title set". Neither
+   set contains `operating partner` (`buyer-classes.md:43-44`); it belongs to
+   `pe_operating_partners` (`:42`). The sibling record from the same run gives the game away —
+   `targets/medici-brands.json:39` records the greenoaks.com pass as "(talent partner, head of
+   talent, **operating partner**, director of talent, head of platform)", the union of three
+   classes. The title-pass/seniority-pass split is what `SKILL.md:122-124` and `buyer-classes.md:96`
+   make load-bearing for "stated buyer" vs "candidate for being one", so the provenance on the
+   motion's flagship row is not reproducible from the declared sets. It also exposes a real
+   ambiguity the file never settles: does a target's pass search **the plan's** classes or the
+   classes **that target's kind seeds** (the "seeded by" column)? The run took the wider reading.
+   **Fix:** correct `hiddenlayer.json:49` to the set actually run, and add one line to
+   `buyer-classes.md` stating which reading governs.
+
+4. **Concern — a global fence stored again as per-record prose.** `targets/medici-brands.json:45`
+   writes "this buyer **may not be named in a brief** while `confirmed_by` is null" into
+   `buyers[].why`. The fence is `hiring-triggers/SKILL.md:238` and now
+   `candidate-marketing/SKILL.md:188`; `why` is owned reasoning about *this buyer*
+   (`target-contract.md`'s C11 table). This is the shape finding 5 of the `ticket/19` entry ruled
+   on against this same file (a directive in `evidence[].note`, since removed) and the shape W1
+   carries forward. **Fix:** keep the research state and the measurement, drop the normative clause
+   — the reason the row was not used, not an instruction to a future reader.
+
+5. **Note — the closed-vocabulary sentence miscounts the vocabulary it closes.**
+   `buyer-classes.md:8-10`: "that file is where a **fifth** value would have to be added first".
+   `candidate_marketing.buyers` has eight values (`categories.md`); "fifth" is carried over from
+   `categories.md`'s four-category sentence. The whole point of the sentence is that the vocabulary
+   is closed, so the count should be right. **Fix:** "a ninth value".
+
+6. **Note — verification debt: the first filled `buyers[]` ships with no mechanical half.**
+   `tools/check_targets.py:207` pins `postings_seen` to its exact four keys; nothing checks
+   `buyers[]`, and `CACHED_FIELDS` (`:52`) does not include `buyers[].name`/`title`/`apollo_id`, so
+   the C11 classification `SKILL.md:147` declares for them is prose only. The contact-shape walk
+   (`:122-133`) does cover the floor that matters most, which is why this is a Note and not a
+   Concern. **Fix:** a `BUYER_KEYS` check beside `POSTING_KEYS` — refinement of W2, and `tools/` is
+   already this lane's footprint.
+
+7. **Note — the shape-only straggler is disclosed only at the end of a reference.**
+   `references/brief-shape.md:194-207` states it well and for the right reason. `SKILL.md`'s
+   `generated_from` and Step 5 (`:159-179`) send a reader to that file as "the authority" without
+   saying no brief has been written from it. **Fix:** one clause at the entry point, so the skill
+   cannot be read as proven end-to-end.
+
+8. **Note — `origin: marketing` is still a declared value with no writer, now stated twice.**
+   `buyer-classes.md:64-83` states the rule for when a buyer becomes its own target and honestly
+   says no instance exists; `SKILL.md`'s steps have no write path for one. That leaves
+   `target-contract.md:60`'s "though `candidate-marketing` has not shipped a writer yet to confirm
+   it against" true *after* the skill shipped. Correct for this PR — the retained-search case has no
+   record to write from — but it is the defect shape `buyer-classes.md:81-83` names, now one cycle
+   older.
+
+9. **Note (pre-existing, not this diff).** `README.md:45-49` still says `hiring-triggers`,
+   `posted-demand` and `company-discovery` "carry references and no `SKILL.md` yet". All three have
+   one on `main`. Not caused here; recorded so it is not discovered by a reader trusting it.
+
+### The three judgments the lane asked to be weighed
+
+**AC-1's brief half, proven by shape only — an honest straggler, not a conformance gap.** Three
+things make it so: the ticket's own handoff scoped it ("the owner elicits it for the acceptance
+run"); writing a fixture would fabricate an elicitation, which `categories.md`'s
+elicited-not-inferred rule exists to stop and which would then teach every future reader the wrong
+thing; and the half that *acts on the world* — the buyer list, the zero-credit floor, the write to
+`targets/` — is proven live and mechanically gated. The disclosure is a titled section, not a
+footnote. Finding 7 is the only adjustment: say it where the skill is entered, not only where the
+reference ends.
+
+**Naming the cross-table disagreement without resolving it — the right posture, and the precedent is
+this log's own.** The `ticket/45` entry blessed exactly this ("filed as evidence rather than papered
+over or silently resolved past this ticket's footprint"), `source-rules.md` and `target-contract.md`
+are #46's live footprint, and `SKILL.md:204-206` routes the gap into the run report so the cell gets
+written or explicitly declined. The posture is only worth what its consistency is worth, which is
+why findings 1 and 2 are the report's centre of gravity: the same lane crossed two other cells in
+silence while refusing three loudly.
+
+**`buyers[].name` written verbatim as the vendor's masked form — conformant, and the better of the
+two available choices.** The contract's floor is "contact details are never here — email and phone
+appear only after a recorded reveal"; a masked surname is neither, and the reveal
+(`apollo_people_match`) is absent from the connector declaration entirely, so it is not reachable to
+break the floor with. `"Dan Wi***s"` cannot be mistaken for a resolved name, `apollo_id` carries the
+durable identity, and the C11 split is stated correctly (`name`/`title`/`apollo_id` cached against
+`retrieved`, `why` owned). `retrieved` on both targets already read 2026-09-07 and the writes were
+made that day, so the cache date is accurate — the refresh rule (`SKILL.md:147-148`) is stated but
+was not exercised.
+
+### Held and honoured
+
+The #31 ruling holds structurally: `mcp/`, `connectors/` and `bindings.json` are untouched, the
+skill reads cost off the served declaration (`SKILL.md:41-45`), and `SKILL.md:47-50` states the
+reveal as unreachable rather than as forbidden — the difference the connector's `$not_exposed`
+block was written to make. The zero-credit floor is reported as a measurement with a before and an
+after, not as a claim. `vendor_enrich` is refused by name for domain resolution (`SKILL.md:117-119`)
+even though its slot is bound, so binding an optional slot whose second tool spends does not leak a
+spend. The six inverted rules in `references/brief-shape.md` track `role-brief/SKILL.md` element by
+element, including the parts that do **not** invert. The `implied_seats.over_market_executive: []`
+hand-off is read the way the `ticket/19` addendum settled it — the empty list is the entry point,
+the pair is served from `buyers`. `medici-brands.json` is filled and kept out of any brief, both
+halves stated, which is the `confirmed_by: null` fence read correctly (research is not surfacing).
+The Greenoaks zero-hit is written as a finding with the titles tried and the domain, which is the
+"say what you did not check" floor reaching a durable record. `buyer-classes.md`'s class×category
+matrix (`:17-26`) matches `categories.md`'s four `candidate_marketing.buyers` cells exactly. The
+`origin: marketing` empty-`events` reading matches `target-contract.md:60` as #45 intended it,
+retiring the `ticket/45` entry's Note 2.
+
+### Verdict
+
+**Not yet conformant — one Block, and it is one clause wide.** Everything load-bearing is honoured:
+nothing mounts Apollo, nothing spends, no contact detail reaches a target, no fabricated
+elicitation, the unconfirmed target is filled and fenced, and the shape-only straggler is recorded
+rather than dressed up. The Block is `buyer-classes.md:42` claiming the `pe_add_on` row states a
+buyer bench it does not state — the exact move the file's own gap section exists to refuse, which
+makes it a violation of this skill's rules by this skill's own reference. Fix that and settle
+finding 2's sentence, and this is conformant.
+
+### Watch-items carried forward
+
+- **W4** — the search-set ambiguity from finding 3: whether a pass runs the plan's buyer classes or
+  the classes the target's kind seeds. Settle it in `buyer-classes.md` before a second motion reads
+  the "seeded by" column as a filter.
+- **W5** — three cells now disagree across `categories.md` and `source-rules.md` for
+  `over_market_executive` (`carve_out`, `ipo_prep`, `new_ceo`), plus the two this lane crossed
+  (`pe_add_on`, `growth_round`/`post_round_ceos`). That is a table needing one editing pass, not
+  five per-lane notes. #46 owns the files.

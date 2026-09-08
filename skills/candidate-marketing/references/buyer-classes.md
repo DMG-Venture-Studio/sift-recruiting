@@ -6,29 +6,24 @@ are**, **which target hands them to you**, **whose domain you search**, **the ti
 and **what they actually decide**.
 
 The vocabulary is closed. It is `candidate_marketing.buyers` in
-`../../recruiting-support/references/categories.md`, and that file is where a fifth value would have
-to be added first — nothing in this repository may spell one that is not there.
+`../../recruiting-support/references/categories.md`, and a ninth value is added there first and
+validated against `contract.json`'s `query_fields.search_plan` shape — nothing in this repository may
+spell one that is not in both.
 
 ## Which category names which class
 
-Read off `categories.md`'s `candidate-marketing` column. A candidate carrying two categories gets the
-union, as every other block does.
+**Read it off `categories.md`'s `candidate-marketing` column; it is deliberately not copied here.**
+That file carries a 180-day window and this directory carries 30, so a copy would outlive the original
+by the difference and no lock spans the two directories to catch it. At runtime the mapping is not the
+path anyway — Step 1 reads `buyers` off the candidate's own `search_plan`, which `search-init` already
+derived from that column. A candidate carrying two categories gets the union, as every other block
+does.
 
-| class | `ic` | `functional_leader` | `executive` | `over_market_executive` |
-|---|---|---|---|---|
-| `hiring_managers` | ● | ● | | |
-| `ta_teams` | | ● | | |
-| `post_round_ceos` | | | ● | ● |
-| `carve_out_boards` | | | ● | ● |
-| `retained_search_firms` | | | ● | ● |
-| `pe_operating_partners` | | | | ● |
-| `portfolio_talent_teams` | | | | ● |
-| `vc_talent_partners` | | | | ● |
-
-**The `ic` row is one class and that is the point**, not an oversight: for a working engineer the
-buyer is the hiring manager at a stack-matched discovery target, the list is short and local, and
-running the motion anyway is what makes "nobody is posting, and here is who to approach" a result
-rather than an assumption (`categories.md`).
+**One thing worth saying that the column cannot**: the `ic` row names a single class, and that is the
+point rather than an oversight. For a working engineer the buyer is the hiring manager at a
+stack-matched discovery target — the list is short and local, and running the motion anyway is what
+makes "nobody is posting, and here is who to approach" a result rather than an assumption
+(`categories.md`).
 
 ## The table
 
@@ -39,7 +34,7 @@ same event.
 
 | class | who they are | seeded by | whose domain | titles to search | what they decide |
 |---|---|---|---|---|---|
-| `pe_operating_partners` | The sponsor's operating bench — the people who install leadership into a platform company. | `pe_platform`, `pe_add_on` — the row states this bench by name | **the sponsor's** | `operating partner` · `partner, portfolio operations` · `head of portfolio operations` · `managing director, operations` · `chief talent officer` | Which executive goes into which platform company, and when. |
+| `pe_operating_partners` | The sponsor's operating bench — the people who install leadership into a platform company. | `pe_platform` — and only that row, which states this bench by name | **the sponsor's** | `operating partner` · `partner, portfolio operations` · `head of portfolio operations` · `managing director, operations` · `chief talent officer` | Which executive goes into which platform company, and when. |
 | `portfolio_talent_teams` | The sponsor's in-house talent function, standing between a fund and its companies. | `growth_round`, `pe_platform` — "the sponsor's talent team is the buyer, not the company" | **the sponsor's** | `head of talent` · `talent partner` · `director of talent` · `vice president of talent` · `head of executive search` | Who gets introduced to which portfolio CEO. They rarely hire; they route. |
 | `vc_talent_partners` | The same function at a venture firm, usually called platform. | `growth_round` | **the sponsor's** | `talent partner` · `head of talent` · `partner, talent` · `head of platform` · `head of people` | Which of the fund's companies hears about this person at all. |
 | `post_round_ceos` | The CEO of a company three to twelve months past a round, whose funded plan has outgrown the team that wrote it. | `growth_round` — and here the entity is **the funded company**, not the sponsor | **the target's own** | `chief executive officer` · `ceo` · `founder` · `co-founder` · `president` | Whether to create a seat that was never going to be posted. The only class that can invent the job. |
@@ -80,6 +75,22 @@ is the fact and the cell is only the reasoning; one that does not is reported as
 is invented for it**. This is the same posture `targets/netcapital.json` already records for
 `exec_departure`, filed as evidence rather than resolved past a lane's footprint.
 
+**Two more crossings, named here so the posture is consistent rather than selective.** A file that
+refuses three gaps loudly and walks past two in silence has not applied a rule, it has applied a mood:
+
+- **`pe_add_on` seeds nothing for this category, and is not in the `seeded by` column above.** Its row
+  states seats for `ic`, `functional_leader` and `executive` only, and `categories.md` does not list it
+  among `over_market_executive`'s trigger kinds either — so unlike the three above, **neither** table
+  places it here. An add-on target therefore hands off no buyer for an over-market executive, and one
+  is not invented for it.
+- **`post_round_ceos` is searched at the funded company's domain, and the `growth_round` row says the
+  buyer is "the sponsor's talent team, *not the company*".** The class is nonetheless authorized —
+  spec §4.5 names "CEOs three to twelve months past a B/C/D round (the `growth_round` targets already
+  on file)" explicitly, and `categories.md` carries `post_round_ceos` in the `executive` and
+  `over_market_executive` buyer lists. So this class rests on the spec and the category table, **not**
+  on a `source-rules.md` cell, and that is stated rather than smuggled in under the row. It is the
+  third disagreement, and it is the one where the row is narrower than the spec.
+
 ## The class with no target
 
 `retained_search_firms` is seeded by no event, because a search firm never appears in a funding release
@@ -114,6 +125,14 @@ Both passes are the same free endpoint — `counterparty-source` / `vendor_peopl
   against the live key; a small firm's whole bench is usually under ten people.
 - **Say which pass produced each row.** A person found by title is a stated buyer; a person found by
   seniority is a candidate for being one, and you decided.
+
+**Which title set a pass runs, settled:** at a sponsor's domain, run the **union of the title sets for
+every sponsor-side class the candidate's plan names**, and record that union verbatim in the
+`buyers[].why` of anything it finds. The class a person lands in is decided **from the title that comes
+back**, never chosen before the search — because one firm's talent function is another's operating
+partner, and the Delta-v run is the standing example: the title set found an Operating Partner at a
+firm carrying no talent seat at all, and that person is the routing buyer. Narrowing the pass to the
+one class the target's kind seeds would have missed him.
 
 **The live measurement behind these numbers**, run against the paid key on 2026-09-07 and carried in
 #21's pull-request body: `deltavcapital.com`, the sponsor named

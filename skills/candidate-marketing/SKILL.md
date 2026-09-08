@@ -89,20 +89,11 @@ a gap. The row states a *buyer* in that cell rather than a seat, so the target c
 card from `implied_seats[category]` alone would silently drop the pair; you read `buyers` and the
 row's cell together.
 
-**Buyer-bearing is read off `source-rules.md`'s cell for the category, never assumed from the kind.**
-
-| Kind | `over_market_executive` cell in `../hiring-triggers/references/source-rules.md` | Buyer-bearing |
-|---|---|---|
-| `growth_round` | "the sponsor's talent team is the buyer, not the company" | **yes** |
-| `pe_platform` | "the sponsor's operating-partner bench is the buyer" | **yes** |
-| `carve_out`, `ipo_prep`, `new_ceo` | **no cell for this category** — the row states seats for `ic`, `functional_leader` and `executive` only | only where the target already carries a seeded `buyers` array |
-
-Those last three are in `categories.md`'s `hiring-triggers` kinds for `over_market_executive` while
-their `source-rules.md` rows state no buyer for it. **The two tables disagree, and this skill does not
-resolve the disagreement** — it reads what each says: a target of such a kind that already carries a
-seeded `buyers` array is usable, because the array is the fact and the cell is only the reasoning; one
-that does not is **reported as a gap**, and no buyer is invented for it. Same posture
-`netcapital.json` already records for `exec_departure`.
+**Buyer-bearing is read off `source-rules.md`'s cell for the category, never assumed from the kind** —
+and which kinds carry a cell, which carry none, and what to do in each case is the `seeded by` column
+and the gap section of `references/buyer-classes.md`. Read them there. Where the two tables disagree
+this skill reads what each says and resolves nothing, and every crossing is named in that section
+rather than settled here.
 
 **An unconfirmed target's buyers may be filled and may never be named in a brief.** `confirmed_by:
 null` is a research state (`../hiring-triggers/SKILL.md`'s honesty rules): filling `buyers` is
@@ -146,11 +137,18 @@ why}`, and re-read the record against that contract by eye before saving.
   A masked name is not a resolved one, and writing it unmasked-looking is the kind of quiet
   fabrication this practice does not do. `apollo_id` is the durable locator; resolving the name is a
   reveal, which is not exposed.
-- **`why` is this record's own judgment and it is owned** (C11, `docs/architecture/conventions.md`):
-  which class this person is, which event seeded them, and what makes them the decider. Not
-  re-fetchable, so it is written once and carefully.
-- **`name`, `title` and `apollo_id` are a dated cache.** People change seats. Writing them refreshes
-  `retrieved` on the target, and nothing presents them as current afterwards.
+- **`why` is this record's own judgment and it is owned.** Which class this person is, which event
+  seeded them, and what makes them the decider — not re-fetchable, so it is written once and
+  carefully.
+- **`name`, `title` and `apollo_id` are a dated cache.** Delete them and the same free search at the
+  same domain returns them; people change seats, so writing them refreshes `retrieved` on the target
+  and nothing presents them as current afterwards.
+- **Where that line is drawn is the contract's call, not this skill's**
+  (`../hiring-triggers/references/target-contract.md` — a writer inherits the line rather than
+  re-deciding it). **And the contract is currently silent about two of these three fields**: its
+  owned/cached table places `buyers[].why` under Owned and places `name`, `title` and `apollo_id` in
+  neither column. The reading above is what this motion applies in the meantime; **the silence is a
+  gap in the contract and is reported as one**, never resolved from inside a writer.
 - **A target that already carries a seeded `buyers` row is filled, never duplicated.** The seed is
   `{name: null, title: "talent or operating partner, <firm>", apollo_id: null, why: "..."}` — match on
   the firm named in `title`, fill `name` and `apollo_id`, and **keep the seed's `why`**, extending it
@@ -165,7 +163,13 @@ checker. Both must exit 0.
 
 **`references/brief-shape.md` is the authority** — `role-brief`'s six framing rules inverted, element
 by element, with the provenance rule per claim and the self-review pass to run before delivering.
-Read it before drafting a word. The four things it will not let you skip:
+Read it before drafting a word.
+
+**No brief has been written from these rules yet, and that file says so in its closing section.**
+`role-brief` earns its rules from one real document; this skill has none, because the fixture profile
+its acceptance run needs is elicited by the owner and does not exist. The rules are stated against the
+profile contract and the parent skill's real example. Know that going in — you are the first reader,
+not the second. The four things it will not let you skip:
 
 1. **One named reader and one decision.** Sean Im, Operating Partner at Delta-v Capital — not "the
    sponsor". The decision is always the same one and it is small on purpose: *take a call about this

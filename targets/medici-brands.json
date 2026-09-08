@@ -42,7 +42,7 @@
       "name": "Philippe Kh***n",
       "title": "Operating Partner, Valor Equity Partners",
       "apollo_id": "5ef13d77f15cf000019ee511",
-      "why": "co-lead on the round, per the release. Same caveat: seeded, not actionable until the event is confirmed — filling this row is research, and this buyer may not be named in a brief while confirmed_by is null. SEED FILLED 2026-09-07 by counterparty-source at 0 credits (#21): the title pass at valorep.com returned this one person, so he is the stated buyer rather than a candidate for being one. name is the free surface's masked last_name_obfuscated value verbatim; apollo_id is the durable locator; the reveal is not exposed. No email and no phone in the response."
+      "why": "co-lead on the round, per the release. Same caveat: seeded, not actionable until the event is confirmed, and filling this row is research. SEED FILLED 2026-09-07 by counterparty-source at 0 credits (#21): the title pass at valorep.com ran the same union of sponsor-side titles (talent partner, head of talent, operating partner, director of talent, head of platform) and returned this one person, so he is the stated buyer rather than a candidate for being one. name is the free surface's masked last_name_obfuscated value verbatim; apollo_id is the durable locator; the reveal is not exposed. No email and no phone in the response."
     }
   ],
   "decays": "2027-03-01",
