@@ -187,6 +187,19 @@ Done-means is per ticket; land what lands and record a straggler honestly. Footp
 eight skill directories named in #114, `skills/recruiting-support/SKILL.md`, `skills-lock.json`.
 Not `mcp/server.py` (#112 belongs to the fresh-run lane). Design nod: none expected.
 
+## Lane 6 — cluster fresh-run ×4 — #116 #118 #117 #112   [judgment → model: chair]  [review: full (canon-conformance + architecture-reviewer before the PR; theseus re-pass before merge)]
+
+Cycle 10, the critical path: the practice starts a fresh run correctly — an empty practice tells
+a cold agent the first act, the machine reads what the agent commits (a clone on the volume,
+pulled by `reload_inputs`), the synthetic state is gone, `pool_stats` registers first. The plan
+comment dated 2026-09-08 on #116 (posted on all four) is the whole brief — follow it verbatim,
+in its order; the fresh-start rehearsal is the acceptance and its transcript goes in the PR body.
+Footprint writes: `mcp/server.py`, `mcp/state_contract.json`, `deploy.md`, `fly.toml`,
+`Dockerfile`, `.gitignore`, `skills/recruiting-service/SKILL.md`, `profiles/`, `targets/`,
+`sourcing.jsonl`, `judgments.jsonl`, `field-reports/2026-09-08-v2-acceptance/`,
+`skills-lock.json`, both review logs. Not the eight skills Lane 5 owns. Design nod: none
+expected.
+
 ## Lane standing rules (verbatim into every lane prompt)
 - **A review verdict is finished at the final commit (2026-09-07, from the re-pass on sift-recruiting#69).** After folding in canon-conformance's or architecture-reviewer's fixes, append a dated addendum to each log entry naming the final commit and the standing verdict — before opening the PR. A merged change whose last logged verdict is a Block is a stale claim born at merge.
 - **The lock is stamped against a commit (#63, 2026-09-07).** `tools/relock.py` hashes committed content and
