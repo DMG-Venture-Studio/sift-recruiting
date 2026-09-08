@@ -137,7 +137,7 @@ one class the target's kind seeds would have missed him.
 **The live measurement behind these numbers**, run against the paid key on 2026-09-07 and carried in
 #21's pull-request body: `deltavcapital.com`, the sponsor named
 by `targets/hiddenlayer.json`'s `growth_round` event — the title pass returned 1, the seniority pass
-returned 6, and the lead-credit balance was 136 of 3,170 before and 136 of 3,170 after. No `email` and
+returned 6, and the lead-credit balance was 136 of 3,170 consumed before (3,034 left) and 135 of 3,170 after (3,035 left) — the meter moved by −1 across a run in which every call was on a `cost:free` surface and nothing can refund a credit; attributed to the vendor re-counting the single `vendor_enrich` charged earlier that day (`field-reports/audits/2026-09-07-vendor-credit-cost.md`), and reported as measured rather than rounded to unchanged. No `email` and
 no `phone` field appeared in either response; last names came back masked.
 
 ## What comes back, and what it is not
