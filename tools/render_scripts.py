@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render this repository's nine scripts from the generator's own render functions.
+"""Render this repository's ten scripts from the generator's own render functions.
 
 `skills/recruiting-support/scripts/*.py` are not authored here and must never be edited by hand.
 They are emitted by `sift.render.tiny_corpus_artifact.splice`, parameterized by the knobs below —
@@ -59,6 +59,15 @@ STALE_AFTER_DAYS = 60  # unchanged: a domain judgment about executive JDs, argue
 CLOSING_SOON_WITHIN_DAYS = 14  # #431's default; two weeks is the lead time this practice acts on
 LEXICAL_ENABLED = False  # no scoping measurement recommended a lexical channel for this corpus
 BOARD_LABEL_FIELD = "title"  # what a person reads a role by, rather than its slug
+
+# The tenth script's own two report defaults (#25) — baked into coverage.py's `--window-days` /
+# `--expected-thickness` argparse defaults. Rarely load-bearing: every caller in this repository
+# (mcp/server.py's coverage_report tool) always passes both explicitly, either read off a
+# candidate's own search_plan.coverage or supplied for a whole-practice reading, per
+# candidate-profile-contract.md. These are only what a bare `coverage.py report --ledger …` gets
+# with neither flag.
+COVERAGE_WINDOW_DAYS = 30
+COVERAGE_EXPECTED_THICKNESS = 1
 
 # Which key carries the prose a record is ranked on. Both sides of this corpus must spell it the
 # same way, because the ranking reads one field name off the query and the pool alike — see
@@ -136,6 +145,9 @@ def rendered() -> dict[str, str]:
         "gaps.py": splice.render_gaps_script(),
         "train.py": splice.render_train_script(),
         "verify.py": splice.render_verify_script_for_corpus(corpus),
+        "coverage.py": splice.render_coverage_script(
+            window_days=COVERAGE_WINDOW_DAYS, expected_thickness=COVERAGE_EXPECTED_THICKNESS
+        ),
     }
 
 

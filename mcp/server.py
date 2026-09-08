@@ -147,6 +147,40 @@ APPEND_ONLY = {
     "idempotentHint": False, "openWorldHint": False,
 }
 
+# --- wave-5 declarations: what this hand-wired server states about the shape dmg-sift's
+# composition module (sift.mcp.composition.compose) would otherwise decide (#25) ----------------
+#
+# This server is the ADR-0004 promotion-time exception: no runtime dependency on `sift`, no
+# `build_server`, every tool below is a plain @mcp.tool function that either shells to a fresh
+# subprocess or reads a file fresh on every call. Nothing here is composed, so "declares the
+# wave-5 shape" means stating it in this file's own terms rather than calling `compose()`:
+#
+# - LIFESPANS: none. The generator's `embeddings`/`records` steps exist to hold a model or a
+#   connection open across calls; this server holds nothing across calls by design (`_run` forks a
+#   subprocess per tool, `_pool_dir`/`_bench_dir`/`_contract` re-read a path fresh every time), so
+#   there is nothing to compose. Said explicitly rather than left to look unimplemented.
+# - SCOPE RULE: the argument named `candidate_id` (the generator's own `McpScope.argument`
+#   default), `SCOPE_DEFAULT` when a call carries none. Mirrored below as a caller-facing
+#   `scope`/`binding` stamp on the tools that take or imply one — never as a change to
+#   `record.py`'s own ledger row schema, which is the generator's file, not this repository's.
+# - SKILLS ROOT: already `ROOT / "skills"` (`SkillsDirectoryProvider`, above) — the wave-5 name for
+#   what this file already does.
+# - THE FOUR TARGET/COVERAGE/PLAN TOOLS -> TWO: `surfaces.sourcing` (-> `coverage_report`) and
+#   `surfaces.bench` (-> `search_plan`) are declared below. `surfaces.targets` is deliberately NOT
+#   declared, so `list_targets`/`upsert_target` stay unserved: `targets/` stays written by skills
+#   through the filesystem, never by a served tool (chair's ruling 2026-09-07,
+#   `skills/hiring-triggers/references/target-contract.md:212-218`; this practice's application of
+#   convention C11, `docs/architecture/conventions.md`) — the server does not become a state owner.
+
+LOCAL_BINDING = "local"  # every tool in this file is hand-defined on `mcp`; none is mounted/composed
+SCOPE_DEFAULT = "bench"  # the session default a scope-less call (coverage_report with no candidate) stamps
+
+
+def _candidate_scope(candidate_id: str) -> str:
+    """The generator's own scope shape for the argument it names by default: `candidate:<id>`."""
+    return f"candidate:{candidate_id}"
+
+
 class Refused(Exception):
     """A script refused by name. Carried as a value to the caller, never as a traceback."""
 
@@ -260,6 +294,11 @@ def _record_path(directory: Path, record_id: str) -> Path | None:
     return None
 
 
+def _held(directory: Path) -> int:
+    """How many records `directory` holds — the count a dangling-id refusal names."""
+    return len([p for p in directory.glob("*.json") if not p.name.startswith(".")]) if directory.is_dir() else 0
+
+
 def _rank(query_json: str, pool: Path, k: int) -> dict:
     """`match.py rank`, verbatim, with the rows cut to `k` and the denominator left alone."""
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -335,7 +374,7 @@ def _dangling_reference(candidate_id: str, role_id: str) -> str | None:
     ):
         if _record_path(directory, record_id) is not None:
             continue
-        held = len([p for p in directory.glob("*.json") if not p.name.startswith(".")]) if directory.is_dir() else 0
+        held = _held(directory)
         return (
             f"{side} {record_id!r} names no record in {directory} ({held} on file). Admit it "
             f"first — candidate to the bench, role to the pool — then record against real ids; "
@@ -370,6 +409,10 @@ def record_judgment(
     On a listed pair the machine's side is a fresh
     `match.py rank --snapshot` for exactly this pair, so the row carries the score, rank, tier,
     pool size, model and marks as of the day the human decided.
+
+    A successful response carries `scope` (`candidate:<candidate_id>`) and `binding` (`"local"`) —
+    the wave-5 scope-and-provenance stamp (#25), mirrored here on the served response rather than
+    on the ledger row itself, which stays exactly the schema `record.py` writes.
     """
     args = [
         "record", "--ledger", str(_ledger()),
@@ -379,9 +422,10 @@ def record_judgment(
         args += ["--note", note]
     if (refusal := _dangling_reference(candidate_id, role_id)) is not None:
         return {"refused": refusal}
+    stamp = {"scope": _candidate_scope(candidate_id), "binding": LOCAL_BINDING}
     if unlisted:
         try:
-            return json.loads(_run("record.py", *args, "--unlisted"))
+            return {**json.loads(_run("record.py", *args, "--unlisted")), **stamp}
         except Refused as exc:
             return {"refused": str(exc)}
 
@@ -391,11 +435,11 @@ def record_judgment(
             "match.py", "rank", "--query", str(candidate), "--pool", str(_pool_dir()),
             "--contract", str(_contract()), "--snapshot", role_id,
         )
-        return json.loads(_run(
+        return {**json.loads(_run(
             "record.py", *args,
             "--candidates", str(_bench_dir()), "--roles", str(_pool_dir()), "--machine", "-",
             stdin=snapshot,
-        ))
+        )), **stamp}
     except Refused as exc:
         return {"refused": str(exc)}
 
@@ -1253,6 +1297,160 @@ def mount_apollo() -> list[str]:
             "say Apollo lives, 'with whatever agent drives the practice'."
         ]
     return [*lines, *outcome]
+
+
+# --- coverage_report, search_plan: surfaces.sourcing and surfaces.bench, the two wave-5 tools
+# this practice declares (#25) --------------------------------------------------------------
+# surfaces.targets is deliberately not declared — see the wave-5 declarations banner above.
+
+SOURCING_LEDGER_VAR = "RECRUITING_SOURCING_LEDGER"
+NOT_ELICITED = "not_elicited"
+PLAN_MISSING = "plan_missing"
+PLAN_STALE = "plan_stale"
+
+
+def _sourcing_ledger() -> Path:
+    """The sweep ledger every capture motion appends to — coverage_report's own surfaces.sourcing."""
+    return Path(os.environ.get(SOURCING_LEDGER_VAR, ROOT / "sourcing.jsonl"))
+
+
+def _coverage_module():
+    """Import the rendered coverage.py sibling once, the way validate_record imports verify.py."""
+    sys.path.insert(0, str(SCRIPTS))
+    import coverage as rendered_coverage  # noqa: PLC0415 -- a rendered sibling, imported where used
+    return rendered_coverage
+
+
+@mcp.tool(annotations=READ_ONLY)
+def coverage_report(
+    candidate_id: str = "", window_days: int = 0, expected_thickness: int = 0
+) -> dict:
+    """Are we finding what exists — the factory's reading over `sourcing.jsonl`. Declares `surfaces.sourcing`.
+
+    Two ways to call it. `candidate_id` alone reads that candidate's own
+    `search_plan.coverage.{window_days,expected_thickness}` off their bench profile — never
+    invented here — and scopes the reading to rows whose `scope` names them. Without
+    `candidate_id`, supply both `window_days` and `expected_thickness` for a whole-practice
+    reading, ungrouped by candidate.
+
+    Returns one thickness verdict and a named reading (HEALTHY, SOURCE_EXHAUSTED, THIN_MARKET,
+    NOTHING_POSTED) per source and per motion — the factory's arithmetic (`coverage.py`),
+    unchanged and re-imported, never re-derived. What to do about a reading is the `coverage`
+    skill's domain judgment (spec §4.6's reading-to-move table), never this tool's — this tool
+    only carries the `scope`/`binding` stamp (`candidate:<id>` or the `SCOPE_DEFAULT` session
+    default; `binding` is always `"local"`).
+    """
+    ledger = _sourcing_ledger()
+    if not ledger.exists():
+        return {"refused": f"no sweep ledger at {ledger} — record a sweep before reading coverage"}
+    rendered = _coverage_module()
+    if candidate_id:
+        profile_path = _record_path(_bench_dir(), candidate_id)
+        if profile_path is None:
+            return {"refused": (
+                f"candidate {candidate_id!r} names no record in {_bench_dir()} "
+                f"({_held(_bench_dir())} on file)"
+            )}
+        try:
+            profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            return {"refused": f"cannot read {profile_path}: {exc}"}
+        plan = profile.get("search_plan") if isinstance(profile, dict) else None
+        coverage_block = plan.get("coverage") if isinstance(plan, dict) else None
+        if not isinstance(coverage_block, dict):
+            return {"refused": (
+                f"{profile_path} has no search_plan.coverage block \N{EM DASH} run search-init "
+                "(#24) to derive one before asking for a coverage reading; this tool never "
+                "invents window_days or expected_thickness"
+            )}
+        window_days = coverage_block.get("window_days")
+        expected_thickness = coverage_block.get("expected_thickness")
+        if not isinstance(window_days, int) or not isinstance(expected_thickness, int):
+            return {"refused": (
+                f"{profile_path}'s search_plan.coverage must state window_days and "
+                f"expected_thickness as whole numbers, got {coverage_block!r}"
+            )}
+    elif not window_days or not expected_thickness:
+        return {"refused": (
+            "coverage_report needs a candidate_id (reads its own search_plan.coverage), or both "
+            "window_days and expected_thickness for a whole-practice reading"
+        )}
+    try:
+        rows = rendered.parse_sweep_jsonl(ledger.read_text(encoding="utf-8"))
+        scoped = [row for row in rows if candidate_id in row.scope] if candidate_id else rows
+        report = rendered.coverage_report(
+            scoped, window_days=window_days, expected_thickness=expected_thickness
+        )
+    except (OSError, rendered.CoverageContractError) as exc:
+        return {"refused": f"{ledger}: {exc}"}
+    payload = rendered.coverage_report_dict(report)
+    payload["candidate"] = candidate_id or None
+    payload["scope"] = _candidate_scope(candidate_id) if candidate_id else SCOPE_DEFAULT
+    payload["binding"] = LOCAL_BINDING
+    if not payload["by_source"] and not payload["by_motion"]:
+        label = candidate_id or "(whole practice)"
+        payload["no_reading"] = True
+        if payload["rows_outside_window"]:
+            payload["note"] = (
+                f"{payload['rows_outside_window']} sourcing.jsonl row(s) scoped to {label} exist, "
+                f"but none within the last {payload['window_days']}d \N{EM DASH} no reading; sweep "
+                "again or widen the window. Not the same thing as NOTHING_POSTED, which the "
+                "factory reserves for rows that exist and yielded zero."
+            )
+        else:
+            payload["note"] = (
+                f"no sourcing.jsonl rows are scoped to {label} \N{EM DASH} nothing has swept for "
+                "them yet. Not the same thing as NOTHING_POSTED, which the factory reserves for "
+                "rows that exist and yielded zero."
+            )
+    return payload
+
+
+@mcp.tool(annotations=READ_ONLY)
+def search_plan(candidate_id: str) -> dict:
+    """One bench profile's own `search_plan` block — declares `surfaces.bench`.
+
+    Three refusals, each opening with its own word: `not_elicited` (the playbook has not been run
+    for this candidate yet), `plan_missing` (elicited, but nothing has planned from the answers —
+    run search-init, #24), `plan_stale` (the plan's own `written` date predates `elicited` — the
+    answers changed since it was derived). `contract.json`'s `query_fields.search_plan` is the
+    schema this reads against; nothing here re-derives it, only reads what search-init already
+    wrote. A successful response carries the `scope`/`binding` stamp, same as `coverage_report`.
+    """
+    profile_path = _record_path(_bench_dir(), candidate_id)
+    if profile_path is None:
+        return {"refused": (
+            f"candidate {candidate_id!r} names no record in {_bench_dir()} "
+            f"({_held(_bench_dir())} on file)"
+        )}
+    try:
+        profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"refused": f"cannot read {profile_path}: {exc}"}
+    if not isinstance(profile, dict):
+        return {"refused": f"{profile_path} is not a JSON object"}
+    if profile.get("elicitation_status") != "elicited":
+        return {"refused": (
+            f"{NOT_ELICITED}: {profile_path} carries no recorded elicitation at "
+            "'elicitation_status', so nothing has been asked to plan from"
+        )}
+    plan = profile.get("search_plan")
+    if not isinstance(plan, dict) or not plan:
+        return {"refused": (
+            f"{PLAN_MISSING}: {profile_path} is elicited but carries no 'search_plan' \N{EM DASH} "
+            "run search-init (#24) to derive one"
+        )}
+    written, elicited = plan.get("written"), profile.get("elicited")
+    if isinstance(written, str) and isinstance(elicited, str) and written < elicited:
+        return {"refused": (
+            f"{PLAN_STALE}: {profile_path} was elicited on {elicited} and its search_plan was "
+            f"written on {written} \N{EM DASH} the plan predates the answers it claims to come "
+            "from; re-derive it"
+        )}
+    return {
+        "candidate_id": candidate_id, "search_plan": plan, "written": written, "elicited": elicited,
+        "scope": _candidate_scope(candidate_id), "binding": LOCAL_BINDING,
+    }
 
 
 # --- transport: stdio unless asked otherwise (the Fly deployment, 2026-09-01) ------------------
