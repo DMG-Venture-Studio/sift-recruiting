@@ -13,9 +13,10 @@ same file — never assume a default and never carry yesterday's read into today
 
 **Reachable and chosen are both on disk now, and they are still two different facts.**
 `connectors/apollo.connector.json` records what this practice's declared toolset *can* reach — five
-transforms carry `hitl: gate` and `enabled: true`: `sequence_create`, `sequence_update`,
-`sequence_add_contacts`, `email_send`, and `people_match` (the reveal, `references/card-shape.md`
-and step 4 below). `practice.json` records which tiers this *practice* has turned on. Both must
+transforms carry `hitl: gate` and `enabled: true`: `apollo_sequence_create`, `apollo_sequence_update`,
+`apollo_sequence_add_contacts`, `apollo_email_send`, and `apollo_people_enrich` (the reveal,
+`references/card-shape.md` and step 4 below). `practice.json` records which tiers this *practice* has
+turned on. Both must
 hold before you act above `draft`: a tier `practice.json` has off is refused **by name and by
 file** — say "`practice.json`'s `tiers.<name>` is off" rather than a shrug — and a tier
 `practice.json` has on but the connector does not carry gated and enabled is a declaration bug, not
@@ -54,12 +55,12 @@ before and measured after · **warmth stated, never inferred**.
 
 ## The reveal — its floor, opened by #130
 
-`apollo_people_match` is declared, gated, and capped as of the owner's ruling of 2026-09-09 (#130).
+`apollo_people_enrich` is declared, gated, and capped as of the owner's ruling of 2026-09-09 (#130).
 None of this makes it a default: a reveal is the operator's own act, every time.
 
-- **Estimated cost stated before**, from the transform's own `cost` tag — `people_match`'s cost is
-  Apollo's own metering at call time and this declaration states no fixed number, so the estimate
-  is the connector's own honest range, never an invented integer.
+- **Estimated cost stated before**, from the transform's own `cost` tag — `apollo_people_enrich`'s
+  cost is Apollo's own metering at call time and this declaration states no fixed number, so the
+  estimate is the connector's own honest range, never an invented integer.
 - **The consumer's gate says go.** A reveal is never implied by the card being good.
 - **The session's cap is `practice.json`'s `reveal.per_session_cap`.** Count `reveal:` rows written
   this session; at the cap, refuse by name — "the session's reveal cap (`practice.json`'s

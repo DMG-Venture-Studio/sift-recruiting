@@ -6,9 +6,12 @@ nothing and reads as a thin market.**
 - **Detection is the free press and regulator sources** — GlobeNewswire Financing Agreements, PR
   Newswire's VC and Financing categories, and Form D on EDGAR. Those are where a raise first
   becomes a public fact.
-- **Apollo enriches a company the press or EDGAR already named.** `apollo_enrich` fills stage,
-  headcount, funding and the canonical domain for one domain you hand it — 1 credit when found, 0
-  when not, and you state the cost before the call.
+- **Organization enrichment is not in the consumer's part today.** Apollo's own surface can fill
+  stage, headcount, funding and canonical domain for a named company (`apollo_enrich`), and can
+  resolve a name to a domain (`apollo_org_lookup`), but Tower does not register either tool yet. A
+  company fact this motion cannot get for free from `apollo_people_search` comes from the target's
+  own events and surfaces, or is left `null` and cited as a research task — never guessed to look
+  enriched.
 - **The funding filters are hidden on purpose.** `latest_funding_date_range`,
   `latest_funding_amount_range` and `total_funding_range` exist on Apollo's `organizations_lookup`
   and are hidden in `connectors/apollo.connector.json` with the reason on each: Apollo's funding

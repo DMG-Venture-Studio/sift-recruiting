@@ -29,7 +29,7 @@ buyer-led card hands off to it rather than duplicating it.
 |---|---|---|
 | what it is | the target's own `evidence[].note` and the company's surface | Never a sentence about the company that no evidence row supports. |
 | size, stage, sector, type | `company_stage`, `sector`, `company_type` | A **cache as of `retrieved`** — `target-contract.md`'s **Cached** row. Print the date beside it; never present it as current. A null field is written as the absence and is a research task. |
-| funding | the confirmed event, or the company's own surface | A company with no round says so — "no round; a segment of its parent" is a cell, not a blank. **Never `apollo_enrich` to fill it** on the default tier: that is 1 credit for a cell the target already carries or honestly lacks. |
+| funding | the confirmed event, or the company's own surface | A company with no round says so — "no round; a segment of its parent" is a cell, not a blank. **`apollo_enrich` is not in the consumer's part today** and would not fill it on the default tier regardless: that is 1 credit for a cell the target already carries or honestly lacks. |
 | URL | `domain` | |
 | **warmth** | **`relationships.jsonl`, read at render time** — `target-contract.md`'s **Read, never stored** row | **Never stored, never inferred, never read off a bound tool's output.** An entity with no line reads `cannot_check` — which is *not* `cold`. A `warm` reading always carries the `basis` the person wrote. **Later lines win**, so a re-stated relationship is the current one. |
 | | a buyer row's warmth is looked up by the buyer's `firm` — the entity ↔ company join `../../recruiting-support/references/relationships-contract.md` states — never by parsing the title (#73, #77) | |
@@ -90,7 +90,7 @@ the CEO or the board.
 | title, seniority | as returned. |
 | `apollo_id` | the durable locator, and the only thing that survives someone changing seats. |
 | which pass found them | the **title pass** at the domain, or the **seniority widening pass** when the title pass came back thin. Both are the same free endpoint; say which, because a row from the widening pass is a candidate for being the decider and a row from the title pass is closer to being one. |
-| `has_email` / `has_direct_phone` | **availability flags. Not values, and not permission.** They say a reveal *could* return something — the reveal itself is `apollo_people_match`, gated and capped, below. |
+| `has_email` / `has_direct_phone` | **availability flags. Not values, and not permission.** They say a reveal *could* return something — the reveal itself is `apollo_people_enrich`, gated and capped, below. |
 
 **A domain with no hit is a finding, not a blank.** Say the domain, the titles tried, and the pass —
 a company whose analytics lead is not in Apollo's index still has one.
@@ -126,13 +126,13 @@ mid-call.
 ## The reveal — its floor, and its row
 
 Declared, gated and capped as of the owner's ruling of 2026-09-09 (#130):
-`apollo_people_match` is exposed by `../../../connectors/apollo.connector.json`, `hitl: gate`, and
+`apollo_people_enrich` is exposed by `../../../connectors/apollo.connector.json`, `hitl: gate`, and
 `practice.json`'s `reveal.per_session_cap` bounds how many a session may take. This is the order and
 none of it is optional:
 
-1. **State the estimated cost before**, from the transform's own `cost` tag — `people_match`'s cost
-   is Apollo's own metering at call time; the declaration states no fixed number (Apollo's own tool
-   schema refuses to quote one), so the estimate is the connector's own honest range, never an
+1. **State the estimated cost before**, from the transform's own `cost` tag — `apollo_people_enrich`'s
+   cost is Apollo's own metering at call time; the declaration states no fixed number (Apollo's own
+   tool schema refuses to quote one), so the estimate is the connector's own honest range, never an
    invented integer.
 2. **Check the session's cap first.** Count this session's `reveal:` rows against `practice.json`'s
    `reveal.per_session_cap`; at the cap, refuse by name and say how many were revealed.

@@ -25,13 +25,14 @@ directly by the operator ("find companies running Laravel"). Either way, name it
 anything else.
 
 **This motion spends nothing, and says so before it runs.** The only paid-vendor call it makes is
-Apollo's people-search technology filter — 0 credits, per `connectors/apollo.connector.json`'s
-`apollo_mixed_people_api_search` transform — used only to *confirm* a company already found on one
+Apollo's people-search technology filter — 0 credits, `apollo_people_search` per
+`connectors/apollo.connector.json` — used only to *confirm* a company already found on one
 of the seven surfaces, never to originate one (the technology filter is vendor-detected, not
-`stack.evidence` — see the surfaces reference). `organizations/enrich` (1 credit when found) and
-any reveal are out of scope for this motion; if a later step of yours would call either, stop and
-say so rather than spending to fill a field this motion does not require. Company facts this motion
-cannot get for free (stage, headcount) are filled from public research and cited, or left `null`.
+`stack.evidence` — see the surfaces reference). `apollo_enrich` (1 credit when found; not in the
+consumer's part today) and any reveal are out of scope for this motion; if a later step of yours
+would call either, stop and say so rather than spending to fill a field this motion does not
+require. Company facts this motion cannot get for free (stage, headcount) are filled from public
+research and cited, or left `null`.
 
 **Apollo calls run from the operator's own session through the operator's own Apollo connector**
 (the #31 ruling on #20) — never through this repository's served `vendor_` tools, which do not

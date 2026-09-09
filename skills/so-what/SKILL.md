@@ -50,14 +50,14 @@ the first call and the measured balance after, per the outreach floors
 (`../recruiting-support/SKILL.md`).
 
 **The reveal is the one step that spends, and it runs under a gate and a cap, never by default.**
-`apollo_people_match` is declared and gated (#130); a card only acquires an email or a phone after
-the consumer's gate says go, the actual cost is measured, and the row lands first — see
-`references/the-tier.md` and `references/card-shape.md`. `practice.json`'s `reveal.per_session_cap`
-refuses further reveals by name once reached.
+`apollo_people_enrich` is declared and gated, with the approval hold (#130); a card only acquires an
+email or a phone after the consumer's gate says go, the actual cost is measured, and the row lands
+first — see `references/the-tier.md` and `references/card-shape.md`. `practice.json`'s
+`reveal.per_session_cap` refuses further reveals by name once reached.
 
-**Never estimate a company fact to fill a cell.** `apollo_enrich` is 1 credit and exists; the
-default card does not call it. A cell the target cannot support is written as the absence, which is
-a research task and says so.
+**Never estimate a company fact to fill a cell.** `apollo_enrich` is not in the consumer's part
+today, and the default card would not call it anyway. A cell the target cannot support is written
+as the absence, which is a research task and says so.
 
 ## The rest of the run, in order
 
