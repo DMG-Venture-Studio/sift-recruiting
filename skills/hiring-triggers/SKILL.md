@@ -86,17 +86,15 @@ carrying `candidate_kinds` and the reason, waiting for you.
    `references/target-contract.md`, always `"origin": "trigger"`, and a company that already has a
    target is updated, never duplicated. `references/writing-the-target.md`.
 
-**Where Apollo fits, and where it does not.** Apollo cannot tell you a raise happened — detection is
-the free press and regulator sources; Apollo only enriches a company they already named, and a
-funding-date filter request is refused naming the correction. `references/apollo-fit.md`.
+**Where Apollo fits, and where it does not.** Detection is press and regulators; Apollo only
+enriches a company already named and finds the seat's person, never the event. `references/apollo-fit.md`.
 
 ## Honesty rules
 
 These decide whether a run counts; the first two are spec §11's does-NOT-count list, enforced here.
 
 - **Never show a target whose `confirmed_by` is null** — enforced by `so-what`'s fence
-  (`../so-what/scripts/pairs.py`, #78), not a rule re-applied by hand. Write it, keep it, work it
-  as a research task; never let a card be built from it.
+  (`../so-what/scripts/pairs.py`, #78). Write it, keep it, work it as a research task, never a card.
 - **Never write an `implied_seats` entry you cannot trace to a cell in `source-rules.md`.**
 - **Never invent an entity.** If the release names two candidates and does not settle which is
   obligated, the event is `unruled`, not a coin flip.
@@ -106,6 +104,8 @@ These decide whether a run counts; the first two are spec §11's does-NOT-count 
 - **Never drop an item silently.** Dropped, `unruled` and `unclassified` are three different facts
   and every one of them is named in the report.
 - **Never spend a credit without saying so first**, and never reveal: no contact reaches a target file.
+- **Never write a `buyers` name from a filing or a release** — `tools/check_targets.py` refuses a
+  `buyers` row with no `apollo_id` (#131); the person is always the Apollo lookup, never the event's own text.
 - **Say what you did not check.** A board you could not hunt, a newsroom you could not reach, a
   window you sampled rather than enumerated.
 

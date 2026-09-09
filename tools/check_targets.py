@@ -35,7 +35,9 @@ an event's `date`, a posting's `first_seen`) parses as ISO, named by field when 
 the four categories; a non-empty `implied_seats[category]` traces to an event kind that category's
 row in `categories.md` lists; every `postings_seen` row carries all four keys, and its `posting_id`
 is the board's own id when `board` names a slug, else a stable URL locator, never the other way
-round (#102); every `buyers` row carries its five keys and a non-empty `why`; a non-null `board`
+round (#102); every `buyers` row carries its five keys, a non-empty `why`, and a non-empty
+`apollo_id` — a buyer is always Apollo people search on the organization, never a name lifted from
+the event's own text (#131); a non-null `board`
 implies a non-empty `postings_seen`; a non-null cached field — top-level, a posting's `title`, or a
 buyer's `name`/`title`/`apollo_id`/`firm` — implies `retrieved` is present (C11's mechanical half);
 every kind row in `source-rules.md` states a confirmation move or the `none_needed` token (#101);
@@ -447,8 +449,14 @@ def check_target(path: Path, tables: ReferenceTables, manifest: ManifestFields) 
     for i, buyer in enumerate(target.get("buyers") or []):
         if set(buyer) != BUYER_KEYS:
             problems.append(f"buyers[{i}] keys {sorted(buyer)} are not exactly {sorted(BUYER_KEYS)}")
-        elif not buyer.get("why"):
+            continue
+        if not buyer.get("why"):
             problems.append(f"buyers[{i}] has no `why` — a buyer with no stated reason is not a buyer")
+        if not buyer.get("apollo_id"):
+            problems.append(
+                f"buyers[{i}] has no `apollo_id` — a buyer is always Apollo people search on the "
+                "organization, never a name lifted from the event's own text (#131)"
+            )
 
     if target.get("board") is not None and not target.get("postings_seen"):
         problems.append("board is non-null but postings_seen is empty")

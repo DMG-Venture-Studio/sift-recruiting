@@ -42,11 +42,13 @@ machine that sleeps until asked, waking on request, with `Dockerfile` and `fly.t
 Read its egress section before deploying — the machine that holds the résumés is also the one
 that talks to the internet, and that restriction is policy, not enforcement.
 
-Three directories under `skills/` carry references and no `SKILL.md` yet — `hiring-triggers`,
-`posted-demand` and `company-discovery`. That is deliberate: the recruiting-v2 direction lands its
-hand-authored contracts (the four categories, the target record, the source rules, the ecosystem
-surfaces, the agency rule) before the skills that will read them. They are documents, not plugins;
-nothing loads them until those skills exist.
+`hiring-triggers`, `posted-demand` and `company-discovery` write a fourth directory, `targets/`: one
+JSON file per company, holding the company, the public events that put it on file, the seats those
+events imply, and — where a buyer or a likely decision-maker is known — an Apollo-sourced people
+snapshot (name, title, Apollo id, firm) with its own `retrieved` date. **No contact detail is ever
+committed there**: a target carries no email and no phone, and a person is never lifted from a
+filing or a release — that name stays in the triggering event's own summary, in prose
+(`skills/hiring-triggers/references/target-contract.md`, ruled 2026-09-09, #131).
 
 Built as the worked example for sift's exit-ramp deliverable (DMG-Venture-Studio/dmg-sift#389);
 when the pool outgrows ~10k items or gains multiple consumers, re-run the scoping interview and

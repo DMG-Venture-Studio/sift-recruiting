@@ -21,3 +21,19 @@ nothing and reads as a thin market.**
 Apollo runs from the operator's own session through its connector; nothing here mounts it. The
 served declaration in `connectors/apollo.connector.json` — tags and cost per surface — is how this
 skill knows which surface it is calling and what it costs (#31, ruled 2026-09-07).
+
+## The lookup: who is the right person — ruled 2026-09-09, #131
+
+**The person on a card or in `buyers` is always found through Apollo people search on the
+organization, scoped to the seat — never lifted from a filing or a release.** One free endpoint,
+`counterparty-source` (0 credits), filtered by title at the target's domain:
+
+- an **`ic`** seat searches for the hiring manager or the named function's VP (e.g. VP Engineering);
+- a **`functional_leader`** seat searches for the executive that seat reports to;
+- an **`executive`** seat searches for the CEO or the board.
+
+A trigger event supplies the *why* — the round, the departure, the carve-out — never the *whom*.
+This is the same lookup `../../candidate-marketing/references/building-the-buyer-list.md` runs for
+a buyer-bearing target's investor side (its own title set is `buyer-classes.md`'s, scoped by buyer
+class rather than by seat category) and `../../so-what/references/card-shape.md` runs for a card's
+person cell — one mechanism, read here once rather than restated three ways.

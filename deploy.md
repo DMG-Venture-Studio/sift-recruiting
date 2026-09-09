@@ -54,7 +54,7 @@ true again.** That morning the owner placed `APOLLO_API_KEY` in this app's Fly s
 Doppler sync and this machine made one live authenticated call to `api.apollo.io` — the measurement
 #34 asked for, and the proof that a headless path exists. That afternoon he ruled where that path
 lives: **not here.** Apollo I/O belongs to the agent that drives the practice, as a declared part on
-its own box, with its own key; this machine matches and holds no vendor credential. The key placed
+its own box, with its own key; this machine matches and holds no Apollo credential. The key placed
 here that morning is removed as part of the same ruling. Evidence and ruling:
 `field-reports/2026-09-07-fly-headless-apollo-session.md`.
 
@@ -68,7 +68,7 @@ gated on one variable this deployed image sets to nothing:
 **Apollo is not one of them, and carries no gate at all (#95, the 2026-09-08 ruling).**
 `mount_apollo()` and the `$SIFT_RECRUITING_APOLLO` variable that gated it are deleted: nothing on
 this machine mounts, reaches, or holds a session with Apollo by any transport.
-`connectors/apollo.connector.json` stays only as the practice's declaration of the vendor surface,
+`connectors/apollo.connector.json` stays only as the practice's declaration of the Apollo surface,
 read by the served Apollo skill (`skills/recruiting-service/references/apollo-toolset.md`) so the
 consuming agent's own toolset part knows what to call, by flat name — never mounted, proxied, or
 reached from this repository.
@@ -78,7 +78,7 @@ than by promise, the same way the model host and PyPI were removed. `api.apollo.
 the consuming agent's own declared part, from its own box, and is not on this machine's list.
 
 **Two surfaces, and only one of them refuses.** Measured 2026-09-07 and re-confirmed 2026-09-08:
-the *vendor's hosted MCP*, `https://mcp.apollo.io/mcp`, which is what
+*Apollo's hosted MCP*, `https://mcp.apollo.io/mcp`, which is what
 `connectors/apollo.connector.json` proxies, genuinely cannot be held headlessly — Apollo advertises
 `client_credentials` but strips it from a registered client and answers `unauthorized_client` when
 it is used, offers no device-code flow, routes its only remaining grant through a browser consent
@@ -94,7 +94,7 @@ lives with the consuming agent as a declared toolset part on its own machine —
 box, every call journaled under the agent's own identity, and by his requirement every candidate-
 or hiring-manager-facing write held for a human before it dispatches — and not on the matcher. The
 reasons, stated here because this section is where an operator meets them: the served MCP has one
-shared bearer and attributes nothing, so a vendor call made from here is a call nobody can
+shared bearer and attributes nothing, so an Apollo call made from here is a call nobody can
 attribute; and a hosted service owns its domain, and this service's domain is matching, not Apollo
 transport. (An earlier draft of this section said Apollo keys are "often master-scoped"; that was
 wrong — they are scoped by default.) Full evidence and the ruling's record in
@@ -376,6 +376,11 @@ consumed by whichever agent called first.
   keeps résumés out of is a **published image registry**. A private git host and a private volume
   are not a registry, and the question of who may read them is answered by the deploy key and by
   Fly, not by a build-context exclusion.
+- **What `targets/` holds, said plainly (ruled 2026-09-09, #131, dissolving #55).** A company, the
+  public events that put it on file, and — where a buyer or a likely decision-maker is known — an
+  Apollo-sourced people snapshot (name, title, Apollo id, firm), never a contact detail and never a
+  name lifted from a filing or a release. `targets/` is **not** in `.dockerignore` today, unlike
+  `pool/`/`profiles/`; that gap is real and is not this paragraph's to close.
 - **`skills/` and `mcp/` are still served from the image.** The clone on the volume contains them
   too, and nothing reads that copy — `SkillsDirectoryProvider` and every script path resolve
   against `/app`. So a skill edit is still a redeploy, and `served-sha.sh` is still the thing that
