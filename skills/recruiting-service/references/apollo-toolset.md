@@ -9,6 +9,20 @@ practice's working knowledge of that surface — which of the part's tools each 
 flat name the part serves them under, at what cost, and under which refusal — never a tool this
 repository can list or call.
 
+## The contract with the consuming agent's part — thin, and this is all of it
+
+Ruled by the owner on 2026-09-09: the contract between this practice and the consuming agent's Apollo
+part is **a name and a description per tool, and nothing else.** `connectors/apollo.connector.json`
+is the whole of it — one entry per Apollo API surface, keyed by the vendor's own tool name, carrying
+`name` (the short alias the skills use), `description` (what it does, what it costs, what it must
+never do), `tags` (which capability surface it serves), `enabled`, and `hitl: gate` on the five that
+act on the world. The consumer's inspector reads that file and resolves each entry by name and
+description into its own tool call; "the gate" is the consumer asking the person before one of the
+five gated tools runs. No bindings file, no mapping table, no rename layer on either side — if a
+skill's short alias does not match the consumer's call id, the description is what resolves it, and
+the fix is a better description here, never a new file. `bindings.json` is this practice's own slot
+map for its rendered scripts and is not part of this contract.
+
 ## Reading this file
 
 Every tool below is named the way the consuming agent's own part serves it — `apollo_<transform>`,
