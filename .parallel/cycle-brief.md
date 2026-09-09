@@ -146,21 +146,23 @@ PR.
   ticket).
 - **#27 acceptance** last.
 
-## State as of 2026-09-09 midday (orchestrator)
-- **The mechanical bench is empty.** Cycle 11 landed all 34 tickets in five PRs (#125 coverage-and-
-  sweeps, #126 lock-and-reports, #127 served-text, #128 targets-and-checkers, dmg-sift #688 for the
-  three rendered scripts, re-rendered here at 7a664f2), each verified on its head and on main, plus
-  the four small items #128 left (1e7c222). Three new checks run inside `relock.py`: relative
-  links, conventions citations, the plugin manifest. Two executable fixture tests live beside the
-  checker and the fence (`tools/check_targets_test.py`, `skills/so-what/scripts/pairs_test.py`).
-- **What is left is the owner's**: six rulings put to the owner in plain English on 2026-09-09
-  (coverage credit per candidate #105; cards for job descriptions #74; where the tier switches
-  live #76; opening the reveal; named people in the repository #55; the executive-departure row
-  #51), then Sonnet lanes against those rulings; the pool's field rules (#123, proposal on the
-  ticket); the deferred planted-row class (#109). Tower-owed last: condition 3 (the Apollo part),
-  the deployed column, the owner's three Fly commands in `deploy.md` "Starting a fresh run".
-- **Owner's actions outstanding**: the three Fly commands; the §11 sitting is moot (no synthetic
-  profiles; the live test replaces it).
+## State as of 2026-09-09 afternoon (orchestrator)
+- **Cycles 11 and 12 landed in full.** The 34-ticket mechanical bench (five PRs) and the owner's six
+  rulings (three PRs: #132 people-from-apollo, #133 tiers-and-reveal, #134 ledger-and-cards), each
+  verified on its head and on main, with every leftover folded in by hand (`.dockerignore` now
+  excludes the working files; every `vendor_` tool name is an `apollo_` name; the reveal is in the
+  bindings, the tool contract and the toolset table; company-discovery writes a sourcing row).
+- **What the practice now does that it did not this morning**: `practice.json` holds the four
+  act-on-it tiers (draft for you to send; sequence draft for you to send; create-and-run behind the
+  gate; send as you with you in copy behind the gate) and the reveal cap, shown by `pool_stats`;
+  the five Apollo transforms are declared gated and enabled; the person on a card always comes from
+  Apollo people search scoped to the seat; one sourcing row per candidate per read; cards for job
+  descriptions.
+- **Left**: #123 (the pool's field rules — proposal on the ticket, needs one line from the owner),
+  #109 (deferred: no planted rows exist), #32 (server file size, advisory), the umbrella #13 (its
+  acceptance re-run: conditions 3, 5, 7). **Tower-owed, last**: the Apollo part exposing
+  `apollo_people_match` and the four sequence/email tools behind its gate; condition 3; the deployed
+  column after the owner's three Fly commands (`deploy.md`, "Starting a fresh run").
 
 ## Restraint (cycle 8)
 - No live trial this cycle (owner's direction: pure focus); cycle 9 audits the wave-5 surface.
