@@ -95,7 +95,8 @@ INSTRUCTIONS = (
     "than hunting this server for a file tool it does not have.\n\n"
     "Start with pool_stats(). It tells you how many records exist, which is the denominator on "
     "every claim you are about to make: a ranking is 'closest of the N on file', never 'best in "
-    "the market'.\n\n"
+    "the market' — and it lists the ids on file, so you have a handle to call search_plan, "
+    "match_roles or match_bench by name rather than guessing one.\n\n"
     "This server does NOT source roles. There is no crawler. The pool is a directory someone "
     "filled; list_board_openings reads ONE employer's board that you name and discovers nothing. "
     "An empty pool refuses by name rather than returning an empty ranking.\n\n"
@@ -105,9 +106,10 @@ INSTRUCTIONS = (
     "NOTHING: every kind is read off a table in skill://hiring-triggers, and a source that table "
     "gives several rows comes back kind 'unclassified' with its candidates and the reason. Both "
     "need $SIFT_RECRUITING_CONTACT set (the SEC requires a contact) and refuse by name without "
-    "it. A vendor connector (people search, enrichment, sequences) may also be mounted under the "
-    "'vendor_' prefix; it is absent unless this host is opted in, so list the tools rather than "
-    "assuming either way.\n\n"
+    "it. The Apollo tools are never served here; they are the consuming agent's own, declared in "
+    "connectors/apollo.connector.json by the vendor's tool name with a description, the five that "
+    "act on the world gated on the consumer's side; read "
+    "skill://recruiting-service/references/apollo-toolset.md before calling any of them.\n\n"
     "YOU MUST SUPPLY RECORD TEXT YOURSELF. match_roles takes a whole candidate profile as JSON and "
     "match_bench takes a whole JD. There is no getter \u2014 nothing here returns a stored record "
     "\u2014 so if you cannot read the file, say so rather than ranking on a placeholder. A ranking "
@@ -1022,7 +1024,10 @@ NO_FILE_TOOLS = (
 )
 
 
-def _next_acts(pool_count: int, bench_count: int, pool_bad: int, bench_bad: int) -> list[str]:
+def _next_acts(
+    pool_count: int, bench_count: int, pool_bad: int, bench_bad: int,
+    pool_ids: Sequence[str] = (), bench_ids: Sequence[str] = (),
+) -> list[str]:
     """The first acts this practice's state allows, in order — `pool_stats`' `next` block.
 
     **The unreadable counts are arguments because they change the answer, not the wording.** This
@@ -1035,6 +1040,13 @@ def _next_acts(pool_count: int, bench_count: int, pool_bad: int, bench_bad: int)
     this is a to-do list: what to write, where to write it, and what makes this machine read it.
     On a filled practice it is the denominator every claim rests on ("the closest of the N on
     file") plus the loop those counts allow. Short lines, because it is read as a checklist.
+
+    **A count is not a handle (#135).** A cold agent that hears "1 profile, 1 role" still cannot
+    call `search_plan` — every served tool that takes a record takes it BY ID, and nothing before
+    this named one. `bench_ids`/`pool_ids` are `pool_stats`' own `bench.ids`/`pool.ids`, already
+    sorted; whenever a bench profile is on file this names `search_plan(candidate_id=<the first
+    id>)` as one of the first acts, so a served-only agent can act on the first record it hears
+    about rather than guessing a filename.
 
     `NO_FILE_TOOLS` repeats what the instructions say before any call, deliberately: the
     instructions are read once at connect, and this is returned at the moment an agent has just
@@ -1052,6 +1064,8 @@ def _next_acts(pool_count: int, bench_count: int, pool_bad: int, bench_bad: int)
         return acts + [
             f"{pool_count} role(s) in the pool and {bench_count} profile(s) on the bench "
             "\N{EM DASH} enough to rank.",
+            f"The pair to start from: search_plan(candidate_id={bench_ids[0]!r}) reads that "
+            f"profile's own plan; the pool names {pool_ids[0]!r} among its {pool_count} role(s).",
             THEN_RANK,
             f"Say the denominator out loud: a ranking is the closest of the {pool_count} role(s) "
             "on file, never the best in the market.",
@@ -1065,6 +1079,11 @@ def _next_acts(pool_count: int, bench_count: int, pool_bad: int, bench_bad: int)
     )
     if not bench_count:
         acts.append(ELICIT_ACT)
+    else:
+        acts.append(
+            f"search_plan(candidate_id={bench_ids[0]!r}) reads the plan search-init derived for "
+            f"{bench_ids[0]!r}, the first of {bench_count} profile(s) already on the bench."
+        )
     if not pool_count:
         acts.append(LOAD_ACT)
     acts += [PUBLISH_ACT, THEN_RANK, REPO_SENTENCE, NO_FILE_TOOLS]
@@ -1121,6 +1140,13 @@ def pool_stats() -> dict:
     it here. On a filled practice it carries the denominator instead: a ranking is the closest of
     the N on file. It is a list of short lines, meant to be read as a checklist and passed on.
 
+    **`pool.ids`/`bench.ids` are the handle a count is not (#135).** A cold-agent sweep on
+    2026-09-09 read "1 role, 1 profile" from this tool, then stopped: every served tool that acts
+    on a record takes it BY ID (`search_plan(candidate_id=...)`, `match_roles`, `match_bench`),
+    and nothing named one. Sorted, capped at the first 50 when there are more (`readable` above is
+    the true count either way), never a record's body, never a name lifted from inside a record —
+    just the id `_record_path` already resolves every other call by.
+
     The judgments block reads a ledger this server does not own and never writes — the practice's
     own committed file. When there is none where it looks, the block says so rather than reporting
     a quiet zero: "no ledger here" and "nothing judged yet" are different answers, and on a
@@ -1146,7 +1172,7 @@ def pool_stats() -> dict:
     reading as off.
     """
     def _side(directory: Path) -> dict:
-        records, unreadable = [], []
+        records, unreadable, ids = [], [], []
         if directory.exists():
             for path in sorted(directory.glob("*.json")):
                 if path.name.startswith("."):
@@ -1156,8 +1182,15 @@ def pool_stats() -> dict:
                 except (OSError, ValueError) as exc:
                     unreadable.append({"file": path.name, "error": str(exc)})
                     continue
-                records.append(raw if isinstance(raw, dict) else {})
-        return {"dir": str(directory), "records": records, "unreadable": unreadable}
+                record = raw if isinstance(raw, dict) else {}
+                records.append(record)
+                # The same id `_record_path` resolves by: the record's own `id`, filename as
+                # fallback — never a name lifted from inside the record (#135).
+                ids.append(str(record.get("id", path.stem)))
+        return {
+            "dir": str(directory), "records": records, "unreadable": unreadable,
+            "ids": sorted(ids),
+        }
 
     pool, bench = _side(_pool_dir()), _side(_bench_dir())
     counts: dict[str, int] = {}
@@ -1174,6 +1207,9 @@ def pool_stats() -> dict:
             "dir": pool["dir"],
             "readable": len(pool["records"]),
             "unreadable": pool["unreadable"],
+            # First 50, sorted, when there are more than 50 on file — `readable` above is the
+            # count; never a record's body, never a name lifted from inside a record (#135).
+            "ids": pool["ids"][:50],
             "sectors_in_use": sorted(
                 {r["sector"] for r in pool["records"] if isinstance(r.get("sector"), str)}
             ),
@@ -1182,6 +1218,7 @@ def pool_stats() -> dict:
             "dir": bench["dir"],
             "readable": len(bench["records"]),
             "unreadable": bench["unreadable"],
+            "ids": bench["ids"][:50],
             "unelicited": sorted(
                 str(r.get("id"))
                 for r in bench["records"]
@@ -1195,6 +1232,7 @@ def pool_stats() -> dict:
         "next": _next_acts(
             len(pool["records"]), len(bench["records"]),
             len(pool["unreadable"]), len(bench["unreadable"]),
+            pool["ids"], bench["ids"],
         ),
     }
 

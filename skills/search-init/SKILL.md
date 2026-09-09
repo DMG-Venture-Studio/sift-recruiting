@@ -40,7 +40,7 @@ Each opens with its own word, and none of them writes a plan.
   Run the playbook. This is the existing gate's word, the same one `float.py` and the served
   `search_plan` tool use.
 - **`category_missing`** — elicited, but no `category`. Say **"run the playbook's category step"**
-  and stop. `profiles/matt-fili.json` is this case today, on purpose.
+  and stop. `profiles/<id>.json` — the one profile on file today — is this case today, on purpose.
 - **`category_unknown`** — a value outside the four. Name all four and name
   `../recruiting-support/references/categories.md`, which is the authority on them.
 
