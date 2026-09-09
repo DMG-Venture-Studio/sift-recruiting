@@ -35,7 +35,7 @@ buyer-led card hands off to it rather than duplicating it.
 | | a buyer row's warmth is looked up by the buyer's `firm` — the entity ↔ company join `../../recruiting-support/references/relationships-contract.md` states — never by parsing the title (#73, #77) | |
 | | **and floor 5 is about the *audience*, not this company** | On a `posting` branch they are the same entity. On **`buyer_led` they are not**: the audience is the buyer's *firm*, so read that firm's warmth by name. The target contract carries no structured firm field on a `buyers` row — the firm sits inside `title` — so `pairs.py` will not guess one, and neither may you. |
 
-### 2. The role — three branches, and a target can serve more than one
+### 2. The role — four branches, and a target can serve more than one
 
 `scripts/pairs.py` returns every branch that applies rather than the first that matches, because
 `target-contract.md` says in as many words that a reader building the card from
@@ -47,6 +47,7 @@ buyer-led card hands off to it rather than duplicating it.
 | **`posting`** with `board: null` | postings seen on the company's own page | **Shown, labelled `unverifiable_url`** — the locator is the posting's URL, no API re-verifies it, and the operator re-reads the page before the card goes out (#102) |
 | **`implied_seat`** | `implied_seats[category]` is non-empty | **The hypothesised seat, in the source rule's own words, verbatim** — plus the *why* sentence below. Never paraphrase the cell into something more confident than the rule said. |
 | **`buyer_led`** | `implied_seats[category]` is **empty** and `buyers[]` is filled | **No seat at this company.** The source rule stated a *buyer* where another category gets a seat, and the hand-off is in `buyers[].why`. The reader becomes the buyer; the document becomes `candidate-marketing`'s brief, and this card carries the outreach to that buyer. |
+| **`pool_record`** | the pair is `(candidate, pool record)` rather than `(candidate, target)` — spec §4.7's other input, `scripts/pairs.py --pool` (#74) | **The job's own `mandate` and `context`, verbatim**, in place of a hypothesised seat — there is nothing to hypothesise, the pool record already is the posting. The company cell comes from the posting's own employer (the record's `company`, `company_type`, `company_stage`, `sector` — a cache as of `retrieved`, same as every company cell). No `confirmed_by` fence applies: `poster: agency` never reaches `pool/` at all (`jd-input-contract.md`), so a record on file already cleared that gate. The ledger row's role side is the record's own `id`. |
 
 **Neither, and no buyers** — no card. Say the pair produced none and why: that sentence is the
 finding, and it is what `coverage` reads.

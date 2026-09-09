@@ -60,9 +60,11 @@ indistinguishable in the pool.
 - **Every survivor gets `poster` before it can enter `pool/`**, and `poster: agency` never enters
   the pool — it is diverted to an `agency_posting` event on the employer's target, or dropped with a
   one-line reason. `references/poster-and-agency-diversion.md`.
-- **`sourcing.jsonl` gets one row per query**, exactly nine keys, through the rendered
-  `skills/recruiting-support/scripts/coverage.py record` verb (#65: it is rendered here now).
-  `references/sourcing-jsonl.md`.
+- **`sourcing.jsonl` gets one row per candidate per query**, exactly nine keys, through the
+  rendered `skills/recruiting-support/scripts/coverage.py record` verb (#65: it is rendered here
+  now) — a query that serves N candidates writes N rows, one `record` call per candidate, each
+  stating that candidate's own counts, never a shared row every served candidate is credited from
+  (#105). `references/sourcing-jsonl.md`.
 - **Format the survivors** to the JD input contract — four fields only this sweep can fill
   (`narrative`, `verifier`, `closes`, `evidence`) — and read every file against the contract before
   it touches `pool/`. `references/formatting-the-survivors.md`.

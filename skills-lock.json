@@ -13,7 +13,7 @@
     "stale_after_days": 14
   },
   "skills/coverage": {
-    "sha256": "c79505969bf1263afb15559b8114ba8289b33fc0e663b136feed35f9c4597b02",
+    "sha256": "4f59ac2dee764bf9c6f2becebdcb7f4d932739d2e24b81bb983f7f56ee9e3534",
     "verified": "2026-09-09",
     "stale_after_days": 30
   },
@@ -23,12 +23,12 @@
     "stale_after_days": 90
   },
   "skills/hiring-triggers": {
-    "sha256": "6eb83e36fe18720e5260a1525ec2bdff7094542aba3b0bd6e5865a8e5b7744d7",
+    "sha256": "a7375eb044cdb96dbf22f6279a68d0d66110e3a0ef77342ce8a7e00e00943dbe",
     "verified": "2026-09-09",
     "stale_after_days": 14
   },
   "skills/posted-demand": {
-    "sha256": "2fc6aecd8b8bce7de873ca091f0e606ce8c45de1df90f4ecec08b370da8b104d",
+    "sha256": "24c811daede2bcb96185576228c8ab7edb8648d2ad17f4e1284194df90664410",
     "verified": "2026-09-09",
     "stale_after_days": 14
   },
@@ -53,7 +53,7 @@
     "stale_after_days": 90
   },
   "skills/so-what": {
-    "sha256": "1189f8f6f89719697f567c4fac89e7b5ecc5da95389117e37b690e6336117352",
+    "sha256": "507873182d1e1bf06ab467fc2cd7992882719e5fc3b8439eef3d414d1f6b5dc1",
     "verified": "2026-09-09",
     "stale_after_days": 30
   },

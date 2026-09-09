@@ -2,7 +2,8 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Which (candidate, target) pairs `so-what` may render a card for, and off which role branch.
+"""Which (candidate, target-or-pool-record) pairs `so-what` may render a card for, and off which
+role branch.
 
 The fence the canon review asked for by name. `confirmed_by: null` means "written, kept, and never
 shown by `so-what`" (`target-contract.md`), and until this script that rule was prose in two files
@@ -23,6 +24,11 @@ It answers three questions and no others:
    (`buyer_led`). A reader that built a card from `implied_seats[category]` alone would silently
    drop the buyer-led pair; this returns every branch that applies rather than picking one.
 
+Plus a fourth, for the spec's other input: a `pool/` JD record served directly, off `--pool`
+(`pool_record`, #74). It needs no fence the way a target does — `poster: agency` never reaches
+`pool/` at all — and the role cell is the record's own `mandate` and `context`, not a seat this
+reader hypothesises.
+
 Plus `warmth`, read from `relationships.jsonl` **at render time and never stored** — the
 `target-contract.md` "Read, never stored" row, which is where a reader inherits that line.
 
@@ -31,7 +37,8 @@ file. Whether a seat is really this candidate's seat, whether the *why now* sent
 what to say to whom stay judgment — this is machinery.
 
 Usage:
-    pairs.py pairs --profile profiles/matt-fili.json --targets targets/ [--json]
+    pairs.py pairs --profile profiles/matt-fili.json --targets targets/ \\
+        --relationships relationships.jsonl --contract contract.json [--pool pool/] [--json]
 """
 
 from __future__ import annotations
@@ -43,8 +50,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-# The three role branches, in the order §4.7 renders them.
-POSTING, IMPLIED_SEAT, BUYER_LED = "posting", "implied_seat", "buyer_led"
+# The four role branches, in the order §4.7 renders them. `POOL_RECORD` is #74: a (candidate, pool
+# record) pair, the spec's other input alongside a target.
+POSTING, IMPLIED_SEAT, BUYER_LED, POOL_RECORD = "posting", "implied_seat", "buyer_led", "pool_record"
 
 CATEGORY_NOT_ASKED = (
     "not asked — a category is elicited, never inferred (categories.md), and `search-init` is what "
@@ -218,6 +226,35 @@ class TargetRead:
     by_category: tuple[CategoryRead, ...] = field(default_factory=tuple)
 
 
+@dataclass(frozen=True)
+class PoolRecordRead:
+    """One `pool/` JD record as `so-what` may render a card from, for one candidate (#74).
+
+    The `pool_record` branch: no `confirmed_by` fence applies here — `poster: agency` never reaches
+    `pool/` at all (`jd-input-contract.md`), so a record on file already cleared that gate, and
+    `eligible` is only ever `False` for a file that cannot be read as a conforming record
+    (`PoolRecordUnreadable`, raised before a `PoolRecordRead` exists). The role cell is `mandate`
+    and `context`, verbatim, in place of an `implied_seats` cell; the company cell is this record's
+    own structured fields — a cache as of `retrieved`, the same posture a target's company cell
+    holds. `id` is the pool id `the-ledger.md`'s role side reads for this pair (#74's AC-1).
+    """
+
+    id: str
+    title: str
+    company: str
+    mandate: str
+    context: str
+    source_url: str
+    retrieved: str | None
+    closes: str | None
+    company_type: str | None
+    company_stage: str | None
+    sector: str | None
+    requirements: tuple[dict, ...]
+    evidence: tuple[dict, ...]
+    warmth: Warmth
+
+
 class TargetUnreadable(ValueError):
     """A file under `targets/` could not be read as a target record.
 
@@ -241,6 +278,34 @@ class NoTargetsToRead(ValueError):
         super().__init__(
             f"no target files under {directory} \N{EM DASH} that is not the same fact as this "
             "candidate having no pairs, so nothing is reported; check the path"
+        )
+
+
+class PoolRecordUnreadable(ValueError):
+    """A file under `pool/` could not be read as a JD input contract record (#74).
+
+    `TargetUnreadable`'s own posture, applied to the other half of the spec's `(candidate,
+    target-or-pool-record)` input: a pool record that vanishes from this reader is a role that
+    silently stops being offered, and `id`/`title`/`company`/`mandate`/`context` are the contract's
+    own required narrative fields (`jd-input-contract.md`) — a record missing one is not a role this
+    can render a card from.
+    """
+
+
+class NoPoolRecordsToRead(ValueError):
+    """`--pool` was given but the directory does not exist, or holds no pool records (#74).
+
+    Only raised when `--pool` is passed at all — omitting it means the caller is not asking for the
+    pool-record branch, which is the ordinary case while `pool/` holds nothing on `main` (#74's own
+    filing). Passed and empty is `NoTargetsToRead`'s same failure: a mistyped `--pool` should not
+    read as "this candidate has no pool-record pairs".
+    """
+
+    def __init__(self, directory: Path) -> None:
+        """Name the directory, what was there, and that this is not the same as no pairs."""
+        super().__init__(
+            f"no pool record files under {directory} \N{EM DASH} that is not the same fact as this "
+            "candidate having no pool-record pairs, so nothing is reported; check the path"
         )
 
 
@@ -465,6 +530,55 @@ def read_targets(
     return [read_target(p, relationships, today, none_needed_kinds, slugify) for p in paths]
 
 
+_POOL_REQUIRED = ("id", "title", "company", "mandate", "context")
+
+
+def read_pool_record(path: Path, relationships: Path, slugify) -> PoolRecordRead:
+    """One `pool/` record into a `PoolRecordRead` — the `pool_record` branch's cells (#74).
+
+    The narrative fields (`id`, `title`, `company`, `mandate`, `context`) are the JD input
+    contract's own required set (`jd-input-contract.md`) and refuse by name when absent — a card
+    built from a role with no mission or no context is the guess the contract exists to stop.
+    Structured fields are read, never invented: absent is `None`, exactly the contract's own "null
+    what the source does not support" rule.
+    """
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise PoolRecordUnreadable(f"{path.name} could not be read as a pool record: {exc}") from exc
+    missing = [key for key in _POOL_REQUIRED if not record.get(key)]
+    if missing:
+        raise PoolRecordUnreadable(
+            f"{path.name} has no {missing} \N{EM DASH} the JD input contract's required narrative "
+            "fields (jd-input-contract.md); a pool record missing one is not a role this can render "
+            "a card from"
+        )
+    return PoolRecordRead(
+        id=record["id"],
+        title=record["title"],
+        company=record["company"],
+        mandate=record["mandate"],
+        context=record["context"],
+        source_url=record.get("source_url", ""),
+        retrieved=record.get("retrieved"),
+        closes=record.get("closes"),
+        company_type=record.get("company_type"),
+        company_stage=record.get("company_stage"),
+        sector=record.get("sector"),
+        requirements=tuple(record.get("requirements") or ()),
+        evidence=tuple(record.get("evidence") or ()),
+        warmth=read_warmth(relationships, record["company"], slugify),
+    )
+
+
+def read_pool_records(directory: Path, relationships: Path, slugify) -> list[PoolRecordRead]:
+    """Every pool record on file, in id order. An unreadable file, or none at all, refuses by name."""
+    paths = [p for p in sorted(directory.glob("*.json")) if not p.name.startswith(".")]
+    if not paths:
+        raise NoPoolRecordsToRead(directory)
+    return [read_pool_record(p, relationships, slugify) for p in paths]
+
+
 def profile_categories(profile: dict, vocabulary: tuple[str, ...]) -> tuple[str, ...] | None:
     """The profile's elicited categories, or `None` when it has none — never a guess.
 
@@ -510,6 +624,27 @@ def as_dict(read: TargetRead) -> dict:
         "by_category": [
             vars(c) | {"branches": list(c.branches), "seats": list(c.seats)} for c in read.by_category
         ],
+    }
+
+
+def as_pool_record_dict(read: PoolRecordRead) -> dict:
+    """One `PoolRecordRead` as the JSON object `--json` prints (#74)."""
+    return {
+        "id": read.id,
+        "title": read.title,
+        "company": read.company,
+        "branch": POOL_RECORD,
+        "mandate": read.mandate,
+        "context": read.context,
+        "source_url": read.source_url,
+        "retrieved": read.retrieved,
+        "closes": read.closes,
+        "company_type": read.company_type,
+        "company_stage": read.company_stage,
+        "sector": read.sector,
+        "requirements": list(read.requirements),
+        "evidence": list(read.evidence),
+        "warmth": vars(read.warmth),
     }
 
 
@@ -582,8 +717,22 @@ def _print_target(read: TargetRead, categories: tuple[str, ...] | None) -> None:
                 print(f"    {buyer.name} — {buyer.title}: no structured `firm` on this row (a pre-#125 buyer) — read that firm's warmth yourself, by name, from relationships.jsonl")
 
 
+def _print_pool_record(read: PoolRecordRead) -> None:
+    """One pool record: the `pool_record` branch, role cell from `mandate`/`context` (#74)."""
+    print(f"\n{read.id}  ({read.company}, branch {POOL_RECORD})")
+    basis = f" ({read.warmth.basis})" if read.warmth.basis else ""
+    print(f"  shown. warmth of {read.company}: {read.warmth.reading}{basis}")
+    print(f"  company: {read.company} ({read.company_type}, {read.company_stage}, {read.sector}) — cached as of retrieved {read.retrieved}, never presented as current")
+    print(f"  role ({read.title}): {read.mandate}")
+    print(f"        {read.context}")
+    print(f"  evidence: {read.source_url}" + (f" — closes {read.closes}" if read.closes else " — closes not stated"))
+    for req in read.requirements:
+        print(f"  requirement: {req.get('name')} ({req.get('field')}) requires one of {req.get('requires')} — read against the profile yourself; nothing marks this gate")
+    print(f"  ledger role side for this pair: {read.id}")
+
+
 def cmd_pairs(args: argparse.Namespace) -> int:
-    """Print every target's fence verdict and branch table for one candidate."""
+    """Print every target's fence verdict and branch table for one candidate, plus pool records."""
     try:
         profile = json.loads(Path(args.profile).read_text(encoding="utf-8"))
         vocabulary = tuple(
@@ -603,9 +752,16 @@ def cmd_pairs(args: argparse.Namespace) -> int:
             none_needed_kinds,
             check_targets_module.slugify,
         )
+        pool_reads = (
+            read_pool_records(Path(args.pool), Path(args.relationships), check_targets_module.slugify)
+            if args.pool
+            else []
+        )
     except (
         TargetUnreadable,
         NoTargetsToRead,
+        PoolRecordUnreadable,
+        NoPoolRecordsToRead,
         WarmthRecordUnreadable,
         MalformedDate,
         SourceRulesUnreadable,
@@ -619,12 +775,17 @@ def cmd_pairs(args: argparse.Namespace) -> int:
             "category": list(categories) if categories else None,
             "category_note": None if categories else CATEGORY_NOT_ASKED,
             "targets": [as_dict(r) for r in reads],
+            "pool_records": [as_pool_record_dict(r) for r in pool_reads],
         }, indent=2))
         return 0
     print(f"candidate {profile.get('id')} — category: {', '.join(categories) if categories else CATEGORY_NOT_ASKED}")
     print(f"{sum(1 for r in reads if r.eligible)} of {len(reads)} target(s) may be shown.")
     for read in reads:
         _print_target(read, categories)
+    if pool_reads:
+        print(f"\n{len(pool_reads)} pool record(s) (branch {POOL_RECORD}):")
+        for pool_read in pool_reads:
+            _print_pool_record(pool_read)
     return 0
 
 
@@ -641,6 +802,12 @@ def main() -> int:
         help="the warmth record, read at render time and never written",
     )
     p.add_argument("--contract", required=True, help="contract.json — declares the category vocabulary")
+    p.add_argument(
+        "--pool",
+        default=None,
+        help="the directory of pool records to walk for the pool_record branch (#74); omit for a "
+        "target-only run",
+    )
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_pairs)
     args = parser.parse_args()

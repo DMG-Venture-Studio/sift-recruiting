@@ -50,8 +50,9 @@ through it. Confirm on the posting, then write the row.
 ## How a diversion is counted — the `sourcing.jsonl` row
 
 Every diverted posting is one `excluded` on the sweep's own coverage row. The row is one line of
-`sourcing.jsonl` per (sweep, motion, source, query), and it is the shape the merged `coverage.py`
-reads (dmg-sift #508) — nine keys, no others:
+`sourcing.jsonl` per (sweep, motion, source, query, candidate) — **one candidate, never several**
+(#105, `sourcing-jsonl.md`) — and it is the shape the merged `coverage.py` reads (dmg-sift #508) —
+nine keys, no others:
 
 ```json
 {"sweep": "2026-09-03T14:00Z", "motion": "posted-demand", "source": "greenhouse",
@@ -65,11 +66,11 @@ reads (dmg-sift #508) — nine keys, no others:
 | `motion` | The motion that produced the row, in this repository's words: `posted-demand`, `hiring-triggers`, `company-discovery`, `candidate-marketing`. |
 | `source` | The thing looked at: `greenhouse`, `ashby`, `lever`, `workday`, `hn-algolia`, `apollo-people-search`, `globenewswire/financing`, `edgar/8-k`. Whatever the report should be able to name when it says one went quiet. |
 | `query` | What was actually asked or matched — the title string, the board slug, the trigger brief. Not a summary of it. A `posted-demand` board read that matched on the plan's `company_discovery.stack` rather than a title records `stack:<the term>` instead (`what-to-sweep.md`). |
-| `returned` | How many records the source handed back. |
-| `new_to_pool` | How many of those were new. This is the numerator of yield and, summed across a window, the whole thickness number. |
-| `dead_on_verify` | How many were already closed when the ATS API was asked. |
-| `excluded` | **How many this repository's own rules kept out — which here means the agency diversions**, both the ones that became `agency_posting` events and the ones that were dropped with a line in the report. |
-| `scope` | The candidate ids the sweep was run for. Absent means it was not run for particular ones. |
+| `returned` | How many of the source's records matched **this row's one candidate** — their own titles or stack terms. A read shared across several candidates writes one row per candidate, each with its own share, never the read's raw total on every row (#105). |
+| `new_to_pool` | How many of that candidate's own matches were new. This is the numerator of yield and, summed across a window, the whole thickness number. |
+| `dead_on_verify` | How many of that candidate's own matches were already closed when the ATS API was asked. |
+| `excluded` | **How many of that candidate's own matches this repository's own rules kept out — which here means the agency diversions**, both the ones that became `agency_posting` events and the ones that were dropped with a line in the report. |
+| `scope` | **The one candidate id this row belongs to**, as a one-element array (`[]` for an unscoped sweep run for no particular candidate). A shared board read that served several candidates writes one row per candidate — never one row whose `scope` lists several (#105). |
 
 **Two of those key names differ from the v2 spec's worked row, and the code is right.** The spec
 illustrated the third disposition as `agency` and the scope as `candidate_scope`. The merged module

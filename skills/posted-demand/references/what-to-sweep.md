@@ -20,9 +20,11 @@ derived by `search-init` from the candidate's category and elicited preferences:
   same contract — the plan was derived from answers that have since changed. Say so and refuse the
   same way, pointing at `search-init` to re-derive it, rather than sweeping on a plan that no longer
   reflects what the candidate said.
-- **Sweeping for more than one profile at once unions their titles** and reports per-profile
-  `scope` on every `sourcing.jsonl` row (see `sourcing-jsonl.md`), so a query's origin is never lost
-  even when two candidates share a title.
+- **Sweeping for more than one profile at once unions their titles into one board fetch**, but the
+  ledger still gets **one `sourcing.jsonl` row per candidate it served**, each scoped to that one
+  candidate id and stating only what matched *their own* titles or stack terms (`sourcing-jsonl.md`,
+  #105) — never one row whose `scope` lists several ids and whose counts get credited to every one
+  of them, even the ones a returned record does not fit.
 - **A board read also matches on the plan's `company_discovery.stack` terms**, not titles alone: a
   posting whose title matches none of `posted_demand.titles` still counts if its body names one of
   `company_discovery.stack`'s terms (case-insensitive substring; a null or empty `stack` matches

@@ -19,19 +19,23 @@ Say all of it, in this order:
    run whose `sources` include the feed), `new_to_pool` (targets written from that feed's events
    this run), `dead_on_verify` (events from that feed that failed confirmation in Step 3),
    `excluded` (events from that feed dropped by reading — point 3 above already named each one and
-   its reason; this row carries the count, never the reason), `scope` (the candidate ids the run
-   was for, or `[]` for an unscoped sweep, stated as such). Shape, from 2026-09-07's count on
-   `globenewswire/financing`:
+   its reason; this row carries the count, never the reason), `scope` (the one candidate id this row
+   belongs to, or `[]` for an unscoped sweep, stated as such). **A run scoped to more than one
+   candidate writes one row per candidate per feed, not one shared row** — each stating only that
+   candidate's own counts off that feed's events (their own `kinds`/`sectors`, step 0), never the
+   whole feed's counts credited to every candidate the run served (`../../posted-demand/references/
+   sourcing-jsonl.md`, #105). Shape, from 2026-09-07's count on `globenewswire/financing`, run for
+   one candidate:
    ```json
    {"sweep": "2026-09-07T09:00Z", "motion": "hiring-triggers", "source": "globenewswire/financing",
     "query": "growth_round", "returned": 19, "new_to_pool": 11, "dead_on_verify": 0, "excluded": 4,
-    "scope": []}
+    "scope": ["priya-backend-ic"]}
    ```
    Append it the way `../../posted-demand/references/agency-domains.md` appends its own rows: through
    `coverage.py record --ledger sourcing.jsonl --motion hiring-triggers --source <feed id> --query
    <declared kind> --returned <n> --new-to-pool <n> --dead-on-verify <n> --excluded <n> --scope
-   <candidate id>` once #25 renders that verb, and by hand until then — one line, sorted keys,
-   never a tenth key or a renamed one of these nine.
+   <candidate id>` once #25 renders that verb, and by hand until then — one call per candidate the
+   run served, one line each, sorted keys, never a tenth key or a renamed one of these nine.
 
 Then `so-what` takes the confirmed targets and the bench, and `coverage` reads whether the window
 turned up what this practice expected — including, per feed, the share this step's own `excluded`

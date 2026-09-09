@@ -7,7 +7,10 @@ generated_from: hand-built 2026-09-07 (#22, recruiting v2 wave 4, cycle 8). The 
 # Coverage — a factory reading, turned into this domain's move
 
 `posted-demand`, `hiring-triggers` and `company-discovery` each write one `sourcing.jsonl` row
-per query. Three sweeps in, the boards return the same eleven postings and nothing new — is that
+per candidate per query — a read shared across several candidates writes one row per candidate,
+each with that candidate's own counts, never one shared row every served candidate is credited
+from (`../posted-demand/references/sourcing-jsonl.md`, #105). Three sweeps in, the boards return
+the same eleven postings and nothing new — is that
 source finished, or was this market always thin? The factory's `coverage.py` module answers with
 one of four named readings, crossing **thickness** (distinct new-to-pool records the window found,
 against what this candidate's bench expects) with **yield trend** (rising, flat, collapsing, or
