@@ -105,8 +105,7 @@ These decide whether a run counts; the first two are spec §11's does-NOT-count 
   task, not a guess.
 - **Never drop an item silently.** Dropped, `unruled` and `unclassified` are three different facts
   and every one of them is named in the report.
-- **Never spend a credit without saying so first**, and never reveal — no email and no phone
-  reaches a target file.
+- **Never spend a credit without saying so first**, and never reveal: no contact reaches a target file.
 - **Say what you did not check.** A board you could not hunt, a newsroom you could not reach, a
   window you sampled rather than enumerated.
 

@@ -16,7 +16,7 @@ It answers three things and nothing else, and you read all three:
    because a live board's freshness is answerable by re-reading it. **The contract states no decay
    fence at all** — `target-contract.md` states one hard fence (`confirmed_by: null`), and for
    `decays` it states value rules and a `verify.py` report. The scoping above is the reading this
-   skill applies in the meantime; **the silence is a gap in the contract and is reported as one**,
+   skill applies in the meantime; **since 2026-09-09 the contract's `decays` section states the rule — a passed date suppresses `implied_seats` and the buyers a source rule seeded, never the posting branch — and `scripts/pairs.py` is the reader that enforces it (#72, #128)**,
    never resolved from inside a reader.
 2. **Which events a card may cite.** The confirmed ones. An unconfirmed event on an otherwise
    eligible target comes back separately, and it is **named as research and never quoted as fact**.

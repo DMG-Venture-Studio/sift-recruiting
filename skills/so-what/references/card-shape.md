@@ -32,6 +32,7 @@ buyer-led card hands off to it rather than duplicating it.
 | funding | the confirmed event, or the company's own surface | A company with no round says so — "no round; a segment of its parent" is a cell, not a blank. **Never `vendor_enrich` to fill it** on the default tier: that is 1 credit for a cell the target already carries or honestly lacks. |
 | URL | `domain` | |
 | **warmth** | **`relationships.jsonl`, read at render time** — `target-contract.md`'s **Read, never stored** row | **Never stored, never inferred, never read off a bound tool's output.** An entity with no line reads `cannot_check` — which is *not* `cold`. A `warm` reading always carries the `basis` the person wrote. **Later lines win**, so a re-stated relationship is the current one. |
+| | a buyer row's warmth is looked up by the buyer's `firm` — the entity ↔ company join `../../recruiting-support/references/relationships-contract.md` states — never by parsing the title (#73, #77) | |
 | | **and floor 5 is about the *audience*, not this company** | On a `posting` branch they are the same entity. On **`buyer_led` they are not**: the audience is the buyer's *firm*, so read that firm's warmth by name. The target contract carries no structured firm field on a `buyers` row — the firm sits inside `title` — so `pairs.py` will not guess one, and neither may you. |
 
 ### 2. The role — three branches, and a target can serve more than one
@@ -43,6 +44,7 @@ buyer-led card hands off to it rather than duplicating it.
 | Branch | Fires when | The role cell is |
 |---|---|---|
 | **`posting`** | the target has a `board` and `postings_seen` | **The JD, re-read.** `postings_seen[].title` is a copy taken on `first_seen` and may be stale — quote the board as of the date you read it, with the req id, and say that date. Its `mandate` and `context` are the cell; its `requirements` are the gates nothing marks, read off the record and stated. |
+| **`posting`** with `board: null` | postings seen on the company's own page | **Shown, labelled `unverifiable_url`** — the locator is the posting's URL, no API re-verifies it, and the operator re-reads the page before the card goes out (#102) |
 | **`implied_seat`** | `implied_seats[category]` is non-empty | **The hypothesised seat, in the source rule's own words, verbatim** — plus the *why* sentence below. Never paraphrase the cell into something more confident than the rule said. |
 | **`buyer_led`** | `implied_seats[category]` is **empty** and `buyers[]` is filled | **No seat at this company.** The source rule stated a *buyer* where another category gets a seat, and the hand-off is in `buyers[].why`. The reader becomes the buyer; the document becomes `candidate-marketing`'s brief, and this card carries the outreach to that buyer. |
 

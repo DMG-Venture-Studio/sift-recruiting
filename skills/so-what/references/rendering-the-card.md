@@ -9,6 +9,7 @@ role branches. Read it before drafting. In one paragraph:
 - **The role**, off whichever branches the script returned:
   - **`posting`** — a live board. **Re-read it.** `postings_seen[].title` is a copy taken on
     `first_seen`; quote the board as it is today, with the date you read it.
+  - a `board: null` posting cannot be re-read through an API: the card carries it labelled `unverifiable_url` and the operator re-reads the page by hand (#102).
   - **`implied_seat`** — no posting, so the hypothesised seat from `implied_seats[category]`
     verbatim, plus the sentence *why this company, for this candidate, given this trigger*.
   - **`buyer_led`** — the cell is empty and `buyers` is filled: the source rule stated a **buyer**

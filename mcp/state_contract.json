@@ -139,7 +139,8 @@
           "buyers[].why",
           "decays",
           "retrieved",
-          "origin"
+          "origin",
+          "evidence"
         ],
         "cached": [
           "postings_seen[].title",
