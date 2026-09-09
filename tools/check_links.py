@@ -2,16 +2,20 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Walk every served skill doc and red on a path-shaped backtick reference that does not resolve.
+"""Walk every served skill doc and red on a path-shaped reference that does not resolve.
 
 #120: `company-discovery/SKILL.md` named the renamed `sourcing-sweep` twice and two references sat
 one `../` short — three dead relative paths a reader follows over the wire as `skill://` names, so
 a wrong one is a resource that is not there. Nothing walked these before; this does, the same
 walk-the-tree shape as `relock.py`'s own skill discovery.
 
-What counts as a checkable reference: a backtick span with no whitespace, containing `/`, ending in
-a known extension or a trailing `/`, and shaped like a path rather than a URL, a CLI invocation, or
-a `<placeholder>` template — `./` and `../` resolve from the citing file, a `skills/`-or-sibling-
+Two shapes of reference are read, because nothing in `skills/` stops the next writer from using
+markdown link syntax where today everyone happens to use backticks (#120's follow-up): a backtick
+span, and a markdown link's `](target)`. Both feed the same candidate filter and the same resolver.
+
+What counts as a checkable reference: a span with no whitespace, containing `/`, ending in a known
+extension or a trailing `/`, and shaped like a path rather than a URL, a CLI invocation, or a
+`<placeholder>` template — `./` and `../` resolve from the citing file, a `skills/`-or-sibling-
 top-level prefix resolves from the repository root, and a bare `references/` / `scripts/` /
 `assets/` prefix resolves from the citing file's own skill root (the common convention: a file
 already inside `references/` still writes `references/sibling.md`). A bare filename with no `/` at
@@ -28,7 +32,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
 
-LINK_RE = re.compile(r"`([^`\s]+)`")
+BACKTICK_RE = re.compile(r"`([^`\s]+)`")
+MD_LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
 BAD_CHARS = set("<>*?${}")
 PATH_EXTENSIONS = {"md", "json", "jsonl", "py", "sh", "txt", "pdf"}
 ROOT_PREFIXES = ("skills/", "docs/", "tools/", "connectors/", "mcp/", "field-reports/")
@@ -44,9 +49,9 @@ def _skill_root(path: Path) -> Path:
 
 
 def _candidates(text: str) -> list[str]:
-    """Backtick spans shaped like a checkable relative path, per the module docstring's rules."""
+    """Backtick and markdown-link spans shaped like a checkable relative path (module docstring)."""
     found = []
-    for span in LINK_RE.findall(text):
+    for span in BACKTICK_RE.findall(text) + MD_LINK_RE.findall(text):
         if "/" not in span or "://" in span or span.startswith("http"):
             continue
         if any(c in BAD_CHARS for c in span):
