@@ -46,6 +46,7 @@ MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
 UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
 UNLISTED_KEY = 'unlisted'  # spliced in (#400: the escape names itself)
 LIVE_JUDGMENTS = frozenset(('floated',))  # spliced in (#430)
+DRAFT_NOTE_PREFIX = 'draft:'  # a drafted, not floated, act (#71)
 BOARD_CANDIDATES = None  # who gets a board; None is everyone on the bench
 BOARD_ACTIONS = ('floated', 'passed', 'placed', 'declined')  # what this board offers, from surfaces.board
 SYNC_MODE = 'manual'  # manual, or sync before every read
@@ -586,7 +587,9 @@ class PairState:
     through `record --unlisted` is still a real pipeline state, and it is worth seeing that its
     ground truth cannot be joined. `closes` is the role's own stated closing date (#431), joined in
     from an optional `--current-roles` directory rather than carried by the ledger itself — `None`
-    both when the role states no deadline and when no such directory was supplied at all.
+    both when the role states no deadline and when no such directory was supplied at all. `draft`
+    is true when the latest row's note marks it as drafted rather than floated (#71) — such a pair
+    is never `live`, and never `settled` either, since neither has actually happened yet.
     """
 
     candidate: str
@@ -598,6 +601,7 @@ class PairState:
     judgments: int
     two_sided: bool
     closes: str | None = None
+    draft: bool = False
 
 
 def _recorded_date(recorded: str) -> date | None:
@@ -612,6 +616,11 @@ def _days_since(recorded: str, today: date) -> int | None:
     """Whole days from `recorded` to `today`, or `None` when `recorded` is not a readable date."""
     on = _recorded_date(recorded)
     return None if on is None else (today - on).days
+
+
+def _is_draft(entry: LedgerEntry) -> bool:
+    """Whether `entry`'s latest note marks it as drafted rather than actually floated (#71)."""
+    return entry.note is not None and entry.note.startswith(DRAFT_NOTE_PREFIX)
 
 
 def _latest_by_pair(entries: Sequence[LedgerEntry]) -> dict[tuple[str, str], list[LedgerEntry]]:
@@ -640,16 +649,18 @@ def _pair_state(
 ) -> PairState:
     """One pair's state: its most recent judgment, with the day count and the two-sided flag."""
     latest = _current(history)
+    draft = _is_draft(latest)
     return PairState(
         candidate=latest.candidate,
         role=latest.role,
         judgment=latest.judgment,
         recorded=latest.recorded,
         days_in_state=_days_since(latest.recorded, today),
-        live=latest.judgment in LIVE_JUDGMENTS,
+        live=latest.judgment in LIVE_JUDGMENTS and not draft,
         judgments=len(history),
         two_sided=latest.machine is not None,
         closes=role_closes.get(latest.role),
+        draft=draft,
     )
 
 
@@ -665,6 +676,7 @@ def _state_dict(state: PairState) -> dict[str, object]:
         "judgments": state.judgments,
         "two_sided": state.two_sided,
         "closes": state.closes,
+        "draft": state.draft,
     }
 
 
@@ -694,7 +706,8 @@ def project_pipeline(
         "pairs": [_state_dict(state) for state in states],
         "candidates": len({state.candidate for state in states}),
         "live": sum(1 for state in states if state.live),
-        "settled": sum(1 for state in states if not state.live),
+        "drafts": sum(1 for state in states if state.draft),
+        "settled": sum(1 for state in states if not state.live and not state.draft),
         "undated": sum(1 for state in states if state.days_in_state is None),
         "total_judgments": len(entries),
     }

@@ -25,11 +25,20 @@ lifts the refusal and writes the fact into the row's own note. --dry-run is unaf
 file is reported as no contact, and no relationship record is reported as NOT CHECKED — never as
 cold, which is a claim nobody made.
 
+A target-side pair (a candidate against a target that has no pool record to rank against) takes
+--target instead of --roles/--ranking/--role: nothing is ranked, so the row records --unlisted,
+with machine: null, through the same write path a role-side float uses.
+
 Usage:
     match.py rank --query candidates/c-118.json --pool roles/ --contract contract.json --json \
         > rankings/c-118.json
     float.py float --ledger judgments.jsonl --candidates DIR --roles DIR \
         --ranking rankings/c-118.json --candidate c-118 --role r-9 \
+        [--contacts contacts.json] [--relationships relationships.jsonl] \
+        [--note TEXT] [--recorded YYYY-MM-DD] [--unelicited] [--dry-run] [--json]
+
+    float.py float --ledger judgments.jsonl --candidates DIR --candidate c-118 \
+        --target targets/acme.json \
         [--contacts contacts.json] [--relationships relationships.jsonl] \
         [--note TEXT] [--recorded YYYY-MM-DD] [--unelicited] [--dry-run] [--json]
 
@@ -738,6 +747,25 @@ def read_warmth(path: Path) -> dict[str, Any]:
     return index
 
 
+def read_target(path: Path) -> tuple[str, dict[str, Any]]:
+    """A target record file and its id — the second side of a target-side pair (#75).
+
+    The same id rule as everywhere else in this package: the record's own `id` field, else the
+    file's stem (`find_record`'s rule, applied to one file read directly rather than a directory
+    scan). A target has no directory of siblings to check membership against — that absence is
+    exactly why a target-side pair records `--unlisted` rather than being resolved like a role.
+    """
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise FloatContractError(f"cannot read the target at {path}: {exc}") from exc
+    if not isinstance(record, dict):
+        raise FloatContractError(
+            f"the target at {path} holds a {type(record).__name__}, not an object"
+        )
+    return str(record.get("id", path.stem)), record
+
+
 class UnelicitedProfile(ValueError):
     """A candidate with no recorded elicitation is being floated with no `--unelicited` escape.
 
@@ -853,6 +881,27 @@ def assemble_package(
     )
 
 
+def assemble_target_package(
+    candidate: str, target_id: str, target_record: Mapping[str, Any], sources: FloatSources
+) -> FloatPackage:
+    """A candidate packaged against a target, with no ranking to draw a fit from (#75).
+
+    A target-side pair has no pool record to rank against, so `fit` is empty rather than a
+    snapshot — `float_target_pair` is what turns that absence into `machine: null` on the recorded
+    row. Contacts and warmth are looked up for both ids exactly as `assemble_package` does; nothing
+    else about a target-side pair needs a package shape of its own.
+    """
+    contacts, warmth = sources.found_for((candidate, target_id))
+    return FloatPackage(
+        candidate=candidate,
+        role=target_id,
+        role_record=target_record,
+        fit={},
+        contacts=contacts,
+        warmth=warmth,
+    )
+
+
 def float_pair(
     ledger_path: Path,
     package: FloatPackage,
@@ -880,21 +929,26 @@ def float_pair(
     return record_judgment(ledger_path, judgment, tuple(sides))
 
 
-def _sides_from_args(args: argparse.Namespace) -> tuple:
-    """Both corpus sides, read once each — the same two `record.py` validates against.
+def float_target_pair(
+    ledger_path: Path, package: FloatPackage, *, recorded: str, note: str | None = None
+) -> dict[str, object]:
+    """Record `package` as an unlisted floated judgment — the `--unlisted` posture (#75).
 
-    A file that contributed no id is named on stderr rather than dropped quietly: it is the
-    difference between "this id does not exist" and "this id is in a file nothing could parse."
+    A target-side pair has no ranking behind it, so the machine side is `None` rather than
+    `package.fit` (which `assemble_target_package` leaves empty for exactly this reason), and the
+    row carries `unlisted: True` the same way any other escape-recorded pair does.
+    `record.resolve_pair` skips both ids for an unlisted judgment, so this needs no corpus sides at
+    all — unlike `float_pair`'s role-side write, which checks both.
     """
-    candidates = corpus_ids(Path(args.candidates))
-    roles = corpus_ids(Path(args.roles))
-    for index, source in ((candidates, args.candidates), (roles, args.roles)):
-        for name in index.skipped:
-            print(f"note: {source}/{name} contributed no id and was not checked", file=sys.stderr)
-    return (
-        CorpusSide(name="candidate", ids=candidates.ids, source=args.candidates),
-        CorpusSide(name="role", ids=roles.ids, source=args.roles),
+    judgment = Judgment(
+        candidate=package.candidate,
+        role=package.role,
+        judgment=FLOAT_JUDGMENT,
+        recorded=recorded,
+        note=note,
+        unlisted=True,
     )
+    return record_judgment(ledger_path, judgment, ())
 
 
 def _sources_from_args(args: argparse.Namespace) -> FloatSources:
@@ -906,20 +960,57 @@ def _sources_from_args(args: argparse.Namespace) -> FloatSources:
 
 
 def cmd_float(args: argparse.Namespace) -> int:
-    """Check both ids, assemble the package, print it, and record it through record's own path.
+    """Check the candidate, assemble the package, print it, and record it through record's own path.
 
-    The ids are resolved first, through record.py's own resolve_id, so an operator working from a
-    stale ranking hears "that id is not on file" rather than being handed a package that cannot be
-    recorded. Nothing here re-implements that check; it is called earlier, not twice.
+    A --target pair takes the target-side branch (#75): there is no pool record to check the
+    second id against and no ranking to attach, so the row records --unlisted with machine: null
+    instead. Either way the candidate id is resolved first, through record.py's own resolve_id, so
+    an operator working from a stale corpus hears "that id is not on file" before a package is
+    assembled, not after.
     """
-    try:
-        sides = _sides_from_args(args)
-        resolve_id(args.candidate, sides[0])
-        resolve_id(args.role, sides[1])
-        ranking = read_ranking_report(Path(args.ranking))
-        package = assemble_package(
-            args.candidate, args.role, ranking, Path(args.roles), _sources_from_args(args)
+    if args.target and (args.role or args.roles or args.ranking):
+        print(
+            "refused: choose --target for a target-side pair, or --role/--roles/--ranking for a "
+            "role-side one, not both",
+            file=sys.stderr,
         )
+        return 2
+    if not args.target and not (args.role and args.roles and args.ranking):
+        print(
+            "refused: a role-side float needs --role, --roles and --ranking; a target-side float "
+            "needs --target instead",
+            file=sys.stderr,
+        )
+        return 2
+    candidates = corpus_ids(Path(args.candidates))
+    for name in candidates.skipped:
+        print(
+            f"note: {args.candidates}/{name} contributed no id and was not checked",
+            file=sys.stderr,
+        )
+    candidate_side = CorpusSide(name="candidate", ids=candidates.ids, source=args.candidates)
+    sides: tuple = ()
+    try:
+        resolve_id(args.candidate, candidate_side)
+        if args.target:
+            target_id, target_record = read_target(Path(args.target))
+            package = assemble_target_package(
+                args.candidate, target_id, target_record, _sources_from_args(args)
+            )
+        else:
+            roles = corpus_ids(Path(args.roles))
+            for name in roles.skipped:
+                print(
+                    f"note: {args.roles}/{name} contributed no id and was not checked",
+                    file=sys.stderr,
+                )
+            role_side = CorpusSide(name="role", ids=roles.ids, source=args.roles)
+            resolve_id(args.role, role_side)
+            sides = (candidate_side, role_side)
+            ranking = read_ranking_report(Path(args.ranking))
+            package = assemble_package(
+                args.candidate, args.role, ranking, Path(args.roles), _sources_from_args(args)
+            )
     except (
         FloatContractError,
         RankingMismatch,
@@ -931,6 +1022,8 @@ def cmd_float(args: argparse.Namespace) -> int:
         return 2
     if args.json:
         print(json.dumps(package_dict(package), indent=2))
+    elif args.target:
+        _print_target_package(package)
     else:
         _print_package(package)
     if args.dry_run:
@@ -941,13 +1034,21 @@ def cmd_float(args: argparse.Namespace) -> int:
         note = elicitation_gate(
             args.candidate, candidate_record, escape=args.unelicited, note=args.note
         )
-        row = float_pair(
-            Path(args.ledger),
-            package,
-            sides,
-            recorded=args.recorded or date.today().isoformat(),
-            note=note,
-        )
+        if args.target:
+            row = float_target_pair(
+                Path(args.ledger),
+                package,
+                recorded=args.recorded or date.today().isoformat(),
+                note=note,
+            )
+        else:
+            row = float_pair(
+                Path(args.ledger),
+                package,
+                sides,
+                recorded=args.recorded or date.today().isoformat(),
+                note=note,
+            )
     except (
         UnelicitedProfile,
         NoCorporaToCheck,
@@ -982,6 +1083,17 @@ def _print_package(package: FloatPackage) -> None:
     print(f"  warmth: {warmth}")
 
 
+def _print_target_package(package: FloatPackage) -> None:
+    """A target-side package, which carries no ranking to report a fit from (#75)."""
+    fields = ", ".join(sorted(package.role_record))
+    print(f"float (target-side, no ranking): {package.candidate} x {package.role}")
+    print(f"  target record: {len(package.role_record)} field(s) [{fields}]")
+    contacts = _for_ids("on file", package.contacts, "none on file")
+    warmth = _for_ids(package.warmth_state, package.warmth, package.warmth_state)
+    print(f"  contact: {contacts}")
+    print(f"  warmth: {warmth}")
+
+
 def _for_ids(state: str, found: Mapping, absent: str) -> str:
     """`state for r-9, c-118`, or `absent` when nothing was found for either side of the pair."""
     return f"{state} for {', '.join(sorted(found))}" if found else absent
@@ -993,10 +1105,15 @@ def main() -> int:
     f = sub.add_parser("float", help="package one pair for action and record the judgment")
     f.add_argument("--ledger", required=True, help="the judgments.jsonl file to append to")
     f.add_argument("--candidates", required=True, help="a directory of the candidates on file now")
-    f.add_argument("--roles", required=True, help="a directory of the roles on file now")
-    f.add_argument("--ranking", required=True, help="a ranking report for this candidate (--json)")
+    f.add_argument("--roles", default=None, help="a directory of the roles on file now (role-side)")
+    f.add_argument(
+        "--ranking", default=None, help="a ranking report for this candidate (role-side, --json)"
+    )
     f.add_argument("--candidate", required=True, help="the candidate being floated")
-    f.add_argument("--role", required=True, help="the role they are being floated for")
+    f.add_argument("--role", default=None, help="the role they are being floated for (role-side)")
+    f.add_argument(
+        "--target", default=None, help="a target record file (target-side, no ranking, #75)"
+    )
     f.add_argument("--contacts", default=None, help="{record id: contact} an enrichment tool wrote")
     f.add_argument("--relationships", default=None, help="recorded warmth, one JSON object a line")
     f.add_argument("--note", default=None, help="the operator's own words about this judgment")

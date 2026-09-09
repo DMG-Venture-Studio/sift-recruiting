@@ -35,6 +35,7 @@ MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
 UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
 LIVE_JUDGMENTS = frozenset(('floated',))  # spliced in (#430)
 UNREADABLE_DATE = 'date unreadable'  # spliced in (#430: no silent zero)
+DRAFT_NOTE_PREFIX = 'draft:'  # a drafted, not floated, act (#71)
 
 
 class LedgerContractError(ValueError):
@@ -179,7 +180,9 @@ class PairState:
     through `record --unlisted` is still a real pipeline state, and it is worth seeing that its
     ground truth cannot be joined. `closes` is the role's own stated closing date (#431), joined in
     from an optional `--current-roles` directory rather than carried by the ledger itself — `None`
-    both when the role states no deadline and when no such directory was supplied at all.
+    both when the role states no deadline and when no such directory was supplied at all. `draft`
+    is true when the latest row's note marks it as drafted rather than floated (#71) — such a pair
+    is never `live`, and never `settled` either, since neither has actually happened yet.
     """
 
     candidate: str
@@ -191,6 +194,7 @@ class PairState:
     judgments: int
     two_sided: bool
     closes: str | None = None
+    draft: bool = False
 
 
 def _recorded_date(recorded: str) -> date | None:
@@ -205,6 +209,11 @@ def _days_since(recorded: str, today: date) -> int | None:
     """Whole days from `recorded` to `today`, or `None` when `recorded` is not a readable date."""
     on = _recorded_date(recorded)
     return None if on is None else (today - on).days
+
+
+def _is_draft(entry: LedgerEntry) -> bool:
+    """Whether `entry`'s latest note marks it as drafted rather than actually floated (#71)."""
+    return entry.note is not None and entry.note.startswith(DRAFT_NOTE_PREFIX)
 
 
 def _latest_by_pair(entries: Sequence[LedgerEntry]) -> dict[tuple[str, str], list[LedgerEntry]]:
@@ -233,16 +242,18 @@ def _pair_state(
 ) -> PairState:
     """One pair's state: its most recent judgment, with the day count and the two-sided flag."""
     latest = _current(history)
+    draft = _is_draft(latest)
     return PairState(
         candidate=latest.candidate,
         role=latest.role,
         judgment=latest.judgment,
         recorded=latest.recorded,
         days_in_state=_days_since(latest.recorded, today),
-        live=latest.judgment in LIVE_JUDGMENTS,
+        live=latest.judgment in LIVE_JUDGMENTS and not draft,
         judgments=len(history),
         two_sided=latest.machine is not None,
         closes=role_closes.get(latest.role),
+        draft=draft,
     )
 
 
@@ -258,6 +269,7 @@ def _state_dict(state: PairState) -> dict[str, object]:
         "judgments": state.judgments,
         "two_sided": state.two_sided,
         "closes": state.closes,
+        "draft": state.draft,
     }
 
 
@@ -287,7 +299,8 @@ def project_pipeline(
         "pairs": [_state_dict(state) for state in states],
         "candidates": len({state.candidate for state in states}),
         "live": sum(1 for state in states if state.live),
-        "settled": sum(1 for state in states if not state.live),
+        "drafts": sum(1 for state in states if state.draft),
+        "settled": sum(1 for state in states if not state.live and not state.draft),
         "undated": sum(1 for state in states if state.days_in_state is None),
         "total_judgments": len(entries),
     }
@@ -375,18 +388,24 @@ def cmd_track(args: argparse.Namespace) -> int:
 
 
 def _print_track_report(report: dict) -> None:
-    """The pipeline: one summary line, then live pairs before settled ones."""
+    """The pipeline: one summary line, then live pairs, drafts, then settled ones (#71)."""
     print(
         f"{len(report['pairs'])} pair(s) across {report['candidates']} candidate(s) as of "
-        f"{report['as_of']}: {report['live']} live, {report['settled']} settled"
+        f"{report['as_of']}: {report['live']} live, {report['drafts']} draft(s), "
+        f"{report['settled']} settled"
     )
     if report["undated"]:
         print(f"{report['undated']} pair(s) carry a recorded date this cannot read")
-    for live in (True, False):
-        rows = [pair for pair in report["pairs"] if pair["live"] is live]
+    groups = (
+        ("live:", lambda pair: pair["live"]),
+        ("drafts:", lambda pair: pair["draft"]),
+        ("settled:", lambda pair: not pair["live"] and not pair["draft"]),
+    )
+    for label, matches in groups:
+        rows = [pair for pair in report["pairs"] if matches(pair)]
         if not rows:
             continue
-        print("live:" if live else "settled:")
+        print(label)
         for row in rows:
             days = row["days_in_state"]
             age = f"{days} day(s) ago" if days is not None else UNREADABLE_DATE

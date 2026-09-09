@@ -58,6 +58,9 @@ CLOSURE_DATE_KEY = 'closure_date'
 RECORDED_DATE_KEY = 'retrieved'
 CLOSES_DATE_KEY = 'closes'  # spliced in (#431)
 DECAYS_DATE_KEY = 'decays'  # spliced in (#509)
+DECAYED_STATUS = 'decayed'  # spliced in (#72)
+DECAYING_SOON_STATUS = 'decaying_soon'  # spliced in (#72)
+DECAY_NEXT_STEP = 're-confirm the trigger or retire the target'  # spliced in (#72, interim text)
 RECORD_VERIFIER_KEY = 'verifier'  # spliced in (#425)
 MIN_CHURN_SAMPLE = 3  # spliced in (#412)
 CADENCE_FRACTION_OF_MEDIAN = 0.5  # spliced in (#412 AC-3)
@@ -451,12 +454,17 @@ class DecayingSoonRecord:
     `days_until_decay` is negative when the record's own stated expiry has already passed and it is
     still sitting in the open pool — surfaced rather than hidden, `ClosingSoonRecord`'s own rule and
     for the same reason: an expired-but-still-listed record is the more urgent case, not a lesser
-    one.
+    one. `status` names which of the two this is (#72); `next_step` carries the one sentence a
+    `DECAYED_STATUS` record's reader acts on next, and is `None` while the record is only
+    `DECAYING_SOON_STATUS` — a warning ahead of the date needs no next step yet, the date passing
+    does.
     """
 
     record_id: str
     decays: dt.date
     days_until_decay: int
+    status: str
+    next_step: str | None
 
 
 def decaying_soon(
@@ -474,11 +482,23 @@ def decaying_soon(
     together would mean every call site naming which of the two it meant anyway.
     """
     checked_on = today or dt.date.today()
-    found = [
-        DecayingSoonRecord(record.id, record.decays, (record.decays - checked_on).days)
-        for record in records
-        if record.decays is not None and (record.decays - checked_on).days <= within_days
-    ]
+    found = []
+    for record in records:
+        if record.decays is None:
+            continue
+        days_until = (record.decays - checked_on).days
+        if days_until > within_days:
+            continue
+        decayed = days_until < 0
+        found.append(
+            DecayingSoonRecord(
+                record.id,
+                record.decays,
+                days_until,
+                status=DECAYED_STATUS if decayed else DECAYING_SOON_STATUS,
+                next_step=DECAY_NEXT_STEP if decayed else None,
+            )
+        )
     return tuple(sorted(found, key=lambda d: d.days_until_decay))
 
 
@@ -642,6 +662,8 @@ def build_verify_report(  # noqa: PLR0913
                 "id": d.record_id,
                 "decays": d.decays.isoformat(),
                 "days_until_decay": d.days_until_decay,
+                "status": d.status,
+                "next_step": d.next_step,
             }
             for d in decaying
         ],
@@ -932,7 +954,10 @@ def _print_verify_report(report: dict, archive_dir: Path) -> None:
         for decaying in report["decaying_soon"]:
             days = decaying["days_until_decay"]
             when = f"{days} day(s) left" if days >= 0 else f"{-days} day(s) past decay"
-            print(f"  {decaying['id']}: decays {decaying['decays']} ({when})")
+            line = f"  {decaying['id']}: {decaying['status']} - decays {decaying['decays']}"
+            print(f"{line} ({when})")
+            if decaying["next_step"]:
+                print(f"    next: {decaying['next_step']}")
     if report["churn"]:
         print(f"measured churn: {report['churn']['note']}")
     print(f"suggested verify cadence: {report['cadence_note']}")
