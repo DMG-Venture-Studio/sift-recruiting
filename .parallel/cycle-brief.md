@@ -146,23 +146,26 @@ PR.
   ticket).
 - **#27 acceptance** last.
 
-## State as of 2026-09-09 afternoon (orchestrator)
-- **Cycles 11 and 12 landed in full.** The 34-ticket mechanical bench (five PRs) and the owner's six
-  rulings (three PRs: #132 people-from-apollo, #133 tiers-and-reveal, #134 ledger-and-cards), each
-  verified on its head and on main, with every leftover folded in by hand (`.dockerignore` now
-  excludes the working files; every `vendor_` tool name is an `apollo_` name; the reveal is in the
-  bindings, the tool contract and the toolset table; company-discovery writes a sourcing row).
-- **What the practice now does that it did not this morning**: `practice.json` holds the four
-  act-on-it tiers (draft for you to send; sequence draft for you to send; create-and-run behind the
-  gate; send as you with you in copy behind the gate) and the reveal cap, shown by `pool_stats`;
-  the five Apollo transforms are declared gated and enabled; the person on a card always comes from
-  Apollo people search scoped to the seat; one sourcing row per candidate per read; cards for job
-  descriptions.
-- **Left**: #123 (the pool's field rules — proposal on the ticket, needs one line from the owner),
-  #109 (deferred: no planted rows exist), #32 (server file size, advisory), the umbrella #13 (its
-  acceptance re-run: conditions 3, 5, 7). **Tower-owed, last**: the Apollo part exposing
-  `apollo_people_match` and the four sequence/email tools behind its gate; condition 3; the deployed
-  column after the owner's three Fly commands (`deploy.md`, "Starting a fresh run").
+## State as of 2026-09-09 evening (orchestrator)
+- **Cycles 11 and 12 landed in full**, plus the legibility audit's fixes (#137: `pool_stats` names
+  the ids on file and `next` names the pair; the served instructions stop describing a vendor
+  mount) and Tower's registered names (#139: the reveal is `apollo_people_enrich`, job postings
+  `apollo_organization_job_postings`; org lookup and enrichment marked not in the part; the toolset
+  table has a status column and `apollo_key_health`).
+- **The Apollo contract with Tower is settled and thin** (2026-09-09, the two lanes, the owner's
+  word): Tower's part is an MCP server on the agent's machine whose tools self-describe on the
+  handshake; Tower reads nothing from this repository — not the declaration, not `practice.json`;
+  the whole contract is that the served skill names each tool as Tower registers it. Stated in
+  `skills/recruiting-service/references/apollo-toolset.md`.
+- **Audit after the fixes** (headless, served tools only, twelve-turn cap): fresh start — ten turns,
+  the first act named exactly; card — the pair addressed by id, cells marked as absences rather than
+  invented, the tier order and the gated tools named as Tower registers them, one wrong turn
+  (`search_plan` on a profile with no plan, refused by name); sweep — the candidate addressed by id,
+  stopped at `plan_missing` (the seed had no plan; search-init runs locally), the turn cap hit.
+  Static: only the dynamic-registration blind spot remains (mcp-legibility #1).
+- **Left**: #123 (pool field rules, one line from the owner), #109 (deferred), #32 (advisory), the
+  umbrella #13's re-run (Tower-owed: condition 3, the deployed column after the owner's three Fly
+  commands in `deploy.md`).
 
 ## Restraint (cycle 8)
 - No live trial this cycle (owner's direction: pure focus); cycle 9 audits the wave-5 surface.
