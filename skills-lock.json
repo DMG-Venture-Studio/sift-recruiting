@@ -33,7 +33,7 @@
     "stale_after_days": 14
   },
   "skills/recruiting-service": {
-    "sha256": "d12626dea2a7e55a167f8e4f84a749af4c59fdb0a79819343918d566df37595b",
+    "sha256": "0efe891fbfb54e412a1a5ac6ab3f7490559c0e37235d960ac71b762cd9968004",
     "verified": "2026-09-09",
     "stale_after_days": 90
   },
@@ -53,12 +53,12 @@
     "stale_after_days": 90
   },
   "skills/so-what": {
-    "sha256": "68ead65d48023da9bd803867f59f65d3551ea5dadc397510ad06a56fe3885161",
+    "sha256": "1189f8f6f89719697f567c4fac89e7b5ecc5da95389117e37b690e6336117352",
     "verified": "2026-09-09",
     "stale_after_days": 30
   },
   "mcp/state_contract.json": {
-    "sha256": "8fd41c7921a9048c229152f2d85ac6f675463b7f4af5a562d413673701008660",
+    "sha256": "38d4a809a062c91ace4c969eac3dd68bdccd1e92c874b6cf54e73deb4d2098ce",
     "verified": "2026-09-09",
     "stale_after_days": 14
   },
