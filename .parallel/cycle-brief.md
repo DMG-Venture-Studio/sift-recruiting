@@ -232,6 +232,9 @@ The plan comment dated 2026-09-09 on #131 (posted on #55 and #51) is the whole b
 ## Lane 14 — cluster audit-fixes ×2 — #135 #136   [mech → model: sonnet]  [review: lite]
 Cycle 12 (2026-09-09), from the legibility audit. The plan comment dated 2026-09-09 on #135 (posted on #136 too) is the whole brief. Writes: `mcp/server.py`, `skills/search-init/SKILL.md`, `skills/search-init/references/`, `skills-lock.json`.
 
+## Lane 15 — #138 the served skills name each Apollo tool as Tower registers it   [mech → model: sonnet]  [review: lite]
+Cycle 12 (2026-09-09), settled between the two lanes with the owner's word. The plan comment dated 2026-09-09 on #138 is the whole brief. Writes: `skills/` (every skill that names an Apollo tool), `connectors/apollo.connector.json`, `bindings.json`, `skills-lock.json`. Not `mcp/server.py` (Lane 14 owns it today).
+
 ## Lane standing rules (verbatim into every lane prompt)
 - **A review verdict is finished at the final commit (2026-09-07, from the re-pass on sift-recruiting#69).** After folding in canon-conformance's or architecture-reviewer's fixes, append a dated addendum to each log entry naming the final commit and the standing verdict — before opening the PR. A merged change whose last logged verdict is a Block is a stale claim born at merge.
 - **The lock is stamped against a commit (#63, 2026-09-07).** `tools/relock.py` hashes committed content and

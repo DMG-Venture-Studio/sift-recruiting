@@ -106,3 +106,5 @@ claude --model sonnet --dangerously-skip-permissions -n "lane-tiers-reveal-x3" "
 claude --model sonnet --dangerously-skip-permissions -n "lane-people-apollo-x3" "You are the people-from-apollo cluster lane for #131 #55 #51. Read .parallel/cycle-brief.md (Cycle 12, Lane 13) and the plan comment dated 2026-09-09 on #131, then follow the lane standing rules and today's rule verbatim; done-means is per ticket; stop when the PR is open and green."
 
 claude --model sonnet --dangerously-skip-permissions -n "lane-audit-fixes-x2" "You are the audit-fixes cluster lane for #135 #136. Read .parallel/cycle-brief.md (Cycle 12, Lane 14) and the plan comment dated 2026-09-09 on #135, then follow the lane standing rules and today's rule verbatim; done-means is per ticket; stop when the PR is open and green."
+
+claude --model sonnet --dangerously-skip-permissions -n "lane-138-tower-names" "You are lane #138. Read .parallel/cycle-brief.md (Cycle 12, Lane 15) and issue #138 (its body and the plan comment dated 2026-09-09), then follow the lane standing rules and today's rule verbatim — no side quests, no re-exploration, stop when the PR is open and green."
