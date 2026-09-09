@@ -379,8 +379,9 @@ consumed by whichever agent called first.
 - **What `targets/` holds, said plainly (ruled 2026-09-09, #131, dissolving #55).** A company, the
   public events that put it on file, and — where a buyer or a likely decision-maker is known — an
   Apollo-sourced people snapshot (name, title, Apollo id, firm), never a contact detail and never a
-  name lifted from a filing or a release. `targets/` is **not** in `.dockerignore` today, unlike
-  `pool/`/`profiles/`; that gap is real and is not this paragraph's to close.
+  name lifted from a filing or a release. Since 2026-09-09 `targets/`, `sourcing.jsonl`, `relationships.jsonl` and
+  `scoping/` are in `.dockerignore` beside `pool/` and `profiles/`: the machine reads every declared
+  input from the clone on its volume, so the image carries none of them.
 - **`skills/` and `mcp/` are still served from the image.** The clone on the volume contains them
   too, and nothing reads that copy — `SkillsDirectoryProvider` and every script path resolve
   against `/app`. So a skill edit is still a redeploy, and `served-sha.sh` is still the thing that

@@ -31,8 +31,8 @@ stale HTML.
 3. **The repo's own server, first rung: the board APIs.** List this repo's MCP tools and filter
    on tags containing `capability:record-source` / `capability:record-verifier` — `list_board_openings`
    and `check_posting_still_open` carry them. Match on the tag, never on a tool's name.
-4. **The repo's own server, second rung: `vendor_people_search`.** `bindings.json`'s
-   `record-source` slot also names `vendor_people_search` — the Apollo `people_search` endpoint,
+4. **The repo's own server, second rung: `apollo_people_search`.** `bindings.json`'s
+   `record-source` slot also names `apollo_people_search` — the Apollo `people_search` endpoint,
    proxied under this repository's namespace, free (`cost: free` on its transform in
    `connectors/apollo.connector.json`). `references/apollo-second-rung.md` says when and how it runs.
 5. **Web research is the floor**, under the honesty rules below.
@@ -86,7 +86,7 @@ recruiting-support takes over for matching and judgment.
 
 ## Read next
 
-- **`references/apollo-second-rung.md`** — read at step 0.4, before calling `vendor_people_search`.
+- **`references/apollo-second-rung.md`** — read at step 0.4, before calling `apollo_people_search`.
 - **`references/what-to-sweep.md`** — read before the first query, every sweep.
 - **`references/poster-and-agency-diversion.md`** — read before any posting is classified.
 - **`references/sourcing-jsonl.md`** — read before the first row is appended.

@@ -7,8 +7,8 @@ mechanism `../../hiring-triggers/references/apollo-fit.md` states for a card's p
 here by `buyer-classes.md`'s title set rather than by seat category.
 
 1. **Resolve the firm's domain.** From the release itself first — it is free and it is the surface
-   the event already cites. Only when the release does not yield one, `vendor_org_lookup` (free).
-   Never `vendor_enrich` for this: 1 credit to learn a domain the press already printed.
+   the event already cites. Only when the release does not yield one, `apollo_org_lookup` (free).
+   Never `apollo_enrich` for this: 1 credit to learn a domain the press already printed.
 2. **Search by title at that domain**, `counterparty-source`, 0 credits. The title set per class is
    `buyer-classes.md` — read it there, do not improvise titles at the keyboard.
 3. **Widen by seniority when the title pass is thin.** A title pass at a small firm returns one or

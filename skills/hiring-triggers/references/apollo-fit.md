@@ -6,7 +6,7 @@ nothing and reads as a thin market.**
 - **Detection is the free press and regulator sources** — GlobeNewswire Financing Agreements, PR
   Newswire's VC and Financing categories, and Form D on EDGAR. Those are where a raise first
   becomes a public fact.
-- **Apollo enriches a company the press or EDGAR already named.** `vendor_enrich` fills stage,
+- **Apollo enriches a company the press or EDGAR already named.** `apollo_enrich` fills stage,
   headcount, funding and the canonical domain for one domain you hand it — 1 credit when found, 0
   when not, and you state the cost before the call.
 - **The funding filters are hidden on purpose.** `latest_funding_date_range`,

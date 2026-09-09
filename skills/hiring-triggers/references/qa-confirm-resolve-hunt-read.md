@@ -36,7 +36,7 @@ surface needs no second source. Point `confirmed_by` at the filing's own documen
 
 **From the newsroom URL first — it is free.** HiddenLayer's newsroom gave `hiddenlayer.com` at
 zero cost. Only when the company's own surface does not yield a domain do you reach for
-enrichment, and then it is `vendor_org_lookup` (free) before `vendor_enrich` (1 credit, stated
+enrichment, and then it is `apollo_org_lookup` (free) before `apollo_enrich` (1 credit, stated
 before you spend it).
 
 ## Hunt the board

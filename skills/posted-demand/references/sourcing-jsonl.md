@@ -1,6 +1,6 @@
 # `sourcing.jsonl` — one row per query
 
-Every query this sweep runs — a board slug hit, an Apollo `vendor_people_search` call, a web-search
+Every query this sweep runs — a board slug hit, an Apollo `apollo_people_search` call, a web-search
 fallback — appends one line to `sourcing.jsonl` (repository root) with **exactly** these nine keys,
 the shape `agency-domains.md` states and the merged `coverage.py` module reads (the
 field names are the corrected ones — `excluded` and `scope`, not the v2 spec's worked example, which

@@ -33,3 +33,9 @@ __pycache__/
 .ruff_cache/
 Dockerfile
 .dockerignore
+# the working files the agent owns (2026-09-09): the machine reads every declared input from the
+# clone on its volume (deploy.md, "Starting a fresh run"), so the image carries none of them
+targets/
+sourcing.jsonl
+relationships.jsonl
+scoping/
