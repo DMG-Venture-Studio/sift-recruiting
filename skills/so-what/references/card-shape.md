@@ -89,7 +89,7 @@ the CEO or the board.
 | title, seniority | as returned. |
 | `apollo_id` | the durable locator, and the only thing that survives someone changing seats. |
 | which pass found them | the **title pass** at the domain, or the **seniority widening pass** when the title pass came back thin. Both are the same free endpoint; say which, because a row from the widening pass is a candidate for being the decider and a row from the title pass is closer to being one. |
-| `has_email` / `has_direct_phone` | **availability flags. Not values, and not permission.** They say a reveal *could* return something. |
+| `has_email` / `has_direct_phone` | **availability flags. Not values, and not permission.** They say a reveal *could* return something — the reveal itself is `apollo_people_match`, gated and capped, below. |
 
 **A domain with no hit is a finding, not a blank.** Say the domain, the titles tried, and the pass —
 a company whose analytics lead is not in Apollo's index still has one.
@@ -124,14 +124,21 @@ mid-call.
 
 ## The reveal — its floor, and its row
 
-Declared here and **performed nowhere today**: `apollo_people_match` is not exposed by
-`../../../connectors/apollo.connector.json`, so no card can hold an email or a phone. When the tier
-ruling opens it, this is the order and none of it is optional:
+Declared, gated and capped as of the owner's ruling of 2026-09-09 (#130):
+`apollo_people_match` is exposed by `../../../connectors/apollo.connector.json`, `hitl: gate`, and
+`practice.json`'s `reveal.per_session_cap` bounds how many a session may take. This is the order and
+none of it is optional:
 
-1. **State the estimated cost before**, from the transform's own `cost` tag.
-2. **The operator says go.** A reveal is never implied by the card being good.
-3. **Measure the balance after** and write down what the meter did, not what you expected it to do.
-4. **The ledger row lands, and only then may the value appear in a card.** Row first, then value.
+1. **State the estimated cost before**, from the transform's own `cost` tag — `people_match`'s cost
+   is Apollo's own metering at call time; the declaration states no fixed number (Apollo's own tool
+   schema refuses to quote one), so the estimate is the connector's own honest range, never an
+   invented integer.
+2. **Check the session's cap first.** Count this session's `reveal:` rows against `practice.json`'s
+   `reveal.per_session_cap`; at the cap, refuse by name and say how many were revealed.
+3. **The consumer's gate says go.** A reveal is never implied by the card being good, and it is
+   never this practice's own call to make — Tower's part holds the tool and asks the person.
+4. **Measure the balance after** and write down what the meter did, not what you expected it to do.
+5. **The ledger row lands, and only then may the value appear in a card.** Row first, then value.
 
 ```
 record.py record --ledger judgments.jsonl --candidate <id> --role <role side> \
@@ -151,7 +158,8 @@ Any "no" is a rewrite, not a caveat.
 3. Does the *why this company, for this candidate, given this trigger* sentence cite both sides?
 4. Is the uncomfortable fact in the card **and** in the draft, unburied and unsoftened?
 5. Is every cached field dated, and is `warmth` read rather than assumed?
-6. Is there an email or a phone anywhere in the card? (There must not be, and no reveal row exists.)
+6. Is there an email or a phone anywhere in the card? If so, does its `reveal:` row exist, with the
+   estimated and actual cost both in the note, and did the operator's gate say go?
 7. Is the candidate named, and if so is the consent recorded in their own words?
 8. Could the operator act on this in a minute, and the counterparty in an hour?
 
@@ -173,9 +181,11 @@ Any "no" is a rewrite, not a caveat.
 - **A `requirements` gate the profile cannot answer** — write it as a question on the card. Nothing
   marks a per-record gate, and a gate that reads `cannot_check` means *could not verify*, never
   *cleared*.
-- **The operator asks for `send_as_operator`** — refuse with the reason: declared, opt-in, deferred
-  to the headless inbox/outbox work, and it needs a voice profile on file that does not exist. That
-  is a different fact from "this practice cannot send", and the caller is owed the difference.
+- **The operator asks to send with no trace, impersonating rather than copied** — refuse: #129
+  superseded the spec's deferred `send_as_operator` with `send_via_email_cc`, and the operator is
+  always in copy, never impersonated. Say so rather than sending silently on their behalf.
+- **`practice.json` has a tier off, or is missing entirely** — refuse by name, citing the file and
+  the tier (`references/the-tier.md`). Never guess a default in either direction.
 
 ## There is no worked example in this file yet, and that is deliberate
 

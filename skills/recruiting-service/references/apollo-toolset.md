@@ -18,21 +18,27 @@ under any namespace, so there is no served name to defer to. `connectors/apollo.
 the source of truth for cost and enabled state; this table restates it for the reader and never
 overrides it — re-read the declaration before citing a cost or a refusal as current.
 
-| Flat name | Declaration transform | Slot(s) | Cost | State |
-|---|---|---|---|---|
-| `apollo_people_search` | `apollo_mixed_people_api_search` → `people_search` | `record-source`, `counterparty-source` | free | live |
-| `apollo_org_lookup` | `apollo_organizations_lookup` → `org_lookup` | `record-enrichment` | free | live |
-| `apollo_job_postings` | `apollo_organizations_job_postings` → `job_postings` | `record-source` | 1 credit/request | live |
-| `apollo_enrich` | `apollo_organizations_enrich` → `enrich` | `record-enrichment` | 1 credit when found, 0 when not | live |
-| `apollo_sequence_create` | `apollo_sequences_create` → `sequence_create` | `outreach-channel` | free | live, creates inactive |
-| `apollo_sequence_update` | `apollo_sequences_update` → `sequence_update` | `outreach-channel` | free | live |
-| `apollo_sequence_add_contacts` | `apollo_emailer_campaigns_add_contact_ids` → `sequence_add_contacts` | `outreach-channel` | free, irreversible once dispatch starts | held for a human before it acts |
-| `apollo_email_send` | `apollo_emailer_messages_send_now` → `email_send` | `outreach-channel` | free | held for a human before it acts (declared and disabled) |
+| Flat name | Declaration transform | Slot(s) | Cost | Gate | State |
+|---|---|---|---|---|---|
+| `apollo_people_search` | `apollo_mixed_people_api_search` → `people_search` | `record-source`, `counterparty-source` | free | — | live |
+| `apollo_org_lookup` | `apollo_organizations_lookup` → `org_lookup` | `record-enrichment` | free | — | live |
+| `apollo_job_postings` | `apollo_organizations_job_postings` → `job_postings` | `record-source` | 1 credit/request | — | live |
+| `apollo_enrich` | `apollo_organizations_enrich` → `enrich` | `record-enrichment` | 1 credit when found, 0 when not | — | live |
+| `apollo_people_match` | `apollo_people_match` → `people_match` | `record-enrichment` | per Apollo's own metering at call time — no fixed number, see below | `hitl: gate` | live (opened 2026-09-09, #130) |
+| `apollo_sequence_create` | `apollo_sequences_create` → `sequence_create` | `outreach-channel` | free | `hitl: gate` | live, creates inactive |
+| `apollo_sequence_update` | `apollo_sequences_update` → `sequence_update` | `outreach-channel` | free | `hitl: gate` | live |
+| `apollo_sequence_add_contacts` | `apollo_emailer_campaigns_add_contact_ids` → `sequence_add_contacts` | `outreach-channel` | free, irreversible once dispatch starts | `hitl: gate` | live |
+| `apollo_email_send` | `apollo_emailer_messages_send_now` → `email_send` | `outreach-channel` | free | `hitl: gate` | live (opened 2026-09-09, #129) |
 
-**Not declared at all, by any name.** `apollo_people_match` and `apollo_people_bulk_match` — the
-reveal, the only step that spends at it — are absent from `connectors/apollo.connector.json`'s
-`transforms`, so no name reaches them from this declaration. Opening the reveal is `so-what`'s tier
-ruling's to make, as its own reviewed change to the declaration, never a call worked around here.
+**Five gated transforms, and the gate is the consumer's.** `hitl: gate` on the declaration means
+the consuming agent's own toolset (Tower's part) holds the call for a human before it acts —
+`deploy.md` states this practice's own machine never sends and never gates; it only declares.
+
+**Not declared at all, by any name.** `apollo_people_bulk_match` — the reveal's batch form — is
+absent from `connectors/apollo.connector.json`'s `transforms`, so no name reaches it. The single-
+person reveal, `apollo_people_match`, was the same kind of absence until the owner's ruling of
+2026-09-09 (#130) opened it, gated, one person at a time: this practice reveals from a card the
+operator is already looking at, never a batch nobody has read yet.
 
 **Two funding filters are hidden on `apollo_org_lookup`, by schema, not by refusal message.**
 `latest_funding_date_range`, `latest_funding_amount_range` and `total_funding_range` are removed
@@ -52,16 +58,19 @@ free is left `null` or filled from public research and cited.
 falls back to `apollo_org_lookup` (free) when the release names no domain — never `apollo_enrich`
 for that (1 credit to learn what the press already printed). It then calls `apollo_people_search`
 under `counterparty-source` (0 credits) by title at that domain, widening by seniority when the
-title pass is thin. The reveal is not reachable from here at all.
+title pass is thin. The reveal is declared now (#130), but this motion does not call it — an
+outreach draft to a buyer does not need it, and the buyer-facing brief is not the card.
 
 **`so-what`** (#23) calls `apollo_people_search` under `counterparty-source` (0 credits) as the
-default `draft` tier's contact lookup — no bound tool needed for the draft itself. The opt-in,
-off-by-default `sequence_inactive` tier is `apollo_sequence_create`, live and free, creating a
-sequence inactive; enrolling it is `apollo_sequence_add_contacts`, **held for a human before it
-acts** — irreversible once the first email dispatches, confirmed by the operator every time. The
-`send_as_operator` tier is `apollo_email_send`, **held for a human before it acts**: declared and
-off, the tier itself opt-in and deferred (spec §9), never called from here. Never calls
-`apollo_enrich` to fill a card cell — an unsupported cell is written as the absence, not a guess.
+`draft` tier's contact lookup — no bound tool needed for the draft itself. `apollo_people_match`
+is the reveal (#130): a card's own step, gated, capped by `practice.json`'s `reveal.per_session_cap`,
+never the default. The `sequence_create_and_run` tier is `apollo_sequence_create` and
+`apollo_sequence_update` (free, creates inactive), then `apollo_sequence_add_contacts` to enrol —
+**every one held for a human before it acts**, irreversible once the first email dispatches,
+confirmed by the operator every time. The `send_via_email_cc` tier is `apollo_email_send`, **held
+for a human before it acts**, with the operator in copy — declared and gated rather than declared
+and off, since #129 superseded the spec §9 deferral. Never calls `apollo_enrich` to fill a card
+cell — an unsupported cell is written as the absence, not a guess.
 
 ## Refusals this declaration states, restated by citation
 
@@ -71,13 +80,16 @@ read it there before citing it; this table only points at it:
 - **A funding-date, funding-amount or total-funding filter on `apollo_org_lookup`** — hidden by
   schema (no runtime message; the argument is simply gone). Cite:
   `connectors/apollo.connector.json`'s `apollo_organizations_lookup.arguments`.
-- **`apollo_people_match` / `apollo_people_bulk_match` (the reveal)** — not declared, so no name
-  reaches it. Cite: `connectors/apollo.connector.json`'s `$not_exposed`.
-- **`apollo_email_send`** — declared and disabled; the tier is opt-in and waits on `so-what`'s tier
-  ruling. Cite: `connectors/apollo.connector.json`'s `apollo_emailer_messages_send_now`.
-- **`apollo_sequence_add_contacts`** — live, but held for a human before it acts: irreversible once
-  dispatch starts, confirmed by the operator every time. Cite:
-  `connectors/apollo.connector.json`'s `apollo_emailer_campaigns_add_contact_ids`.
+- **`apollo_people_bulk_match` (the batch reveal)** — not declared, so no name reaches it. Cite:
+  `connectors/apollo.connector.json`'s `$not_exposed`.
+- **`run_waterfall_email` / `run_waterfall_phone` on `apollo_people_match`** — hidden by schema:
+  Apollo's own tool description refuses to quote a fixed credit cost for either, and this
+  practice's reveal floor requires an estimate stated before the gate. Cite:
+  `connectors/apollo.connector.json`'s `apollo_people_match.arguments`.
+- **Any of the five `hitl: gate` transforms** (`sequence_create`, `sequence_update`,
+  `sequence_add_contacts`, `email_send`, `people_match`) — live and enabled, but held for a human
+  before they act: the consumer's own gate asks the person, never this practice. Cite each
+  transform's own `hitl` field.
 
 ## What this repository verifies, and what it cannot
 

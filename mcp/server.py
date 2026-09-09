@@ -1071,6 +1071,45 @@ def _next_acts(pool_count: int, bench_count: int, pool_bad: int, bench_bad: int)
     return acts
 
 
+def _practice_path() -> Path:
+    """`practice.json` — the four act-on-it tiers' switches and the reveal's cap, the agent's own
+    file (#129, #130, ruled 2026-09-09). Same shape as `_ledger`: a declared input this server only
+    ever reads, never writes, resolved under `_repo_root()` so the deployed machine reads it from
+    the volume's clone once `reload_inputs` has pulled it.
+    """
+    return _root_for("practice.json", "RECRUITING_PRACTICE_PATH")
+
+
+def _practice_block(path: Path) -> dict:
+    """`pool_stats`' `practice` block: `tiers` and `reveal` read fresh, or why there are none yet.
+
+    Absent is the ordinary state before an agent has written the file at all — named plainly, the
+    same "no silent skips" posture `_judgment_tallies` takes for a missing ledger, so a cold agent
+    sees "no practice.json yet" rather than four tiers silently reading as off. A present file that
+    fails to parse is a third fact and is not folded into "absent" either.
+    """
+    block = {"file": str(path), "present": path.exists(), "tiers": None, "reveal": None}
+    if not block["present"]:
+        block["note"] = (
+            "no practice.json at this path, so tiers and reveal read null rather than off — write "
+            "one at the repository root with the shape ticket #129 states "
+            '(`{"tiers": {...}, "reveal": {"per_session_cap": n}}`) and call reload_inputs. '
+            "so-what refuses to act above the draft tier by name until this file exists."
+        )
+        return block
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        block["error"] = str(exc)
+        return block
+    if not isinstance(raw, dict):
+        block["error"] = f"{path} is not a JSON object"
+        return block
+    block["tiers"] = raw.get("tiers")
+    block["reveal"] = raw.get("reveal")
+    return block
+
+
 @served(annotations=READ_ONLY)
 def pool_stats() -> dict:
     """What is on file and what to do about it: counts, the sectors in use, ledger tallies, `next`.
@@ -1099,6 +1138,12 @@ def pool_stats() -> dict:
     Staleness is deliberately absent and was not dropped quietly: it lives in `verify.py`, which
     reads this corpus's own `retrieved` key and reports both stale records and a suggested
     re-check cadence. Run that for it. Files that do not parse are named, never skipped.
+
+    **`practice` carries the four act-on-it tiers and the reveal's cap (#129, #130).** Read fresh
+    from `practice.json` every call, like every other declared input — never cached, so an operator
+    who edits a tier mid-session sees the change on the next call. Absent is named, not guessed:
+    a cold agent sees `present: false` and the file's shape, rather than four tiers silently
+    reading as off.
     """
     def _side(directory: Path) -> dict:
         records, unreadable = [], []
@@ -1145,6 +1190,7 @@ def pool_stats() -> dict:
         },
         "commit": _head(_repo_root()),
         "judgments": _judgment_tallies(ledger, counts, two_sided),
+        "practice": _practice_block(_practice_path()),
         "staleness": "not reported here — run verify.py, which reads this corpus's `retrieved` key",
         "next": _next_acts(
             len(pool["records"]), len(bench["records"]),
@@ -1985,7 +2031,7 @@ TOOLS_DIR = ROOT / "tools"
 # `state_contract.json`'s own `_readme` rather than worked around in code, and `_declared_inputs`
 # below no longer carries a special case.
 
-# The four blocks whose readers already resolve their own path from an environment variable. A
+# The five blocks whose readers already resolve their own path from an environment variable. A
 # report about a different file than the reader reads is worse than no report, so `reload_inputs`
 # asks the reader's own resolver rather than joining the manifest's declared path to ROOT. Every
 # other block has no env var and no in-process reader, so its path IS the manifest's declaration.
@@ -1994,6 +2040,7 @@ _ENV_RESOLVERS = {
     "bench": _bench_dir,
     "sourcing": _sourcing_ledger,
     "judgments": _ledger,
+    "practice": _practice_path,
 }
 
 def _checker():

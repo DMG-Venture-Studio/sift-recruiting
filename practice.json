@@ -1,0 +1,11 @@
+{
+  "tiers": {
+    "draft": true,
+    "sequence_draft": true,
+    "sequence_create_and_run": true,
+    "send_via_email_cc": true
+  },
+  "reveal": {
+    "per_session_cap": 10
+  }
+}

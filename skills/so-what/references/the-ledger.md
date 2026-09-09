@@ -24,9 +24,13 @@ uv run --script skills/recruiting-support/scripts/record.py record \
   `--roles` and `--ranking`, and a target-side pair has neither — there is no pool record and
   nothing ranked it. That is why this motion records through `record.py` directly, which is the
   same write path `float.py` itself uses.
-- **The note opens with the act** — `reveal:`, `draft:`, `float:` — and a reveal's note carries the
-  estimated and the actual cost. `record.py`'s judgment vocabulary is closed at four words and none
-  of them is "revealed" or "drafted", so the note is what tells the three apart.
+- **The note opens with the act** — `draft:`, `sequence_draft:`, `sequence:` (for
+  `sequence_create_and_run`), `send:` (for `send_via_email_cc`), `reveal:`, `float:` — and a
+  `reveal:` note carries the estimated and the actual cost. `record.py`'s judgment vocabulary is
+  closed at four words and none of them names an act, so the note is what tells them apart.
+- **A `reveal:` row is also how the session's cap is counted.** `practice.json`'s
+  `reveal.per_session_cap` bounds `reveal:` rows written this session; count them before the next
+  reveal and refuse by name at the cap, per `references/the-tier.md`.
 - **A row is written for what happened, not for what the tier could have done.** A run that drafted
   and sent nothing writes a `draft:` row and no others, and the absence of a `reveal:` row is the
   proof that nothing was revealed.

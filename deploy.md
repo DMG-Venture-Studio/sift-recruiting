@@ -100,6 +100,15 @@ transport. (An earlier draft of this section said Apollo keys are "often master-
 wrong — they are scoped by default.) Full evidence and the ruling's record in
 `field-reports/2026-09-07-fly-headless-apollo-session.md`.
 
+**The four act-on-it tiers and the reveal are declared now (owner's ruling, 2026-09-09, #129 and
+#130), and the gate is still the consumer's, never this machine's.**
+`connectors/apollo.connector.json` marks five transforms `hitl: gate` and enabled —
+`sequence_create`, `sequence_update`, `sequence_add_contacts`, `email_send`, and `people_match` (the
+reveal) — and `practice.json` at the repository root holds which tiers this practice has chosen and
+the reveal's per-session cap. Declaring a transform gated and enabled is this repository's statement
+of what it would call; asking the person before it acts is Tower's part, on its own machine, and
+this machine still mounts no Apollo connector, holds no Apollo credential, and sends nothing itself.
+
 **Everything else about that list is policy, not enforcement.** Fly has no built-in egress
 firewall, and nothing in this repository blocks a single outbound packet. A process on this
 machine that wanted to reach some other host could, and would not be stopped. Do not read the
