@@ -39,15 +39,16 @@ three categories with their own, shorter buyer lists. A profile with no `categor
 asked: run the playbook's category step first, and say so rather than guessing one.
 
 **This motion spends nothing.** The only vendor call is people-search by title at a named domain —
-`counterparty-source`, **0 credits**, per `connectors/apollo.connector.json`'s
-`apollo_mixed_people_api_search` transform. It returns person ids and the employer, **no email and no
+`counterparty-source`, **0 credits**, `apollo_people_search` per
+`connectors/apollo.connector.json`. It returns person ids and the employer, **no email and no
 phone**, and last names come back masked. Say the cost before the first call and the balance after,
 per the outreach floors (`../recruiting-support/SKILL.md`).
 
-**The reveal is not reachable from here at all.** `apollo_people_match` is not exposed by the
-connector declaration, so an enrichment that would turn a person into a contact cannot be called even
-by mistake. When `so-what`'s tier ruling opens it, it is added there deliberately and reviewed as its
-own change — not worked around here.
+**This motion does not call the reveal.** `apollo_people_enrich` is declared and gated, with the
+approval hold, since the owner's ruling of 2026-09-09 (#130) — see
+`../recruiting-service/references/apollo-toolset.md`'s per-motion note — but an outreach draft to a
+buyer does not need it, and the buyer-facing brief is not the card. Nothing here calls it even by
+mistake; only `so-what`'s card step reaches for the reveal, deliberately, under its own gate.
 
 **Blind by default** (spec §4.5). The brief describes the candidate and does **not** name them unless
 the candidate has said it may, recorded in `elicitation_notes` in their words. Naming a person to a
