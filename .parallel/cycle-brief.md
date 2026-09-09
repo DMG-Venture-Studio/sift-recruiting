@@ -202,6 +202,22 @@ Footprint writes: `mcp/server.py`, `mcp/state_contract.json`, `deploy.md`, `fly.
 `skills-lock.json`, both review logs. Not the eight skills Lane 5 owns. Design nod: none
 expected.
 
+## Cycle 11 — 2026-09-09, the mechanical bench in four clusters (owner: finish today; Tower is blocked until this is done)
+
+The owner's rule for today: lanes fix the reasonable findings they meet in place (inside their own files, under about forty lines) and list the rest in the PR body — **no new tickets from lanes**. Every judgment question comes to the owner in plain English through the orchestrator, never through a lane's design nod.
+
+## Lane 7 — cluster served-text ×9 — #124 #120 #67 #68 #84 #94 #90 #83 #122   [mech → model: sonnet]  [review: lite]
+The plan comment dated 2026-09-09 on #124 (posted on every member) is the whole brief. Writes: `skills/search-init/`, `skills/company-discovery/`, `skills/recruiting-service/`, `skills/recruiting-support/references/categories.md`, `mcp/server.py` (the docstring count only), `plugin.json`, `docs/architecture/conventions.md`, `tools/`, `skills-lock.json`.
+
+## Lane 8 — cluster targets-and-checkers ×11 — #101 #102 #103 #104 #111 #97 #80 #72 #78 #79 #77   [mech → model: sonnet]  [review: lite]
+The plan comment dated 2026-09-09 on #101 (posted on every member) is the whole brief; order contract → checker → reader. Writes: `skills/hiring-triggers/references/`, `tools/check_targets.py`, `skills/so-what/scripts/pairs.py`, `skills/so-what/SKILL.md`, `mcp/server.py` (only where a reader of `relationships.jsonl` lives), `skills-lock.json`. Never a rendered script.
+
+## Lane 9 — cluster coverage-and-sweeps ×5 — #88 #106 #65 #89 #73   [mech → model: sonnet]  [review: lite]
+The plan comment dated 2026-09-09 on #88 (posted on every member) is the whole brief. Writes: `skills/hiring-triggers/SKILL.md` and its references, `skills/posted-demand/`, `skills/coverage/`, `skills/candidate-marketing/`, `skills-lock.json`. Never a rendered script (#71 #75 run in the generator).
+
+## Lane 10 — cluster lock-and-reports ×7 — #87 #91 #98 #107 #108 #110 #82   [mech → model: sonnet]  [review: lite]
+The plan comment dated 2026-09-09 on #87 (posted on every member) is the whole brief. Writes: `tools/relock.py`, `skills-lock.json`, `field-reports/2026-09-08-v2-acceptance/`, `mcp/server.py` (the ranking-trace body only), `deploy.md`.
+
 ## Lane standing rules (verbatim into every lane prompt)
 - **A review verdict is finished at the final commit (2026-09-07, from the re-pass on sift-recruiting#69).** After folding in canon-conformance's or architecture-reviewer's fixes, append a dated addendum to each log entry naming the final commit and the standing verdict — before opening the PR. A merged change whose last logged verdict is a Block is a stale claim born at merge.
 - **The lock is stamped against a commit (#63, 2026-09-07).** `tools/relock.py` hashes committed content and
