@@ -6,8 +6,9 @@ One company with evidence that a seat may exist, with or without a posting. One 
 A target is **not** a pool record and nothing ranks it — ranking stays candidate ↔ role. It is a
 third directory the skills own, which is why it needs no archetype change and no entry in
 `config.corpus` (verified against the generator's own config models, 2026-09-03). What reads it:
-the sourcing motions that write it, `so-what` when a candidate/target pair survives, and `verify.py`
-for two dates.
+the sourcing motions that write it, `so-what`'s fence (`../../so-what/scripts/pairs.py` — the one
+reader the `confirmed_by: null` rule below is enforced through, never a rule a caller restates,
+#78) when a candidate/target pair survives, and `verify.py` for two dates.
 
 It graduates: the day a posting appears on this company's board and conforms to the JD input
 contract, that posting becomes a `pool/` record and its id is written into that posting's row in
@@ -163,6 +164,18 @@ The rules, and they are the same rules `closes` has on a pool record:
 - **No ruled decay means `null`**, which means nothing expires it and a human has to look. An
   `unruled` event is exactly this case.
 
+**What a reader does once `decays` has passed (#72) — stated once here rather than left silent for
+two readers to resolve two different ways.** A passed date suppresses the two branches whose claim
+*is* the event — `implied_seats`, and the `buyers` a source rule seeded from it — because the event
+that grounded them has aged out of its own stated window. It does **not** suppress the
+`postings_seen` branch, which has its own life: a live board's freshness is answerable by re-reading
+it, decay or no decay. And it never suppresses the record itself — a reader **reports** the decay
+rather than hiding it, because an expired target still on file is the more urgent case, not a lesser
+one, exactly as the negative-days rule two paragraphs up already treats the date. `verify.py`'s
+negative-`days_until_close` reporting and `so-what`'s branch suppression (`../../so-what/scripts/
+pairs.py`) are both instances of this one rule, named as such rather than as two readers who happened
+to agree.
+
 ## Structured fields — sourced or null, never vibes
 
 The JD input contract's discipline **verbatim**, and the same enums, so a target and a pool record
@@ -185,7 +198,7 @@ preferences, that is a research task, not a guess.
 
 | Field | Type | What it holds |
 |---|---|---|
-| `postings_seen` | array of `{posting_id, title, first_seen, pool_id}` | Every posting this target has seen on **this company's own board**, whether or not it graduated. `first_seen` is the day it first appeared in a board read: it is the unrecoverable fact and the whole point of the field, because it is what makes "we predicted this seat" checkable after the fact. `posting_id` is the board API's own id — the locator `check_posting_still_open` takes. `pool_id` is `null` until that posting is formatted to the JD input contract and enters `pool/`, and is filled then. **`title` is a copy taken on `first_seen` and may be stale** — re-read the board, never present it as current. Recording every posting and not only the matching ones is deliberate: without the full read, a posting that appears next month is indistinguishable from one that was there all along, and "the seat landed" is exactly the claim this field exists to support. |
+| `postings_seen` | array of `{posting_id, title, first_seen, pool_id}` | Every posting this target has seen on **this company's own board**, whether or not it graduated. `first_seen` is the day it first appeared in a board read: it is the unrecoverable fact and the whole point of the field, because it is what makes "we predicted this seat" checkable after the fact. **`posting_id` has two legal forms, chosen by `board` (#102):** the board API's own id — the locator `check_posting_still_open` takes — when `board` names a slug; else the posting's own URL, a stable locator that still carries `first_seen` for a company with no ATS this repository trusts, and is **never** handed to `check_posting_still_open`. `pool_id` is `null` until that posting is formatted to the JD input contract and enters `pool/`, and is filled then. **`title` is a copy taken on `first_seen` and may be stale** — re-read the board, never present it as current. Recording every posting and not only the matching ones is deliberate: without the full read, a posting that appears next month is indistinguishable from one that was there all along, and "the seat landed" is exactly the claim this field exists to support. |
 | `buyers` | array of `{name, title, apollo_id, firm, why}` | Who decides, and why you think so. Seeded by the source rule (a growth round names its investor; a carve-out names its sponsor) and filled by `counterparty-source` at 0 credits. **`firm` is the buyer's own organisation, as that free surface returns it** — its own field on the same 0-credit result that fills `name`/`title`/`apollo_id`, never a second call to derive it. A buyer row written before this field existed is backfilled by reading it off that row's own `title` (e.g. "Operating Partner, Delta-v Capital" → `Delta-v Capital`) rather than spending a fresh call for a fact already on disk (#73: a buyer-led card looks warmth up by `firm`, and a title string cannot be joined on mechanically). **Contact details are never here** — email and phone appear only after a recorded reveal, which is the one step that spends. |
 
 ## `warmth` — read, never stored

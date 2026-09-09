@@ -52,6 +52,12 @@ CATEGORY_NOT_ASKED = (
     "elicited-never-inferred rule exists to stop."
 )
 
+# `tools/check_targets.py`, a sibling script this file crosses in-process for its reference-table
+# reader (`load_reference_tables`, the confirmation-move column, #101) and its `slugify` (the
+# entity ↔ company join, #77) — the same cross `mcp/server.py`'s checker adapter and
+# `tools/relock.py` make, never a second parse of `source-rules.md` kept here.
+TOOLS_DIR = Path(__file__).resolve().parents[3] / "tools"
+
 
 @dataclass(frozen=True)
 class Warmth:
@@ -70,15 +76,70 @@ class Warmth:
 
 
 class WarmthRecordUnreadable(ValueError):
-    """A line in `relationships.jsonl` is not a warmth record this may act on.
+    """`relationships.jsonl` itself, or one of its lines, is not something this may act on.
 
-    Refused by its 1-based line number rather than skipped — the posture
-    `../../recruiting-support/scripts/float.py`'s own `read_warmth` holds over the same file, for
-    the same reason: a relationship record silently dropped is exactly the case where the next
-    step claims a relationship nobody can find. Degrading a broken line to `cannot_check` would
-    be worse still, because `cannot_check` is a claim ("nobody has said") and this would be
-    asserting it on someone's behalf.
+    Refused by name — a path, or a line by its 1-based line number — rather than skipped or
+    degraded to `cannot_check`, the posture `../../recruiting-support/scripts/float.py`'s own
+    `read_warmth` holds over the same file, for the same reason: a relationship record silently
+    dropped is exactly the case where the next step claims a relationship nobody can find, and
+    `cannot_check` is itself a claim ("nobody has said") this would be asserting on someone's
+    behalf (#77). `relationships.jsonl` is a declared, committed input
+    (`mcp/state_contract.json`) — an EMPTY file at the path is the ordinary state and reads
+    `cannot_check`; a path that does not exist at all is a mistyped `--relationships`, not that.
     """
+
+
+class MalformedDate(ValueError):
+    """A date-shaped field on a target does not parse as ISO — named by file and field (#80).
+
+    `date.fromisoformat`'s own bare `ValueError` ("month must be in 1..12, not 13") names neither:
+    this module's whole discipline is refuse-by-name, and a malformed date is exactly the input an
+    operator most needs pointed at.
+    """
+
+
+class SourceRulesUnreadable(ValueError):
+    """`tools/check_targets.py` could not be imported in-process.
+
+    The same refusal `mcp/server.py`'s own `_checker()` adapter raises for the same import — named
+    once here so this module's two callers of it (the `none_needed` exemption, the entity-join
+    slug) see one refusal rather than a bare traceback three frames from the actual cause.
+    """
+
+
+def _load_check_targets():
+    """`tools/check_targets.py`, imported in-process — the seam its own docstring names (#104).
+
+    Not re-implemented here: `load_reference_tables`'s confirmation-move column and `slugify`'s
+    company-slug rule are this module's, and a second copy of either is the exact drift the
+    ticket that made them public exists to prevent.
+    """
+    if str(TOOLS_DIR) not in sys.path:
+        sys.path.insert(0, str(TOOLS_DIR))
+    try:
+        import check_targets
+    except ImportError as exc:
+        raise SourceRulesUnreadable(
+            f"tools/check_targets.py could not be imported ({exc}); it is expected at "
+            f"{TOOLS_DIR / 'check_targets.py'} and holds the confirmation-move reader and the "
+            "company-slug rule this reader crosses into rather than re-implements"
+        ) from exc
+    return check_targets
+
+
+def _none_needed_kinds(check_targets_module) -> frozenset[str]:
+    """Every event kind whose `source-rules.md` row states no confirmation move is needed (#101)."""
+    tables = check_targets_module.load_reference_tables()
+    return frozenset(
+        kind for kind, move in tables.confirmation_moves.items() if move == check_targets_module.NONE_NEEDED
+    )
+
+
+# The target's global `posting` branch (independent of category), three states now that a
+# `board: null` company's postings are shown too, labelled unverifiable rather than hidden (#102).
+POSTING_API_VERIFIABLE = "api_verifiable"  # board names a slug — `check_posting_still_open` re-reads it
+POSTING_UNVERIFIABLE_URL = "unverifiable_url"  # board is null — postings carry a URL locator instead
+POSTING_NONE = "none"  # no posting seen at all, whichever board state
 
 
 @dataclass(frozen=True)
@@ -86,7 +147,10 @@ class Event:
     """One event off a target, carrying whether a card may cite it.
 
     `confirmed` is the whole point: an unconfirmed event is kept and returned, so it can be named
-    as the research task it is, and never quoted as though the thing happened.
+    as the research task it is, and never quoted as though the thing happened. `none_needed` marks
+    the other way an event earns `confirmed=True`: its kind's row in `source-rules.md` states no
+    confirmation move at all (`agency_posting`'s case, #101) — the event itself is the evidence, so
+    the card cites it and says why rather than treating it as a research task.
     """
 
     kind: str
@@ -95,7 +159,23 @@ class Event:
     url: str
     confirmed: bool
     confirmed_by_url: str | None
+    none_needed: bool = False
 
+
+@dataclass(frozen=True)
+class BuyerWarmth:
+    """One `buyers[]` row with its own warmth reading, joined by `firm` (#73, #125's field).
+
+    A pre-#125 row with no structured `firm` (the backfill target-contract.md describes has not
+    reached it yet) carries `firm=None` and `warmth=cannot_check` — this reader will not guess a
+    firm out of `title`, the exact guess the structured field exists to replace.
+    """
+
+    name: str
+    title: str
+    firm: str | None
+    why: str
+    warmth: Warmth
 
 
 @dataclass(frozen=True)
@@ -133,7 +213,8 @@ class TargetRead:
     warmth: Warmth
     board_slug: str | None
     postings_seen: int
-    posting_branch: bool
+    posting_branch: str
+    buyer_warmths: tuple[BuyerWarmth, ...] = field(default_factory=tuple)
     by_category: tuple[CategoryRead, ...] = field(default_factory=tuple)
 
 
@@ -163,7 +244,7 @@ class NoTargetsToRead(ValueError):
         )
 
 
-def read_warmth(relationships: Path, entity: str) -> Warmth:
+def read_warmth(relationships: Path, entity: str, slugify) -> Warmth:
     """`entity`'s warmth off `relationships.jsonl` now — `cannot_check` when nobody has said.
 
     **Later lines win.** The whole file is read and the last matching line is the answer, because a
@@ -172,21 +253,33 @@ def read_warmth(relationships: Path, entity: str) -> Warmth:
     readers of one file disagreeing about which line is current is a false claim to the operator
     about a live relationship, not a style difference.
 
-    Matched on the `entity` field as written: only a person's own statement may put a line in that
-    file, so the name they wrote is the name they meant. A missing or empty file is the ordinary
-    state and reads `cannot_check`, which is not `cold`.
+    **Matched on `slugify(entity)`, not the raw string (#77).** `"BetterHelp, Inc."` on a target
+    and `"BetterHelp"` in `relationships.jsonl` are the same company under `target-contract.md`'s
+    own company-slug rule, and a person who wrote the relationship under the shorter name should
+    not have it silently read `cannot_check` because a target file happens to carry the long one.
+    `slugify` is `tools/check_targets.py`'s — the one implementation the target's own filename
+    already has to agree with, never a second rule invented for this file.
+
+    **An unreadable path refuses by name** (`skills/recruiting-support/references/
+    relationships-contract.md`) — a missing `relationships.jsonl` is a mistyped `--relationships`,
+    not the ordinary "nobody has recorded anything yet" state, which is an EMPTY file at that path
+    and reads `cannot_check` exactly as before.
     """
     if not relationships.exists():
-        return Warmth("cannot_check")
+        raise WarmthRecordUnreadable(
+            f"{relationships} does not exist — relationships.jsonl is a committed input "
+            "(mcp/state_contract.json); an empty file at the path reads `cannot_check`, a missing "
+            "path does not"
+        )
     found = Warmth("cannot_check")
     for lineno, line in enumerate(relationships.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
-        found = _warmth_line(relationships, lineno, line, entity) or found
+        found = _warmth_line(relationships, lineno, line, entity, slugify) or found
     return found
 
 
-def _warmth_line(path: Path, lineno: int, line: str, entity: str) -> Warmth | None:
+def _warmth_line(path: Path, lineno: int, line: str, entity: str, slugify) -> Warmth | None:
     """One line as `entity`'s reading, `None` when it is about somebody else.
 
     Both refusals are by line number rather than by skip: a relationship record silently dropped is
@@ -197,7 +290,7 @@ def _warmth_line(path: Path, lineno: int, line: str, entity: str) -> Warmth | No
         row = json.loads(line)
     except ValueError as exc:
         raise WarmthRecordUnreadable(f"{path}, line {lineno}: not a warmth record ({exc})") from exc
-    if row.get("entity") != entity:
+    if slugify(row.get("entity") or "") != slugify(entity):
         return None
     reading = row.get("warmth", "cannot_check")
     if reading in ("warm", "cold") and not row.get("basis"):
@@ -209,41 +302,60 @@ def _warmth_line(path: Path, lineno: int, line: str, entity: str) -> Warmth | No
     return Warmth(reading, row.get("basis"), row.get("recorded"))
 
 
-def read_events(raw: list[dict]) -> tuple[tuple[Event, ...], tuple[Event, ...]]:
+def read_events(raw: list[dict], none_needed_kinds: frozenset[str] = frozenset()) -> tuple[tuple[Event, ...], tuple[Event, ...]]:
     """`raw` split into (confirmed, unconfirmed) — the fence, applied once, per event.
 
     Per-event and not per-target on purpose: a target carrying one confirmed and one unconfirmed
     event may be shown, and the card cites only the first. Collapsing that to a single verdict
     would either hide a real company or licence quoting an unconfirmed one.
+
+    An event whose kind is in `none_needed_kinds` earns `confirmed=True` even with
+    `confirmed_by: null` (#101) — its row in `source-rules.md` states the event itself is the
+    whole confirmation, so citing it is not the guess the `confirmed_by` fence otherwise guards
+    against.
     """
     confirmed, unconfirmed = [], []
     for item in raw:
         by = item.get("confirmed_by")
+        kind = item.get("kind", "unruled")
+        none_needed = kind in none_needed_kinds
         event = Event(
-            kind=item.get("kind", "unruled"),
+            kind=kind,
             date=item.get("date", ""),
             source=item.get("source", ""),
             url=item.get("url", ""),
-            confirmed=bool(by),
+            confirmed=bool(by) or none_needed,
             confirmed_by_url=(by or {}).get("url"),
+            none_needed=none_needed,
         )
         (confirmed if event.confirmed else unconfirmed).append(event)
     return tuple(confirmed), tuple(unconfirmed)
 
 
-def _days_between(iso: str | None, today: date) -> int | None:
-    """Days from `today` to `iso` (negative once past), or `None` when `iso` is absent."""
-    return None if not iso else (date.fromisoformat(iso) - today).days
+def _days_between(iso: str | None, today: date, *, path: Path, field_name: str) -> int | None:
+    """Days from `today` to `iso` (negative once past), or `None` when `iso` is absent.
+
+    A malformed `iso` refuses naming `path` and `field` (#80) — `date.fromisoformat`'s own bare
+    `ValueError` ("month must be in 1..12, not 13") names neither, and this module's whole
+    discipline is refuse-by-name.
+    """
+    if not iso:
+        return None
+    try:
+        return (date.fromisoformat(iso) - today).days
+    except ValueError as exc:
+        raise MalformedDate(f"{path}: {field_name} is not an ISO date: {iso!r} ({exc})") from exc
 
 
 def exclusion(record: dict, confirmed: tuple[Event, ...]) -> str | None:
     """Why this target may not be shown at all, in one sentence — or `None` when it may.
 
     **`decays` is deliberately not here.** It suppresses the two branches whose claim is the event
-    (see `decay_suppresses`), never the whole target: `target-contract.md` states exactly one hard
-    fence, `confirmed_by: null`, and its `decays` section states value rules and a `verify.py`
-    report, not a suppression. A decayed target with a live board still has postings whose freshness
-    `check_posting_still_open` answers, and excluding it would hide them.
+    (see `read_category`'s `decayed` handling), never the whole target: `target-contract.md`
+    states exactly one hard fence, `confirmed_by: null`, and its `decays` section states value
+    rules and a reader rule (#72), not a suppression of the record itself. A decayed target with a
+    live board still has postings whose freshness `check_posting_still_open` answers, and
+    excluding it would hide them.
     """
     origin, events = record.get("origin"), record.get("events") or []
     if origin == "trigger" and not events:
@@ -282,19 +394,45 @@ def category_cells(record: dict) -> tuple[str, ...]:
     return tuple(sorted(record.get("implied_seats") or {}))
 
 
-def read_target(path: Path, relationships: Path, today: date) -> TargetRead:
+def _buyer_warmth(buyer: dict, relationships: Path, slugify) -> BuyerWarmth:
+    """One `buyers[]` row with its own warmth reading, joined by `firm` (#73, #125's field).
+
+    A row with no `firm` (a pre-#125 buyer target-contract.md's backfill note has not reached yet)
+    reads `cannot_check` rather than guessing a firm out of `title` — the exact guess the
+    structured field exists to replace.
+    """
+    firm = buyer.get("firm")
+    return BuyerWarmth(
+        name=buyer.get("name", ""),
+        title=buyer.get("title", ""),
+        firm=firm,
+        why=buyer.get("why", ""),
+        warmth=read_warmth(relationships, firm, slugify) if firm else Warmth("cannot_check"),
+    )
+
+
+def read_target(
+    path: Path, relationships: Path, today: date, none_needed_kinds: frozenset[str], slugify
+) -> TargetRead:
     """One target file into a `TargetRead` — the fence, the readings, and the branch table."""
     try:
         record = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise TargetUnreadable(f"{path.name} could not be read as a target: {exc}") from exc
-    confirmed, unconfirmed = read_events(record.get("events") or [])
-    days_to_decay = _days_between(record.get("decays"), today)
+    confirmed, unconfirmed = read_events(record.get("events") or [], none_needed_kinds)
+    days_to_decay = _days_between(record.get("decays"), today, path=path, field_name="decays")
     decayed = days_to_decay is not None and days_to_decay < 0
     excluded = exclusion(record, confirmed)
-    since = _days_between(record.get("retrieved"), today)
-    board = record.get("board") or {}
+    since = _days_between(record.get("retrieved"), today, path=path, field_name="retrieved")
+    board = record.get("board")
+    board_slug = board.get("slug") if isinstance(board, dict) else None
     postings = record.get("postings_seen") or []
+    if not postings:
+        posting_branch = POSTING_NONE
+    elif board_slug:
+        posting_branch = POSTING_API_VERIFIABLE
+    else:
+        posting_branch = POSTING_UNVERIFIABLE_URL
     return TargetRead(
         id=record.get("id", path.stem),
         company=record.get("company", path.stem),
@@ -308,20 +446,23 @@ def read_target(path: Path, relationships: Path, today: date) -> TargetRead:
         decayed=decayed,
         retrieved=record.get("retrieved"),
         days_since_retrieved=None if since is None else -since,
-        warmth=read_warmth(relationships, record.get("company", "")),
-        board_slug=board.get("slug"),
+        warmth=read_warmth(relationships, record.get("company", ""), slugify),
+        board_slug=board_slug,
         postings_seen=len(postings),
-        posting_branch=bool(board.get("slug") and postings),
+        posting_branch=posting_branch,
+        buyer_warmths=tuple(_buyer_warmth(b, relationships, slugify) for b in (record.get("buyers") or [])),
         by_category=tuple(read_category(record, c, decayed) for c in category_cells(record)),
     )
 
 
-def read_targets(directory: Path, relationships: Path, today: date) -> list[TargetRead]:
+def read_targets(
+    directory: Path, relationships: Path, today: date, none_needed_kinds: frozenset[str], slugify
+) -> list[TargetRead]:
     """Every target on file, in id order. An unreadable file, or none at all, refuses by name."""
     paths = [p for p in sorted(directory.glob("*.json")) if not p.name.startswith(".")]
     if not paths:
         raise NoTargetsToRead(directory)
-    return [read_target(p, relationships, today) for p in paths]
+    return [read_target(p, relationships, today, none_needed_kinds, slugify) for p in paths]
 
 
 def profile_categories(profile: dict, vocabulary: tuple[str, ...]) -> tuple[str, ...] | None:
@@ -365,6 +506,7 @@ def as_dict(read: TargetRead) -> dict:
         "board_slug": read.board_slug,
         "postings_seen": read.postings_seen,
         "posting_branch": read.posting_branch,
+        "buyer_warmths": [vars(b) | {"warmth": vars(b.warmth)} for b in read.buyer_warmths],
         "by_category": [
             vars(c) | {"branches": list(c.branches), "seats": list(c.seats)} for c in read.by_category
         ],
@@ -391,7 +533,10 @@ def _print_readings(read: TargetRead) -> None:
     basis = f" ({read.warmth.basis})" if read.warmth.basis else ""
     print(f"  shown. warmth of {read.company}: {read.warmth.reading}{basis}")
     for event in read.confirmed_events:
-        print(f"  may cite: {event.kind} {event.date} via {event.source} — confirmed at {event.confirmed_by_url}")
+        if event.none_needed:
+            print(f"  may cite: {event.kind} {event.date} via {event.source} — no confirmation needed: source-rules.md's `{event.kind}` row states none")
+        else:
+            print(f"  may cite: {event.kind} {event.date} via {event.source} — confirmed at {event.confirmed_by_url}")
     for event in read.unconfirmed_events:
         print(f"  MAY NOT CITE (research task): {event.kind} {event.date} via {event.source} — confirmed_by is null")
     if read.days_to_decay is None:
@@ -401,10 +546,14 @@ def _print_readings(read: TargetRead) -> None:
     else:
         print(f"  decays {read.decays} ({read.days_to_decay}d away)")
     print(f"  cached as of retrieved {read.retrieved} ({read.days_since_retrieved}d old) — never presented as current")
-    if read.posting_branch:
+    if read.posting_branch == POSTING_API_VERIFIABLE:
         print(f"  branch `posting`: board {read.board_slug}, {read.postings_seen} posting(s) seen — RE-READ the board; the titles on file are a cache")
+    elif read.posting_branch == POSTING_UNVERIFIABLE_URL:
+        print(f"  branch `posting`: {read.postings_seen} posting(s) seen, NOT API-verifiable — board is null, so `posting_id` is a URL locator, never handed to `check_posting_still_open` (#102)")
+    elif read.board_slug:
+        print("  branch `posting`: none — board names a slug, but no posting has been seen on it")
     else:
-        print("  branch `posting`: none — no board slug, or no posting seen on it")
+        print("  branch `posting`: none — no board slug, and no posting seen")
 
 
 def _print_target(read: TargetRead, categories: tuple[str, ...] | None) -> None:
@@ -423,9 +572,14 @@ def _print_target(read: TargetRead, categories: tuple[str, ...] | None) -> None:
     if any(BUYER_LED in c.branches for c in read.by_category):
         print("  NOTE: on a buyer-led branch the AUDIENCE is the buyer's firm, not this company, and")
         print("  outreach floor 5 is about the audience — so the warmth above is NOT the reading that")
-        print("  governs. The target contract carries no structured firm field on a `buyers` row (the")
-        print("  firm sits inside `title`), so this reader will not guess one: read that firm's warmth")
-        print("  yourself, by name, from relationships.jsonl.")
+        print("  governs. Per buyer, joined on the structured `firm` field (#73/#125), never guessed")
+        print("  out of `title`:")
+        for buyer in read.buyer_warmths:
+            if buyer.firm:
+                basis = f" ({buyer.warmth.basis})" if buyer.warmth.basis else ""
+                print(f"    {buyer.name} — {buyer.title} at {buyer.firm}: warmth {buyer.warmth.reading}{basis} — why: {buyer.why}")
+            else:
+                print(f"    {buyer.name} — {buyer.title}: no structured `firm` on this row (a pre-#125 buyer) — read that firm's warmth yourself, by name, from relationships.jsonl")
 
 
 def cmd_pairs(args: argparse.Namespace) -> int:
@@ -439,9 +593,24 @@ def cmd_pairs(args: argparse.Namespace) -> int:
         print(f"refused: cannot read the profile or the contract's category vocabulary: {exc}", file=sys.stderr)
         return 2
     try:
+        check_targets_module = _load_check_targets()
+        none_needed_kinds = _none_needed_kinds(check_targets_module)
         categories = profile_categories(profile, vocabulary)
-        reads = read_targets(Path(args.targets), Path(args.relationships), datetime.now(timezone.utc).date())
-    except (TargetUnreadable, NoTargetsToRead, WarmthRecordUnreadable, ValueError) as exc:
+        reads = read_targets(
+            Path(args.targets),
+            Path(args.relationships),
+            datetime.now(timezone.utc).date(),
+            none_needed_kinds,
+            check_targets_module.slugify,
+        )
+    except (
+        TargetUnreadable,
+        NoTargetsToRead,
+        WarmthRecordUnreadable,
+        MalformedDate,
+        SourceRulesUnreadable,
+        ValueError,
+    ) as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
     if args.json:

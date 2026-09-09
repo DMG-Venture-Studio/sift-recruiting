@@ -94,8 +94,9 @@ funding-date filter request is refused naming the correction. `references/apollo
 
 These decide whether a run counts; the first two are spec §11's does-NOT-count list, enforced here.
 
-- **Never show a target whose `confirmed_by` is null.** Write it, keep it, work it as a research
-  task — do not surface it and do not let a card be built from it.
+- **Never show a target whose `confirmed_by` is null** — enforced by `so-what`'s fence
+  (`../so-what/scripts/pairs.py`, #78), not a rule re-applied by hand. Write it, keep it, work it
+  as a research task; never let a card be built from it.
 - **Never write an `implied_seats` entry you cannot trace to a cell in `source-rules.md`.**
 - **Never invent an entity.** If the release names two candidates and does not settle which is
   obligated, the event is `unruled`, not a coin flip.
