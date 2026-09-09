@@ -146,25 +146,21 @@ PR.
   ticket).
 - **#27 acceptance** last.
 
-## State as of 2026-09-08 evening (orchestrator)
-- **Cycle 10 (fresh-run readiness) landed in full**: #115 (#66, the rendered scripts re-rendered;
-  condition 7 provable), #119 (#114 #113, every served front door ≤ 120 lines, 36 references,
-  recruiting-support linked), #121 (#116 #118 #117 #112: `pool_stats` answers an empty practice
-  with `next`; the volume holds a clone that `reload_inputs` pulls; the synthetic profiles, the
-  acceptance targets and the ledger rows are gone, `profiles/matt-fili.json` kept; `pool_stats`
-  registers first). The fresh-start rehearsal went from twelve turns and no answer to seven turns
-  and the full first act, on the ticket's original task, twice.
-- **The owner's three actions to open the live test** are in `deploy.md` "Starting a fresh run":
-  a read-only deploy key as the Fly secret named there, `git clone` onto the volume at
-  `/data/repo`, `fly deploy`; then `served-sha.sh` for MATCH and one `reload_inputs` for
-  `pulled: true`.
-- **Bench (re-entry order)**: #124 (the served search-init skill still names the removed
-  fixtures directory — one file, first), #120 (dead links), #122 (conventions coordinates), #123
-  (the pool's field rules — judgment), #105 and #109 (judgment), then #101 #102 #103 #106; then
-  #87–#91, #97, #98, #104, #107, #108, #110, #111, #65–#68, #71–#80, #82–#84, #94. #55 stays
-  the practice's own call.
-- **Lane rule added (2026-09-08)**: an acceptance rehearsal runs the ticket's task text verbatim;
-  a changed task is a different test and proves a different claim (PR #121's re-pass).
+## State as of 2026-09-09 midday (orchestrator)
+- **The mechanical bench is empty.** Cycle 11 landed all 34 tickets in five PRs (#125 coverage-and-
+  sweeps, #126 lock-and-reports, #127 served-text, #128 targets-and-checkers, dmg-sift #688 for the
+  three rendered scripts, re-rendered here at 7a664f2), each verified on its head and on main, plus
+  the four small items #128 left (1e7c222). Three new checks run inside `relock.py`: relative
+  links, conventions citations, the plugin manifest. Two executable fixture tests live beside the
+  checker and the fence (`tools/check_targets_test.py`, `skills/so-what/scripts/pairs_test.py`).
+- **What is left is the owner's**: six rulings put to the owner in plain English on 2026-09-09
+  (coverage credit per candidate #105; cards for job descriptions #74; where the tier switches
+  live #76; opening the reveal; named people in the repository #55; the executive-departure row
+  #51), then Sonnet lanes against those rulings; the pool's field rules (#123, proposal on the
+  ticket); the deferred planted-row class (#109). Tower-owed last: condition 3 (the Apollo part),
+  the deployed column, the owner's three Fly commands in `deploy.md` "Starting a fresh run".
+- **Owner's actions outstanding**: the three Fly commands; the §11 sitting is moot (no synthetic
+  profiles; the live test replaces it).
 
 ## Restraint (cycle 8)
 - No live trial this cycle (owner's direction: pure focus); cycle 9 audits the wave-5 surface.
