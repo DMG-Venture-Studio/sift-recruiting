@@ -59,19 +59,17 @@ narrows what a scoped run keeps; an unscoped run captures everything this table 
 | `list_board_openings(board, slug)` | one company's own ATS API | that board's open postings |
 
 **Read `refused_feeds` and `empty_feeds` before you read the events.** A wire that was down and a
-wire with nothing on it are different facts, and both differ from a quiet market. Say which you
-got.
+wire with nothing on it are different facts, and both differ from a quiet market — say which you got.
 
 Two limits worth knowing, because neither announces itself:
 
 - **`edgar_search` returns at most 100 hits per call and does not paginate.** Form D volume is
   above 100 a day, so any multi-day window is a **sample, not an enumeration** — never report "no
   Form D for X" from it. Absence of a hit is absence of evidence.
-- **`edgar_search`'s `date` is the *filing* date.** The contract wants the date the event
-  happened, and the two differ: Netcapital's two 8-Ks were filed 2026-08-25 and 2026-09-03 for
-  resignations dated 2026-08-19 and 2026-08-27. **Open the filing and correct the date** — it
-  moves `decays` by a week, and `decays` is what a reader acts on. EDGAR full-text search returns
-  no document body, so `text` is only EDGAR's own metadata; the filing itself is one fetch away.
+- **`edgar_search`'s `date` is the *filing* date.** The contract wants the date the event happened,
+  and the two differ — Netcapital's two 8-Ks were filed days after the resignations they reported.
+  **Open the filing and correct the date**, since it moves `decays`, what a reader acts on. EDGAR
+  full-text search carries no document body; the filing itself is one fetch away.
 
 Nothing in capture classifies. A source the table gives several rows arrives `unclassified`,
 carrying `candidate_kinds` and the reason, waiting for you.
@@ -94,8 +92,7 @@ funding-date filter request is refused naming the correction. `references/apollo
 
 ## Honesty rules
 
-These are the ones that decide whether a run counts. The first two are spec §11's does-NOT-count
-list, enforced here rather than downstream.
+These decide whether a run counts; the first two are spec §11's does-NOT-count list, enforced here.
 
 - **Never show a target whose `confirmed_by` is null.** Write it, keep it, work it as a research
   task — do not surface it and do not let a card be built from it.

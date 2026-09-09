@@ -27,9 +27,8 @@ propose the marketing motion*. Same ledger, same window, two candidates, two dif
 `scripts/read_coverage.py` used to vendor `coverage.py`'s reading arithmetic byte for byte because
 the render did not exist yet. It exists now, at `skills/recruiting-support/scripts/coverage.py`,
 and `read_coverage.py` imports it in-process — the same `sys.path` adapter `mcp/server.py`'s
-`_rendered()` uses — instead of carrying its own copy. There is one arithmetic; a change to the
-render reaches both callers on the next `tools/render_scripts.py` pass and reaches this script's
-CLI wrapper without anyone editing it.
+`_rendered()` uses — instead of carrying its own copy. There is one arithmetic, reached by both
+callers, and a change to the render reaches this script's CLI wrapper without anyone editing it.
 
 ## Where the two arguments come from
 
@@ -66,13 +65,12 @@ uv run --script skills/coverage/scripts/read_coverage.py report \
 ```
 
 Prints one line per (motion, source) slice: the reading, its yield and trend, and the move — plus,
-whenever the slice's `returned` is above zero, `dropped <excluded>/<returned>` — the share of what
-that slice returned the capturing motion's own reading rules kept out (a slice with nothing returned
-has no share to state, so it prints none). A slice at or above `DROP_HEAVY_FRACTION` (0.2, one in
-five — the 2026-09-07 `globenewswire/financing` drop, 4 of 19, is the case that set it) also carries
-`[drop-heavy <name>]` beside its reading. `--json` carries the same two numbers as `excluded` and
-`dropped_share` per slice, plus `drop_heavy`, for the machine-readable form `search-init` re-plans
-from. Two honesty cases, both stated rather than silently producing an empty table:
+whenever the slice's `returned` is above zero, `dropped <excluded>/<returned>`, the share of what
+it returned the capturing motion's own reading rules kept out (nothing returned means no share to
+state). A slice at or above `DROP_HEAVY_FRACTION` (0.2 — the 2026-09-07 `globenewswire/financing`
+drop, 4 of 19, set it) also carries `[drop-heavy <name>]` beside its reading. `--json` carries the
+same two numbers as `excluded` and `dropped_share` per slice, plus `drop_heavy`, for the
+machine-readable form `search-init` re-plans from. Two honesty cases, stated rather than silent:
 
 - **Rows exist for this candidate but none fall inside the window** — say so, and say it is not a
   reading at all, not a guessed `HEALTHY`.
@@ -99,10 +97,9 @@ edit to it.
 **A `drop-heavy` feed is not a fifth reading, and its move is not this table's.** It rides beside
 whatever reading the slice already carries and names a capture-quality problem, never a thickness
 one: the feed's own declared kind is wrong often enough that reading against it drops a real share
-of what it returns. The move is to narrow that feed's kind claim in
-`../hiring-triggers/references/source-rules.md` — never to treat it as `SOURCE_EXHAUSTED`, which the
-factory reserves for yield collapse and would send the practice to widen sourcing for a problem that
-widening cannot fix.
+of what it returns. Narrow that feed's kind claim in `../hiring-triggers/references/source-rules.md`
+— never treat it as `SOURCE_EXHAUSTED`, which the factory reserves for yield collapse and would
+widen sourcing for a capture problem widening cannot fix.
 
 ## After running it
 

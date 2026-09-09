@@ -25,6 +25,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -289,37 +290,56 @@ def _value_violations(path: str, value: Any, vocabulary: list[str]) -> list[str]
     return [] if value in vocabulary else [f"{path} is {value!r}, not one of {allowed}"]
 
 
-def checked(plan: dict, shape: dict, label: str) -> dict:
-    """`plan`, or a refusal naming every violation at once: a reader wants one list, not one."""
+def checked(plan: dict, shape: dict, label: str, field_declared: Callable[[str], bool]) -> dict:
+    """`plan`, or a refusal naming every violation at once: a reader wants one list, not one.
+
+    `field_declared` is the caller's answer to "does `candidate-profile-contract.md` name this
+    profile field" (`categories.profile_field_declared`, bound by `plan.py`) — this module opens no
+    file itself, per its own docstring, so the one declaration `_remedies` needs is handed in.
+    """
     if not (violations := shape_violations(plan, shape)):
         return plan
     raise PlanError(
         f"{PLAN_INVALID}: the plan derived for {label} does not satisfy contract.json's "
-        f"query_fields.search_plan.shape:\n  " + "\n  ".join(violations + _remedies(violations))
+        f"query_fields.search_plan.shape:\n  "
+        + "\n  ".join(violations + _remedies(violations, field_declared))
     )
 
 
-def _remedies(violations: list[str]) -> list[str]:
+def _remedies(violations: list[str], field_declared: Callable[[str], bool]) -> list[str]:
     """Name the field to add, for a violation this skill knows the profile-side cause of.
 
     A missing required block that `PROFILE_SOURCE` joins to means the profile carries no such
-    field — and for `titles` and `stack`, `candidate-profile-contract.md` declares none either, so
-    "add it to the profile" is not yet advice anyone can follow. Say exactly that, rather than
-    leaving a reader to discover it: the whole point of a named refusal is that it hands back the
-    next move.
+    field — and that is two different true sentences depending on whether the contract already
+    declares it (#94): declared means the profile's own elicitation is missing an answer (run the
+    playbook); undeclared means the contract has to gain the field before any elicited profile can
+    be planned. Say whichever is true, rather than leaving a reader to discover it: the whole point
+    of a named refusal is that it hands back the next move.
     """
     wanted = {
         dotted: source for dotted, source in PROFILE_SOURCE.items()
         if any(f"{PLAN_KEY}.{dotted}" in one for one in violations)
     }
-    return [
-        f"-> {dotted} is derived from the profile's {source!r} field; this profile carries none. "
-        f"skills/recruiting-support/references/candidate-profile-contract.md is the authority on "
-        f"the profile shape and does not declare {source!r} either, so it has to be declared "
-        "there (and in the template and the playbook's \N{LEFT DOUBLE QUOTATION MARK}Recording "
-        "it\N{RIGHT DOUBLE QUOTATION MARK} list) before any elicited profile can be planned."
-        for dotted, source in wanted.items()
-    ]
+    remedies = []
+    for dotted, source in wanted.items():
+        if field_declared(source):
+            remedies.append(
+                f"-> {dotted} is derived from the profile's {source!r} field; this profile carries "
+                f"none. skills/recruiting-support/references/candidate-profile-contract.md already "
+                f"declares {source!r} — run the elicitation playbook's "
+                "\N{LEFT DOUBLE QUOTATION MARK}Recording it\N{RIGHT DOUBLE QUOTATION MARK} step for "
+                "this profile."
+            )
+        else:
+            remedies.append(
+                f"-> {dotted} is derived from the profile's {source!r} field; this profile carries "
+                f"none. skills/recruiting-support/references/candidate-profile-contract.md is the "
+                f"authority on the profile shape and does not declare {source!r} either, so it has "
+                "to be declared there (and in the template and the playbook's "
+                "\N{LEFT DOUBLE QUOTATION MARK}Recording it\N{RIGHT DOUBLE QUOTATION MARK} list) "
+                "before any elicited profile can be planned."
+            )
+    return remedies
 
 
 # --- the sweep: which motions, in which order, with which block --------------------------------

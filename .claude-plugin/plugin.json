@@ -10,11 +10,17 @@
     "sift"
   ],
   "skills": [
-    "./skills/recruiting-support",
+    "./skills/candidate-marketing",
+    "./skills/company-discovery",
+    "./skills/coverage",
+    "./skills/deployment-audit",
+    "./skills/hiring-triggers",
     "./skills/posted-demand",
-    "./skills/role-brief",
     "./skills/recruiting-service",
-    "./skills/deployment-audit"
+    "./skills/recruiting-support",
+    "./skills/role-brief",
+    "./skills/search-init",
+    "./skills/so-what"
   ],
   "mcpServers": {
     "recruiting-match": {

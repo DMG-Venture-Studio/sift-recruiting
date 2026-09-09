@@ -79,10 +79,7 @@ to add:
 
 ## Fixtures
 
-`profiles/fixtures/` holds spec §11's three archetypes — an IC with a niche stack, an enterprise
-CIO, an over-market executive. They are synthetic, every file says so, and they sit in a
-subdirectory because `mcp/server.py`'s bench reads a non-recursive glob: a fixture there can never
-be listed by a served tool. `--profiles profiles/fixtures` is a separate run from the real bench.
+The acceptance run's synthetic fixtures were reset on 2026-09-08; the field report is their record.
 
 ## After running it
 
