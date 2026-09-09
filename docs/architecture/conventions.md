@@ -115,8 +115,9 @@ passing exit code. Three instances, the first already ruled:
 1. `tools/relock.py`'s `WINDOWS` — iterated a list and never saw `skills/hiring-triggers`,
    `skills/company-discovery` or `skills/posted-demand` for two whole tickets. Inverted to a walk
    in #33.
-2. `mcp/server.py:1136-1140` — `_bindings_name_check` scans exactly three files for stale tool
-   names. Ten files in the tree name `vendor_*`; #19 adds three of them.
+2. `mcp/server.py`'s `_bindings_name_check` (deleted in #95 along with the local Apollo mount it
+   validated) scanned exactly three files for stale tool names. Ten files in the tree name
+   `vendor_*`; #19 added three of them.
 3. `.dockerignore` — a hand-kept list of the corpus directories that must never reach a registry.
    `targets/`, a corpus directory by the target contract's own words, landed outside it in #19 and
    nothing said so.
@@ -258,8 +259,8 @@ iterate over.
 
 Promoted 2026-09-08 (`ticket/62`), on the shape `ticket/61`'s addendum recorded in full and reserved
 this number for. Three occurrences of the first contract — `validate_record`'s inline `import verify`,
-`_coverage_module`, `_match_module` — became `mcp/server.py:397`'s `_rendered(name)`, which reaches
-the generator's rendered scripts. `mcp/server.py:1912`'s `_checker()` is the first instance against a
+`_coverage_module`, `_match_module` — became `mcp/server.py`'s `_rendered(name)`, which reaches
+the generator's rendered scripts. `mcp/server.py`'s `_checker()` is the first instance against a
 **different** contract (`tools/check_targets.py`, this repository's own, sharing `EMAIL_RE` and
 `PHONE_RE`), and it is what establishes that the unit is the contract: its reason to exist is not
 fragility but that a pattern must have exactly one home, and it says so on the line.

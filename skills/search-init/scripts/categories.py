@@ -35,6 +35,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[3]
 CATEGORIES_DOC = ROOT / "skills" / "recruiting-support" / "references" / "categories.md"
 CONTRACT = ROOT / "contract.json"
+CANDIDATE_PROFILE_CONTRACT = (
+    ROOT / "skills" / "recruiting-support" / "references" / "candidate-profile-contract.md"
+)
 
 # The names the two declarations use for a profile's own fields and for the plan's blocks. They
 # are `candidate-profile-contract.md`'s and `contract.json`'s words, so they live with the reader
@@ -133,6 +136,18 @@ def plan_shape(contract: Path = CONTRACT) -> dict[str, Any]:
             f"{contract} declares no query_fields.search_plan.shape; nothing states what a plan is"
         )
     return shape
+
+
+def profile_field_declared(field: str, doc: Path = CANDIDATE_PROFILE_CONTRACT) -> bool:
+    """Whether `candidate-profile-contract.md` names `field` in backticks (#94).
+
+    A missing-required-field refusal has two true remedies and they read differently: the contract
+    already declares the field and this profile's elicitation just has not answered it (run the
+    playbook), or the contract declares no such field at all (declare it there first). This is the
+    mechanical half of telling them apart, read at run time rather than asserted in `derive.py`'s
+    refusal text, which is exactly what went stale when #93 declared `titles`.
+    """
+    return f"`{field}`" in _prose(doc)
 
 
 def category_vocabulary(contract: Path = CONTRACT) -> tuple[str, ...]:

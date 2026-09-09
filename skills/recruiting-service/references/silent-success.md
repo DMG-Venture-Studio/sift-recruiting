@@ -84,7 +84,7 @@ it, nothing ranks on it, and no profile is ever built from it. Content put there
 and simultaneously lost.
 
 **What to do instead.** Candidate facts belong in a bench profile
-(`../recruiting-support/references/candidate-profile-contract.md`) — `narrative` for the prose the
+(`../../recruiting-support/references/candidate-profile-contract.md`) — `narrative` for the prose the
 embedding actually reads, `preferences` for the structured wants, `elicitation_notes` for their own
 words. If you cannot write files, **emit the profile JSON in your response and tell the operator it
 needs to land in the bench directory.** An un-saved profile handed back visibly is worth more than a

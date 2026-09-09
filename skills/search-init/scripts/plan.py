@@ -118,7 +118,7 @@ def cmd_derive(args: argparse.Namespace) -> int:
         try:
             derived = algebra.derive_plan(
                 profile, table, counts, today=_today(args), label=path.name)
-            algebra.checked(derived.plan, shape, path.name)
+            algebra.checked(derived.plan, shape, path.name, table_reader.profile_field_declared)
         except (PlanError, CategoryTableError) as exc:
             results.append({"profile": path.name, "refused": str(exc)})
             continue
@@ -299,7 +299,7 @@ def cmd_replan(args: argparse.Namespace) -> int:
     readings, heavy = _readings(payload)
     rules = table_reader.read_replan_rules(motions, properties)
     plan, notes = algebra.replan(profile[PLAN_KEY], readings, table, rules, today=_today(args))
-    algebra.checked(plan, table_reader.plan_shape(), path.name)
+    algebra.checked(plan, table_reader.plan_shape(), path.name, table_reader.profile_field_declared)
     rewritten = plan != profile[PLAN_KEY]
     if rewritten and not args.dry_run:
         write_plan(path, profile, plan)

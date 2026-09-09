@@ -69,7 +69,10 @@ confirm them on the first live call rather than assuming these strings pass thro
 The rendered `coverage.py report --expected-thickness` takes **a count, not a word** — how many
 distinct records this bench expects the window to turn up. The generator refuses to map the one to
 the other, on purpose: how many seats "thin" is in thirty days is this practice's judgment and it
-has no basis for one. So the map is here, and it is the only place it lives:
+has no basis for one. So the map is here — and, on purpose, **not** the only place the count
+appears: each row's own `coverage` cell above restates the same number, and `search-init`'s reader
+(`categories.py`) cross-checks the two rather than silently preferring one, refusing by name the
+moment an edit moves one count and not the other.
 
 | `market_thickness` | `expected_thickness` (distinct new-to-pool records per 30-day window) |
 |---|---|

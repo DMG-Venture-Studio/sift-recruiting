@@ -4,7 +4,7 @@
 # ///
 """The recruiting pool and bench as MCP tools, for an agent that speaks protocol.
 
-Every tool here drives one of the nine rendered scripts beside it, as a subprocess, with the same
+Every tool here drives one of the rendered scripts under the recruiting-support skill, as a subprocess, with the same
 arguments the skill tells a person to type. That is the whole design: the two surfaces cannot
 disagree about ranking, marks, tiers or the ledger, because there is only one implementation and
 neither surface is it. A judgment is still SHAPED by `record.py` and nowhere else — including from

@@ -51,7 +51,7 @@ sources have run dry — a re-plan that reports a move and changes no parameter.
 (who you actually approach) **"agree by construction"**. No reading above widens `buyer` — so a
 `buyers` widening that ran across every row would hand an `ic`, whose `buyer` is `ta_team` and
 `hiring_manager`, the sponsor-side classes `carve_out_boards` and `retained_search_firms`. The `ic`
-row names a single class and `../candidate-marketing/references/buyer-classes.md` says that is the
+row names a single class and `../../candidate-marketing/references/buyer-classes.md` says that is the
 point rather than an oversight; the plan would then contradict its own `buyer` list, and
 `candidate-marketing` would build a buyer list for a fence its own SKILL says never to cross.
 

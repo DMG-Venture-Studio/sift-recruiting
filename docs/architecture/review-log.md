@@ -1288,7 +1288,8 @@ serves**.
   both absorb that refusal at their own boundary. **The promotion this entry withheld now describes
   the tree**: three occurrences became one adapter, so the convention can be promoted verbatim
   against a passing example. (Its number collides with the C13 that landed on `main` from #23; the
-  next free number is the one to use.)
+  next free number is the one to use.) **Promoted as `conventions.md`'s C14** (2026-09-08,
+  `ticket/62`), verbatim from this entry (#83).
 - **Finding 3 — the cache that could take the answer down.** `_write_trace` returns `""` and a named
   warning when the trace cannot be written; the ranking still returns. Proven against an unwritable
   `$RECRUITING_RANKINGS_DIR`, output in the PR body.

@@ -46,12 +46,12 @@ surface and its cost, not called through.
 2. **Confirm with Apollo, free.** `currently_using_any_of_technology_uids` (+ the domain, once you
    have one) on people-search returns the employer set as a side effect at 0 credits. This step is
    confirmation, never origination — it tightens confidence, it does not replace step 1's citation.
-3. **Resolve the domain and hunt the board slug**, exactly as `sourcing-sweep` does, and read it
+3. **Resolve the domain and hunt the board slug**, exactly as `posted-demand` does, and read it
    through the board's own API (`list_board_openings` if it is mounted, or the same public endpoint
-   directly — see `../sourcing-sweep/SKILL.md`'s board table).
+   directly — see `../posted-demand/SKILL.md`'s board table).
 4. **A posting that conforms is not this motion's to format.** If the board already carries an
    open, matching posting, say so in the target's `evidence` and leave `postings_seen` empty —
-   graduating it into `pool/` is `posted-demand`'s / `sourcing-sweep`'s motion, not this one. A
+   graduating it into `pool/` is `posted-demand`'s motion, not this one. A
    company with a board and **no** matching posting is not a failure; it is the speculative-approach
    case this motion exists for.
 5. **Write the target** — `targets/<slug>.json`, `origin: "discovery"`, per

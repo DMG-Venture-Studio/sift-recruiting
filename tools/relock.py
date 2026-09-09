@@ -11,13 +11,17 @@ instead of silently. Run after any deliberate skill edit:
     uv run --script tools/relock.py            # verify: exits 2 naming any drifted skill
     uv run --script tools/relock.py --refresh  # re-stamp only the entries that drifted
 
-**It is also this repository's one gate, so it runs two checks that are not about the lock at
-all**, and a reader of the name alone would not expect either: `check_targets.main()`, the
-mechanical half of the target contract (#45's AC-3), and `check_registration_order()`, which reds
-on a served tool defined below `mcp/server.py`'s own reconciler (#112, convention C15). Both are
-run for the same stated reason — there is nowhere else that runs on every change — and both make
-this command exit 2 on a tree whose skills are all clean. Said here rather than left for someone
-to discover from a failure message about a file this tool's name does not mention.
+**It is also this repository's one gate, so it runs five checks that are not about the lock at
+all**, and a reader of the name alone would not expect any of them: `check_targets.main()`, the
+mechanical half of the target contract (#45's AC-3); `check_registration_order()`, which reds
+on a served tool defined below `mcp/server.py`'s own reconciler (#112, convention C15);
+`check_links.main()`, which reds on a relative reference under `skills/` that does not resolve
+(#120); `check_conventions_citations.main()`, which reds on a line-number citation of
+`mcp/server.py` inside `docs/architecture/conventions.md` (#122); and `check_plugin_manifest()`,
+which reds on a skill directory `.claude-plugin/plugin.json` does not name (#68). All five are run
+for the same stated reason — there is nowhere else that runs on every change — and all five make
+this command exit 2 on a tree whose skills are all clean. Said here rather than left for someone to
+discover from a failure message about a file this tool's name does not mention.
 
 Staleness windows are per-skill (the #405 argument: sourcing content rots in days, elicitation
 holds for months) and checked here too — a stale-but-unchanged skill is named, not failed.
@@ -61,17 +65,19 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_conventions_citations  # noqa: E402 -- sibling script, path set immediately above
+import check_links  # noqa: E402 -- sibling script, path set immediately above
 import check_targets  # noqa: E402 -- sibling script, path set immediately above
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_ROOT = ROOT / "skills"
 LOCK = ROOT / "skills-lock.json"
+PLUGIN_MANIFEST = ROOT / ".claude-plugin" / "plugin.json"
 
 # Declared staleness windows, in days — domain judgments, argued on the line. Every directory
 # under skills/ must appear here or in EXCLUDED; a directory in neither reds rather than guesses.
 WINDOWS = {
     "skills/recruiting-support": 180,  # elicitation and the input contract; judgment that holds for months
-    "skills/sourcing-sweep": 30,  # board endpoints and live segments; sourcing content rots in days
     "skills/role-brief": 180,  # framing rules pinned to one worked example; re-read the example to re-verify
     "skills/recruiting-service": 90,  # the served tool surface; re-read whenever mcp/server.py changes
     "skills/deployment-audit": 90,  # the Fly surface; re-read whenever fly.toml or the deploy changes
@@ -169,6 +175,31 @@ def _dirty_files(rel: str) -> list[str]:
 def discovered_skills() -> list[str]:
     """Every directory directly under skills/ — the walk this check reds against, never a list."""
     return sorted(f"skills/{p.name}" for p in SKILLS_ROOT.iterdir() if p.is_dir())
+
+
+def check_plugin_manifest() -> int:
+    """Red, by name, on a discovered skill directory `plugin.json`'s `skills` array does not list.
+
+    #68: the manifest named five directories by hand while eleven were served — a plugin install
+    and a live connection gave two different working knowledges of the same repository, and nothing
+    counted the gap. This walks `discovered_skills()`, the same walk the lock uses, rather than
+    trusting the manifest's own list to be complete.
+    """
+    try:
+        manifest = json.loads(PLUGIN_MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"{PLUGIN_MANIFEST.relative_to(ROOT)}: NOT CHECKED — unreadable: {exc}")
+        return 2
+    named = {entry.removeprefix("./skills/") for entry in manifest.get("skills", [])}
+    missing = [rel for rel in discovered_skills() if rel.removeprefix("skills/") not in named]
+    if missing:
+        print(
+            f"{PLUGIN_MANIFEST.relative_to(ROOT)}: does not name {missing} — a directory under "
+            "skills/ the plugin does not ship, or a manifest that fell behind it"
+        )
+        return 2
+    print(f"{PLUGIN_MANIFEST.relative_to(ROOT)}: names every skill directory")
+    return 0
 
 
 SERVER = ROOT / "mcp" / "server.py"
@@ -307,6 +338,18 @@ def main() -> int:
         failed = True
 
     if check_registration_order() != 0:
+        failed = True
+
+    # #120: every relative reference under skills/ is a resource a served reader follows by name.
+    if check_links.main() != 0:
+        failed = True
+
+    # #122: mcp/server.py is cited by name in conventions.md, never by a line that reshapes weekly.
+    if check_conventions_citations.main() != 0:
+        failed = True
+
+    # #68: plugin.json ships every skill directory this walk finds, not a hand-typed subset.
+    if check_plugin_manifest() != 0:
         failed = True
 
     return 2 if failed else 0
