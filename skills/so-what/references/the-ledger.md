@@ -34,3 +34,4 @@ uv run --script skills/recruiting-support/scripts/record.py record \
 - **A row is written for what happened, not for what the tier could have done.** A run that drafted
   and sent nothing writes a `draft:` row and no others, and the absence of a `reveal:` row is the
   proof that nothing was revealed.
+- **A pool-record pair records like a role-side pair.** With `--pool` (#74) the role in the row is the pool record's id and the machine side comes from the ranking that produced it; nothing about the row's shape changes for that branch.

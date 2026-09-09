@@ -30,3 +30,5 @@ person. Read its verdict, then do that work yourself.
 branch rather than picking one — inferring a category from a title is the exact mistake
 `../../recruiting-support/references/categories.md` forbids. Say it on the card, name `search-init` as
 what writes it, and render from every branch the target offers rather than guessing which one is his.
+
+**A pool record has no fence of its own (#74).** `poster: agency` never reaches `pool/` (posted-demand diverts it before the record is written), so a candidate against a job description is shown on the JD's own terms; the `confirmed_by` and decay fences are a target's, and `pairs.py --pool` applies neither to a pool record.

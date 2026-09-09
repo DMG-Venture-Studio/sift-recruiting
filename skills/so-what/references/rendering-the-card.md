@@ -10,6 +10,7 @@ role branches. Read it before drafting. In one paragraph:
   - **`posting`** — a live board. **Re-read it.** `postings_seen[].title` is a copy taken on
     `first_seen`; quote the board as it is today, with the date you read it.
   - a `board: null` posting cannot be re-read through an API: the card carries it labelled `unverifiable_url` and the operator re-reads the page by hand (#102).
+  - **`pool_record`** — a job description under `pool/`, served directly with `--pool` (#74): the role cell is the JD's `mandate` and `context`; re-read the posting the record names before the card goes out, as for `posting`.
   - **`implied_seat`** — no posting, so the hypothesised seat from `implied_seats[category]`
     verbatim, plus the sentence *why this company, for this candidate, given this trigger*.
   - **`buyer_led`** — the cell is empty and `buyers` is filled: the source rule stated a **buyer**

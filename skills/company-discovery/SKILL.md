@@ -86,6 +86,8 @@ touched it.
 
 ## After a sweep
 
+- **Write one `sourcing.jsonl` row per candidate the read served** (the shape in `../posted-demand/references/sourcing-jsonl.md`, motion `company-discovery`, source the surface you read, `scope` the one candidate): coverage counts discovery only through those rows, and a read that served three plans writes three rows with each candidate's own counts (#105).
+
 Report: which stack, which surface(s) confirmed it and their dates, the Apollo confirmation call
 and its 0-credit result, whether a board exists and what it currently shows, and the target file
 written (or why none was). Then `so-what` is what turns a speculative target into a sentence for a

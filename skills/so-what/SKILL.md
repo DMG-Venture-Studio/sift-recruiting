@@ -44,7 +44,7 @@ in spec §0 step 4. One card per pair, never one card per company: the same targ
 candidates is two cards, because the *why this company, for this candidate* sentence is the card.
 
 **The default tier spends nothing.** Contact lookup is `counterparty-source`
-(`vendor_people_search`), **0 credits**, per `connectors/apollo.connector.json`. It returns person
+(`apollo_people_search`), **0 credits**, per `connectors/apollo.connector.json`. It returns person
 ids, titles and the employer, **no email and no phone**, with last names masked. Say the cost before
 the first call and the measured balance after, per the outreach floors
 (`../recruiting-support/SKILL.md`).
@@ -55,13 +55,13 @@ the consumer's gate says go, the actual cost is measured, and the row lands firs
 `references/the-tier.md` and `references/card-shape.md`. `practice.json`'s `reveal.per_session_cap`
 refuses further reveals by name once reached.
 
-**Never estimate a company fact to fill a cell.** `vendor_enrich` is 1 credit and exists; the
+**Never estimate a company fact to fill a cell.** `apollo_enrich` is 1 credit and exists; the
 default card does not call it. A cell the target cannot support is written as the absence, which is
 a research task and says so.
 
 ## The rest of the run, in order
 
-1. **Which pairs may be shown at all** — run the fence (`scripts/pairs.py pairs`) before writing a
+1. **Which pairs may be shown at all** — run the fence (`scripts/pairs.py pairs`, with `--pool pool/` to include job descriptions, #74) before writing a
    word; it is the fence, not the judgment. `references/the-fence.md`.
 2. **Shown: render the card** — `references/card-shape.md` is the authority for every cell and the
    three role branches. `references/rendering-the-card.md`.
