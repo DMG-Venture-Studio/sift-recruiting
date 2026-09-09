@@ -1,35 +1,49 @@
 # Step 3 — Acted upon: the tier
 
-**Which tiers are open is already declared** — read it off `bindings.json` and
-`connectors/apollo.connector.json`, not off a config file this repository does not have:
+**Which tiers are open has a home now: `practice.json`, at the repository root** (owner's ruling,
+2026-09-09, #129 and #76). Read it fresh every time — `pool_stats`' `practice` block carries the
+same file — never assume a default and never carry yesterday's read into today's card.
 
-| Tier | Default | What happens | How you know it is *reachable* |
+| Tier | Default | What it does | Who acts |
 |---|---|---|---|
-| `draft` | **on** | a reasonable outreach draft about the candidate and *why now*, plus a phone talk track, plus the contacts above | needs no bound tool at all, which is why it is the default |
-| `sequence_inactive` | off, opt-in | the approved draft becomes an Apollo sequence, **created inactive**; enrolment stays a separate confirmed act | `vendor_sequence_create` is `enabled: true`, free, and creates inactive |
-| `send_as_operator` | off, deferred | a one-off email as the operator | `apollo_emailer_messages_send_now` carries `enabled: false` **with the reason on it** |
+| `draft` | on | a draft **for you to send by email**, plus a talk track | you |
+| `sequence_draft` | on | a multi-step sequence draft **for you to send** | you |
+| `sequence_create_and_run` | on | proposes the sequence draft above and, **behind the consumer's gate**, creates and runs it (`apollo_sequence_create`, `apollo_sequence_update`, `apollo_sequence_add_contacts`) | the gate, then Apollo |
+| `send_via_email_cc` | on | proposes the email draft above and, **behind the consumer's gate**, sends it as you with you in copy (`apollo_email_send`) | the gate, then Apollo |
 
-**Reachability is not the same as the practice's choice, and only one of the two is on disk.**
-`bindings.json` and the connector declaration record what this practice *can* reach; §4.7 put the
-tiers' on/off in `config.yaml`'s `so_what.tiers`, which this repository does not have. So **nothing
-on disk records that `sequence_inactive` is off** — the Default column above is this skill's own
-statement of the owner's §9 ruling, and it is the only place that ruling is written. Until it has a
-home, treat `sequence_inactive` and `send_as_operator` as off unless the operator opens one in the
-session and says so; **the missing home is reported as a gap**, never invented here.
+**Reachable and chosen are both on disk now, and they are still two different facts.**
+`connectors/apollo.connector.json` records what this practice's declared toolset *can* reach — five
+transforms carry `hitl: gate` and `enabled: true`: `sequence_create`, `sequence_update`,
+`sequence_add_contacts`, `email_send`, and `people_match` (the reveal, `references/card-shape.md`
+and step 4 below). `practice.json` records which tiers this *practice* has turned on. Both must
+hold before you act above `draft`: a tier `practice.json` has off is refused **by name and by
+file** — say "`practice.json`'s `tiers.<name>` is off" rather than a shrug — and a tier
+`practice.json` has on but the connector does not carry gated and enabled is a declaration bug, not
+yours to route around.
+
+**When `practice.json` itself is missing, refuse by name rather than guessing.** `pool_stats`
+reports `practice.present: false` on a fresh clone the same way it reports an empty pool — named,
+not a silent "every tier reads off". Tell the operator to write `practice.json` at the repository
+root with the shape above (`{"tiers": {...}, "reveal": {"per_session_cap": n}}`) and call
+`reload_inputs`; do not invent a default and do not treat "no file" as "every tier on" either.
+
+**The gate is the consumer's, and this practice only declares it.** `deploy.md` states it plainly:
+Tower's part holds the tool, asks the person, and this machine never sends and never gates. A
+gated-and-enabled transform is not a green light from here — it is this practice's own statement of
+what it would call if the operator says go.
 
 **`draft` is the bar, in the owner's words: "a reasonable draft about the candidate and why now,
 based on the right context."** Right context means the card above it — this company, this trigger,
 this person, this reader. A draft that would serve any candidate at any company has failed before
 anyone reads it.
 
-**Refuse `send_as_operator` with the reason, never with a shrug.** It is *declared and off*, which
-is a different fact from "this practice cannot send": the tier is opt-in and deferred to the
-headless inbox/outbox work, and it needs a voice profile on file that does not exist (spec §9,
-rulings 2 and 3). Say that. A caller is owed the difference.
+**`sequence_create_and_run` proposes before it acts.** Draft the sequence steps first, exactly as
+`sequence_draft` would, and only then does the gate cover creating and enrolling it. Never activate
+outside this order and never enrol without the gate having already said go.
 
-**`sequence_inactive` is opt-in and stops where the floors stop.** Create inactive, never activate,
-never enrol. Enrolment is `vendor_sequence_add_contacts`, it is irreversible once the first emails
-dispatch, and it is confirmed by the operator every single time.
+**`send_via_email_cc` keeps the operator in copy, always.** This supersedes the spec's deferred
+`send_as_operator`: the practice never sends *as* the operator with no trace, it sends *with* the
+operator on the thread.
 
 ## The floors this tier sits on
 
@@ -38,13 +52,18 @@ tool**, and this skill adds tiers above them and never a floor of its own. In or
 optional: draft first · inactive on creation · confirm before enrolling or activating · cost stated
 before and measured after · **warmth stated, never inferred**.
 
-## The reveal — declared here, performed nowhere
+## The reveal — its floor, opened by #130
 
-When the tier ruling opens it, a reveal runs under the cost floor and is a ledger row before it is
-anything else:
+`apollo_people_match` is declared, gated, and capped as of the owner's ruling of 2026-09-09 (#130).
+None of this makes it a default: a reveal is the operator's own act, every time.
 
-- **Estimated cost stated before**, from the transform's own `cost` tag, and **actual measured
-  after** — the meter's reading, not the number you expected.
+- **Estimated cost stated before**, from the transform's own `cost` tag — `people_match`'s cost is
+  Apollo's own metering at call time and this declaration states no fixed number, so the estimate
+  is the connector's own honest range, never an invented integer.
+- **The consumer's gate says go.** A reveal is never implied by the card being good.
+- **The session's cap is `practice.json`'s `reveal.per_session_cap`.** Count `reveal:` rows written
+  this session; at the cap, refuse by name — "the session's reveal cap (`practice.json`'s
+  `reveal.per_session_cap`) is reached" — and say how many were revealed, never a silent stop.
 - **No email and no phone appears in a card before that row exists.** That is the order: the row,
   then the value. Not the value, then the paperwork.
 - The row's note carries both numbers. `card-shape.md` holds its exact shape.

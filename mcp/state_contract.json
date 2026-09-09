@@ -303,6 +303,36 @@
       }
     },
     {
+      "block": "practice",
+      "label": "the four act-on-it tiers' switches and the reveal's per-session cap — the agent's own file",
+      "path": "practice.json",
+      "is_dir": false,
+      "schema": {
+        "document": "skills/so-what/references/the-tier.md",
+        "ruling": "#129 (the tiers), #130 (the reveal's cap) — owner's ruling, 2026-09-09",
+        "row_keys": [
+          "tiers",
+          "reveal"
+        ],
+        "note": "`tiers` is an object keyed by the four tier names (`draft`, `sequence_draft`, `sequence_create_and_run`, `send_via_email_cc`), each a boolean; `reveal` carries `per_session_cap`, an integer. A tier the object omits reads as off, never as on by omission. `pool_stats` reads this file fresh every call and reports its absence by name rather than treating a missing file as every tier off."
+      },
+      "fields": {
+        "rules_declared": true,
+        "owned": [
+          "tiers",
+          "reveal"
+        ],
+        "cached": [],
+        "read_never_stored": [],
+        "why": {
+          "owned": "The operator's own on/off choice and the session's spend ceiling. Nothing on any served surface can re-derive either — a default this manifest guessed at would be a policy decision made by a schema, which is exactly what #76 found missing a home for.",
+          "cached": "None.",
+          "read_never_stored": "None declared for this block."
+        },
+        "rule": "Same C11 rule as `sourcing` and `judgments`: a switch nobody re-derives is owned outright."
+      }
+    },
+    {
       "block": "relationships",
       "label": "surfaces.relationships.path",
       "path": "relationships.jsonl",

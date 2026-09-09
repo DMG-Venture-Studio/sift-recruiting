@@ -8,9 +8,11 @@
    that returned nothing — an empty result is a finding, not a blank.
 5. **Credits: stated before, measured after.** The default tier's number is zero, and it is
    reported as a measurement rather than a claim.
-6. **The tier that ran**, what it produced, and what it deliberately did not — including
-   `send_as_operator` refused with its reason where the operator asked for it.
-7. **The ledger rows written**, quoted, and the rows *not* written and why.
+6. **The tier that ran**, what it produced, and what it deliberately did not — including any tier
+   `practice.json` had off, refused by name, and an impersonating send refused for `send_via_email_cc`
+   in favor of the operator-in-copy shape.
+7. **The ledger rows written**, quoted, and the rows *not* written and why — a `reveal:` row also
+   names the session's remaining `reveal.per_session_cap`.
 
 Then `coverage` reads whether the window turned up what this practice expected, and `search-init`
 re-plans.

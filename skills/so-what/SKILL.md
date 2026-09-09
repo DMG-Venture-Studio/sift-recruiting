@@ -11,7 +11,11 @@ capability_slots:
     cardinality: many
     required: false
   - name: outreach-channel
-    intent: creates a sequence inactive from an approved draft — the opt-in `sequence_inactive` tier only
+    intent: creates a sequence from an approved draft and, behind the consumer's gate, runs or sends it — the `sequence_create_and_run` and `send_via_email_cc` tiers, both on by default per `practice.json`
+    cardinality: many
+    required: false
+  - name: record-enrichment
+    intent: reveals the likely right person's email and phone from an already-found counterparty, behind the consumer's gate and `practice.json`'s per-session cap
     cardinality: many
     required: false
 generated_from: hand-built 2026-09-08 (#23, wave 4). Implements spec §4.7 and §0 step 5 of the recruiting v2 spec, against the #31 ruling and the live paid Apollo key. The card's cells are references/card-shape.md; the fence and the branch table are scripts/pairs.py; the framing rules are ../role-brief/SKILL.md, inverted for a buyer by ../candidate-marketing/references/brief-shape.md, and neither is rewritten here.
@@ -45,12 +49,11 @@ ids, titles and the employer, **no email and no phone**, with last names masked.
 the first call and the measured balance after, per the outreach floors
 (`../recruiting-support/SKILL.md`).
 
-**The reveal is the one step that spends, and it is not reachable from here.**
-`apollo_people_match` is not exposed by the connector declaration at all, so a card cannot acquire
-an email or a phone even by mistake. This skill therefore states the reveal as **the recorded
-judgment it would be** — the floor it runs under and the row it writes — and performs none. Opening
-it is a deliberate change to `connectors/apollo.connector.json` and `bindings.json`, reviewed as its
-own, never a config edit in passing.
+**The reveal is the one step that spends, and it runs under a gate and a cap, never by default.**
+`apollo_people_match` is declared and gated (#130); a card only acquires an email or a phone after
+the consumer's gate says go, the actual cost is measured, and the row lands first — see
+`references/the-tier.md` and `references/card-shape.md`. `practice.json`'s `reveal.per_session_cap`
+refuses further reveals by name once reached.
 
 **Never estimate a company fact to fill a cell.** `vendor_enrich` is 1 credit and exists; the
 default card does not call it. A cell the target cannot support is written as the absence, which is
@@ -62,9 +65,9 @@ a research task and says so.
    word; it is the fence, not the judgment. `references/the-fence.md`.
 2. **Shown: render the card** — `references/card-shape.md` is the authority for every cell and the
    three role branches. `references/rendering-the-card.md`.
-3. **Acted upon: the tier** — which tiers are reachable is declared on disk; which are *chosen* is
-   this skill's own statement of the owner's ruling, reported as a gap until it has a home.
-   `references/the-tier.md`.
+3. **Acted upon: the tier** — which tiers are reachable is declared in
+   `connectors/apollo.connector.json`; which are *chosen* is `practice.json`, read fresh, refused
+   by name when either is missing or off. `references/the-tier.md`.
 4. **The ledger** — every reveal, draft and float is one row, the day it happens, through
    `record.py` directly (`float.py` does not compose here). `references/the-ledger.md`.
 
@@ -82,8 +85,8 @@ a research task and says so.
   `check_posting_still_open` cannot re-read it.
 - **Never infer warmth.** It is read from `relationships.jsonl` at render time; no bound tool's
   output is a warmth reading, and `cannot_check` is not `cold`.
-- **Never write an email or a phone into a card before a recorded reveal row exists** — and today
-  none can be acquired at all, because the reveal is not exposed.
+- **Never write an email or a phone into a card before a recorded reveal row exists.** The reveal
+  is declared and gated (#130); the row still comes first, the value second, every time.
 - **Never name the candidate to anyone outside this practice without recorded consent**, in their
   own words, in `elicitation_notes`. Blind by default; a blind card says it is blind, so a reader
   cannot mistake the omission for a shortcoming.
