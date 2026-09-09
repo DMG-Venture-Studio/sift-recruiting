@@ -1,5 +1,5 @@
 {
-  "_note": "The fields this run relied on, lifted from the filing's own primary_doc.xml. The raw XML is NOT committed: it carries the issuer's telephone number in its address block, and spec §11's contact-shape floor is checked over everything this run wrote (08-contact-shape-scan.txt). Nothing here is derived — every value is the filing's own. Fetch the original at the filing_href below if the address block is ever needed.",
+  "_note": "The fields this run relied on, lifted from the filing's own primary_doc.xml. The raw XML is NOT committed: it carries the issuer's telephone number in its address block, and spec §11's contact-shape floor is checked over everything this run wrote (08-contact-shape-scan.txt). Every value is the filing's own except `relatedPersons[].relationship`, which was hand-lifted from the rendered EDGAR page rather than read off the XML's own `relatedPersonRelationshipList` and is corrected here against a live re-read of primary_doc.xml (2026-09-09, #108): de Beer holds two relationships (Executive Officer and Director, joined the same way the filing's own list reads) and Garry's was mistyped as Director where the filing says Executive Officer. Fetch the original at the filing_href below if the address block is ever needed.",
   "accession": "0001859791-26-000001",
   "cik": "0001859791",
   "filing_date": "2026-09-08",
@@ -22,7 +22,7 @@
     {
       "firstName": "MARTHIN",
       "lastName": "DE BEER",
-      "relationship": "Executive Officer"
+      "relationship": "Executive Officer, Director"
     },
     {
       "firstName": "CHARLES",
@@ -57,7 +57,7 @@
     {
       "firstName": "GRACE",
       "lastName": "GARRY",
-      "relationship": "Director"
+      "relationship": "Executive Officer"
     },
     {
       "firstName": "KRUTARTH",

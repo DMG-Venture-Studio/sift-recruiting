@@ -52,7 +52,8 @@ REPO="$PWD" RECRUITING_BENCH_DIR=profiles/fixtures \
 `$SIFT_RECRUITING_CONTACT` had to be set for `edgar_search` and `newswire_fetch`; without it all
 three capture tools refuse by name.
 
-**Read that as what was run, not as the way to call this server.** `mcpcall.py` pins
-`protocolVersion: 2025-06-18` and lives in a tree `tools/relock.py` does not hash and no staleness
-window covers, so nothing will tell you the day it stops matching `mcp/server.py`. The second run
-that needs a client is the one that moves it to `tools/`.
+**Read that as what was run, not as the way to call this server.** `mcpcall.py` lives in a tree
+`tools/relock.py` does not hash and no staleness window covers, and its own commands above still
+record the day this run happened. Since #107 it no longer pins a `protocolVersion` claim either —
+it records whatever `mcp/server.py` answers with, live, each time it runs. The second run that
+needs a client is the one that moves it to `tools/`.

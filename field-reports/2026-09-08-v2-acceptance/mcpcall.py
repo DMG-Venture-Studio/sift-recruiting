@@ -2,9 +2,16 @@
 """Direct stdio JSON-RPC client for mcp/server.py — one process, N tools/call, JSON out.
 
 Committed as EVIDENCE, not as a tool: it is how the served calls in this run record were made, kept
-so a reader can re-run one rather than trust a pasted payload. It pins a protocol version and lives
-in a tree `tools/relock.py` does not hash, so it records 2026-09-08 and will not follow the server.
-The second run that needs it is the one that moves it to `tools/`.
+so a reader can re-run one rather than trust a pasted payload. It lives in a tree `tools/relock.py`
+does not hash, so it records 2026-09-08 and will not follow the server — the second run that needs
+it is the one that moves it to `tools/`.
+
+**It does not pin a protocol version (#107).** FastMCP answers `initialize` with its own current
+`protocolVersion` regardless of what a client proposes (checked live, 2026-09-09: proposing
+`1999-01-01` still got back the server's real one) — so this client's own proposal was always
+inert, and the run's output used to just repeat the literal it sent rather than the server's
+answer. It now records `protocol_version` from the `initialize` RESPONSE, read off `mcp/server.py`
+each run rather than pinned here as a claim about it.
 
 Usage: REPO=<repo root> mcpcall.py '<tool>' '<json args>' ['<tool2>' '<json args2>' ...]
 Env passes through; the caller's shell sets RECRUITING_* and SIFT_RECRUITING_CONTACT.
@@ -46,7 +53,8 @@ send({"jsonrpc": "2.0", "id": 1, "method": "initialize",
 init = read()
 send({"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}})
 
-out = {"server": init.get("result", {}).get("serverInfo"), "calls": []}
+init_result = init.get("result", {})
+out = {"server": init_result.get("serverInfo"), "protocol_version": init_result.get("protocolVersion"), "calls": []}
 args = sys.argv[1:]
 i, rid = 0, 2
 while i < len(args):
