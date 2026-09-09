@@ -8,7 +8,7 @@
     "stale_after_days": 30
   },
   "skills/company-discovery": {
-    "sha256": "d24a31d6532eaa4bd8cb7461dd9b1cfef492033ca29307f63c3c104256d3b990",
+    "sha256": "165b2709f7c2a8f6454ba2f805dea6ea2a981789f6797695972442c542afc167",
     "verified": "2026-09-09",
     "stale_after_days": 14
   },
@@ -53,7 +53,7 @@
     "stale_after_days": 90
   },
   "skills/so-what": {
-    "sha256": "507873182d1e1bf06ab467fc2cd7992882719e5fc3b8439eef3d414d1f6b5dc1",
+    "sha256": "d0fad2685255059378101b5f9778e3aec3c432ab92fe3a73a855d7c5c2a5fa9c",
     "verified": "2026-09-09",
     "stale_after_days": 30
   },
