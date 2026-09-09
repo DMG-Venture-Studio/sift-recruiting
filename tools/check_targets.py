@@ -23,8 +23,8 @@ every event's (source, kind) pair is a cell `source-rules.md`'s table actually p
 `decays` equals the latest (event date + that event's row's window); `implied_seats` carries exactly
 the four categories; a non-empty `implied_seats[category]` traces to an event kind that category's
 row in `categories.md` lists; every `postings_seen` row carries all four keys; every `buyers` row
-carries its four keys and a non-empty `why`; a non-null `board` implies a non-empty `postings_seen`;
-a non-null cached field — top-level, a posting's `title`, or a buyer's `name`/`title`/`apollo_id` —
+carries its five keys and a non-empty `why`; a non-null `board` implies a non-empty `postings_seen`;
+a non-null cached field — top-level, a posting's `title`, or a buyer's `name`/`title`/`apollo_id`/`firm` —
 implies `retrieved` is present (C11's mechanical half); and no contact-shaped string appears anywhere
 in the record (spec §11's floor).
 
@@ -37,7 +37,6 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -55,14 +54,15 @@ ORIGINS_REQUIRING_EVENTS = {"trigger"}
 LEGAL_SUFFIXES = {"inc", "incorporated", "corp", "corporation", "llc", "ltd", "co", "plc", "llp", "lp"}
 
 POSTING_KEYS = {"posting_id", "title", "first_seen", "pool_id"}
-# The contract declares `buyers` as {name, title, apollo_id, why}. Checked for the same reason
-# postings_seen is: candidate-marketing (#21) made it a written surface, and a row missing `why`
-# is a buyer with no stated reason, which is the whole field's value gone silently.
-BUYER_KEYS = {"name", "title", "apollo_id", "why"}
+# The contract declares `buyers` as {name, title, apollo_id, firm, why}. Checked for the same
+# reason postings_seen is: candidate-marketing (#21) made it a written surface, and a row missing
+# `why` is a buyer with no stated reason, which is the whole field's value gone silently. `firm`
+# (#73) is what a buyer-led card joins warmth on — a title string cannot be joined mechanically.
+BUYER_KEYS = {"name", "title", "apollo_id", "firm", "why"}
 CACHED_FIELDS = ("domain", "sector", "company_type", "company_stage", "stack", "board")
 # target-contract.md's Cached row, the buyer-shaped half: re-fetchable from the same
 # counterparty-source title pass at the same domain (C11). `why` stays out — it is Owned.
-BUYER_CACHED_FIELDS = ("name", "title", "apollo_id")
+BUYER_CACHED_FIELDS = ("name", "title", "apollo_id", "firm")
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}")
 PHONE_RE = re.compile(r"(?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b")

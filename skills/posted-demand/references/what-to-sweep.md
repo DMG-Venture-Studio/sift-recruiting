@@ -23,3 +23,10 @@ derived by `search-init` from the candidate's category and elicited preferences:
 - **Sweeping for more than one profile at once unions their titles** and reports per-profile
   `scope` on every `sourcing.jsonl` row (see `sourcing-jsonl.md`), so a query's origin is never lost
   even when two candidates share a title.
+- **A board read also matches on the plan's `company_discovery.stack` terms**, not titles alone: a
+  posting whose title matches none of `posted_demand.titles` still counts if its body names one of
+  `company_discovery.stack`'s terms (case-insensitive substring; a null or empty `stack` matches
+  nothing extra). BetterHelp's *Full Stack Software Engineer* named "Laravel (PHP)" in its body and
+  nothing in its title — a title-only sweep misses it. Record which vocabulary matched, not a
+  blended string: `sourcing.jsonl`'s `query` value is `title:<the title>` for a title match or
+  `stack:<the term>` for a stack match (`sourcing-jsonl.md`).

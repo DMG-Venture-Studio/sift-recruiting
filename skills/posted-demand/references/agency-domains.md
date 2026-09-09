@@ -64,7 +64,7 @@ reads (dmg-sift #508) — nine keys, no others:
 | `sweep` | The sweep's own ISO timestamp. Every row of one sweep carries the same one — that is what makes a trend across sweeps computable. |
 | `motion` | The motion that produced the row, in this repository's words: `posted-demand`, `hiring-triggers`, `company-discovery`, `candidate-marketing`. |
 | `source` | The thing looked at: `greenhouse`, `ashby`, `lever`, `workday`, `hn-algolia`, `apollo-people-search`, `globenewswire/financing`, `edgar/8-k`. Whatever the report should be able to name when it says one went quiet. |
-| `query` | What was actually asked — the title string, the board slug, the trigger brief. Not a summary of it. |
+| `query` | What was actually asked or matched — the title string, the board slug, the trigger brief. Not a summary of it. A `posted-demand` board read that matched on the plan's `company_discovery.stack` rather than a title records `stack:<the term>` instead (`what-to-sweep.md`). |
 | `returned` | How many records the source handed back. |
 | `new_to_pool` | How many of those were new. This is the numerator of yield and, summed across a window, the whole thickness number. |
 | `dead_on_verify` | How many were already closed when the ATS API was asked. |
@@ -86,14 +86,13 @@ not the module's — so the counts are each checked against the whole and never 
 Rows are appended through the rendered verb, which validates before it writes:
 
 ```
-coverage.py record --ledger sourcing.jsonl --motion posted-demand --source greenhouse \
-    --query "CIO healthcare" --returned 14 --new-to-pool 2 --dead-on-verify 3 \
+skills/recruiting-support/scripts/coverage.py record --ledger sourcing.jsonl --motion posted-demand \
+    --source greenhouse --query "CIO healthcare" --returned 14 --new-to-pool 2 --dead-on-verify 3 \
     --excluded 1 --scope cio-candidate
 ```
 
-**`coverage.py` is not rendered into this repository yet** — `tools/render_scripts.py` builds nine
-scripts and this is the tenth. Until the next generator bump writes it, a sweep still writes its
-rows: `sourcing.jsonl` is a plain JSONL file and a row of exactly these nine keys is readable the
-day the script arrives. What you must not do is invent a tenth key or a different name for one of
+**`coverage.py` is rendered into this repository**, at `skills/recruiting-support/scripts/coverage.py`
+(#65 corrects this paragraph's earlier "not rendered yet" claim) — `tools/render_scripts.py` built it
+alongside the other nine. What you must not do is invent a tenth key or a different name for one of
 these, because a row nobody can parse is a number silently missing from every window that should
 have contained it.

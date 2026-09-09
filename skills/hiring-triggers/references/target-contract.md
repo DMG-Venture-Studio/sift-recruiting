@@ -42,7 +42,7 @@ is the evidence for why this company, and `so-what` reads it.
   "company_stage": "growth",
   "board": {"kind": "greenhouse", "slug": "acmehealth"},
   "postings_seen": [{"posting_id": "4736521003", "title": "VP Engineering", "first_seen": "2026-09-10", "pool_id": "acme-health-systems--vp-engineering"}],
-  "buyers": [{"name": "…", "title": "Operating Partner, Bain Capital", "apollo_id": "…", "why": "sponsor's portfolio talent lead"}],
+  "buyers": [{"name": "…", "title": "Operating Partner, Bain Capital", "apollo_id": "…", "firm": "Bain Capital", "why": "sponsor's portfolio talent lead"}],
   "warmth": "cannot_check",
   "decays": "2027-03-02",
   "evidence": [{"url": "https://…", "note": "what this URL supports"}],
@@ -186,7 +186,7 @@ preferences, that is a research task, not a guess.
 | Field | Type | What it holds |
 |---|---|---|
 | `postings_seen` | array of `{posting_id, title, first_seen, pool_id}` | Every posting this target has seen on **this company's own board**, whether or not it graduated. `first_seen` is the day it first appeared in a board read: it is the unrecoverable fact and the whole point of the field, because it is what makes "we predicted this seat" checkable after the fact. `posting_id` is the board API's own id — the locator `check_posting_still_open` takes. `pool_id` is `null` until that posting is formatted to the JD input contract and enters `pool/`, and is filled then. **`title` is a copy taken on `first_seen` and may be stale** — re-read the board, never present it as current. Recording every posting and not only the matching ones is deliberate: without the full read, a posting that appears next month is indistinguishable from one that was there all along, and "the seat landed" is exactly the claim this field exists to support. |
-| `buyers` | array of `{name, title, apollo_id, why}` | Who decides, and why you think so. Seeded by the source rule (a growth round names its investor; a carve-out names its sponsor) and filled by `counterparty-source` at 0 credits. **Contact details are never here** — email and phone appear only after a recorded reveal, which is the one step that spends. |
+| `buyers` | array of `{name, title, apollo_id, firm, why}` | Who decides, and why you think so. Seeded by the source rule (a growth round names its investor; a carve-out names its sponsor) and filled by `counterparty-source` at 0 credits. **`firm` is the buyer's own organisation, as that free surface returns it** — its own field on the same 0-credit result that fills `name`/`title`/`apollo_id`, never a second call to derive it. A buyer row written before this field existed is backfilled by reading it off that row's own `title` (e.g. "Operating Partner, Delta-v Capital" → `Delta-v Capital`) rather than spending a fresh call for a fact already on disk (#73: a buyer-led card looks warmth up by `firm`, and a title string cannot be joined on mechanically). **Contact details are never here** — email and phone appear only after a recorded reveal, which is the one step that spends. |
 
 ## `warmth` — read, never stored
 

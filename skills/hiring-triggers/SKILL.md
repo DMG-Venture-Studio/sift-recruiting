@@ -27,10 +27,30 @@ the item**. Measured on 2026-09-07: all 19 items on `globenewswire/financing` ca
 and a mining company paying its annual BLM claim fees. None of those is a raise. Reading the item
 against its row is your job and it is the reason this skill exists.
 
+## Step 0 — read the plan, every sweep
+
+Each swept profile's own `search_plan.hiring_triggers` block
+(`../recruiting-support/references/candidate-profile-contract.md`) is what narrows this run for
+**that** candidate — read it before Step 1, the way `posted-demand` reads
+`search_plan.posted_demand` before its own first query (`../posted-demand/references/what-to-sweep.md`).
+
+- **`kinds`** narrows which events Step 1 keeps for that candidate: an event outside the list is
+  still captured and counted, never silently dropped, but does not carry into that candidate's
+  targets.
+- **`sectors`** scopes step 3's confirmation to the named industries.
+- **A profile with no `search_plan` refuses this sweep by name** — say exactly what is missing and
+  point the operator at `search-init` (#24); do not invent kinds or sectors from the profile's
+  category or this skill's own judgment.
+- **An unscoped sweep (no candidate named) runs every kind** and says so — `scope: []` on the
+  sourcing row is that statement (`references/report.md`).
+- **Say which kinds and sectors the run used**, per candidate, in the report's first line
+  (`references/report.md`, "What was read").
+
 ## Step 1 — Capture
 
 Three free tools, and the `source` string each emits is the one in the source-rules table's own
-first column, so an event lands on a row without anyone re-deriving the map.
+first column, so an event lands on a row without anyone re-deriving the map. Step 0's `kinds`
+narrows what a scoped run keeps; an unscoped run captures everything this table can classify.
 
 | Tool | Reads | Emits |
 |---|---|---|

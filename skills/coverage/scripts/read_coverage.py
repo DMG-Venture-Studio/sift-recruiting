@@ -3,16 +3,15 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""read_coverage.py — an interim CLI: one candidate's coverage reading, then this domain's move.
+"""read_coverage.py — one candidate's coverage reading, then this domain's move.
 
-The rendered `coverage` verb (`scripts/coverage.py`, argparse `report`/`record`) is not in this
-repository yet — it arrives with #25's wave-5 render bump, the same render pass that adds
-`decays`. Until then this script is the interim, the read-side twin of
-`../posted-demand/references/agency-domains.md`'s write-side interim (append the nine-key row by
-hand rather than through a CLI that does not exist yet). The vendored section below is a
-byte-for-byte copy of `sift/render/tiny_corpus_artifact/coverage.py` (dmg-sift #508) — nothing in
-it is re-derived, per this ticket's own non-goal. Delete this file wholesale and call the real
-render's `report` verb once #25 lands; do not patch around it.
+The reading arithmetic is the repository's own rendered
+`skills/recruiting-support/scripts/coverage.py` (`tools/render_scripts.py`, dmg-sift #508),
+imported in-process the way `mcp/server.py`'s `coverage_report` tool does (`_rendered`) — this
+script keeps only what a CLI needs on top of it: profile scoping, the reading -> move table (spec
+§4.6, read live off `../SKILL.md` rather than retyped here, #89), the dropped-share column and the
+`drop-heavy` flag (#60). Every change to the factory's reading now reaches both callers on the next
+render; nothing here is a second copy of it (#65).
 
 Usage:
     read_coverage.py report --ledger sourcing.jsonl --profile profiles/<id>.json [--json]
@@ -31,405 +30,98 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import importlib
 import json
+import re
 import sys
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from typing import Final
 
-# ============================================================================
-# VENDORED, VERBATIM, FROM sift/render/tiny_corpus_artifact/coverage.py (dmg-sift #508).
-# Nothing between this banner and its matching close is this skill's own logic — it is the
-# factory's reading arithmetic, copied because the rendered verb is not here yet (see the module
-# docstring above). Replace this whole block by deleting it, never by editing it in place.
-#
-# The generator module's own docstring, preserved for the reader rather than re-summarized:
-#
-# Are we finding what exists? One arithmetic, two groupings, four readings (#508).
-#
-# In one example. A practice sweeps two job boards for one seat over two weeks. The first board
-# returned fourteen postings, then eleven, and not one of the twenty-five was new. The second
-# returned nine and nine, and three of those were new. Is the first board finished, or was this
-# market always thin? Those are different situations and nothing computed the difference — the
-# operator had four numbers and a hunch. The same rows now read: the window found three distinct
-# seats against the eight this bench expected, so the market is THINNER than expected; the first
-# board found nothing across both sweeps, so its reading is NOTHING_POSTED; the second board's
-# yield halved but it is still producing, so its reading is THIN_MARKET. Neither reading says what
-# to do next — see below.
-#
-# The reading is this module's; what to do about it is not. Four named readings come out of here
-# and nothing else. No field holds a suggested action and no sentence offers one. That belongs to
-# the generated repository's own skill (this one), which knows what its sources actually are and
-# what a person can do about one of them.
-#
-# Two numbers, read together, and that is the whole point. Yield alone lies in a thin market: a
-# source that never had volume cannot lose it, so "yield fell" reads as a collapse when nothing
-# collapsed. Thickness alone lies in a rich one: plenty of seats exist and this source stopped
-# finding them. So every reading is one thickness verdict crossed with one yield trend.
-#
-# | thickness vs expected | yield trend | reading |
-# |---|---|---|
-# | as expected or thicker | flat, rising, or too few sweeps to say | HEALTHY |
-# | as expected or thicker | collapsing, or zero across the window | SOURCE_EXHAUSTED |
-# | thinner | anything but zero | THIN_MARKET |
-# | thinner | zero across the window | NOTHING_POSTED |
-#
-# Thickness is one number for the window; yield is per slice. Distinct seats found across every
-# source together is a property of the window, not of any one source — two sources returning the
-# same posting found one seat between them. Yield is per source and per motion, because "this one
-# stopped producing" is a sentence about one of them.
-#
-# expected_thickness is a number, never a word. How many seats a market's own word is in thirty
-# days is a domain judgment this module cannot make and must not guess — this repository's own map
-# is `../recruiting-support/references/categories.md`'s "market thickness" table, applied by
-# `search-init` (#24) onto each profile's own `search_plan.coverage.expected_thickness` before this
-# script ever runs.
-# ============================================================================
-
-SWEEP_KEY: Final = "sweep"
-MOTION_KEY: Final = "motion"
-SOURCE_KEY: Final = "source"
-QUERY_KEY: Final = "query"
-RETURNED_KEY: Final = "returned"
-NEW_TO_POOL_KEY: Final = "new_to_pool"
-DEAD_ON_VERIFY_KEY: Final = "dead_on_verify"
-EXCLUDED_KEY: Final = "excluded"
-SCOPE_KEY: Final = "scope"
-
-COUNT_KEYS: Final = (RETURNED_KEY, NEW_TO_POOL_KEY, DEAD_ON_VERIFY_KEY, EXCLUDED_KEY)
-
-SOURCE_GROUPING: Final = "source"
-MOTION_GROUPING: Final = "motion"
-GROUPINGS: Final = (SOURCE_GROUPING, MOTION_GROUPING)
-
-COLLAPSE_FRACTION: Final = 0.5
-MIN_SWEEPS_FOR_TREND: Final = 2
-MIN_ZERO_SWEEPS: Final = 2
+_RENDERED_SCRIPTS: Final = Path(__file__).resolve().parents[2] / "recruiting-support" / "scripts"
 
 
-class CoverageContractError(ValueError):
-    """One sweep row, or one report's inputs, is not a shape this can compute over."""
-
-
-class YieldTrend(StrEnum):
-    """What a slice's yield did across the window."""
-
-    RISING = "RISING"
-    FLAT = "FLAT"
-    COLLAPSING = "COLLAPSING"
-    ZERO = "ZERO"
-    UNTRENDED = "UNTRENDED"
-
-
-class ThicknessVerdict(StrEnum):
-    """How many distinct seats the window found, against how many this bench expected."""
-
-    AS_EXPECTED_OR_THICKER = "AS_EXPECTED_OR_THICKER"
-    THINNER = "THINNER"
-
-
-class CoverageReading(StrEnum):
-    """One slice's reading: a named situation, never a move."""
-
-    HEALTHY = "HEALTHY"
-    SOURCE_EXHAUSTED = "SOURCE_EXHAUSTED"
-    THIN_MARKET = "THIN_MARKET"
-    NOTHING_POSTED = "NOTHING_POSTED"
-
-
-@dataclass(frozen=True)
-class SweepRow:
-    """One (sweep, motion, source, query) row: what came back, and what became of it."""
-
-    sweep: str
-    swept_on: dt.date
-    motion: str
-    source: str
-    query: str
-    returned: int
-    new_to_pool: int
-    dead_on_verify: int
-    excluded: int
-    scope: tuple[str, ...]
-
-
-def _required_text(raw: Mapping[str, object], key: str) -> str:
-    """`raw[key]` as a non-empty string, or a refusal naming the key that is wrong."""
-    value = raw.get(key)
-    if not isinstance(value, str) or not value.strip():
-        raise CoverageContractError(
-            f"a sweep row's {key!r} must be a non-empty string, got {value!r}"
-        )
-    return value
-
-
-def _count(raw: Mapping[str, object], key: str) -> int:
-    """`raw[key]` as a count — a non-negative whole number, or a refusal naming the key."""
-    value = raw.get(key, 0)
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise CoverageContractError(
-            f"a sweep row's {key!r} must be a whole number of records, got {value!r}"
-        )
-    return value
-
-
-def _parse_sweep_stamp(value: str) -> dt.date:
-    """The date inside a sweep's own ISO timestamp, or a refusal quoting what was written."""
+def _rendered_coverage():
+    """The repository's own rendered `coverage.py`, imported in-process — the reading arithmetic
+    lives there now (#65). Same adapter `mcp/server.py`'s `_rendered` uses: the scripts directory
+    goes on `sys.path` once, then the module is imported by name.
+    """
+    if str(_RENDERED_SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(_RENDERED_SCRIPTS))
     try:
-        return dt.datetime.fromisoformat(value).date()
-    except ValueError as exc:
-        raise CoverageContractError(
-            f"a sweep row's {SWEEP_KEY!r}={value!r} is not an ISO timestamp \N{EM DASH} a row "
-            "whose date cannot be read falls out of every window computed from it"
-        ) from exc
-
-
-def _parse_scope(raw: Mapping[str, object]) -> tuple[str, ...]:
-    """`raw[SCOPE_KEY]` as record ids — absent means the sweep was not run for particular ones."""
-    value = raw.get(SCOPE_KEY) or ()
-    if not isinstance(value, list | tuple) or not all(isinstance(one, str) for one in value):
-        raise CoverageContractError(
-            f"a sweep row's {SCOPE_KEY!r} is a list of record ids, got {value!r}"
+        return importlib.import_module("coverage")
+    except ImportError as exc:
+        print(
+            f"refused: the rendered coverage.py could not be imported from {_RENDERED_SCRIPTS} "
+            f"({exc}); render it with tools/render_scripts.py before asking for a coverage reading",
+            file=sys.stderr,
         )
-    return tuple(value)
+        raise SystemExit(2) from exc
 
 
-def parse_sweep_row(raw: Mapping[str, object]) -> SweepRow:
-    """One raw row, checked and parsed — the same function the write path validates through."""
-    if not isinstance(raw, Mapping):
-        raise CoverageContractError(f"a sweep row is a JSON object, got a {type(raw).__name__}")
-    stamp = _required_text(raw, SWEEP_KEY)
-    counts = {key: _count(raw, key) for key in COUNT_KEYS}
-    returned = counts[RETURNED_KEY]
-    for key in COUNT_KEYS[1:]:
-        if counts[key] > returned:
-            raise CoverageContractError(
-                f"a sweep row's {key!r} is {counts[key]}, more than the {returned} it says "
-                f"{RETURNED_KEY!r} \N{EM DASH} a disposition cannot exceed what came back"
-            )
-    return SweepRow(
-        sweep=stamp,
-        swept_on=_parse_sweep_stamp(stamp),
-        motion=_required_text(raw, MOTION_KEY),
-        source=_required_text(raw, SOURCE_KEY),
-        query=_required_text(raw, QUERY_KEY),
-        returned=returned,
-        new_to_pool=counts[NEW_TO_POOL_KEY],
-        dead_on_verify=counts[DEAD_ON_VERIFY_KEY],
-        excluded=counts[EXCLUDED_KEY],
-        scope=_parse_scope(raw),
-    )
+_coverage = _rendered_coverage()
+
+CoverageContractError = _coverage.CoverageContractError
+CoverageReading = _coverage.CoverageReading
+CoverageSlice = _coverage.CoverageSlice
+SweepRow = _coverage.SweepRow
+EXCLUDED_KEY: Final = _coverage.EXCLUDED_KEY
+MOTION_GROUPING: Final = _coverage.MOTION_GROUPING
+SOURCE_GROUPING: Final = _coverage.SOURCE_GROUPING
+parse_sweep_jsonl = _coverage.parse_sweep_jsonl
+coverage_report = _coverage.coverage_report
+coverage_report_dict = _coverage.coverage_report_dict
 
 
-def parse_sweep_jsonl(text: str) -> list[SweepRow]:
-    """Every non-blank line of a sourcing ledger, parsed and validated, in order."""
-    rows: list[SweepRow] = []
-    for lineno, line in enumerate(text.splitlines(), start=1):
-        if not line.strip():
-            continue
-        try:
-            raw = json.loads(line)
-        except json.JSONDecodeError as exc:
-            raise CoverageContractError(f"sourcing line {lineno} is not valid JSON: {exc}") from exc
-        try:
-            rows.append(parse_sweep_row(raw))
-        except CoverageContractError as exc:
-            raise CoverageContractError(f"sourcing line {lineno}: {exc}") from exc
-    return rows
+def _prose(path: Path) -> str:
+    """One reference file's text, or a refusal naming the path — an absent file is an input too."""
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise CoverageContractError(f"cannot read {path}: {exc}") from exc
 
 
-@dataclass(frozen=True)
-class CoverageSlice:
-    """One source's or one motion's numbers, and the reading they and the thickness produce."""
-
-    grouped_by: str
-    name: str
-    sweeps: int
-    returned: int
-    new_to_pool: int
-    yield_rate: float
-    yield_trend: YieldTrend
-    reading: CoverageReading
+def _table_rows(text: str, *, pipes: int) -> list[list[str]]:
+    """Every `| a | b | ... |` row with exactly `pipes` pipes, split by position; separators gone."""
+    return [
+        [cell.strip() for cell in line.split("|")]
+        for line in text.splitlines()
+        if line.startswith("| ") and line.count("|") == pipes and "---" not in line
+    ]
 
 
-@dataclass(frozen=True)
-class CoverageReport:
-    """One window's coverage: its thickness verdict once, and a slice per source and per motion."""
-
-    window_days: int
-    thickness: int
-    expected_thickness: int
-    thickness_verdict: ThicknessVerdict
-    by_source: tuple[CoverageSlice, ...]
-    by_motion: tuple[CoverageSlice, ...]
-    rows_in_window: int
-    rows_outside_window: int
-    thresholds: str
+SKILL_DOC: Final = Path(__file__).resolve().parent.parent / "SKILL.md"
+_READING_RE = re.compile(r"`([A-Z_]+)`")
+_BACKTICK_RE = re.compile(r"`([^`]*)`")
+_MOVE_TABLE_PIPES: Final = 4  # "| reading | what it means | the move |"
 
 
-def _yield_of(rows: Sequence[SweepRow]) -> float:
-    """New records per record returned, over `rows` — zero when nothing came back at all."""
-    returned = sum(row.returned for row in rows)
-    return sum(row.new_to_pool for row in rows) / returned if returned else 0.0
+def _read_reading_to_move(skill_doc: Path) -> dict[CoverageReading, str]:
+    """The reading -> move table `../SKILL.md` states, read at run time, never retyped here (#89).
 
-
-def _trend(rows: Sequence[SweepRow]) -> YieldTrend:
-    """What this slice's yield did across the window, one of five words."""
-    by_sweep: dict[str, list[SweepRow]] = {}
-    for row in rows:
-        by_sweep.setdefault(row.sweep, []).append(row)
-    sweeps = [by_sweep[stamp] for stamp in sorted(by_sweep)]
-    if len(sweeps) >= MIN_ZERO_SWEEPS and not any(
-        row.new_to_pool for sweep in sweeps for row in sweep
-    ):
-        return YieldTrend.ZERO
-    if len(sweeps) < MIN_SWEEPS_FOR_TREND:
-        return YieldTrend.UNTRENDED
-    mid = len(sweeps) // 2
-    earlier = _yield_of([row for sweep in sweeps[:mid] for row in sweep])
-    later = _yield_of([row for sweep in sweeps[mid:] for row in sweep])
-    if earlier and later <= earlier * COLLAPSE_FRACTION:
-        return YieldTrend.COLLAPSING
-    return YieldTrend.RISING if later > earlier else YieldTrend.FLAT
-
-
-def reading_for(verdict: ThicknessVerdict, trend: YieldTrend) -> CoverageReading:
-    """The one reading a thickness verdict and a yield trend produce — see the module's own table."""
-    if verdict is ThicknessVerdict.THINNER:
-        return (
-            CoverageReading.NOTHING_POSTED
-            if trend is YieldTrend.ZERO
-            else CoverageReading.THIN_MARKET
-        )
-    if trend in (YieldTrend.COLLAPSING, YieldTrend.ZERO):
-        return CoverageReading.SOURCE_EXHAUSTED
-    return CoverageReading.HEALTHY
-
-
-def _slice_for(
-    grouped_by: str, name: str, rows: Sequence[SweepRow], verdict: ThicknessVerdict
-) -> CoverageSlice:
-    """One grouping's rows as a slice: its counts, its trend, and the reading they produce."""
-    trend = _trend(rows)
-    return CoverageSlice(
-        grouped_by=grouped_by,
-        name=name,
-        sweeps=len({row.sweep for row in rows}),
-        returned=sum(row.returned for row in rows),
-        new_to_pool=sum(row.new_to_pool for row in rows),
-        yield_rate=round(_yield_of(rows), 4),
-        yield_trend=trend,
-        reading=reading_for(verdict, trend),
-    )
-
-
-def _grouped(
-    rows: Sequence[SweepRow], grouped_by: str, verdict: ThicknessVerdict
-) -> tuple[CoverageSlice, ...]:
-    """Every slice of `rows` under one grouping, named in a stable order."""
-    buckets: dict[str, list[SweepRow]] = {}
-    for row in rows:
-        buckets.setdefault(getattr(row, grouped_by), []).append(row)
-    return tuple(_slice_for(grouped_by, name, buckets[name], verdict) for name in sorted(buckets))
-
-
-def _thresholds_sentence() -> str:
-    """What every reading in this report was decided against, in the report itself."""
-    return (
-        f"collapsing = the window's later half yielding at most "
-        f"{COLLAPSE_FRACTION:g}x its earlier half; zero = no new records across "
-        f"{MIN_ZERO_SWEEPS}+ sweeps; a trend needs {MIN_SWEEPS_FOR_TREND}+ sweeps"
-    )
-
-
-def coverage_report(
-    rows: Sequence[SweepRow],
-    *,
-    window_days: int,
-    expected_thickness: int,
-    today: dt.date | None = None,
-) -> CoverageReport:
-    """Every slice of `rows` inside the window, each with its own reading."""
-    if window_days < 1:
-        raise CoverageContractError(
-            f"a coverage window is a positive number of days, got {window_days!r}"
-        )
-    if expected_thickness < 1:
-        raise CoverageContractError(
-            f"an expected thickness is a positive number of records, got {expected_thickness!r} "
-            "\N{EM DASH} a bench that expects to find nothing has no coverage to read"
-        )
-    checked_on = today or dt.date.today()
-    cutoff = checked_on - dt.timedelta(days=window_days)
-    inside = [row for row in rows if row.swept_on > cutoff]
-    thickness = sum(row.new_to_pool for row in inside)
-    verdict = (
-        ThicknessVerdict.THINNER
-        if thickness < expected_thickness
-        else ThicknessVerdict.AS_EXPECTED_OR_THICKER
-    )
-    return CoverageReport(
-        window_days=window_days,
-        thickness=thickness,
-        expected_thickness=expected_thickness,
-        thickness_verdict=verdict,
-        by_source=_grouped(inside, SOURCE_GROUPING, verdict),
-        by_motion=_grouped(inside, MOTION_GROUPING, verdict),
-        rows_in_window=len(inside),
-        rows_outside_window=len(rows) - len(inside),
-        thresholds=_thresholds_sentence(),
-    )
-
-
-def _slice_dict(one: CoverageSlice) -> dict[str, object]:
-    """One slice as the plain JSON a caller serializes."""
-    return {
-        "grouped_by": one.grouped_by,
-        "name": one.name,
-        "sweeps": one.sweeps,
-        RETURNED_KEY: one.returned,
-        NEW_TO_POOL_KEY: one.new_to_pool,
-        "yield_rate": one.yield_rate,
-        "yield_trend": one.yield_trend.value,
-        "reading": one.reading.value,
+    One source: edit a move sentence in the skill and this prints the new one with no edit to this
+    script. Backticked names inside the move column (`` `company-discovery` ``,
+    `` `expected_thickness` ``) are inline code in the doc's own prose and are stripped for a plain
+    CLI line.
+    """
+    rows = _table_rows(_prose(skill_doc), pipes=_MOVE_TABLE_PIPES)
+    found = {
+        match.group(1): _BACKTICK_RE.sub(r"\1", row[3]).strip()
+        for row in rows
+        if (match := _READING_RE.search(row[1]))
     }
+    missing = [reading.value for reading in CoverageReading if reading.value not in found]
+    if missing:
+        raise CoverageContractError(
+            f"{skill_doc}'s reading \N{RIGHTWARDS ARROW} move table states no move for {missing} "
+            f"\N{EM DASH} the factory declares {[r.value for r in CoverageReading]} and every "
+            "reading needs a move"
+        )
+    return {reading: found[reading.value] for reading in CoverageReading}
 
 
-def coverage_report_dict(report: CoverageReport) -> dict[str, object]:
-    """`report` as the plain JSON the rendered verb prints under --json."""
-    return {
-        "window_days": report.window_days,
-        "thickness": report.thickness,
-        "expected_thickness": report.expected_thickness,
-        "thickness_verdict": report.thickness_verdict.value,
-        "by_source": [_slice_dict(one) for one in report.by_source],
-        "by_motion": [_slice_dict(one) for one in report.by_motion],
-        "rows_in_window": report.rows_in_window,
-        "rows_outside_window": report.rows_outside_window,
-        "thresholds": report.thresholds,
-    }
-
-
-# ============================================================================
-# END VENDORED SECTION. Everything below is this skill's own: spec §4.6's reading -> move table,
-# and the CLI that reads sourcing.jsonl, calls coverage_report() above, and states the move. It
-# never touches the arithmetic above.
-# ============================================================================
-
-READING_TO_MOVE: Final[dict[CoverageReading, str]] = {
-    CoverageReading.HEALTHY: "keep sweeping — this is finding what was expected",
-    CoverageReading.SOURCE_EXHAUSTED: "widen to company-discovery for this stack, add boards",
-    CoverageReading.THIN_MARKET: (
-        "confirm the plan's expected_thickness, raise the weight of hiring-triggers and "
-        "candidate-marketing for this candidate"
-    ),
-    CoverageReading.NOTHING_POSTED: (
-        "say so to the recruiter plainly, propose the marketing motion"
-    ),
-}
-"""Spec §4.6's four moves, verbatim. The only meaning this skill adds to a factory reading."""
+READING_TO_MOVE: Final[dict[CoverageReading, str]] = _read_reading_to_move(SKILL_DOC)
+"""Spec §4.6's four moves — the skill's own table, read live rather than copied (#89)."""
 
 DROP_HEAVY_FRACTION: Final = 0.2
 """A slice whose own rules kept out at least this share of what a source returned reads drop-heavy.
@@ -447,8 +139,8 @@ def _dropped_by_group(
 ) -> dict[str, tuple[int, int]]:
     """`(returned, excluded)` summed per group, over the same window `coverage_report` filters to.
 
-    `excluded` has no home in the vendored `CoverageSlice` above, so this mirrors its cutoff filter
-    rather than touching it — the reading arithmetic stays exactly what was vendored; this is new,
+    `excluded` has no home in the rendered `CoverageSlice`, so this mirrors its cutoff filter rather
+    than touching it — the reading arithmetic stays exactly what was rendered; this is new,
     reading-adjacent bookkeeping the CLI needs to print a slice's own drop share beside the reading.
     """
     cutoff = (today or dt.date.today()) - dt.timedelta(days=window_days)
@@ -521,7 +213,7 @@ def _slice_lines(
 
 
 def cmd_report(args: argparse.Namespace) -> int:
-    """Read the ledger, scope it, call the vendored `coverage_report`, print the reading + move."""
+    """Read the ledger, scope it, call the rendered `coverage_report`, print the reading + move."""
     ledger_path = Path(args.ledger)
     if not ledger_path.exists():
         print(f"refused: no ledger at {ledger_path} \N{EM DASH} nothing has swept yet", file=sys.stderr)
