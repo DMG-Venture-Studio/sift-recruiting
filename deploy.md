@@ -452,9 +452,13 @@ than by sftp, and that they are the agent's copy rather than the machine's.
 **What the volume holds now:** the working-files clone (`/data/repo`, which is where the corpus
 and the bench live), the deploy key and its known_hosts (`/data/.ssh`), the embedding caches
 beside the corpus, and `/data/rankings` — one JSON file per ranking, written by `match_roles` and
-`match_bench` so a later `make_judgment` can validate a pair without ranking it again. Every one of
-those is derived and rebuildable; nothing prunes `/data/rankings` yet, so delete the directory to
-reclaim the space (the next ranking recreates what it needs) rather than treating it as state.
+`match_bench` so a later `make_judgment` can validate a pair without ranking it again. Since #82 a
+ranking trace carries the query record's `id` and a hash of it, never the record's own body, so
+`/data/rankings` is not the résumé-bearing directory on this volume — that copy is only in the
+clone. Every one of these is derived and rebuildable; nothing prunes `/data/rankings` yet, so **how
+to prune it**: `rm -rf /data/rankings` (or, to keep recent ones, `find /data/rankings -name
+'*.json' -mtime +N -delete` for whatever `N` days an operator picks) reclaims the space, and the
+next ranking recreates what it needs — there is no state to lose.
 
 **Confirm the seed landed** by calling `pool_stats` (step 5b above). It reports what it can read
 and names any file it could not parse, rather than skipping it quietly.

@@ -263,9 +263,10 @@ def _rankings_dir() -> Path:
       directory. Nothing prunes it, and a retention window is a decision nobody has made — the
       same posture this practice's generator takes on `store.retention_days`, where refusing to
       assume is the correct state rather than a gap.
-    - **A `match_roles` trace holds a whole candidate profile**, because that is what was ranked.
-      The directory is therefore résumé-bearing, on the machine `deploy.md`'s egress paragraph is
-      about. Deleting it is always safe.
+    - **A trace no longer holds the whole record it ranked (#82).** `_write_trace` keeps only the
+      query's `id` and a `_digest` of its canonical JSON, so this directory is not the résumé-bearing
+      one `deploy.md`'s egress paragraph used to mean — that copy lives only in the working-files
+      clone the agent owns. Nothing prunes this directory regardless; deleting it is always safe.
     """
     default = Path(tempfile.gettempdir()) / "sift-recruiting-rankings"
     return Path(os.environ.get("RECRUITING_RANKINGS_DIR", default))
@@ -664,7 +665,7 @@ def _write_trace(
     excluded: list[str],
     report: dict,
 ) -> tuple[str, list[str]]:
-    """Cache one whole ranking under a fresh id; return the id, and any warning about writing it.
+    """Cache one ranking's shape under a fresh id; return the id, and any warning about writing it.
 
     Two readers, and they want different fields — said here because the store's contract is this
     function and a field whose reason names the wrong reader is a field nobody maintains:
@@ -672,12 +673,22 @@ def _write_trace(
     - `make_judgment` reads `direction`, `query_id`, `excluded` and `report` — which side of the
       pair was the query, whether this pair is in the ranking, and the row to build the machine's
       side from, all without ranking again.
-    - **an audit** reads `query`, `k` and `created` — what was actually ranked, how much of it the
-      caller was shown, and when. `skills/deployment-audit/SKILL.md` is that reader; a trace is
-      evidence of what a ranking saw, and evidence with no date and no cut reads as live.
+    - **an audit** reads `query_id`, `query_hash`, `k` and `created` — WHICH record was ranked
+      (`query_id`, confirmed against the record on file by recomputing `query_hash` the same way,
+      below), how much of it the caller was shown, and when. `skills/deployment-audit/SKILL.md` is
+      that reader; a trace is evidence of what a ranking saw, and evidence with no date and no cut
+      reads as live.
 
     `report` is `match.py`'s own report, stored exactly as the script produced it; `excluded` is
     this server's fact about what it removed first, kept beside it rather than folded in.
+
+    **The query's whole body never lands in the trace (#82).** `match_roles`' query is a whole
+    candidate profile — a résumé, in the field this server otherwise never stores — and a trace
+    lives on `_rankings_dir()`'s own posture: derived, rebuildable, and nothing prunes it. `id` and
+    a `_digest` of the canonical (sorted-key) JSON are everything either reader above needs: an
+    audit that wants to confirm what was ranked re-reads the record `query_id` names and compares
+    its own `query_hash`, rather than trusting a copy that would sit on disk exactly as long as
+    nothing prunes it.
 
     A trace that cannot be written is a warning, never an exception: the ranking already succeeded
     and the answer belongs to the caller. A cache whose failure takes the answer with it is not a
@@ -690,7 +701,7 @@ def _write_trace(
         "direction": direction,
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "query_id": str(query.get("id", "")) if isinstance(query, dict) else "",
-        "query": query,
+        "query_hash": _digest(json.dumps(query, sort_keys=True).encode()) if isinstance(query, dict) else "",
         "k": k,
         "excluded": excluded,
         "report": report,

@@ -35,7 +35,19 @@ directory for the file list, `git show HEAD:<path>` for each blob's bytes — so
 a tree that hashed differently once merged, because the old on-disk walk hashed whatever sat next
 to the tracked files at stamp time; nothing tied the stamp to a commit. A tree that is not a git
 checkout (a deployed image) falls back to the old on-disk walk and says so on stderr — the deployed
-check is the same check, not a weaker one.
+check is the same check, not a weaker one. #87: that same commit-only rule now also refuses a
+BOOTSTRAP stamp — a directory this lock has never seen at all — while it holds uncommitted content,
+because an entirely untracked directory has no tracked files for `git ls-files` to find and hashes
+the same as an empty one; before #87 that hash was stamped on sight as if it had been reviewed.
+
+#98 and #107: `STANDALONE` lets paths outside `skills/` carry a window too — `mcp/state_contract.json`
+(a file) and `field-reports/2026-09-08-v2-acceptance` (a directory) today — hashed and refused
+exactly like a skill, since `directory_hash`/`_dirty_files` already run through `git ls-files`
+rather than assume either shape.
+
+#91: `skills-lock.json`'s top-level `_meta` key states its own date convention (`verified_dates:
+UTC`) so a reader never has to trust that `datetime.now(timezone.utc)` on this line is still what
+wrote the file below it.
 """
 
 from __future__ import annotations
@@ -80,6 +92,31 @@ WINDOWS = {
 # Empty today — the same dated, reasoned-exception shape as this repo's `cq-allow` convention and
 # the generator's `EXEMPTIONS.md`, never a silent skip.
 EXCLUDED: dict[str, str] = {}
+
+# Lockable paths outside skills/ — declared explicitly rather than discovered by a walk, because
+# there are only two today and no directory to iterate them from. `directory_hash`/`_dirty_files`
+# already work on a single file or a whole directory alike (both run through `git ls-files`), so
+# this needs no new machinery, only a window each.
+STANDALONE = {
+    # The served manifest whose `fields` block now carries the C11 field rules (owned/cached/
+    # read_never_stored) that used to live only in target-contract.md; its own `_readme` says
+    # relock never sees it, and until #98 that was true. Same window as the skills that cite it.
+    "mcp/state_contract.json": 14,
+    # Not a plain report: it ships two RUNNABLE scripts (mcpcall.py, 08-contact-shape-scan.py) that
+    # each read mcp/server.py's own shape — a protocol handshake, a pattern crossing to
+    # check_targets.py — and can drift from it exactly the way a skill drifts from the feed or
+    # table it cites. The capture files beside them are frozen history and do not rot on their own,
+    # but nothing here can tell "a runnable drifted" apart from "a capture was corrected" except a
+    # human re-review, so the whole directory shares the runnables' window (#107). Named to this one
+    # report rather than all of field-reports/, which is an append-only archive no one should have
+    # to re-review just because an unrelated later report was added.
+    "field-reports/2026-09-08-v2-acceptance": 14,
+}
+
+# The lock file's own date convention, stated once rather than left for a reader to guess from the
+# code (#91): every `verified` date below is `datetime.now(timezone.utc).date()` — UTC, never the
+# host's local date — so a run on a machine three zones over stamps the same day this one would.
+LOCK_META = {"verified_dates": "UTC"}
 
 
 def _git(*args: str) -> subprocess.CompletedProcess[bytes]:
@@ -207,23 +244,29 @@ def main() -> int:
     today = datetime.now(timezone.utc).date()
     recorded = json.loads(LOCK.read_text()) if LOCK.exists() else {}
     failed = False
-    out: dict[str, dict] = {}
+    out: dict[str, dict] = {"_meta": LOCK_META}
 
-    for rel in discovered_skills():
+    for rel in [*discovered_skills(), *STANDALONE]:
         if rel in EXCLUDED:
             continue
-        if rel not in WINDOWS:
+        window = WINDOWS.get(rel, STANDALONE.get(rel))
+        if window is None:
             failed = True
             print(f"{rel}: NOT LOCKED — declare a window in WINDOWS or a dated exclusion in EXCLUDED")
             continue
 
-        window = WINDOWS[rel]
         current = directory_hash(rel)
         entry = recorded.get(rel)
 
-        # A stamp is taken against a commit, never against a tree about to change: --refresh
-        # refuses to write a new stamp while `rel` has uncommitted changes, naming them (#63).
-        if refresh and (entry is None or entry["sha256"] != current):
+        # A stamp is taken against a commit, never against a tree about to change: refuse to write
+        # a new stamp — bootstrapping a path this lock has never seen, or --refresh re-stamping one
+        # that drifted — while `rel` has uncommitted changes, naming them (#63). The bootstrap case
+        # matters on its own: a brand-new, entirely untracked directory has no tracked files at all,
+        # so `directory_hash` hashes nothing and returns sha256 of the empty string — indistinguishable
+        # from a genuinely empty, committed skill — and used to be stamped on sight as if that
+        # untracked content had been reviewed (#87).
+        about_to_stamp = entry is None or (refresh and entry["sha256"] != current)
+        if about_to_stamp:
             dirty = _dirty_files(rel)
             if dirty:
                 failed = True
@@ -234,8 +277,9 @@ def main() -> int:
                 continue
 
         if entry is None:
-            # First time this directory is seen: stamped on sight, same as before #33. --refresh
-            # is for a deliberate re-review of DRIFTED content, not for bootstrapping a new skill.
+            # First time this path is seen, and nothing under it is uncommitted (just checked
+            # above): stamped on sight, same as before #33. --refresh is for a deliberate re-review
+            # of DRIFTED content, not for bootstrapping a new skill.
             out[rel] = {"sha256": current, "verified": today.isoformat(), "stale_after_days": window}
             print(f"{rel}: stamped")
         elif entry["sha256"] != current:

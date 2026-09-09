@@ -25,6 +25,7 @@ unchanged and stated below.
 
 import importlib.util
 import pathlib
+import subprocess
 import sys
 
 # Everything below is resolved from THIS FILE, never from the caller's cwd. Both halves matter and
@@ -52,8 +53,20 @@ ROOTS = [
 ]
 
 
+def _git(*args: str) -> subprocess.CompletedProcess[bytes]:
+    """Run git against ROOT; the caller decides what a non-zero exit means."""
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
+
+
 def files(roots):
-    """Every readable file under each root, roots that are themselves files included.
+    """Every git-TRACKED file under each root, roots that are themselves files included.
+
+    Walks `git ls-files`, never the disk (#110): the old `rglob` walk counted whatever a worktree
+    happened to hold on disk — a `*.embeddings.json` cache the gitignore keeps beside `pool/`'s
+    tracked records, a stray `__pycache__` — so a clean checkout and a worktree that had already
+    run a ranking once printed different totals for the same commit. Every gitignored path this
+    walk skips is named, never silently dropped, the same "never a silent skip" rule `main` already
+    applies to a root that does not exist.
 
     A root that is not there is announced rather than skipped, and since #117 that is an ordinary
     state rather than a fault: `targets/` and `pool/` are legitimately empty on a fresh practice.
@@ -64,7 +77,13 @@ def files(roots):
         if not root.exists():
             print(f"NOT SCANNED {root}: does not exist")  # never a silent skip
             continue
-        yield from sorted(p for p in ([root] if root.is_file() else root.rglob("*")) if p.is_file())
+        rel = str(root.relative_to(ROOT))
+        tracked = _git("ls-files", "-z", "--", rel).stdout.decode()
+        yield from sorted(ROOT / p for p in tracked.split("\0") if p)
+        ignored = _git("status", "--porcelain", "--ignored", "-z", "--", rel).stdout.decode()
+        for entry in ignored.split("\0"):
+            if entry.startswith("!! "):
+                print(f"SKIPPED (gitignored) {ROOT / entry[3:]}")
 
 
 def patterns():
