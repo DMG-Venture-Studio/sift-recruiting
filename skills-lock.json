@@ -3,7 +3,7 @@
     "verified_dates": "UTC"
   },
   "skills/candidate-marketing": {
-    "sha256": "f641ad3a731d8c31491ed9d5294f01a754047e0baaf33c6168387812daf82aa2",
+    "sha256": "74d474672f8184dab1788433539ea4cb43845e0769f1fda1a29fc1257ca7adbe",
     "verified": "2026-09-09",
     "stale_after_days": 30
   },
@@ -23,12 +23,12 @@
     "stale_after_days": 90
   },
   "skills/hiring-triggers": {
-    "sha256": "a6dc3804cd471247095071d1b0c199bad9f7907eb692d6dc59a1a059272a336b",
+    "sha256": "6eb83e36fe18720e5260a1525ec2bdff7094542aba3b0bd6e5865a8e5b7744d7",
     "verified": "2026-09-09",
     "stale_after_days": 14
   },
   "skills/posted-demand": {
-    "sha256": "c7eaa4e2e5903548630782fa061ab0c343090b84c8c6cfa41e674057aa63597c",
+    "sha256": "2fc6aecd8b8bce7de873ca091f0e606ce8c45de1df90f4ecec08b370da8b104d",
     "verified": "2026-09-09",
     "stale_after_days": 14
   },
