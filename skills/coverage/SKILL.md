@@ -115,9 +115,6 @@ at the sentence, per its own non-goal.
 
 - **`../recruiting-support/references/candidate-profile-contract.md`** — the `search_plan.coverage`
   shape this skill reads.
-- **`../recruiting-support/references/categories.md`** — the `market_thickness` → `expected_thickness`
-  table `search-init` applies before this skill ever runs.
-- **`../posted-demand/references/agency-domains.md`** — the write side's own interim, closed the
-  same way (#65), and the nine-key `sourcing.jsonl` shape both read and write against.
-- **`../recruiting-support/scripts/coverage.py`** — the rendered reading arithmetic this skill's
-  CLI imports rather than copies (#65).
+- **`../recruiting-support/references/categories.md`** — the thickness → `expected_thickness` table `search-init` applies.
+- **`../posted-demand/references/agency-domains.md`** — the nine-key `sourcing.jsonl` shape both sides use (#65).
+- **`../recruiting-support/scripts/coverage.py`** — the rendered arithmetic the CLI imports (#65).
