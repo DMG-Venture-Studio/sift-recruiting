@@ -44,8 +44,9 @@ indistinguishable in the pool.
 ## The rest of the sweep, in order
 
 - **What to sweep** — titles and boards come from each profile's own `search_plan.posted_demand`,
-  never from this skill's own judgment; a profile with no plan or a stale one refuses by name,
-  pointing at `search-init`. `references/what-to-sweep.md`.
+  and a board read also matches on `search_plan.company_discovery.stack` terms found in the posting
+  body when no title matches — never from this skill's own judgment; a profile with no plan or a
+  stale one refuses by name, pointing at `search-init`. `references/what-to-sweep.md`.
 - **The board APIs always beat stale HTML.** A posting found anywhere else gets its company's board
   slug hunted and re-verified through the API before it enters a sweep's results:
 
@@ -59,8 +60,9 @@ indistinguishable in the pool.
 - **Every survivor gets `poster` before it can enter `pool/`**, and `poster: agency` never enters
   the pool — it is diverted to an `agency_posting` event on the employer's target, or dropped with a
   one-line reason. `references/poster-and-agency-diversion.md`.
-- **`sourcing.jsonl` gets one row per query**, exactly nine keys, appended by hand until `coverage.py`'s
-  writer is rendered here. `references/sourcing-jsonl.md`.
+- **`sourcing.jsonl` gets one row per query**, exactly nine keys, through the rendered
+  `skills/recruiting-support/scripts/coverage.py record` verb (#65: it is rendered here now).
+  `references/sourcing-jsonl.md`.
 - **Format the survivors** to the JD input contract — four fields only this sweep can fill
   (`narrative`, `verifier`, `closes`, `evidence`) — and read every file against the contract before
   it touches `pool/`. `references/formatting-the-survivors.md`.

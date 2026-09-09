@@ -1,7 +1,7 @@
 ---
 name: coverage
 description: Read the factory's coverage reading over sourcing.jsonl for one candidate's own window and expected thickness, and turn each named reading (HEALTHY, SOURCE_EXHAUSTED, THIN_MARKET, NOTHING_POSTED) into this domain's next move — source exhausted widens to company-discovery and adds boards, thin market raises the weight of hiring-triggers and candidate-marketing, nothing posted says so plainly and proposes the marketing motion. Writes nothing; computes nothing the factory already computes. Use when the operator asks "are we finding enough for <candidate>", after a sweep, or when search-init needs to know whether to keep sourcing or widen. Not for writing sourcing.jsonl rows (posted-demand/hiring-triggers/company-discovery do that) and not for re-planning search parameters (search-init's job, #24).
-generated_from: hand-built 2026-09-07 (#22, recruiting v2 wave 4, cycle 8). The factory's `coverage.py` module (dmg-sift #508) is not rendered into this repository yet (#25); `scripts/read_coverage.py` vendors its reading arithmetic verbatim as an interim, the read-side twin of `../posted-demand/references/agency-domains.md`'s write-side interim — replaced wholesale, never patched, once #25's render lands.
+generated_from: hand-built 2026-09-07 (#22, recruiting v2 wave 4, cycle 8). The factory's `coverage.py` module (dmg-sift #508) is rendered into this repository as `skills/recruiting-support/scripts/coverage.py`; `scripts/read_coverage.py` imports it in-process for the reading itself (#65 ended the earlier vendored-copy interim) and keeps only its own CLI role.
 ---
 
 # Coverage — a factory reading, turned into this domain's move
@@ -22,15 +22,14 @@ all across two sweeps — `NOTHING_POSTED` — and the move is *say so to the re
 propose the marketing motion*. Same ledger, same window, two candidates, two different readings —
 `skills/coverage/assets/example-sourcing.jsonl` is exactly this pair, runnable below.
 
-## The interim, stated plainly
+## The interim is over (#65)
 
-**The rendered `coverage` verb is not in this repository yet** — #25 is the wave-5 render bump
-that adds it (alongside `decays`), the same one
-`../recruiting-support/references/candidate-profile-contract.md` names for `search_plan`'s own
-machine check. Until then, `scripts/read_coverage.py` is the interim: everything above its "END
-VENDORED SECTION" banner is `sift/render/tiny_corpus_artifact/coverage.py` (dmg-sift #508), copied
-byte for byte, never re-typed or re-derived. When #25 lands, delete this script wholesale and call
-the real `coverage.py report` instead — do not patch around what is here.
+`scripts/read_coverage.py` used to vendor `coverage.py`'s reading arithmetic byte for byte because
+the render did not exist yet. It exists now, at `skills/recruiting-support/scripts/coverage.py`,
+and `read_coverage.py` imports it in-process — the same `sys.path` adapter `mcp/server.py`'s
+`_rendered()` uses — instead of carrying its own copy. There is one arithmetic; a change to the
+render reaches both callers on the next `tools/render_scripts.py` pass and reaches this script's
+CLI wrapper without anyone editing it.
 
 ## Where the two arguments come from
 
@@ -92,7 +91,10 @@ from. Two honesty cases, both stated rather than silently producing an empty tab
 | `NOTHING_POSTED` | thinner than expected, yield zero across the window | say so to the recruiter plainly, propose the marketing motion |
 
 This table is the whole of this skill's domain judgment. It writes nothing — `search-init` is what
-turns a reading into a re-planned `search_plan`; this skill only reports.
+turns a reading into a re-planned `search_plan`; this skill only reports. **This is the only place
+these four sentences are written.** `scripts/read_coverage.py` reads this table at run time (#89)
+rather than carrying its own copy — edit a move here and the script prints the new sentence with no
+edit to it.
 
 **A `drop-heavy` feed is not a fifth reading, and its move is not this table's.** It rides beside
 whatever reading the slice already carries and names a capture-quality problem, never a thickness
@@ -115,5 +117,7 @@ at the sentence, per its own non-goal.
   shape this skill reads.
 - **`../recruiting-support/references/categories.md`** — the `market_thickness` → `expected_thickness`
   table `search-init` applies before this skill ever runs.
-- **`../posted-demand/references/agency-domains.md`** — the write-side interim this skill's own
-  interim mirrors, and the nine-key `sourcing.jsonl` shape both read and write against.
+- **`../posted-demand/references/agency-domains.md`** — the write side's own interim, closed the
+  same way (#65), and the nine-key `sourcing.jsonl` shape both read and write against.
+- **`../recruiting-support/scripts/coverage.py`** — the rendered reading arithmetic this skill's
+  CLI imports rather than copies (#65).
