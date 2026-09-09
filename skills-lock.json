@@ -1,4 +1,7 @@
 {
+  "_meta": {
+    "verified_dates": "UTC"
+  },
   "skills/candidate-marketing": {
     "sha256": "fe80ef2e15eea936583b05e50491f957b59bb635b7ad2e69ba4cd0528a060ad7",
     "verified": "2026-09-08",
@@ -53,5 +56,15 @@
     "sha256": "08bfc32d7dd35cf0b407c330cb2cc6f0d89d8e1398d04d56cebf875ad47f6c77",
     "verified": "2026-09-08",
     "stale_after_days": 30
+  },
+  "mcp/state_contract.json": {
+    "sha256": "430e83d8835c3822d1adfad3fc59b4a09972c5307bfb9c8b5816a8257373b8e5",
+    "verified": "2026-09-09",
+    "stale_after_days": 14
+  },
+  "field-reports/2026-09-08-v2-acceptance": {
+    "sha256": "6a438a4ffc84b39839da2626b670d1f049ee98da1c85f1208ae63b60183e379c",
+    "verified": "2026-09-09",
+    "stale_after_days": 14
   }
 }
