@@ -151,14 +151,15 @@
           "stack",
           "buyers[].name",
           "buyers[].title",
-          "buyers[].apollo_id"
+          "buyers[].apollo_id",
+          "buyers[].firm"
         ],
         "read_never_stored": [
           "warmth"
         ],
         "why": {
           "owned": "Not re-fetchable. `newswire_fetch` reads a rolling window of ~20 items per feed, so three days after a release the event that created this target is gone from the capture surface entirely — if it is not written here it is not anywhere. A confirmation, a corrected event date and a dated reading of `source-rules.md` are judgments made once. `first_seen` is the day a predicted seat appeared.",
-          "cached": "Re-fetchable, so they are a snapshot as of `retrieved` and are never presented as current. **Nothing `vendor_enrich` fills accretes here without its own date**: Apollo's funding record lags the wire by months (`source-rules.md`), and a stale copy reads as current, which is worse than no copy. A `board: null` is the hunt having run and failed — itself a recorded fact. **`buyers[].name`, `.title` and `.apollo_id` are the same kind of cache**: delete them and the same `counterparty-source` title pass at the same domain returns them again at 0 credits — people change seats, so writing them refreshes `retrieved` and nothing after that presents them as current. `buyers[].why` is the one buyer field that does not belong here — see Owned.",
+          "cached": "Re-fetchable, so they are a snapshot as of `retrieved` and are never presented as current. **Nothing `vendor_enrich` fills accretes here without its own date**: Apollo's funding record lags the wire by months (`source-rules.md`), and a stale copy reads as current, which is worse than no copy. A `board: null` is the hunt having run and failed — itself a recorded fact. **`buyers[].name`, `.title`, `.apollo_id` and `.firm` are the same kind of cache**: delete them and the same `counterparty-source` title pass at the same domain returns them again at 0 credits — people change seats, so writing them refreshes `retrieved` and nothing after that presents them as current. `buyers[].why` is the one buyer field that does not belong here — see Owned.",
           "read_never_stored": "The standing example the rule generalizes from: a fact a live surface can answer at render time is read at render time."
         },
         "rule": "A store owns what cannot be re-fetched; everything else is a dated convenience nobody may trust stale — convention C11, `docs/architecture/conventions.md`, chair's ruling 2026-09-07. The three rows above are C11's application to a target and were this practice's #19 sweep; they lived in `target-contract.md` until #62 moved them here."
