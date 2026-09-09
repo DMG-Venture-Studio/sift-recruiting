@@ -214,6 +214,19 @@ The plan comment dated 2026-09-09 on #88 (posted on every member) is the whole b
 ## Lane 10 — cluster lock-and-reports ×7 — #87 #91 #98 #107 #108 #110 #82   [mech → model: sonnet]  [review: lite]
 The plan comment dated 2026-09-09 on #87 (posted on every member) is the whole brief. Writes: `tools/relock.py`, `skills-lock.json`, `field-reports/2026-09-08-v2-acceptance/`, `mcp/server.py` (the ranking-trace body only), `deploy.md`.
 
+## Cycle 12 — 2026-09-09, the owner's six rulings as three Sonnet clusters
+
+The owner ruled on 2026-09-09 (the newest comment on #105, #74, #76; the bodies of #129, #130, #131). Today's rule stands: fix reasonable findings in place, list the rest in the PR body, file no tickets; no design nods — the product questions are ruled.
+
+## Lane 11 — cluster ledger-and-cards ×2 — #105 #74   [mech → model: sonnet]  [review: lite]
+The plan comment dated 2026-09-09 on #105 (posted on #74 too) is the whole brief. Writes: `skills/posted-demand/`, `skills/hiring-triggers/` (the capture step's row only), `skills/company-discovery/`, `skills/coverage/`, `mcp/server.py` (the coverage filter only), `skills/so-what/scripts/`, `skills/so-what/references/card-shape.md` (the branch table row only), `skills-lock.json`.
+
+## Lane 12 — cluster tiers-and-reveal ×3 — #129 #76 #130   [mech → model: sonnet]  [review: lite]
+The plan comment dated 2026-09-09 on #129 (posted on #76 and #130) is the whole brief. Writes: `practice.json`, `mcp/state_contract.json`, `mcp/server.py` (`pool_stats` and the declared input only), `connectors/apollo.connector.json`, `skills/recruiting-service/references/apollo-toolset.md`, `skills/so-what/` (the tier and reveal sections), `deploy.md`, `skills-lock.json`.
+
+## Lane 13 — cluster people-from-apollo ×3 — #131 #55 #51   [mech → model: sonnet]  [review: lite]
+The plan comment dated 2026-09-09 on #131 (posted on #55 and #51) is the whole brief. Writes: `skills/hiring-triggers/`, `skills/candidate-marketing/references/building-the-buyer-list.md`, `skills/so-what/references/card-shape.md` (the person cell only), `tools/check_targets.py`, `tools/check_targets_test.py`, `README.md`, `deploy.md` (the promise paragraph only), `skills-lock.json`.
+
 ## Lane standing rules (verbatim into every lane prompt)
 - **A review verdict is finished at the final commit (2026-09-07, from the re-pass on sift-recruiting#69).** After folding in canon-conformance's or architecture-reviewer's fixes, append a dated addendum to each log entry naming the final commit and the standing verdict — before opening the PR. A merged change whose last logged verdict is a Block is a stale claim born at merge.
 - **The lock is stamped against a commit (#63, 2026-09-07).** `tools/relock.py` hashes committed content and
