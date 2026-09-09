@@ -25,6 +25,28 @@ import check_targets as ct  # noqa: E402
 TODAY = date(2026, 9, 9)
 FAILURES = 0
 
+BASE_POOL_RECORD = {
+    "id": "betterhelp--full-stack-software-engineer",
+    "title": "Full Stack Software Engineer",
+    "company": "BetterHelp",
+    "mandate": "Own features end to end on a platform serving millions of users.",
+    "context": "BetterHelp is a segment of Teladoc Health; the posting names Laravel and MySQL.",
+    "narrative": "Full Stack Software Engineer. Own features end to end on a platform serving "
+    "millions of users. BetterHelp is a segment of Teladoc Health; the posting names Laravel and "
+    "MySQL.",
+    "source_url": "https://job-boards.greenhouse.io/betterhelpcom/jobs/5395576008",
+    "retrieved": "2026-09-08",
+    "poster": "employer",
+    "closes": None,
+    "company_type": "corporate",
+    "company_stage": "established",
+    "sector": "healthcare_adjacent",
+    "requirements": [
+        {"name": "us-work-authorization", "field": "credentials", "requires": ["US work authorization"]}
+    ],
+    "evidence": [{"url": "https://job-boards.greenhouse.io/betterhelpcom/jobs/5395576008", "note": "the posting"}],
+}
+
 BASE_TARGET = {
     "id": "acme",
     "company": "Acme",
@@ -140,6 +162,55 @@ def main() -> int:
         expect(
             "malformed decays refuses naming file and field (#80)",
             "acme.json" in str(exc) and "decays" in str(exc),
+            str(exc),
+        )
+
+    # #74 — a pool record renders the pool_record branch: role cell is mandate + context, and the
+    # record's own id is the ledger row's role side.
+    pool_dir = _target_dir({BASE_POOL_RECORD["id"]: BASE_POOL_RECORD})
+    relationships = _relationships([])
+    pool_reads = pairs.read_pool_records(pool_dir, relationships, ct.slugify)
+    expect("one pool record renders one pool_record read (#74)", len(pool_reads) == 1, str(pool_reads))
+    pool_read = pool_reads[0]
+    expect(
+        "the role cell is the record's own mandate (#74)",
+        pool_read.mandate == BASE_POOL_RECORD["mandate"],
+        pool_read.mandate,
+    )
+    expect(
+        "the role cell's context is the record's own context, not an implied seat (#74)",
+        pool_read.context == BASE_POOL_RECORD["context"],
+        pool_read.context,
+    )
+    expect(
+        "the company cell is the posting's employer (#74)",
+        pool_read.company == "BetterHelp",
+        pool_read.company,
+    )
+    expect(
+        "the ledger row's role side is the pool id, unchanged (#74's AC-1)",
+        pool_read.id == "betterhelp--full-stack-software-engineer",
+        pool_read.id,
+    )
+    card = pairs.as_pool_record_dict(pool_read)
+    expect(
+        "the pool_record branch is named on the rendered card (#74)",
+        card["branch"] == pairs.POOL_RECORD,
+        card["branch"],
+    )
+
+    # #74 — a pool record missing a required narrative field refuses naming the file and field.
+    incomplete = dict(BASE_POOL_RECORD)
+    incomplete["id"] = "incomplete--role"
+    del incomplete["mandate"]
+    incomplete_dir = _target_dir({"incomplete--role": incomplete})
+    try:
+        pairs.read_pool_record(incomplete_dir / "incomplete--role.json", relationships, ct.slugify)
+        expect("a pool record with no mandate refuses (#74)", False, "no exception raised")
+    except pairs.PoolRecordUnreadable as exc:
+        expect(
+            "a pool record with no mandate refuses naming the file and field (#74)",
+            "incomplete--role.json" in str(exc) and "mandate" in str(exc),
             str(exc),
         )
 
