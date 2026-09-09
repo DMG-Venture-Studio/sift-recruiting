@@ -7,6 +7,11 @@ because it checks pool records and profiles. Say out loud that you read it.
 
 Always `"origin": "trigger"`. That is how a reader knows this record's whole claim is its events.
 
+**No name from the filing or the release goes into `buyers`** (ruled 2026-09-09, #131). A Form D's
+officers or a release's departing CFO are the event's own context — they belong in that event's
+`summary`, in prose. `buyers` is always Apollo-sourced (`references/apollo-fit.md`'s lookup, 0
+credits, scoped to the seat) and `tools/check_targets.py` reds a row with no `apollo_id`.
+
 ## The two mechanical steps, because both fail silently
 
 **`decays` is the event's date plus its row's window — computed, never typed from memory.** Read
