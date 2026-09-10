@@ -38,8 +38,8 @@
     "stale_after_days": 90
   },
   "skills/recruiting-support": {
-    "sha256": "069d9cd743696d75c1f7369a2a2373b91bfe9b806a7eea0508ebb9375a9d4534",
-    "verified": "2026-09-09",
+    "sha256": "cb7eace73310e906a35d9dbeca5576897fc24b3cb39cfafb451946a7c42b83e5",
+    "verified": "2026-09-10",
     "stale_after_days": 180
   },
   "skills/role-brief": {
@@ -53,13 +53,13 @@
     "stale_after_days": 90
   },
   "skills/so-what": {
-    "sha256": "045b4ee82924f805c6a2f1d4a9aca6c63660cd321f88ba2697e5606080547044",
-    "verified": "2026-09-09",
+    "sha256": "9ca125e61943deb5215664e5663e5544c8964ebb2f9e582e755e88488db646e3",
+    "verified": "2026-09-10",
     "stale_after_days": 30
   },
   "mcp/state_contract.json": {
-    "sha256": "38d4a809a062c91ace4c969eac3dd68bdccd1e92c874b6cf54e73deb4d2098ce",
-    "verified": "2026-09-09",
+    "sha256": "49a168b921e861129306312a2dfd247979f6c898742caf7154dcfe0d1295330f",
+    "verified": "2026-09-10",
     "stale_after_days": 14
   },
   "field-reports/2026-09-08-v2-acceptance": {
