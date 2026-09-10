@@ -316,6 +316,14 @@ Fly as a secret. The private key never enters this repository and never enters t
 `fly secrets set` restarts the machine. `fly secrets list` will show the name and a digest, never
 the value — which is the point, so keep the local copy until step 2 is done and then delete it.
 
+**2. Deploy, because the image changed.** It installs `git` and `openssh-client` now — the clone in
+step 3 needs both — and its environment points every declared input under `/data/repo`. Step 3 of
+**First deploy**, unchanged:
+
+    fly deploy \
+      --build-arg GIT_SHA="$(git rev-parse HEAD)" \
+      --build-arg GIT_BRANCH="$(git branch --show-current)"
+
 **3. Materialise the key on the volume, and clone** — after step 2, on the image that carries `git` and `ssh`. The key has to be a *file* for `ssh -i` to
 use it, and it has to live on the volume rather than in the image, so this writes it once out of
 the secret Fly already holds. `fly.toml` points `$GIT_SSH_COMMAND` at both paths it creates.
@@ -340,14 +348,6 @@ survived the round trip out of the environment variable, and fails loudly if it 
 round trip was checked locally on 2026-09-08 and is byte-identical; the `fly` half is yours to
 confirm. The `export` is for this shell only — the running server takes `$GIT_SSH_COMMAND` from
 `fly.toml`.
-
-**2. Deploy, because the image changed.** It installs `git` and `openssh-client` now — the clone in
-step 3 needs both — and its environment points every declared input under `/data/repo`. Step 3 of
-**First deploy**, unchanged:
-
-    fly deploy \
-      --build-arg GIT_SHA="$(git rev-parse HEAD)" \
-      --build-arg GIT_BRANCH="$(git branch --show-current)"
 
 **4. Confirm.** `skills/deployment-audit/scripts/served-sha.sh` says `MATCH` or `DRIFT` against
 `origin/main`'s head. Then call `reload_inputs` once and read its `pull` block: `pulled: true`
