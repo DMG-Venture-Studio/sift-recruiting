@@ -22,13 +22,18 @@ two that cross a directory boundary):
 - `../scripts/verify.py` — the living-pool half: `id`, `source_url`, an ISO `retrieved`, and the
   `verifier`/`closes` shapes. The served `validate_record` reaches this through it, so it cannot
   drift from what the script accepts.
-- **`mcp/state_contract.json`'s `pool` block (#118) — the one COPY, and the one to check first.**
-  It carries this document's `required_fields` and its own `id_rule` sentence so a cold agent
-  reading `state://contract` off the wire learns the shape without fetching a skill. It is a copy
-  across a boundary the lock cannot see, and worse than the usual case: this file's directory
-  carries a 180-day staleness window, and `mcp/state_contract.json` lives outside `skills/` and so
-  carries **none at all** — `tools/relock.py` never hashes it. Nothing will ever tell you that
-  copy went stale. **Edit the required-field list here and edit that block in the same change.**
+- **`mcp/state_contract.json`'s `pool` block (#118, #123) — the one COPY, and the one to check
+  first.** It carries this document's `required_fields`, its `id_rule` sentence, and — since #123 —
+  the Owned/Cached table above as `fields.owned`/`fields.cached`, so a cold agent reading
+  `state://contract` off the wire learns the shape without fetching a skill. It is a copy across a
+  boundary the lock cannot see, and worse than the usual case: this file's directory carries a
+  180-day staleness window, and `mcp/state_contract.json` lives outside `skills/` and so carries
+  **none at all** — `tools/relock.py` never hashes it. Nothing will ever tell you that copy went
+  stale. **Edit the required-field list or the Owned/Cached table here and edit that block in the
+  same change.**
+- `tools/check_targets.py`'s `check_pool_record` (#123) — reads `mcp/state_contract.json`'s `pool`
+  block, never this document directly, and refuses a record missing an owned field or carrying an
+  undeclared top-level key.
 - `../../posted-demand/` — the `poster` rule and the agency diversion, taken as the whole
   authority rather than copied.
 - `pool/README.md` — names this file as the contract, and copies nothing from it.
@@ -53,6 +58,7 @@ Two families of fields, and the split is the design:
 | `narrative` | string | **Derived, not authored**: exactly `"<title>. <mandate> <context>"`. This is the field the ranking embeds — one field name on both record classes, because a ranking reads one key off the query and the pool alike. Rewrite it whenever you edit any of the three fields it comes from; a record without it is refused by `match.py rank`. |
 | `source_url` | string | Where the JD came from. |
 | `retrieved` | string | ISO date the JD was captured. Staleness is real in executive search — `verify.py` reads this key by name and reports anything past 60 days. |
+| `first_seen` | string | ISO date this posting was first observed on the company's own board — carried over unchanged from the target's `postings_seen[].first_seen` (`target-contract.md`) the day the posting is formatted into this contract and entered into `pool/`. The unrecoverable fact: a board read three weeks from now cannot tell you when a posting first appeared. |
 
 ## Structured (fill what the source supports; null what it does not)
 
@@ -131,6 +137,27 @@ on whoever seeds an example to say it is one.**
 |---|---|---|
 | `verifier` | `{endpoint, locator}` \| null | The authoritative source that can state whether this posting is still listed: the board API URL the sweep actually called, and the substring (usually the posting id) that appears in that endpoint's response if and only if this role is still listed. `verify.py` settles liveness through it first and falls back to fetching `source_url` when it is absent or unreachable — **never** guessing CLOSED from a fetch failure. Absent on a record verified only through HTML; a fabricated endpoint is worse than none. |
 | `closes` | ISO date \| null | The closing date **the posting itself states**. Absent otherwise, and never inferred from a posting date plus a typical window. `verify.py` reports roles closing within 14 days off this field, and the board shows it beside each row. |
+
+## What this record owns, and what it merely caches
+
+**A store owns what cannot be re-fetched; everything else is a dated convenience nobody may trust
+stale** — convention C11, `docs/architecture/conventions.md`. `target-contract.md` carries this
+split for a target; ruled by the owner (2026-09-09, #123), here is its application to a posting.
+
+| | Fields | Why |
+|---|---|---|
+| **Owned** | `id`; `first_seen`; `source_url`; `poster`; `retrieved` | Never re-fetchable, even while the posting is live. `id` and the file name are chosen once. `first_seen` is the day this posting first appeared on the company's board — carried over from `postings_seen[].first_seen` and gone from the capture surface within weeks, exactly the reasoning `target-contract.md` states for the same fact before a posting graduates. `source_url` and `poster` are findings about where the posting came from and who placed it — not the posting's own words, and not re-derivable by re-reading the posting. `retrieved` is the fetch date that makes every cached field beside it a dated claim instead of an undated guess. |
+| **Cached** | `title`; `company`; `mandate`; `context`; `narrative`; every structured field (`company_type`, `company_stage`, `sector`, `functional_focus`, `seniority`, `remote_posture`, `location`, `comp_notes`, `remote_from_states`); `requirements`; `evidence`; `fixture`; the liveness fields `verifier` and `closes` | A snapshot of the board **while the posting is live** — re-fetchable by reading the posting again, dated by `retrieved`, and never presented as current beyond that date. See the closing-day rule below. |
+| **Read, never stored** | None | Unlike a target's `warmth`, nothing about a pool record is read fresh at render time in place of being written — every field here is either owned outright or a dated cache. |
+
+**The closing-day rule.** The day the board stops answering — `check_posting_still_open` reports
+`CLOSED`, or `source_url` 404s — every cached field above stops being re-fetchable and becomes,
+from that day on, the only copy that will ever exist: the practice keeps the last fetched copy
+exactly as it read it, and `retrieved` is what records the day that copy was taken. Nothing else
+happens to the record on closing day — no field moves, no key is renamed — because the Owned/Cached
+split above already states which fields were never re-fetchable in the first place; closing day is
+what makes the Cached fields stop being *re*-fetchable too, and a stale copy someone forgot to date
+is worse than the loss of a field.
 
 ## Requirements — the gates a role states
 
