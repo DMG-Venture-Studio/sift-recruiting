@@ -293,8 +293,16 @@ Two halves. The first is yours and you do it once; the second is the agent's and
 
 ### The owner's one-time actions
 
-**None of the commands below has been run — they are written for you, and this lane ran no `fly`
-command and set no secret.** Read them before pasting them.
+**Run on 2026-09-10 against the live app, in the order below — which is not the order this
+section first listed.** The clone needs `git` and `ssh` on the machine, and only the image step 3
+deploys carries them (the image before it had neither, and step 2 failed there with "command not
+found"), so deploy first, then materialise the key and clone. Two more things the run found: the
+organisation had deploy keys switched off (`deploy_keys_enabled_for_repositories`), and an
+organisation admin turned it on before the key could be registered; and the image carries no
+`curl`, so the confirmation in step 4 runs through `python3` inside the machine or from your own
+shell with the bearer key. The key is registered read-only on this repository as "fly volume
+(read-only)", the private half is on the volume at `/data/.ssh/id_ed25519` and in the Fly secret,
+and the local copy was deleted.
 
 **1. A read-only deploy key for this repository.** Generate it locally, add the *public* half to
 this repository's deploy keys on GitHub **with write access off**, and put the *private* half into
@@ -308,7 +316,7 @@ Fly as a secret. The private key never enters this repository and never enters t
 `fly secrets set` restarts the machine. `fly secrets list` will show the name and a digest, never
 the value — which is the point, so keep the local copy until step 2 is done and then delete it.
 
-**2. Materialise the key on the volume, and clone.** The key has to be a *file* for `ssh -i` to
+**3. Materialise the key on the volume, and clone** — after step 2, on the image that carries `git` and `ssh`. The key has to be a *file* for `ssh -i` to
 use it, and it has to live on the volume rather than in the image, so this writes it once out of
 the secret Fly already holds. `fly.toml` points `$GIT_SSH_COMMAND` at both paths it creates.
 
@@ -333,8 +341,9 @@ round trip was checked locally on 2026-09-08 and is byte-identical; the `fly` ha
 confirm. The `export` is for this shell only — the running server takes `$GIT_SSH_COMMAND` from
 `fly.toml`.
 
-**3. Deploy, because the image changed.** It installs `git` and `openssh-client` now, and its
-environment points every declared input under `/data/repo`. Step 3 of **First deploy**, unchanged:
+**2. Deploy, because the image changed.** It installs `git` and `openssh-client` now — the clone in
+step 3 needs both — and its environment points every declared input under `/data/repo`. Step 3 of
+**First deploy**, unchanged:
 
     fly deploy \
       --build-arg GIT_SHA="$(git rev-parse HEAD)" \
