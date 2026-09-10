@@ -90,22 +90,44 @@
           "context",
           "narrative",
           "source_url",
-          "retrieved"
+          "retrieved",
+          "first_seen"
         ],
         "id_rule": "`<company-slug>--<role-slug>`, the company half derived exactly as target-contract.md's `id` row states so a company's target and its postings never fork onto two spellings. The file name is `<id>.json`.",
         "note": "`narrative` is DERIVED — exactly '<title>. <mandate> <context>' — and must be rewritten whenever any of those three changes; `validate_record` names that by name and `match.py rank` refuses a record without it. The structured vocabulary (`company_type`, `company_stage`, `seniority`, `remote_posture`, `poster`, `fixture`) is stated only in the document and is read BY EYE: the check retired with the hand-built `validate` verb and has no rendered counterpart (dmg-sift #465). One rule is not a shape and cannot be checked from here: a record whose `poster` is `agency` is never written to this directory at all — it becomes an `agency_posting` event on the employer's target, or a named drop in the sweep report."
       },
       "fields": {
-        "rules_declared": false,
-        "owned": [],
-        "cached": [],
+        "rules_declared": true,
+        "owned": [
+          "id",
+          "first_seen",
+          "source_url",
+          "poster",
+          "retrieved"
+        ],
+        "cached": [
+          "title",
+          "company",
+          "mandate",
+          "context",
+          "narrative",
+          "company_type",
+          "company_stage",
+          "sector",
+          "functional_focus",
+          "seniority",
+          "remote_posture",
+          "location",
+          "comp_notes",
+          "remote_from_states",
+          "requirements",
+          "evidence",
+          "fixture",
+          "verifier",
+          "closes"
+        ],
         "read_never_stored": [],
-        "why": {
-          "owned": "C11 has not been applied to a pool record, and `rules_declared: false` is what says so rather than a guess dressed as a ruling. The split is real work and not obvious in either direction: `mandate` and `context` are prose this practice wrote from a posting, so once that posting closes they are the only copy in existence, while `title`, `company`, `location` and `comp_notes` are the posting's own words and `check_posting_still_open` is the surface that re-reads them — until the day it reports the posting closed and the whole record becomes unre-fetchable at once. That last property is what makes this block unlike `targets` and `bench`, and it is why the ruling belongs to someone applying C11 on purpose.",
-          "cached": "See above.",
-          "read_never_stored": "See above."
-        },
-        "rule": "Unapplied. `targets` and `bench` carry C11's split because #19 and #62 did that work for them; this block carries the mechanical contract above and says plainly that the ownership reading is missing, which is the honest state and not a gap this manifest may fill by guessing."
+        "rule": "A store owns what cannot be re-fetched; everything else is a dated convenience nobody may trust stale — convention C11, docs/architecture/conventions.md. Applied to a posting (ruled by the owner, 2026-09-09, #123): a posting's own words are the board's copy while it still answers, and become this record's only copy the day it stops — `check_posting_still_open` reporting CLOSED, or `source_url` 404ing — with `retrieved` recording the day the last copy was taken. `id`, `first_seen`, `source_url` and `poster` are never re-fetchable even while the posting is live, so they are owned from the start. Full reasoning: `skills/recruiting-support/references/jd-input-contract.md`'s Owned/Cached table."
       }
     },
     {

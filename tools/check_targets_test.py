@@ -2,7 +2,12 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Fixture tests for `check_targets.py`'s cycle-11 rules — run with `python3 tools/check_targets_test.py`.
+"""Fixture tests for `check_targets.py`'s rules — run with `python3 tools/check_targets_test.py`.
+
+Since #123, also `check_pool_record`'s rules: `_check_pool` and `BASE_POOL_RECORD` mirror `_check`
+and `BASE_TARGET` exactly, and the worked examples at `skills/recruiting-support/assets/example-jds/`
+are checked clean the same way the real `targets/` is below — a contract's worked examples that
+fail its own checker are worse than no examples.
 
 Two facts, both load-bearing (the lane's own done-means): `check_targets.py` passes on the real,
 committed `targets/` directory (a real empty practice is a real green, #117), and it reds, by name,
@@ -25,6 +30,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import check_targets as ct  # noqa: E402 -- sibling script, path set immediately above
+
+BASE_POOL_RECORD = {
+    "id": "acme--vp-engineering",
+    "title": "VP, Engineering",
+    "company": "Acme",
+    "mandate": "Lead the engineering org through a Series C scale-up.",
+    "context": "Newly created role reporting to the CTO.",
+    "narrative": "VP, Engineering. Lead the engineering org through a Series C scale-up. Newly created role reporting to the CTO.",
+    "source_url": "https://acme.com/careers/vp-engineering",
+    "retrieved": "2026-09-03",
+    "first_seen": "2026-09-01",
+    "poster": "employer",
+}
 
 BASE_TARGET = {
     "id": "acme",
@@ -60,10 +78,26 @@ def _check(patch: dict) -> list[str]:
     return ct.check_target(path, tables, manifest)
 
 
-def expect_problem(name: str, patch: dict, needle: str) -> None:
-    """Fail loudly, by name, unless one problem in the fixture's output contains `needle`."""
+def _check_pool(patch: dict) -> list[str]:
+    """`BASE_POOL_RECORD` with `patch` merged in, checked as `<id>.json` in a fresh temp directory
+    (#123) — same shape as `_check`, one loader (`load_pool_manifest_fields`) apart.
+    """
+    record = dict(BASE_POOL_RECORD)
+    record.update(patch)
+    directory = Path(tempfile.mkdtemp())
+    path = directory / f"{record['id']}.json"
+    path.write_text(json.dumps(record), encoding="utf-8")
+    manifest = ct.load_pool_manifest_fields()
+    return ct.check_pool_record(path, manifest)
+
+
+def expect_problem(name: str, patch: dict, needle: str, checker=_check) -> None:
+    """Fail loudly, by name, unless one problem in the fixture's output contains `needle`.
+
+    `checker` defaults to `_check` (a target fixture); pool fixtures (#123) pass `_check_pool`.
+    """
     global FAILURES
-    problems = _check(patch)
+    problems = checker(patch)
     if not any(needle in p for p in problems):
         FAILURES += 1
         print(f"FAIL {name}: expected a problem containing {needle!r}, got {problems}")
@@ -71,10 +105,13 @@ def expect_problem(name: str, patch: dict, needle: str) -> None:
         print(f"ok   {name}")
 
 
-def expect_clean(name: str, patch: dict) -> None:
-    """Fail loudly, by name, unless the fixture checks clean."""
+def expect_clean(name: str, patch: dict, checker=_check) -> None:
+    """Fail loudly, by name, unless the fixture checks clean.
+
+    `checker` defaults to `_check` (a target fixture); pool fixtures (#123) pass `_check_pool`.
+    """
     global FAILURES
-    problems = _check(patch)
+    problems = checker(patch)
     if problems:
         FAILURES += 1
         print(f"FAIL {name}: expected clean, got {problems}")
@@ -196,6 +233,40 @@ def main() -> int:
         print(f"FAIL agency_posting reads none_needed off the live table (#101): got {live_tables.confirmation_moves.get('agency_posting')!r}")
     else:
         print("ok   agency_posting reads none_needed off the live table (#101)")
+
+    # #123 — the pool's field rules: a clean pool record checks clean.
+    expect_clean("clean pool record (#123)", {}, checker=_check_pool)
+    # #123 — a missing owned field (`first_seen`) is refused by name, not merely absorbed as an
+    # undeclared key, because the key IS declared — it is just empty on this record.
+    expect_problem(
+        "pool record missing an owned field: first_seen (#123)",
+        {"first_seen": None},
+        "$.first_seen is an owned field (mcp/state_contract.json's pool.fields.owned) and is missing",
+        checker=_check_pool,
+    )
+    # #123 — an undeclared top-level key is refused by name, same shape as check_target's #111.
+    expect_problem(
+        "pool record with an undeclared top-level key (#123)",
+        {"planted": True},
+        "$.planted is a top-level key mcp/state_contract.json's pool.fields does not declare",
+        checker=_check_pool,
+    )
+
+    # #123 — the worked examples `jd-input-contract.md` points to must themselves conform; a
+    # contract with worked examples that fail its own checker is worse than no examples.
+    example_jds = sorted((ROOT / "skills" / "recruiting-support" / "assets" / "example-jds").glob("*.json"))
+    if not example_jds:
+        FAILURES += 1
+        print("FAIL skills/recruiting-support/assets/example-jds/: no example JDs found")
+    else:
+        pool_manifest = ct.load_pool_manifest_fields()
+        for path in example_jds:
+            problems = ct.check_pool_record(path, pool_manifest)
+            if problems:
+                FAILURES += 1
+                print(f"FAIL {path.relative_to(ROOT)}: {problems}")
+            else:
+                print(f"ok   {path.relative_to(ROOT)} conforms to check_pool_record (#123)")
 
     # The other load-bearing fact: the real, committed targets/ (empty today) is a real pass.
     result = subprocess.run([sys.executable, str(ROOT / "tools" / "check_targets.py")], capture_output=True, text=True)

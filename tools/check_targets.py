@@ -4,6 +4,11 @@
 # ///
 """Walk targets/*.json and red on every mechanical target-contract violation, by name.
 
+Since #123 this module also carries `check_pool_record`, the same walk over one JD pool record
+against `jd-input-contract.md` / `mcp/state_contract.json`'s `pool` block — a second reader, not a
+second script, because both blocks share one manifest shape (`ManifestFields`) and one loader
+(`_manifest_block_fields`). Its own rules are stated on `check_pool_record`'s docstring.
+
 `target-contract.md` is a 200-line contract with three writers (`hiring-triggers`,
 `company-discovery`, `candidate-marketing` next) and no reader that checks it: `validate_record`
 refuses a target outright (it is not a pool record) and `relock.py` hashes skill directories, never
@@ -112,11 +117,17 @@ class ReferenceTables(NamedTuple):
 
 
 class ManifestFields(NamedTuple):
-    """The `mcp/state_contract.json`-derived sets/paths every target check reads (#111, #97)."""
+    """The `mcp/state_contract.json`-derived sets/paths a contract check reads (#111, #97, #123).
+
+    One shape, two blocks: `load_manifest_fields()` builds it from `targets/`, `load_pool_manifest_
+    fields()` from `pool/` (#123) — `check_target` never reads `owned_specs`, and `check_pool_
+    record` is the one reader `_missing_owned_field_paths` exists for.
+    """
 
     allowed_top_level_keys: frozenset[str]
     read_never_stored_keys: frozenset[str]
     cached_specs: tuple[str, ...]
+    owned_specs: tuple[str, ...]
 
 
 def _table_rows(path: Path, min_pipes: int) -> list[list[str]]:
@@ -208,15 +219,16 @@ def load_reference_tables() -> ReferenceTables:
     )
 
 
-def _manifest_targets_fields() -> dict[str, list[str]]:
-    """`mcp/state_contract.json`'s `targets/` block's field lists, exactly as it states them.
+def _manifest_block_fields(path_value: str) -> dict[str, list[str]]:
+    """One `expected_from_agent` block's field lists off `mcp/state_contract.json`, by its `path`.
 
-    Raises `KeyError` when the manifest carries no `targets/` entry — refused by name rather than
-    a `None` silently propagating into every caller below.
+    Raises `KeyError` when the manifest carries no matching entry — refused by name rather than a
+    `None` silently propagating into every caller below. The one loader both `targets/` and `pool/`
+    (#123) read, rather than a second hand-typed copy of this walk.
     """
     manifest = json.loads(STATE_CONTRACT.read_text(encoding="utf-8"))
     for entry in manifest["expected_from_agent"]:
-        if entry.get("path") == "targets/":
+        if entry.get("path") == path_value:
             fields = entry["fields"]
             return {
                 "required": list(entry["schema"]["required_fields"]),
@@ -224,7 +236,7 @@ def _manifest_targets_fields() -> dict[str, list[str]]:
                 "cached": list(fields["cached"]),
                 "read_never_stored": list(fields["read_never_stored"]),
             }
-    raise KeyError(f"{STATE_CONTRACT}: expected_from_agent has no `targets/` entry")
+    raise KeyError(f"{STATE_CONTRACT}: expected_from_agent has no {path_value!r} entry")
 
 
 def _top_level_key(spec: str) -> str:
@@ -250,17 +262,27 @@ def _allowed_top_level_keys(fields: dict[str, list[str]]) -> frozenset[str]:
     return frozenset(keys)
 
 
-def load_manifest_fields() -> ManifestFields:
-    """`mcp/state_contract.json`'s `targets` block's field lists, walked rather than copied a
-    second time here (#111, #97) — the way `skills/search-init/scripts/categories.py` reads
-    `categories.md` at run time instead of retyping its cells.
+def _build_manifest_fields(fields: dict[str, list[str]]) -> ManifestFields:
+    """`ManifestFields` from one block's field lists, walked rather than copied a second time here
+    (#111, #97) — the way `skills/search-init/scripts/categories.py` reads `categories.md` at run
+    time instead of retyping its cells.
     """
-    fields = _manifest_targets_fields()
     return ManifestFields(
         _allowed_top_level_keys(fields),
         frozenset(fields["read_never_stored"]),
         tuple(fields["cached"]),
+        tuple(fields["owned"]),
     )
+
+
+def load_manifest_fields() -> ManifestFields:
+    """`mcp/state_contract.json`'s `targets` block's field lists (#111, #97)."""
+    return _build_manifest_fields(_manifest_block_fields("targets/"))
+
+
+def load_pool_manifest_fields() -> ManifestFields:
+    """`mcp/state_contract.json`'s `pool` block's field lists (#123)."""
+    return _build_manifest_fields(_manifest_block_fields("pool/"))
 
 
 def slugify(company: str) -> str:
@@ -327,6 +349,27 @@ def _cached_field_paths(target: dict, cached_specs: tuple[str, ...]) -> list[str
                 "check_targets.py does not know how to walk"
             )
     return paths
+
+
+def _missing_owned_field_paths(record: dict, owned_specs: tuple[str, ...]) -> list[str]:
+    """`$.`-path of every manifest-declared `owned` field that is absent or null in `record` (#123).
+
+    `check_target` never needed this — nothing walks its `owned` list checking presence — because
+    C11 was applied to `targets/` as documentation, not as a mechanical gate. #123 ruled the pool's
+    owned fields (`id`, `first_seen`, `source_url`, `poster`, `retrieved`) are each the only copy of
+    a fact that exists nowhere else, so a record silently missing one has lost that fact for good,
+    which is exactly the defect `check_pool_record` exists to catch by name.
+    """
+    missing: list[str] = []
+    for spec in owned_specs:
+        if not re.fullmatch(r"[a-zA-Z_]+", spec):
+            raise ValueError(
+                f"mcp/state_contract.json's pool.fields.owned names {spec!r}, a path shape "
+                "_missing_owned_field_paths does not know how to walk"
+            )
+        if record.get(spec) is None:
+            missing.append(f"$.{spec}")
+    return missing
 
 
 def check_target(path: Path, tables: ReferenceTables, manifest: ManifestFields) -> list[str]:
@@ -467,6 +510,57 @@ def check_target(path: Path, tables: ReferenceTables, manifest: ManifestFields) 
             problems.append(f"{cached_path} is a filled cached field and `retrieved` is absent (C11's mechanical half)")
 
     problems.extend(_contact_shaped_strings(target))
+
+    return problems
+
+
+def check_pool_record(path: Path, manifest: ManifestFields) -> list[str]:
+    """Every mechanical violation in one pool record, as a standalone printable line (#123).
+
+    Reads `mcp/state_contract.json`'s `pool` block the way `check_target` reads `targets` — same
+    loader, same `ManifestFields` shape — and applies the same undeclared-top-level-key and
+    `read_never_stored` refusals. One rule is new here and has no `check_target` counterpart: a
+    declared `owned` field that is absent or null is refused by name (`_missing_owned_field_paths`)
+    — the pool's owned fields are each the only copy of a fact (#123's ruling), so losing one
+    silently is a defect `check_target`'s "undeclared key" shape cannot see, because the key is
+    present in the schema, just empty on this record.
+    """
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"does not parse as JSON: {exc}"]
+
+    problems: list[str] = []
+
+    if record.get("id") != path.stem:
+        problems.append(f"id {record.get('id')!r} does not equal the filename stem {path.stem!r}")
+
+    for key in sorted(set(record) - manifest.allowed_top_level_keys):
+        if key in manifest.read_never_stored_keys:
+            problems.append(
+                f"$.{key} is a top-level key and mcp/state_contract.json marks it "
+                "`read_never_stored` — the pool block declares none (#123), so a record carrying "
+                "it is stored fact that should not exist"
+            )
+        else:
+            problems.append(
+                f"$.{key} is a top-level key mcp/state_contract.json's pool.fields does not "
+                "declare (owned + cached + required_fields)"
+            )
+
+    for missing_path in _missing_owned_field_paths(record, manifest.owned_specs):
+        problems.append(
+            f"{missing_path} is an owned field (mcp/state_contract.json's pool.fields.owned) and "
+            "is missing — jd-input-contract.md's Owned/Cached table names it the only copy of "
+            "that fact"
+        )
+
+    for date_field in ("retrieved", "first_seen", "closes"):
+        value = record.get(date_field)
+        if value is not None and _iso_date_or_none(value) is None:
+            problems.append(f"{date_field} is not a valid ISO date: {value!r}")
+
+    problems.extend(_contact_shaped_strings(record))
 
     return problems
 
