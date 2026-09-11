@@ -119,6 +119,10 @@
     },
     "titles": {
       "answer_literal": "Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct."
+    },
+    "comp_structure": {
+      "cash_floor_stated": true,
+      "answer_literal": "$250-350k base (stated 2026-08-28) — recorded 2026-09-11 under the key the derivation reads; the same statement sits under comp_floor"
     }
   },
   "elicited": "2026-08-27",
@@ -202,7 +206,7 @@
         "retained_search_firms"
       ],
       "comp_structure": {
-        "cash_floor_stated": false
+        "cash_floor_stated": true
       }
     },
     "coverage": {
