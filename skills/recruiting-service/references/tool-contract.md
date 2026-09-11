@@ -227,8 +227,8 @@ deliberately.
 
 | Tool | Takes | Returns | Reality |
 |---|---|---|---|
-| `list_board_openings(board, slug)` | `board` ∈ greenhouse/ashby/lever/workday, and a slug | That employer's live postings | **You supply the employer.** This finds no companies. It is a reader for one board you already named. |
-| `check_posting_still_open(board, slug, posting_id)` | The above plus a posting id | Whether that posting is still listed | The authoritative liveness surface — trust it over any HTML you fetched yourself. |
+| `list_board_openings(board, slug)` | `board` ∈ greenhouse/ashby/lever/workday, and a slug | One compact row per opening — id, title, location, date, url, excerpt — capped at `LIST_ROW_CAP` (100); `openings_total` and `truncated_at` say when the board held more. Never the board's raw payload. | **You supply the employer.** This finds no companies. It is a reader for one board you already named. A 404 names how a real slug is found rather than just the failure. |
+| `check_posting_still_open(board, slug, posting_id, content=False)` | The above plus a posting id, and optionally `content=True` | Whether that posting is still listed; with `content=True`, that one posting's own text too — plain, capped at 20,000 characters, `truncated: true` when cut | The authoritative liveness surface — trust it over any HTML you fetched yourself. The only way to read a posting's full text; `list_board_openings` never carries it. |
 
 ## Capture — three sources, one event vocabulary
 

@@ -52,6 +52,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import html
 import importlib
 import json
 import os
@@ -1048,9 +1049,31 @@ NO_FILE_TOOLS = (
 )
 
 
+def _thin_pool_hint(pool_count: int, bench_records: Sequence[dict]) -> str | None:
+    """The posted-demand pointer for `next`, when a bench profile on file carries a search plan
+    whose `coverage.expected_thickness` the pool does not reach (#148 AC-2) — named before an agent
+    starts guessing board slugs, not after seven 404s (#148's own motivating example).
+
+    Reads every bench record for the first one carrying a plan, rather than assuming the first id
+    on file has one: elicitation and planning land per-candidate and out of order.
+    """
+    for record in bench_records:
+        plan = record.get("search_plan") if isinstance(record, dict) else None
+        coverage = plan.get("coverage") if isinstance(plan, dict) else None
+        expected = coverage.get("expected_thickness") if isinstance(coverage, dict) else None
+        if isinstance(expected, int) and pool_count < expected:
+            return (
+                f"{record.get('id')!r}'s search plan expects {expected} role(s) on file; the pool "
+                f"holds {pool_count} \N{EM DASH} skill://posted-demand/references/what-to-sweep.md "
+                "says how a board is found, before a slug is guessed."
+            )
+    return None
+
+
 def _next_acts(
     pool_count: int, bench_count: int, pool_bad: int, bench_bad: int,
     pool_ids: Sequence[str] = (), bench_ids: Sequence[str] = (),
+    bench_records: Sequence[dict] = (),
 ) -> list[str]:
     """The first acts this practice's state allows, in order — `pool_stats`' `next` block.
 
@@ -1084,6 +1107,7 @@ def _next_acts(
             "each one and the error it raised. Fix those first: a record that does not parse is a "
             "record that is silently not there."
         )
+    thin_hint = _thin_pool_hint(pool_count, bench_records)
     if pool_count and bench_count:
         return acts + [
             f"{pool_count} role(s) in the pool and {bench_count} profile(s) on the bench "
@@ -1095,6 +1119,7 @@ def _next_acts(
             "on file, never the best in the market.",
             "make_judgment() shapes a judgment row against the trace_id a ranking returned and "
             "hands it back; you append it to judgments.jsonl in your clone and commit it.",
+            *([thin_hint] if thin_hint else []),
             REPO_SENTENCE,
         ]
     acts.append(
@@ -1110,6 +1135,8 @@ def _next_acts(
         )
     if not pool_count:
         acts.append(LOAD_ACT)
+    if thin_hint:
+        acts.append(thin_hint)
     acts += [PUBLISH_ACT, THEN_RANK, REPO_SENTENCE, NO_FILE_TOOLS]
     return acts
 
@@ -1223,7 +1250,7 @@ def pool_stats() -> dict:
         "next": _next_acts(
             len(pool["records"]), len(bench["records"]),
             len(pool["unreadable"]), len(bench["unreadable"]),
-            pool["ids"], bench["ids"],
+            pool["ids"], bench["ids"], bench["records"],
         ),
     }
 
@@ -1330,12 +1357,36 @@ def validate_record(record_json: str) -> dict:
 # --- board tools: hand-wired per the #406 owner ruling, tagged for slot resolution -------------
 # The sourcing-sweep skill's step (c) finds these by tag, never by name. Field-proven endpoints
 # (the 2026-08-28 runs: board APIs beat stale HTML — Ashby's HTML said open, its API said closed).
+#
+# #145: measured 2026-09-11, `list_board_openings(greenhouse, strivehealth)` relayed the board's
+# raw `?content=true` payload whole — 1,616,020 characters for 55 openings — and a client with no
+# return cap of its own reads the lot into its context before it has asked to read one posting.
+# Below, the board-wide read never asks Greenhouse for `content` at all (Ashby's and Lever's own
+# list payloads always carry a full description regardless of what we ask for, so those two are
+# bounded on the way OUT instead: excerpted here, never relayed whole). One posting's full text is
+# `check_posting_still_open(..., content=True)`'s job, never the board-wide listing's.
 
 _BOARD_ENDPOINTS = {
-    "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
+    "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs",
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
     "lever": "https://api.lever.co/v0/postings/{slug}?mode=json",
 }
+
+LIST_ROW_CAP = 100
+EXCERPT_CHARS = 300
+CONTENT_CHAR_CAP = 20_000
+
+# #148: a 404 is far more often a guessed slug than a board outage — say how a real one is found,
+# by the same reference the posted-demand sweep itself reads (`what-to-sweep.md`), rather than
+# just naming the failure and leaving the next guess to the caller.
+SLUG_HINT = (
+    " A board slug is never guessed: the employer's careers page names it — its apply link names "
+    "the ATS host and the slug — see skill://posted-demand/references/what-to-sweep.md."
+)
+
+
+class _BoardSlugNotFound(RuntimeError):
+    """The board answered 404 — read as a wrong slug, not a board outage, everywhere it is raised."""
 
 
 def _board_get(url: str) -> dict:
@@ -1347,46 +1398,159 @@ def _board_get(url: str) -> dict:
         with urllib.request.urlopen(url, timeout=30) as resp:  # noqa: S310 -- https endpoints only
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise _BoardSlugNotFound(f"board API answered 404 for {url}") from exc
         raise RuntimeError(f"board API answered {exc.code} for {url}") from exc
     except urllib.error.URLError as exc:
         raise RuntimeError(f"board API unreachable: {url} ({exc.reason})") from exc
 
 
+def _html_to_text(raw: str) -> str:
+    """Plain text from a board's HTML content: entity-decoded, tags stripped, whitespace collapsed.
+
+    Greenhouse's `content` field is HTML source that has itself been entity-escaped (`&lt;h2&gt;`
+    for a literal `<h2>`), so this unescapes once to reach real tags, strips them, and unescapes
+    again for the entities (`&amp;nbsp;`, `&#39;`) those tags were hiding.
+    """
+    stripped = re.sub(r"<[^>]+>", " ", html.unescape(raw or ""))
+    return " ".join(html.unescape(stripped).split())
+
+
+def _excerpt(text: str | None) -> str | None:
+    """The first `EXCERPT_CHARS` of `text`, whitespace-collapsed — `None` for no text at all."""
+    return " ".join(text.split())[:EXCERPT_CHARS] if text else None
+
+
+def _board_jobs(board: str, payload: object) -> list[dict]:
+    """The job objects inside one board's own payload shape — Lever's is a bare array, Greenhouse's
+    and Ashby's are `{"jobs": [...]}`.
+    """
+    if board == "lever":
+        return payload if isinstance(payload, list) else []
+    return payload.get("jobs", []) if isinstance(payload, dict) else []
+
+
+def _lever_date(created_at: object) -> str | None:
+    """Lever's `createdAt` (epoch milliseconds, as a string) as a YYYY-MM-DD date, or `None`."""
+    try:
+        return datetime.fromtimestamp(int(created_at) / 1000, tz=timezone.utc).date().isoformat()
+    except (TypeError, ValueError):
+        return None
+
+
+def _job_row(board: str, job: dict) -> dict:
+    """One posting as `list_board_openings` returns it: id, title, location, date, url, and an
+    excerpt built from whatever descriptive text the job object actually carries — never the raw
+    field itself, however long it is.
+    """
+    if board == "greenhouse":
+        location = job.get("location")
+        return {
+            "id": str(job.get("id", "")),
+            "title": job.get("title"),
+            "location": location.get("name") if isinstance(location, dict) else location,
+            "date": job.get("updated_at") or job.get("first_published"),
+            "url": job.get("absolute_url"),
+            "excerpt": _excerpt(_html_to_text(job["content"])) if job.get("content") else None,
+        }
+    if board == "ashby":
+        text = job.get("descriptionPlain") or _html_to_text(job.get("descriptionHtml") or "")
+        return {
+            "id": str(job.get("id", "")),
+            "title": job.get("title"),
+            "location": job.get("location"),
+            "date": job.get("publishedAt"),
+            "url": job.get("jobUrl"),
+            "excerpt": _excerpt(text),
+        }
+    categories = job.get("categories") if isinstance(job.get("categories"), dict) else {}
+    text = job.get("descriptionPlain") or _html_to_text(job.get("description") or "")
+    return {
+        "id": str(job.get("id", "")),
+        "title": job.get("text"),
+        "location": categories.get("location"),
+        "date": _lever_date(job.get("createdAt")),
+        "url": job.get("hostedUrl"),
+        "excerpt": _excerpt(text),
+    }
+
+
+def _posting_content(board: str, slug: str, posting_id: str, payload: object) -> dict:
+    """One posting's own text, plain and capped at `CONTENT_CHAR_CAP` — a fresh per-posting fetch
+    for Greenhouse (whose board-wide read above carries no content at all), else lifted straight
+    out of `payload` (Ashby and Lever already carry a full description there).
+    """
+    if board == "greenhouse":
+        url = f"{_BOARD_ENDPOINTS['greenhouse'].format(slug=slug)}/{posting_id}"
+        try:
+            job = _board_get(url)
+        except RuntimeError as exc:
+            return {"refused": str(exc)}
+        text = _html_to_text(job.get("content") or "")
+    else:
+        job = next((j for j in _board_jobs(board, payload) if str(j.get("id")) == posting_id), None)
+        if job is None:
+            return {"refused": f"posting {posting_id!r} is not on {board}'s board at {slug!r}"}
+        text = job.get("descriptionPlain") or _html_to_text(
+            job.get("descriptionHtml") or job.get("description") or ""
+        )
+    return {"text": text[:CONTENT_CHAR_CAP], "truncated": len(text) > CONTENT_CHAR_CAP}
+
+
 @served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def list_board_openings(board: str, slug: str) -> dict:
     """List a company board's open postings from the board's own API (greenhouse|ashby|lever) —
-    discovers nothing, reads only the board you name.
+    discovers nothing, reads only the board you name. One compact row per opening (id, title,
+    location, date, url, excerpt), at most `LIST_ROW_CAP`; `openings_total` and `truncated_at` say
+    when the board held more. Never a `content=true` fetch — read one posting's full text with
+    `check_posting_still_open(..., content=True)`.
 
-    Refuses when `board` is not one of the three. Full contract:
-    skill://recruiting-service/references/tool-contract.md.
-    """
-    if board not in _BOARD_ENDPOINTS:
-        return {"refused": f"board must be one of {sorted(_BOARD_ENDPOINTS)}"}
-    url = _BOARD_ENDPOINTS[board].format(slug=slug)
-    try:
-        return {"board": board, "slug": slug, "source_url": url, "payload": _board_get(url)}
-    except RuntimeError as exc:
-        return {"refused": str(exc)}
-
-
-@served(tags={"capability:record-verifier", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
-def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
-    """Confirm one posting is still live against the board's own API: OPEN / CLOSED / UNVERIFIABLE
-    with evidence, never a guess from a fetch failure.
-
-    Refuses when `board` is not one of greenhouse/ashby/lever. Full contract, including the
-    `verifier` block to write onto the record: skill://recruiting-service/references/tool-contract.md.
+    Refuses when `board` is not one of the three; a 404 says how a slug is actually found. Full
+    contract: skill://recruiting-service/references/tool-contract.md.
     """
     if board not in _BOARD_ENDPOINTS:
         return {"refused": f"board must be one of {sorted(_BOARD_ENDPOINTS)}"}
     url = _BOARD_ENDPOINTS[board].format(slug=slug)
     try:
         payload = _board_get(url)
+    except _BoardSlugNotFound as exc:
+        return {"refused": f"{exc}.{SLUG_HINT}"}
+    except RuntimeError as exc:
+        return {"refused": str(exc)}
+    jobs = _board_jobs(board, payload)
+    result = {
+        "board": board, "slug": slug, "source_url": url,
+        "openings_total": len(jobs), "openings": [_job_row(board, j) for j in jobs[:LIST_ROW_CAP]],
+    }
+    if len(jobs) > LIST_ROW_CAP:
+        result["truncated_at"] = LIST_ROW_CAP
+    return result
+
+
+@served(tags={"capability:record-verifier", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
+def check_posting_still_open(
+    board: str, slug: str, posting_id: str, content: bool = False
+) -> dict:
+    """Confirm one posting is still live against the board's own API: OPEN / CLOSED / UNVERIFIABLE
+    with evidence, never a guess from a fetch failure. `content=True` adds that one posting's own
+    text, plain, capped at `CONTENT_CHAR_CAP` characters with `truncated: true` when cut.
+
+    Refuses when `board` is not one of greenhouse/ashby/lever; a 404 says how a slug is actually
+    found. Full contract, including the `verifier` block to write onto the record:
+    skill://recruiting-service/references/tool-contract.md.
+    """
+    if board not in _BOARD_ENDPOINTS:
+        return {"refused": f"board must be one of {sorted(_BOARD_ENDPOINTS)}"}
+    url = _BOARD_ENDPOINTS[board].format(slug=slug)
+    try:
+        payload = _board_get(url)
+    except _BoardSlugNotFound as exc:
+        return {"status": "UNVERIFIABLE", "evidence": f"{exc}.{SLUG_HINT}", "checked_url": url}
     except RuntimeError as exc:
         return {"status": "UNVERIFIABLE", "evidence": str(exc), "checked_url": url}
     text = json.dumps(payload)
     status = "OPEN" if posting_id in text else "CLOSED"
-    return {
+    result = {
         "status": status,
         "evidence": (
             f"board API listing at {url} "
@@ -1395,6 +1559,9 @@ def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
         "checked_url": url,
         "verifier": {"endpoint": url, "locator": posting_id},
     }
+    if content:
+        result["content"] = _posting_content(board, slug, posting_id, payload)
+    return result
 
 
 # --- capture: EDGAR and the press wires become events; Apollo is declared, never reached

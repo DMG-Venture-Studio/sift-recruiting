@@ -1,5 +1,12 @@
 # What to sweep — read from each profile's `search_plan`
 
+**A board slug is never guessed.** It comes from the employer's own careers page: the apply link
+on it names the ATS host (Greenhouse, Ashby, Lever — `SKILL.md`'s board table has the three
+endpoint shapes) and the slug is the path segment after it, e.g. `job-boards.greenhouse.io/
+strivehealth` names board `greenhouse`, slug `strivehealth`. `list_board_openings` and
+`check_posting_still_open` both refuse a 404 by naming this same rule and this file, because the
+far more common cause of a 404 is a guessed slug, not the board being down.
+
 Titles and boards are no longer a hand-kept section in this file — they come from each profile's
 own `search_plan.posted_demand` (`../../recruiting-support/references/candidate-profile-contract.md`),
 derived by `search-init` from the candidate's category and elicited preferences:
