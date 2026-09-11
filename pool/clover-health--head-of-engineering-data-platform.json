@@ -1,0 +1,40 @@
+{
+  "id": "clover-health--head-of-engineering-data-platform",
+  "title": "Head of Engineering, Data Platform",
+  "company": "Clover Health",
+  "mandate": "Own Clover's data platform end to end — architecture, tooling decisions and roadmap — with a bias toward broad, self-serve access to data across the business, and be hands-on with Snowflake and DBT on builds, migrations and optimizations alongside a small team. Integrate and rationalize a complex ecosystem of source systems and vendors into one reliable warehouse, set the data-modeling approach including mart and gold-layer design, and make build-versus-buy decisions framed in business and operational outcomes. Design the platform for an AI-native organization: pipelines that serve LLM applications, infrastructure for agentic workflows, and tooling that compresses weeks into hours, with stated expectations about where AI is and is not reliable. Lead and develop a small high-impact team, sequence hiring to the roadmap, and make progress and trade-offs visible to leadership; the posting's own milestones are a point of view and a first step-function improvement in 90 days, a transformed smaller team in a new operating model at six months, and a platform recognized as a strategic asset long term.",
+  "context": "The posting calls this a builder's role first, reporting directly to the Corporate CTO, and frames the platform as powering 'one of healthcare's most ambitious technology transformations' whose decisions are judged on operational efficiency, financial impact and clinical results. Clover Health describes a remote-first culture that lets team members work from any location, and the posting is listed as Remote - USA. The posting asks for deep hands-on Snowflake and DBT experience, experience with genuinely complex and heterogeneous data environments, shipped AI-backed data systems, and an action-oriented stance on governance; regulated-domain experience is called helpful but not required. Compensation is stated as a competitive base salary with equity opportunities, a performance-based bonus program, 401k matching and an Employee Stock Purchase Plan; no range is stated.",
+  "narrative": "Head of Engineering, Data Platform. Own Clover's data platform end to end — architecture, tooling decisions and roadmap — with a bias toward broad, self-serve access to data across the business, and be hands-on with Snowflake and DBT on builds, migrations and optimizations alongside a small team. Integrate and rationalize a complex ecosystem of source systems and vendors into one reliable warehouse, set the data-modeling approach including mart and gold-layer design, and make build-versus-buy decisions framed in business and operational outcomes. Design the platform for an AI-native organization: pipelines that serve LLM applications, infrastructure for agentic workflows, and tooling that compresses weeks into hours, with stated expectations about where AI is and is not reliable. Lead and develop a small high-impact team, sequence hiring to the roadmap, and make progress and trade-offs visible to leadership; the posting's own milestones are a point of view and a first step-function improvement in 90 days, a transformed smaller team in a new operating model at six months, and a platform recognized as a strategic asset long term. The posting calls this a builder's role first, reporting directly to the Corporate CTO, and frames the platform as powering 'one of healthcare's most ambitious technology transformations' whose decisions are judged on operational efficiency, financial impact and clinical results. Clover Health describes a remote-first culture that lets team members work from any location, and the posting is listed as Remote - USA. The posting asks for deep hands-on Snowflake and DBT experience, experience with genuinely complex and heterogeneous data environments, shipped AI-backed data systems, and an action-oriented stance on governance; regulated-domain experience is called helpful but not required. Compensation is stated as a competitive base salary with equity opportunities, a performance-based bonus program, 401k matching and an Employee Stock Purchase Plan; no range is stated.",
+  "source_url": "https://job-boards.greenhouse.io/cloverhealth/jobs/7983258",
+  "retrieved": "2026-09-11",
+  "first_seen": "2026-06-04",
+  "poster": "employer",
+  "verifier": {
+    "endpoint": "https://boards-api.greenhouse.io/v1/boards/cloverhealth/jobs?content=true",
+    "locator": "7983258"
+  },
+  "closes": null,
+  "company_type": null,
+  "company_stage": null,
+  "sector": "healthcare",
+  "functional_focus": "data_platform_engineering",
+  "seniority": null,
+  "remote_posture": "remote_friendly",
+  "location": "Remote - USA",
+  "comp_notes": "Competitive base salary and equity opportunities, performance-based bonus program, 401k matching and an Employee Stock Purchase Plan, as the posting states; no salary range stated.",
+  "requirements": [],
+  "evidence": [
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/cloverhealth/jobs?content=true",
+      "note": "`poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: read and re-verified through Clover Health's own Greenhouse board API on 2026-09-11; check_posting_still_open returned OPEN for 7983258. first_seen is the board's own first_published, 2026-06-04; the board shows updated_at 2026-08-27. The same board carries a sibling seat, 'Director of Engineering, Data Products' (8089032), also OPEN — a Director title outside this candidate's plan, so it is not pooled here."
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/cloverhealth/jobs/7983258",
+      "note": "`remote_posture: remote_friendly` from the posting's own words — 'we embrace a remote-first culture ... allowing our team members to thrive from any location', location 'Remote - USA', tag #LI-Remote. `seniority` is null: the posting states the reporting line (the Corporate CTO) but no level for a 'Head of' title, so it is a research task rather than a guess."
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/cloverhealth/jobs/7983258",
+      "note": "`company_type` and `company_stage` are null: the posting states an ESPP and equity but not the ownership shape or stage; not inferred. `sector: healthcare` from the posting's own framing of the business. No credential gate is stated, so `requirements` is empty; the stated asks (Snowflake, DBT, shipped AI-backed systems) are experience claims, not credentials."
+    }
+  ]
+}
