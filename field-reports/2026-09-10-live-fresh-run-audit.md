@@ -102,3 +102,35 @@ contract (2.1.0) or the deployed commit (#141, filed).
 The deployed acceptance re-run of the seven §11 conditions by the practice's own agent (the
 2026-09-08 run was local); Tower's Apollo part for condition 3; a decision on #109 (the planted
 fixture's sourcing row in the live ledger). Nothing else is open on this repository's side.
+
+## Tower's own run against the deployed service (2026-09-10 evening to 2026-09-11, reported to this session)
+
+Tower — the consumer that holds the Apollo part — connected from its own machine and ran what it
+could without writing into the practice (the writing loop waits on the operator's go, the choice of
+the first real JD, and a write-capable git credential for Tower's box; the machine's own key is
+read-only by design).
+
+- **Its middleware check:** 14 tools, 34 resources, 0 prompts; every tool read-only; twelve refused
+  an out-of-schema call, two take no arguments. 15 seconds of wall time, warm. It found the two
+  legibility defects now filed as #142 and #143 (the instructions name one skill of eleven; the
+  descriptions carry the tutorial, about 4,300 tokens per request).
+- **Condition 7, third clause — MET at 76dcdf0.** `verify.py` reports a target's decay date
+  (BrightPlan as it stood before the working files were reset: decays 2027-03-02, 173 days). The
+  2026-09-08 local run had failed this on rendered-script drift; the re-render fixed it. Its first
+  two clauses (rows in the judgments and sourcing ledgers) need the writing loop.
+- **Condition 3 — NOT MET, two reasons.** On the practice's side, `search_plan(candidate_id='matt-fili')`
+  refuses with `plan_missing` because the one real profile has no derived plan yet — deriving it is
+  the first step of the writing loop. On Tower's side, the company-discovery skill's Apollo rung
+  names two filters (`currently_using_any_of_technology_uids`, `organization_num_employees_ranges`)
+  that Tower's registered `apollo_people_search` does not accept; filed on Tower's side, and both
+  filters are free on the route it already calls. One note for the re-run: the real profile is a
+  healthcare data and analytics leadership profile, not an individual contributor, so under the
+  skill's Step 0 the stack is operator-stated.
+- **Timings:** cold start 9.95 seconds on the health endpoint and 8.94 seconds on `initialize`
+  after an idle; warm calls 0.15 to 0.19 seconds; `verify.py` 0.1 seconds. Apollo through Tower's
+  part: 0.63 and 0.13 seconds, both on the free route, no credits spent.
+- **What read wrong:** the `plan_missing` refusal cites a bare ticket number ("run search-init
+  (#24)") — being reworded under #142/#143's lane; `verify.py`'s URL floor reads `source_url` only,
+  so a target (URLs under `events[].url` and `stack.evidence[].url`) is never verifiable by shape —
+  the script is rendered by the generator, filed there (dmg-sift, the verify URL-slot ticket).
+  `pool_stats`'s `next` guidance was, in Tower's words, the best-read line of the surface.
