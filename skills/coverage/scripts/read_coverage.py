@@ -187,8 +187,17 @@ def _load_profile_coverage(profile_path: Path) -> tuple[str, int, int]:
 
 
 def _rows_for_scope(rows: Sequence[SweepRow], candidate_id: str) -> list[SweepRow]:
-    """Every row this candidate's own sweeps wrote — `scope` is how a shared ledger stays joinable."""
-    return [row for row in rows if candidate_id in row.scope]
+    """Every row this candidate's own sweeps wrote — `scope` is how a shared ledger stays joinable.
+
+    A laned candidate's sweep writes `<candidate>/<lane id>` (`../../posted-demand/references/
+    sourcing-jsonl.md`, #153); an unlaned one writes the candidate id alone. Both belong to this
+    candidate's own whole-window reading.
+    """
+    prefix = f"{candidate_id}/"
+    return [
+        row for row in rows
+        if any(one == candidate_id or one.startswith(prefix) for one in row.scope)
+    ]
 
 
 def _slice_lines(

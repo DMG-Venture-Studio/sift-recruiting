@@ -208,7 +208,7 @@
           "stack",
           "search_plan"
         ],
-        "note": "`contract.json`'s `query_fields` block declares the four above — `category` with a vocabulary, `titles` and `stack` optional (#86), `search_plan` with a shape rule per block. Every preference is stated twice, in agreement: in `preferences[]` and as a flat top-level field. Nothing in this repository runs that check yet; the contract document says so and says until when."
+        "note": "`contract.json`'s `query_fields` block declares the four above — `category` with a vocabulary, `titles` and `stack` optional (#86), `search_plan` with a shape rule per block. Every preference is stated twice, in agreement: in `preferences[]` and as a flat top-level field. Nothing in this repository runs that check yet; the contract document says so and says until when. `search_plan.lanes` (#153) is a list of one block per function cluster in `posted_demand.titles` — `id`, `label`, `narrative`, `titles`, `boards`, `expected_thickness`, `derived_from`, `status` (`proposed` | `kept` | `merged` | `dropped`), `judged`, `judged_note` — search-init derives it and the agent judges each lane against `derived_from` before a sweep, `match_roles` or `coverage_report` reads it."
       },
       "fields": {
         "rules_declared": true,

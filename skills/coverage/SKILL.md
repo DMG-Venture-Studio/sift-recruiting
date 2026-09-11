@@ -52,6 +52,14 @@ operator at `search-init` (#24), the same posture `posted-demand` holds for a mi
 `search_plan` entirely. Never guess a window or a count from the category on your own; that
 derivation is `search-init`'s, not this skill's.
 
+**For a profile carrying `search_plan.lanes` (#153), `--profile` still reads the whole-window
+reading** — every row scoped to `<candidate>` or `<candidate>/<lane id>` alike
+(`../posted-demand/references/sourcing-jsonl.md`). The served `coverage_report` MCP tool goes one
+step further and also returns one reading per `kept` lane, each against that lane's own
+`expected_thickness`, over rows scoped to that lane exactly — the fix for "thin in one lane reads
+HEALTHY inside a thick window". This CLI does not yet take a `--lane` flag of its own; read a laned
+candidate's per-lane split through the served tool until it does.
+
 Without a profile on file yet (or for a whole-practice read), state both by hand:
 
 ```

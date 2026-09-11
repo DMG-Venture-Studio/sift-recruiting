@@ -11,9 +11,10 @@ This is the third reader of that table's column order, after `tools/check_target
 Both column sets are joined to a declaration instead:
 
 - the columns to read come from `contract.json`'s `query_fields.search_plan.shape` keys (minus
-  `written`, which is a date and no column states it), normalised `-`/space -> `_` against the
-  table's own header row. A header that no longer carries one of them refuses by name rather than
-  reading the wrong column (C7: cross-file coupling stated in prose needs a mechanical detector);
+  `written`, a date, and `lanes`, `derive.py`'s own algebra over `titles` — neither is a column any
+  category row states), normalised `-`/space -> `_` against the table's own header row. A header
+  that no longer carries one of them refuses by name rather than reading the wrong column (C7:
+  cross-file coupling stated in prose needs a mechanical detector);
 - whether a cell's value is a list, a scalar, an object or an int is decided by that same key's
   rule in the contract, not by a list kept here.
 
@@ -51,6 +52,7 @@ COVERAGE_KEY = "coverage"  # contract.json's own key for the reading column; the
 
 CATEGORY_COLUMN = "category"  # the table's first column; the only header not named by the contract
 DATE_KEY = "written"  # the one plan key no column states; `plan.py` stamps it from the run's date
+LANE_KEY = "lanes"  # `derive.py`'s own algebra computes this from `titles`; no column states it (#153)
 
 _SEGMENT_RE = re.compile(r"`(\w+)`\s*:\s*(.*)")
 _TOKEN_RE = re.compile(r"`([^`]+)`")
@@ -258,7 +260,7 @@ def read_table(
     text = _prose(doc)
     shape, vocabulary = plan_shape(contract), category_vocabulary(contract)
     counts = thickness_map(text, tuple(shape["market_thickness"]["vocabulary"]), doc)
-    columns = [key for key in shape if key != DATE_KEY]
+    columns = [key for key in shape if key not in (DATE_KEY, LANE_KEY)]
     rows = _table_rows(text, pipes=len(columns) + 2)  # + the category column, + both outer pipes
     header = next((row for row in rows if row[1] == CATEGORY_COLUMN), None)
     if header is None:

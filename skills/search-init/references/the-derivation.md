@@ -33,3 +33,11 @@ Three rules the table states and the script applies:
   stack — the elicited-not-inferred rule, applied to the derivation as well as to the category. Where
   a row states a level vocabulary (`VP/Head/Director`, `SVP/EVP`) and the candidate's titles carry
   none of it, that is reported too: check the elicitation, do not compose one here.
+- **A generalist's titles split into lanes, one per function, never one hand-kept list.**
+  (`derive_lanes`, ruled 2026-09-11 — #153). `posted_demand.titles` is clustered by shared content
+  words (`_title_clusters` — a union-find, no table of function names anywhere), each cluster
+  proposed as a lane carrying its own share of `expected_thickness` and `derived_from` quotes from
+  the profile's own `answer_literal` — never composed. Every lane starts `proposed`; the agent judges
+  it before a sweep, a ranking or a coverage reading may read it (`SKILL.md`'s own Lanes section). A
+  lane already judged is carried forward unchanged across a later re-derive whose cluster for it did
+  not change, so re-deriving to pick up some other motion's new answer never silently un-judges one.

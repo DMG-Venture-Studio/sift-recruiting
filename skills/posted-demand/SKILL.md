@@ -41,12 +41,26 @@ stale HTML.
 that record's `source_url`, `verifier` and `evidence` — a Loxo-sourced JD and a web-scraped JD must never be
 indistinguishable in the pool.
 
+## Matching a posting to a plan title (#146)
+
+A posting matches a plan title when a recruiter would say it is **the same function at the same
+level** — function and level must agree; wording never has to. Tower's first real sweep for
+matt-fili pooled "VP, Data Platform" and "Head of Engineering, Data Platform" against the plan
+title "VP Data & Analytics" — none equal by letter, all three the same seat a recruiter would call
+"data leadership" at "VP". **Say how it matched, on the record** (which plan title, function and
+level, in your own words) — a posting pooled on this judgment with nothing said about it is
+indistinguishable later from one matched by letter. No normalizing matcher script: the judgment is
+the point, and a synonym table is a maintenance surface with no owner (#146's own fork).
+
 ## The rest of the sweep, in order
 
 - **What to sweep** — titles and boards come from each profile's own `search_plan.posted_demand`,
-  and a board read also matches on `search_plan.company_discovery.stack` terms found in the posting
-  body when no title matches — never from this skill's own judgment; a profile with no plan or a
-  stale one refuses by name, pointing at `search-init`. `references/what-to-sweep.md`.
+  or — for a profile carrying `search_plan.lanes` (#153) — from each `kept` lane's own `titles` and
+  `boards` individually, one sweep per lane, never the plan's top-level block once lanes exist. A
+  board read also matches on `search_plan.company_discovery.stack` terms found in the posting body
+  when no title matches — never from this skill's own judgment; a profile with no plan, a stale one,
+  or one carrying a `proposed` lane refuses by name, pointing at `search-init`.
+  `references/what-to-sweep.md`.
 - **The board APIs always beat stale HTML.** A posting found anywhere else gets its company's board
   slug hunted and re-verified through the API before it enters a sweep's results:
 

@@ -95,9 +95,20 @@ motion asks for **this** person.
   "hiring_triggers":    {"kinds": ["new_ceo", "exec_departure", "pe_platform", "carve_out", "growth_round"], "sectors": ["healthcare", "healthcare_adjacent", "life_sciences"]},
   "company_discovery":  {"stack": null, "stage": ["growth", "hypergrowth"], "headcount": ["200,1000", "1000,5000"]},
   "candidate_marketing":{"buyers": ["pe_operating_partners", "vc_talent_partners", "post_round_ceos"], "comp_structure": {"cash_floor_stated": true}},
-  "coverage":           {"window_days": 30, "expected_thickness": 1}
+  "coverage":           {"window_days": 30, "expected_thickness": 1},
+  "lanes": [
+    {"id": "data-analytics", "label": "Data & Analytics", "narrative": "...", "titles": ["CIO", "Chief Information Officer"], "boards": "all", "expected_thickness": 1, "derived_from": ["functional_focus: '...'"], "status": "kept", "judged": "2026-09-11", "judged_note": "..."}
+  ]
 }
 ```
+
+**`lanes` — one per function, agent-judged before any sweep reads it** (ruled 2026-09-11, #153).
+`search-init` clusters `posted_demand.titles` by shared content words and proposes one lane per
+cluster, `status: "proposed"`, `derived_from` quoting the exact `answer_literal` it was built from —
+never hand-written, never composed. The agent judges each proposed lane (`kept`/`merged`/`dropped`,
+`judged`, `judged_note`) before `coverage_report`, `match_roles` or a sweep may read it; a lane still
+`proposed` blocks a sweep by name. A one-lane profile (the common case) behaves exactly as a
+lane-less practice always has — `lanes` changes nothing a one-lane practice sees.
 
 Rules:
 

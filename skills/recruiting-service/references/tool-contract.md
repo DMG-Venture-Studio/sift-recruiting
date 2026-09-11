@@ -1,8 +1,13 @@
 # The served tools — input, output, refusal, and blind spot
 
-`contract.json` carries this practice's `version` — **`2.2.0` as of #118** (minor: `reload_inputs`
-gained a `pull` block and now pulls the working-files clone before it reads; `pool_stats` gained
-`next`; the manifest gained a seventh block, `pool`. Every existing field means what it meant).
+`contract.json` carries this practice's `version` — **`2.3.0` as of #153** (minor: a laned
+candidate's `match_roles` and `coverage_report` replies gained `lanes`, one ranking/reading per
+kept lane, beside the unchanged whole-pool/whole-window one; `make_judgment`'s `scope` gained
+`/lane:<id>` when the ranking judged was one of those; `gaps_report` gained an optional `lane`
+argument. Every existing field means what it meant, and an unlaned profile's replies are
+byte-for-byte what a 2.2.0 caller already knows). `2.2.0` was #118 (minor: `reload_inputs` gained a
+`pull` block and now pulls the working-files clone before it reads; `pool_stats` gained `next`; the
+manifest gained a seventh block, `pool`. Every existing field means what it meant).
 `2.1.0` was #62 (one tool, `reload_inputs`, and one resource, `state://contract`, added). `2.0.0` was
 #61's major: `record_judgment` **removed** and `make_judgment` in its place, and the two ranking
 tools taking an `exclude` list and returning a `trace_id`; `1.1.0` was #25's, which only added two
@@ -37,12 +42,12 @@ you send is remembered between calls, and there is no session to build up.
 | Tool | Takes | Returns | Refuses when | Will never tell you |
 |---|---|---|---|---|
 | `pool_stats()` | — | Corpus counts, the vocabulary actually in use, the judgment tallies of whatever ledger is declared as an input (`present: false` and a note when there is none), `commit`, `practice`, and **`next`** — short lines saying what this state allows: on an empty practice the first acts in order and where to write the files (your own clone), on a filled one the denominator every claim rests on | — | Whether the corpus is *representative*. Counts are not coverage, and `next` is a first act, not a plan. |
-| `match_roles(profile_json, k=10, exclude=[])` | A whole candidate profile as a JSON string; `exclude` names pool ids to leave out (the roles you have already judged this session) | `match.py rank --json`: rows with score, tier, marks, `gated_out`, model, `ranked_from`, `provenance_note`, **`warnings`**, plus **`trace_id`**, `excluded` and `exclude_unmatched` | Pool empty or absent; the record carries no `narrative` | That a better role exists off-corpus (rank 1 of N is closest of N *still in play* — the excluded ones were never ranked), and whether a role's own `requirements` are met — this tool never marks them; read them off the record yourself (dmg-sift #464). |
+| `match_roles(profile_json, k=10, exclude=[])` | A whole candidate profile as a JSON string; `exclude` names pool ids to leave out (the roles you have already judged this session) | `match.py rank --json`: rows with score, tier, marks, `gated_out`, model, `ranked_from`, `provenance_note`, **`warnings`**, plus **`trace_id`**, `excluded` and `exclude_unmatched` — and, for a laned profile, **`lanes`** (see below) | Pool empty or absent; the record carries no `narrative` | That a better role exists off-corpus (rank 1 of N is closest of N *still in play* — the excluded ones were never ranked), and whether a role's own `requirements` are met — this tool never marks them; read them off the record yourself (dmg-sift #464). |
 | `match_bench(jd_json, k=10, exclude=[])` | A whole role record as a JSON string; `exclude` names bench ids | Same shape, bench side | Same | Same — and marks are computed record-against-query, so a dimension whose override reads a field on the *candidate* cannot fire here (it fires in `match_roles`); a remote-posture mark in this direction reads the role's posted default, never the candidate's stated preference (dmg-sift #466). |
 | `calibrate(profile_json, ablate_terms="")` | A profile, optional terms to ablate | What the ranking is actually keying on | As above | Whether the thing it keys on is the thing you meant. Reads only the record's own `narrative` text on both sides — the same prose the ranking embeds — never the rest of the record. |
-| `gaps_report()` | — | What the ledger's judgments imply is missing | No ledger to read where the server looks — it is a declared *input* now, not a file this service maintains | Anything about `unlisted` rows — it excludes them by design; and anything about a judgment you made but have not appended and deployed. |
+| `gaps_report(lane="")` | Optionally a lane id, narrowing to judgments made against it | What the ledger's judgments imply is missing | No ledger to read where the server looks — it is a declared *input* now, not a file this service maintains | Anything about `unlisted` rows — it excludes them by design; and anything about a judgment you made but have not appended and deployed. |
 | `validate_record(record_json)` | A **role** record | What conformed, and **what it did not check**: the ranking contract (an `id`, and prose under `narrative`) and the living-pool one (`id`, `source_url`, an ISO `retrieved`, and a well-formed `verifier`/`closes` when present), both checked by importing the rendered scripts' own readers | Malformed JSON | Whether a *profile* conforms — it does not check profiles. Read the "did not check" list; it is the honest half of the answer. |
-| `coverage_report(candidate_id="", window_days=0, expected_thickness=0)` | `candidate_id` alone (reads that candidate's own `search_plan.coverage`), or `window_days`+`expected_thickness` with no `candidate_id` (whole-practice) | The factory's reading over `sourcing.jsonl` per source and motion — thickness, yield trend, one of HEALTHY/SOURCE_EXHAUSTED/THIN_MARKET/NOTHING_POSTED — plus `scope`/`binding` | No `sourcing.jsonl` yet; a `candidate_id` with no bench profile, or one with no `search_plan.coverage`; neither a candidate nor both numbers | What to do about a reading — that is the `coverage` skill's own domain judgment (spec §4.6), never this tool's. |
+| `coverage_report(candidate_id="", window_days=0, expected_thickness=0)` | `candidate_id` alone (reads that candidate's own `search_plan.coverage`), or `window_days`+`expected_thickness` with no `candidate_id` (whole-practice) | The factory's reading over `sourcing.jsonl` per source and motion — thickness, yield trend, one of HEALTHY/SOURCE_EXHAUSTED/THIN_MARKET/NOTHING_POSTED — plus `scope`/`binding`, and, for a laned candidate, **`lanes`** (see below) | No `sourcing.jsonl` yet; a `candidate_id` with no bench profile, or one with no `search_plan.coverage`; neither a candidate nor both numbers | What to do about a reading — that is the `coverage` skill's own domain judgment (spec §4.6), never this tool's. |
 | `search_plan(candidate_id)` | A candidate id | That candidate's own `search_plan` block (`contract.json`'s `query_fields.search_plan` schema), plus `scope`/`binding` | `not_elicited` (playbook never run), `plan_missing` (elicited, no plan — derive one with the search-init skill, `skill://search-init/SKILL.md`), `plan_stale` (`written` predates `elicited`); an unknown candidate | Whether the plan is still the right one for this market — only that it is not stale by its own dates. |
 | `reload_inputs(since={})` | Optionally the `snapshot` object a previous call returned | A **`pull`** block (`pulled`, `commit_before`, `commit_after`, and `pull_error` when it could not) and one row per declared input — the seven blocks in `state://contract`'s `expected_from_agent` — each with `machine_path`, `is_dir`, `after` (`present`, `count`, `sha256`) and, when you passed `since`, `before` and `changed`; plus `reloaded_at`, the `snapshot` to carry, the `changed` block list, and `unknown_blocks` for any name in `since` this server declares no input for | The manifest cannot be read, is not an object, is missing a section, has a section typed as anything but a list of objects, declares a non-empty `owned`, or omits a block this server resolves a path for. **A pull that fails never refuses the call** — it is reported in `pull_error` and the re-read happens anyway | **Whether the SERVED CODE is current.** It pulls and re-reads your working files, so a file you pushed a minute ago shows `changed: true`; a change to `skills/` or `mcp/` still needs a redeploy, and only the served SHA answers that. |
 
@@ -89,6 +94,32 @@ storage this server was given: on the deployed machine that is the volume (`fly.
 temporary directory and does not survive a reboot. Either way the trace can simply be gone, and
 `make_judgment` refuses by name rather than pretending the id was malformed: rank again and judge
 against the new one.
+
+### Lanes — a laned profile's own ranking, coverage and judgment (#153)
+
+A profile whose `search_plan.lanes` (`skill://search-init/SKILL.md`) carries a `kept` lane never
+loses the plain, whole-pool/whole-window reading a one-lane practice already sees — every field
+this file already documents means exactly what it meant. What is added sits beside it:
+
+- **`match_roles`'s `lanes`** is one entry per kept lane: `lane_id`, `label`, the same shape `_cut`
+  gives the top-level ranking (`rows`, `ranked_from`, `provenance_note`, `trace_id`, `excluded`,
+  `warnings`), but ranked over the pool narrowed to records this lane's own titles or functional
+  focus match (`skill://posted-demand/SKILL.md`'s matching-by-function paragraph) — never the whole
+  pool re-sorted, and never the top-level ranking's own rows filtered after the fact. A lane with no
+  matching pool record refuses by name in its own entry rather than failing the whole call.
+- **`coverage_report`'s `lanes`** is one reading per kept lane, over `sourcing.jsonl` rows scoped to
+  `<candidate>/<lane id>` (`skill://posted-demand/references/sourcing-jsonl.md`), against that
+  lane's own `expected_thickness` — never the whole-window reading re-labelled. This is the fix for
+  the class this ticket names: a thin lane inside a thick window used to read `HEALTHY`.
+- **`make_judgment`'s `scope`** becomes `candidate:<id>/lane:<lane id>` when `trace_id` names a lane
+  ranking, and the row's own `note` carries `[lane:<lane id>]` ahead of whatever you passed —
+  `record.py`'s row has no field of its own for this (it is generated, not this repository's to
+  extend), so `note` is the ledger's only carrier. See `judgment-ledger.md`.
+- **`gaps_report(lane=...)`** narrows to judgments carrying that same `[lane:<id>]` note tag before
+  handing the ledger to `gaps.py` — a scratch, filtered copy, never a second ledger you own.
+
+None of this reaches an unlaned profile at all: `_kept_lanes` on a profile with no `search_plan.
+lanes` (or none `kept`) returns nothing, and every reply above is exactly its 2.2.0 shape.
 
 ### `warnings` — read them, and pass them on
 
@@ -191,7 +222,7 @@ where your repository keeps it. The manifest's `path` is that one.
 
 | Tool | Takes | Returns | Refuses when | Will never tell you |
 |---|---|---|---|---|
-| `make_judgment(trace_id, candidate_id, role_id, judgment, note="")` | The `trace_id` a ranking returned, the pair, a judgment word, free-text note | `record` (the finished `judgments.jsonl` row), `append_to`, `scope`/`binding`, and `ranked_at` (when that ranking ran) | The trace id is not one this server minted or is not on this machine; the query side is not the id the trace ranked for; the pair is not a row that ranking produced (and it says so if you excluded it); anything `record.py` itself refuses — the judgment word, the date, the ledger contract, or either id missing from bench/pool, naming the side, the id, the directory and how many records were in it | Whether you actually appended the row. **Nothing here writes: if you do not append it, nobody recorded it**, and the next `pool_stats` will not know either way |
+| `make_judgment(trace_id, candidate_id, role_id, judgment, note="")` | The `trace_id` a ranking returned, the pair, a judgment word, free-text note | `record` (the finished `judgments.jsonl` row), `append_to`, `scope`/`binding` (`candidate:<id>/lane:<lane id>` when `trace_id` names a lane ranking — see below), and `ranked_at` (when that ranking ran) | The trace id is not one this server minted or is not on this machine; the query side is not the id the trace ranked for; the pair is not a row that ranking produced (and it says so if you excluded it); anything `record.py` itself refuses — the judgment word, the date, the ledger contract, or either id missing from bench/pool, naming the side, the id, the directory and how many records were in it | Whether you actually appended the row. **Nothing here writes: if you do not append it, nobody recorded it**, and the next `pool_stats` will not know either way |
 
 **You append it.** `record` is one JSON line for your own repository's `judgments.jsonl`; write it
 and commit it. The row schema is `candidate, role, judgment, note, recorded, machine` — shaped by

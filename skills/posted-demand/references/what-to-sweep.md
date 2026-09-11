@@ -19,6 +19,13 @@ derived by `search-init` from the candidate's category and elicited preferences:
   whole bench; the named candidate's file when the sweep is for one person) and pull its
   `search_plan.posted_demand` block. `titles` is the query vocabulary; `boards` is either `"all"`
   (no board restriction — hunt broadly) or a stated list to restrict to.
+- **A profile carrying `search_plan.lanes` (#153) is swept per `kept` lane, not once from the
+  top-level `posted_demand` block.** Read each kept lane's own `titles`/`boards`, run the sweep for
+  it, and write `sourcing.jsonl`'s `scope` as `["<candidate>/<lane id>"]` — even for a profile with
+  exactly one kept lane, whose `titles`/`boards` are the same as the plan's top-level block: the
+  `/<lane id>` suffix is what lets `coverage_report` read that lane's own reading at all
+  (`sourcing-jsonl.md`). A `proposed` lane refuses this sweep by name, pointing at search-init's
+  judge step.
 - **A profile with no `search_plan` refuses this sweep by name.** Say exactly what is missing and
   point the operator at `search-init` (#24) to derive one — do not invent titles or boards from the
   profile's `market` or from this skill's own judgment. `search-init` is what turns a category and
