@@ -129,5 +129,85 @@
   "degrees": [
     "BS"
   ],
-  "credentials": []
+  "credentials": [],
+  "search_plan": {
+    "written": "2026-09-11",
+    "demand_visibility": [
+      "posted",
+      "trigger_inferred"
+    ],
+    "market_thickness": "thin",
+    "buyer": [
+      "hiring_manager",
+      "ta_team",
+      "ceo_board"
+    ],
+    "posted_demand": {
+      "titles": [
+        "VP Data & Analytics",
+        "VP Analytics",
+        "Head of Data",
+        "Head of Analytics",
+        "VP Data Products",
+        "SVP Data & Analytics",
+        "Chief Data Officer",
+        "Chief Analytics Officer",
+        "VP Sales Engineering",
+        "VP Solutions Engineering",
+        "Head of Sales Engineering"
+      ],
+      "boards": "all"
+    },
+    "hiring_triggers": {
+      "kinds": [
+        "growth_round",
+        "pe_platform",
+        "pe_add_on",
+        "new_ceo",
+        "carve_out",
+        "erp_or_transformation_program",
+        "expansion",
+        "agency_posting",
+        "exec_departure",
+        "interim_in_seat",
+        "ipo_prep",
+        "post_incident"
+      ],
+      "sectors": [
+        "healthcare",
+        "healthcare_adjacent",
+        "life_sciences"
+      ]
+    },
+    "company_discovery": {
+      "stack": null,
+      "stage": [
+        "growth",
+        "hypergrowth",
+        "established",
+        "turnaround"
+      ],
+      "headcount": [
+        "200,1000",
+        "1000,5000",
+        "5000,10000"
+      ]
+    },
+    "candidate_marketing": {
+      "buyers": [
+        "hiring_managers",
+        "ta_teams",
+        "post_round_ceos",
+        "carve_out_boards",
+        "retained_search_firms"
+      ],
+      "comp_structure": {
+        "cash_floor_stated": false
+      }
+    },
+    "coverage": {
+      "window_days": 30,
+      "expected_thickness": 1
+    }
+  }
 }
