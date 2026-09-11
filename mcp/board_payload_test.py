@@ -2,15 +2,17 @@
 # requires-python = ">=3.11"
 # dependencies = ["fastmcp>=3,<4", "fastembed>=0.4,<1", "numpy>=1.26,<3", "starlette>=0.40,<2"]
 # ///
-"""list_board_openings and check_posting_still_open never relay a board's raw payload (#145), and
-a 404 says how a real slug is found (#148) — against fixture payloads, never the live board APIs.
+"""list_board_openings and check_posting_still_open never relay a board's raw payload (#145), a
+404 says how a real slug is found (#148), and every board fetch names itself (#150) — against
+fixture payloads and a mocked urlopen, never the live board APIs.
 
 #145's own motivating measurement: `list_board_openings(greenhouse, strivehealth)` relayed
 1,616,020 characters for 55 openings. This pins, against fixtures, that a reply never exceeds its
 stated bound, that a 404 names skill://posted-demand/references/what-to-sweep.md rather than just
-the failure, that content on request is capped and says so when cut, and that `pool_stats`' `next`
-points at the same reference when a bench plan outreaches the pool (#148 AC-2). Run with
-`uv run --script mcp/board_payload_test.py`.
+the failure, that content on request is capped and says so when cut, that `pool_stats`' `next`
+points at the same reference when a bench plan outreaches the pool (#148 AC-2), that every board
+fetch carries a `User-Agent` and `Accept: application/json`, and that a 403 names them (#150).
+Run with `uv run --script mcp/board_payload_test.py`.
 """
 
 from __future__ import annotations
@@ -52,6 +54,75 @@ def _fake_board_get(fixtures: dict[str, object]):
             raise value
         return value
     return _get
+
+
+class _FakeResponse:
+    """A context-managed stand-in for `urllib.request.urlopen`'s return value."""
+
+    def __init__(self, body: bytes) -> None:
+        self._body = body
+
+    def __enter__(self) -> _FakeResponse:
+        return self
+
+    def __exit__(self, *exc_info: object) -> bool:
+        return False
+
+    def read(self) -> bytes:
+        return self._body
+
+
+def check_board_request_headers() -> None:
+    """Every board fetch sends a `User-Agent` naming this practice by contract version, and
+    `Accept: application/json` — Ashby 403s a request carrying neither (#150).
+    """
+    import urllib.request
+    from unittest import mock
+
+    captured: list = []
+    with mock.patch.object(
+        urllib.request, "urlopen",
+        side_effect=lambda request, timeout=30: captured.append(request) or _FakeResponse(b'{"jobs": []}'),
+    ):
+        srv._board_get(_greenhouse_url("acme"))
+    if not captured:
+        _fail("_board_get never called urlopen")
+        return
+    sent = captured[0]
+    user_agent, accept = sent.get_header("User-agent"), sent.get_header("Accept")
+    if user_agent and user_agent.startswith("sift-recruiting/") and srv._BOARD_REPO_URL in user_agent:
+        _ok(f"board fetch sent User-Agent {user_agent!r}")
+    else:
+        _fail(f"board fetch's User-Agent is wrong: {user_agent!r}")
+    if accept == "application/json":
+        _ok("board fetch sent Accept: application/json")
+    else:
+        _fail(f"board fetch's Accept header is wrong: {accept!r}")
+
+
+def check_403_names_headers() -> None:
+    """A 403 (or any non-404 HTTP failure) names the request headers this practice sent, so the
+    next 403 is a real one rather than a repeat of #150.
+    """
+    import urllib.error
+    import urllib.request
+    from unittest import mock
+
+    def _forbidden(request: urllib.request.Request, timeout: int = 30) -> None:
+        raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, None)
+
+    with mock.patch.object(urllib.request, "urlopen", side_effect=_forbidden):
+        try:
+            srv._board_get(_greenhouse_url("acme"))
+        except RuntimeError as exc:
+            message = str(exc)
+        else:
+            _fail("a 403 did not raise RuntimeError")
+            return
+    if "403" in message and "User-Agent" in message and "Accept" in message:
+        _ok(f"a 403 refusal names the headers sent: {message}")
+    else:
+        _fail(f"a 403 refusal does not name the request headers: {message}")
 
 
 def check_bounded_rows() -> None:
@@ -164,7 +235,9 @@ def check_thin_pool_hint() -> None:
 
 
 def main() -> int:
-    """Every board-payload behaviour #145 and #148 promise, checked against fixtures."""
+    """Every board-payload behaviour #145, #148 and #150 promise, checked against fixtures."""
+    check_board_request_headers()
+    check_403_names_headers()
     check_bounded_rows()
     check_row_cap()
     check_404_names_the_reference()
