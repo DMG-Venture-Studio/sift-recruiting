@@ -134,3 +134,26 @@ read-only by design).
   so a target (URLs under `events[].url` and `stack.evidence[].url`) is never verifiable by shape —
   the script is rendered by the generator, filed there (dmg-sift, the verify URL-slot ticket).
   `pool_stats`'s `next` guidance was, in Tower's words, the best-read line of the surface.
+
+## Tower's writing loop and email leg (2026-09-11, reported to this session)
+
+With the operator's go, Tower ran the loop for real against the deployed practice: four commits
+on main (the profile's elicited fields from the operator's own recorded statements; the derived
+search plan — thin, one expected new record in thirty days; a first posted-demand sweep over 33
+boards and 7 web searches that pooled three live, board-verified seats and wrote 40 sourcing
+rows), each pulled by the machine through `reload_inputs`. All four commits pass the repository's
+own checks on main, including `check_pool_record` over the three records. `match_roles` ranked the
+three (0.56, 0.45, 0.43; the provenance note "closest of the 3 on file, not best in the market"
+read as intended); `coverage_report` read the window as expected-or-thicker. The judgment rows wait
+on the operator's own verdicts.
+
+The email leg — the operator forwards a resume, Tower's mission reads it, calls the practice, and
+replies under the operator's reply grant — fired on the forward, was held at its first read by the
+mail vendor's own annotation (the vendor marks `get_message` as not read-only), was resumed by hand,
+called `pool_stats`, `search_plan` and `match_roles` correctly, then exhausted its token budget
+(853,259 against 800,000) hunting boards by guessed slug and re-reading the attachment, with no
+memo and no reply. Every practice call answered in under a second; the budget went on Tower's own
+side and is diagnosed there. Filed from the leg on this repository: #148 (the 404 on a guessed
+board slug should say how a slug is found and name the posted-demand reference). Filed on the
+generator from the loop: dmg-sift #729 (a zero-yield source reads HEALTHY because every per-source
+row takes the window's verdict). Filed earlier from the sweep: #145, #146, #147.
