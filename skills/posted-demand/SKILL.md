@@ -52,7 +52,7 @@ indistinguishable in the pool.
 
   | Board | Endpoint |
   |---|---|
-  | Greenhouse | `https://boards-api.greenhouse.io/v1/boards/<slug>/jobs` (add `?content=true` for descriptions) |
+  | Greenhouse | `https://boards-api.greenhouse.io/v1/boards/<slug>/jobs` — no `?content=true`; `list_board_openings` never fetches it, since one board's full descriptions ran to 1.6M characters (#145). One posting's own text is `check_posting_still_open(..., content=True)`'s job. |
   | Ashby | `https://api.ashbyhq.com/posting-api/job-board/<slug>` |
   | Lever | `https://api.lever.co/v0/postings/<slug>?mode=json` |
   | Workday | the tenant's CXS endpoint: `https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/jobs` (POST, JSON body) |
