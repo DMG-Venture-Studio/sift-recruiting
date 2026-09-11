@@ -29,6 +29,7 @@ That is the whole skill: it starts after elicitation, it configures, it orchestr
 |---|---|
 | `elicitation_status: elicited` and no `search_plan` | `derive` |
 | `search_plan.written` predates `elicited` — **stale by name** | `derive` again; the answers changed after the plan was made |
+| A plan carries a `lanes` entry whose `status` is `proposed` — **`lanes_proposed`** | Judge it (below) before anything downstream reads this plan |
 | The start of any sweep | `sweep --dry-run`, which reports the state above per candidate |
 | `coverage` reported a reading for a candidate | `replan` (see `references/replanning.md`) |
 
@@ -54,14 +55,38 @@ Two more refusals come from the declarations rather than from this skill, and bo
 to add:
 
 - **`plan_invalid`** — the derived plan is missing something `contract.json` declares **required**.
-  `posted_demand.titles` is the standing case, and the refusal says why it cannot simply be added:
-  **`candidate-profile-contract.md` declares no `titles` and no `stack` field**, yet `categories.md`
-  fills both cells "from the profile". Until those two are declared there, in the template and in
-  the playbook's *Recording it* list, the only profiles this skill can plan are ones carrying fields
-  no contract names. That is filed as this change's headline finding, not worked around here.
+  `posted_demand.titles` is the standing case, when a profile carries no `titles` at all —
+  `candidate-profile-contract.md` declares the field (it did not always; #93/#94 fixed that), so the
+  remedy today is the playbook's own elicitation step, not a contract change.
 - **A `**required**` cell with nothing to fill it** — the `ic` row marks `company_discovery.stack`
   required, so an `ic` profile with no stack refuses rather than planning a company-discovery motion
   that has nothing to invert.
+
+## Lanes — derived, then judged, before any sweep reads them (ruled 2026-09-11, #153)
+
+A generalist's plan carries more than one function: matt-fili's own titles span data/analytics
+leadership and sales-engineering leadership, and a plan that read them as one window let the first
+sweep's luck narrow him to whichever market it happened to fill. `derive` now also proposes
+`search_plan.lanes` — one per cluster of the plan's own `posted_demand.titles` that share a content
+word (`scripts/derive.py`'s `derive_lanes`), each carrying `id`, `label`, `narrative`, `titles`,
+`boards`, its own share of `expected_thickness`, `derived_from` (the exact `answer_literal` quotes
+it was built from), and `status: "proposed"`.
+
+**The operator never hand-writes a lane — the agent judges each proposed one.** Read a lane's
+`derived_from` against the rest of the profile's own statements, then write onto that lane, in the
+profile file, and commit:
+
+- `status`: `kept` (the titles are a real, distinct market), `merged` (fold it — say which lane it
+  joins in `judged_note` and move its `titles` there), or `dropped` (not a real lane — say why);
+- `judged`: today's date;
+- `judged_note`: one line, the reason.
+
+**A lane with no `derived_from` is not something to judge — it is a bug** (`does not count`,
+below): every lane's `derived_from` traces to an actual `answer_literal`, never composed.
+
+A plan carrying any `proposed` lane refuses `sweep`, and `search_plan`/`coverage_report`/
+`match_roles` read only `kept` lanes — a `proposed` or `dropped` one is invisible downstream, and a
+one-lane plan with its lane kept behaves exactly as a one-lane practice always has.
 
 ## The rest of the skill, in order
 
@@ -84,10 +109,10 @@ The acceptance run's synthetic fixtures were reset on 2026-09-08; the field repo
 ## After running it
 
 Report, per candidate: the categories, the thickness **and how it was arrived at** (one row, or the
-thinner of several), the expected thickness and window, every gap the derivation named, and — for a
-sweep — the motions in order with their blocks. For a re-plan: the reading, `coverage`'s own move,
-which blocks changed and which had nothing wider to take, and any drop-heavy feed with the reason it
-was not re-planned from.
+thinner of several), the expected thickness and window, every gap the derivation named, the lanes
+`derive` proposed and their `derived_from`, and — for a sweep — the motions in order with their
+blocks. For a re-plan: the reading, `coverage`'s own move, which blocks changed and which had
+nothing wider to take, and any drop-heavy feed with the reason it was not re-planned from.
 
 ## Read next
 

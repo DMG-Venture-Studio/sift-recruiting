@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -36,6 +37,7 @@ from categories import (  # noqa: E402 -- sibling module, path set immediately a
     COVERAGE_KEY,
     ELICITED_KEY,
     ELICITED_VALUE,
+    LANE_KEY,
     PLAN_KEY,
     STATUS_KEY,
     FromProfile,
@@ -239,10 +241,174 @@ def derive_plan(
             block[key] = value
         plan[motion] = block
     plan[COVERAGE_KEY]["expected_thickness"] = counts[plan["market_thickness"]]
+    plan[LANE_KEY] = derive_lanes(profile, plan, plan[COVERAGE_KEY]["expected_thickness"])
     thickness_from = _thickness_from(
         names, [table[name].properties["market_thickness"] for name in names]
     )
     return Derivation(plan=plan, gaps=gaps, thickness_from=thickness_from)
+
+
+# --- lanes: one per function cluster in the plan's own titles, agent-judged before any sweep ----
+# Ruled by the owner 2026-09-11 (#153): a generalist's plan carries lanes so a sweep, a coverage
+# reading and a ranking can each say which of a candidate's markets they are about, instead of one
+# window that narrows to whichever market the first sweep happened to fill.
+
+LANE_STATUSES = ("proposed", "kept", "merged", "dropped")
+JUDGED_STATUSES = LANE_STATUSES[1:]  # a lane in one of these has already been judged once
+_LANE_STOPWORDS = frozenset({"vp", "svp", "evp", "chief", "head", "of", "the", "and", "officer", "director", "for", "a"})
+_WORD_RE = re.compile(r"[a-z0-9]+")
+
+
+def _significant_words(text: str) -> list[str]:
+    """`text`'s own content words, lowercased and in order — seniority/connective words dropped.
+
+    The same tokenization both a lane's clustering and its `id`/`label` read: a title's *function*
+    is what is left once the words that describe seniority rather than function (`VP`, `Chief`,
+    `Head`, `Officer`) or that merely connect words (`of`, `and`) are stripped. Nothing here is a
+    table of function names — a title with no word in common with any other title is its own lane,
+    whatever it says.
+    """
+    return [word for word in _WORD_RE.findall(text.lower()) if word not in _LANE_STOPWORDS]
+
+
+def _title_clusters(titles: list[str]) -> list[list[str]]:
+    """`titles` grouped by shared content words — a union-find over what each title states.
+
+    No table names the clusters: `categories.md`'s own row states one generic description per
+    category ("the function at VP/Head/Director"), never a list of functions a title could belong
+    to. Two titles land in one lane exactly when they share a content word, which is the mechanical
+    form of "the same function" a title string can state without this script composing anything the
+    candidate did not write. Cluster order is titles' own first-appearance order, so deriving twice
+    from the same profile always proposes the same lanes in the same order.
+    """
+    words_by_title = [_significant_words(title) for title in titles]
+    parent = list(range(len(titles)))
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    first_seen: dict[str, int] = {}
+    for index, words in enumerate(words_by_title):
+        for word in words:
+            if word in first_seen:
+                root_a, root_b = find(index), find(first_seen[word])
+                if root_a != root_b:
+                    parent[root_a] = root_b
+            else:
+                first_seen[word] = index
+    clusters: dict[int, list[str]] = {}
+    for index, title in enumerate(titles):
+        clusters.setdefault(find(index), []).append(title)
+    return list(clusters.values())
+
+
+def _lane_words(titles: list[str]) -> list[str]:
+    """The content words `titles` share, in first-appearance order — or, for a lone title, its own.
+
+    A lane of more than one title takes only the words that connect two or more of them (the ones
+    `_title_clusters` actually matched on); a lone title's lane takes all of its own, since nothing
+    connected it to anything else.
+    """
+    counts: dict[str, int] = {}
+    order: list[str] = []
+    for title in titles:
+        for word in dict.fromkeys(_significant_words(title)):  # once per title, not per occurrence
+            if word not in counts:
+                order.append(word)
+            counts[word] = counts.get(word, 0) + 1
+    threshold = 2 if len(titles) > 1 else 1
+    return [word for word in order if counts[word] >= threshold] or order
+
+
+def _lane_id(words: list[str]) -> str:
+    """A lane's slug: its own words, hyphenated — `general` for a title with none of its own."""
+    return "-".join(words) if words else "general"
+
+
+def _lane_label(words: list[str]) -> str:
+    """A lane's human label: its own words, title-cased — `General` for a title with none."""
+    return " & ".join(word.capitalize() for word in words) if words else "General"
+
+
+def _lane_quotes(profile: dict) -> list[tuple[str, str]]:
+    """Every operator statement a lane's `derived_from`/`narrative` may quote — never composed.
+
+    The two places a candidate's own titles come from: the `functional_focus` preference's own
+    `answer_literal`, and `elicitation_notes.titles.answer_literal` when the playbook recorded one.
+    A profile that predates either states nothing here, and a lane derived from it says so rather
+    than inventing a sentence.
+    """
+    quotes: list[tuple[str, str]] = []
+    for pref in profile.get("preferences") or []:
+        if not isinstance(pref, dict) or pref.get("dimension") != "functional_focus":
+            continue
+        literal = pref.get("answer_literal")
+        if isinstance(literal, str) and literal.strip():
+            quotes.append(("functional_focus", literal.strip()))
+    notes = profile.get(NOTES_KEY)
+    titles_note = notes.get("titles") if isinstance(notes, dict) else None
+    if isinstance(titles_note, dict):
+        literal = titles_note.get("answer_literal")
+        if isinstance(literal, str) and literal.strip():
+            quotes.append(("titles", literal.strip()))
+    return quotes
+
+
+def derive_lanes(profile: dict, plan: dict, expected_thickness: int) -> list[dict]:
+    """This plan's `posted_demand.titles`, clustered into function lanes — the ruling's own shape.
+
+    Every freshly-proposed lane starts `status: "proposed"`: an agent judges each one against its
+    own `derived_from` before any sweep, ranking or coverage reading reads it
+    (`skills/search-init/SKILL.md`'s judge step) — this function proposes, it never keeps. A lane
+    already judged (`kept`/`merged`/`dropped`) on the profile's OWN prior plan is carried forward
+    unchanged when this run computes the identical cluster for it (same `id`, same `titles`): a
+    re-derive triggered by some OTHER motion's changed answer must not silently reset a judgment
+    nobody asked to redo. A cluster this run computes differently — new titles, a merged or split
+    cluster — starts `proposed` again, because the statements it would be judged against just
+    changed.
+    """
+    titles = plan.get("posted_demand", {}).get("titles")
+    if not isinstance(titles, list) or not titles:
+        return []
+    quotes = _lane_quotes(profile)
+    prior = {
+        lane["id"]: lane
+        for lane in (profile.get(PLAN_KEY) or {}).get(LANE_KEY) or []
+        if isinstance(lane, dict) and isinstance(lane.get("id"), str)
+    }
+    clusters = _title_clusters(titles)
+    base, extra = divmod(expected_thickness, len(clusters))
+    lanes = []
+    for index, cluster in enumerate(clusters):
+        words = _lane_words(cluster)
+        label = _lane_label(words)
+        lane_id = _lane_id(words)
+        existing = prior.get(lane_id)
+        carried = (
+            existing is not None
+            and existing.get("status") in JUDGED_STATUSES
+            and sorted(existing.get("titles") or []) == sorted(cluster)
+        )
+        lanes.append({
+            "id": lane_id,
+            "label": label,
+            "narrative": (
+                f"{label} \N{EM DASH} " + " ".join(text for _, text in quotes) if quotes else
+                f"{label} \N{EM DASH} no operator statement this derivation can quote; run the "
+                "elicitation playbook's category step so this lane has something to judge against."
+            ),
+            "titles": cluster,
+            "boards": plan.get("posted_demand", {}).get("boards"),
+            "expected_thickness": max(1, base + (1 if index < extra else 0)),
+            "derived_from": [f"{field}: {text!r}" for field, text in quotes],
+            "status": existing["status"] if carried else "proposed",
+            "judged": existing.get("judged") if carried else None,
+            "judged_note": existing.get("judged_note") if carried else None,
+        })
+    return lanes
 
 
 # --- checking the written plan against contract.json's declared shape ---------------------------
@@ -368,6 +534,16 @@ def plan_state(profile: dict, label: str) -> str | None:
         return (
             f"plan_stale: {label} was elicited on {elicited} and planned on {written} — the plan "
             "predates the answers it claims to come from; re-derive it"
+        )
+    unjudged = [
+        lane["id"] for lane in plan.get(LANE_KEY) or []
+        if isinstance(lane, dict) and lane.get("status") == "proposed"
+    ]
+    if unjudged:
+        return (
+            f"lanes_proposed: {label}'s search_plan carries {len(unjudged)} unjudged lane(s) "
+            f"({', '.join(unjudged)}) — judge each against its own derived_from with search-init "
+            "(SKILL.md's judge step) before a sweep, a ranking or a coverage reading reads this plan"
         )
     return None
 

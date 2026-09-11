@@ -676,6 +676,155 @@ def _rank_full(
     return report, excluded, unmatched
 
 
+# --- lanes: a laned profile's own ranking, per kept lane (#153) --------------------------------
+# `search_plan.lanes` is search-init's own algebra over a candidate's titles
+# (`skills/search-init/scripts/derive.py`); this server never derives or judges one, it only reads
+# the ones already `kept`. The word-overlap match below is duplicated rather than imported from
+# that skill's own `categories.py`, whose docstring reserves it "read by plan.py, and by nothing
+# else" (C2) — this is the mechanical form of `skills/posted-demand/SKILL.md`'s matching-by-function
+# paragraph, applied to a pool record instead of a live posting.
+_LANE_MATCH_STOPWORDS = frozenset(
+    {"vp", "svp", "evp", "chief", "head", "of", "the", "and", "officer", "director", "for", "a"}
+)
+# Occupational suffixes common enough across unrelated functions that sharing only one of them is
+# not evidence of "the same function" — "Head of Engineering, Data Platform" and "VP Sales
+# Engineering" share `engineering` and mean nothing alike. Distinct from `_LANE_MATCH_STOPWORDS`
+# (seniority words, dropped everywhere): these words carry real content within a candidate's own
+# narrow title list, which is why `derive.py`'s clustering (over that list alone) does not need
+# this list at all — it only matters once a lane is matched against the open vocabulary of a pool.
+_LANE_MATCH_GENERIC_WORDS = frozenset(
+    {"engineering", "leadership", "management", "technology", "development", "operations", "product"}
+)
+_LANE_MATCH_WORD_RE = re.compile(r"[a-z0-9]+")
+
+
+def _lane_match_words(text: object) -> set[str]:
+    """`text`'s own content words — seniority/connective words dropped, same as `derive.py`'s."""
+    return {
+        word for word in _LANE_MATCH_WORD_RE.findall(str(text).lower())
+        if word not in _LANE_MATCH_STOPWORDS
+    }
+
+
+def _kept_lanes(profile: object) -> list[dict]:
+    """This profile's own `search_plan.lanes` whose `status` is `kept` — a laned ranking's set.
+
+    A `proposed`, `merged` or `dropped` lane never reaches a ranking or a coverage reading:
+    search-init's judgment step is what turns a proposal into something downstream may read
+    (skill://search-init/SKILL.md).
+    """
+    if not isinstance(profile, dict):
+        return []
+    plan = profile.get("search_plan")
+    lanes = plan.get("lanes") if isinstance(plan, dict) else None
+    return [lane for lane in lanes if isinstance(lane, dict) and lane.get("status") == "kept"] \
+        if isinstance(lanes, list) else []
+
+
+def _lane_word_match(record_words: set[str], lane_words: set[str]) -> bool:
+    """Whether an overlap between a record's words and a lane's own words is real evidence.
+
+    One shared word counts only when it is not purely generic (`_LANE_MATCH_GENERIC_WORDS`); two or
+    more shared words count regardless, on the theory that two weak signals together are stronger
+    than either alone. A precision-biased proxy for what `skills/posted-demand/SKILL.md`'s
+    matching-by-function paragraph asks a human to judge — see that file for the actual rule; this
+    is only what a mechanical filter can safely stand in for it.
+    """
+    overlap = record_words & lane_words
+    return bool(overlap - _LANE_MATCH_GENERIC_WORDS) or len(overlap) >= 2
+
+
+def _record_matches_lane(record: dict, lane_words: set[str]) -> bool:
+    """Whether a pool record's own title or functional focus falls in a lane's own words."""
+    if not lane_words:
+        return False
+    if _lane_word_match(_lane_match_words(record.get("title", "")), lane_words):
+        return True
+    focus = record.get("functional_focus")
+    return isinstance(focus, str) and _lane_word_match(_lane_match_words(focus), lane_words)
+
+
+def _pool_for_lane(
+    directory: Path, lane: dict, exclude: Sequence[str], tmp: Path
+) -> tuple[Path, list[str]]:
+    """A stand-in for `directory` holding only the records this lane's own titles match.
+
+    Built the way `_pool_without` builds its own stand-in — symlinks plus the embedding cache
+    copied alongside, since `match.py` ranks a DIRECTORY — narrowed twice: first to what
+    `skills/posted-demand/SKILL.md`'s matching-by-function paragraph calls this lane, then by the
+    caller's own `exclude`. Returns the directory to rank and the `exclude` ids actually found (and
+    removed) inside it; an `exclude` id this lane never matched is not this function's to warn
+    about — `match_roles`' own top-level ranking already does, over the whole pool.
+    """
+    rendered = _rendered("match")
+    lane_words: set[str] = set()
+    for title in lane.get("titles") or []:
+        lane_words |= _lane_match_words(title)
+    wanted, removed = set(exclude), []
+    kept = tmp / f"{directory.name}--{lane.get('id', 'lane')}"
+    kept.mkdir(parents=True)
+    for path in sorted(directory.glob("*.json")):
+        if path.name.startswith("."):
+            continue
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(raw, dict) or not _record_matches_lane(raw, lane_words):
+            continue
+        record_id = _id_of(path)
+        if record_id in wanted:
+            removed.append(record_id)
+            continue
+        (kept / path.name).symlink_to(path.resolve())
+    cache = rendered.embedding_cache_path(directory)
+    if cache.exists():
+        shutil.copyfile(cache, rendered.embedding_cache_path(kept))
+    return kept, sorted(removed)
+
+
+def _rank_lane(query_json: str, directory: Path, lane: dict, exclude: Sequence[str]) -> tuple[dict, list[str]]:
+    """One lane's own `match.py rank --json`, over the pool narrowed to that lane. See `_rank_full`."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        query = _query_file(query_json, tmp)
+        pool, removed = _pool_for_lane(directory, lane, exclude, tmp)
+        args = ["rank", "--query", str(query), "--pool", str(pool), "--json"]
+        if _contract().exists():
+            args += ["--contract", str(_contract())]
+        report = json.loads(_run("match.py", *args))
+    return report, removed
+
+
+def _lane_rankings(profile: dict, lanes: list[dict], k: int, exclude: Sequence[str]) -> list[dict]:
+    """Every kept lane's own ranking — its own pool subset, its own trace, its own provenance note.
+
+    The top-level ranking this sits beside is never touched: `does not count` names exactly this
+    (`skills/search-init/SKILL.md`) — a per-lane ranking that silently re-sorts the window ranking.
+    """
+    results = []
+    for lane in lanes:
+        lane_id, label = lane.get("id"), lane.get("label")
+        try:
+            report, removed = _rank_lane(json.dumps(profile), _pool_dir(), lane, exclude)
+        except Refused as exc:
+            results.append({"lane_id": lane_id, "label": label, "refused": str(exc)})
+            continue
+        payload = _cut(report, k, removed, [])
+        payload["lane_id"] = lane_id
+        payload["label"] = label
+        payload["provenance_note"] = (
+            f"rank 1 of {payload['ranked_from']} means closest of the {payload['ranked_from']} in "
+            f"the {label!r} lane, not best in the market"
+        )
+        payload["trace_id"], cache_warnings = _write_trace(
+            "match_roles", profile, k, removed, report, lane=lane_id
+        )
+        payload["warnings"] += cache_warnings
+        results.append(payload)
+    return results
+
+
 def _exclusion_warnings(unmatched: Sequence[str]) -> list[str]:
     """What a caller must be told about its own exclude list: the ids that matched no record."""
     if not unmatched:
@@ -723,15 +872,16 @@ def _write_trace(
     k: int,
     excluded: list[str],
     report: dict,
+    lane: str | None = None,
 ) -> tuple[str, list[str]]:
     """Cache one ranking's shape under a fresh id; return the id, and any warning about writing it.
 
     Two readers, and they want different fields — said here because the store's contract is this
     function and a field whose reason names the wrong reader is a field nobody maintains:
 
-    - `make_judgment` reads `direction`, `query_id`, `excluded` and `report` — which side of the
-      pair was the query, whether this pair is in the ranking, and the row to build the machine's
-      side from, all without ranking again.
+    - `make_judgment` reads `direction`, `query_id`, `excluded`, `lane` and `report` — which side of
+      the pair was the query, whether this pair is in the ranking, which lane (if any) produced it,
+      and the row to build the machine's side from, all without ranking again.
     - **an audit** reads `query_id`, `query_hash`, `k` and `created` — WHICH record was ranked
       (`query_id`, confirmed against the record on file by recomputing `query_hash` the same way,
       below), how much of it the caller was shown, and when. `skills/deployment-audit/SKILL.md` is
@@ -763,6 +913,7 @@ def _write_trace(
         "query_hash": _digest(json.dumps(query, sort_keys=True).encode()) if isinstance(query, dict) else "",
         "k": k,
         "excluded": excluded,
+        "lane": lane,
         "report": report,
     }
     try:
@@ -813,9 +964,10 @@ def _load_trace(trace_id: str) -> dict:
 def match_roles(profile_json: str, k: int = 10, exclude: list[str] = []) -> dict:  # noqa: B006
     """Candidate → roles: rank the JD pool against a candidate profile (full JSON as a string).
 
-    `exclude` removes pool ids before ranking runs, so `k` and `ranked_from` count what is left.
-    Refuses when the pool is empty or the profile carries no `narrative`. Full contract, including
-    `trace_id`, `warnings` and what marks a role's own `requirements`:
+    `exclude` removes pool ids before ranking runs, so `k` and `ranked_from` count what is left. A
+    laned profile's reply also carries `lanes`: one ranking per kept lane, beside this unchanged
+    top-level one. Refuses when the pool is empty or the profile carries no `narrative`. Full
+    contract, including `trace_id`, `warnings` and what marks a role's own `requirements`:
     skill://recruiting-service/references/tool-contract.md.
     """
     try:
@@ -832,6 +984,9 @@ def match_roles(profile_json: str, k: int = 10, exclude: list[str] = []) -> dict
     )
     payload["trace_id"], cache_warnings = _write_trace("match_roles", profile, k, excluded, report)
     payload["warnings"] += cache_warnings
+    lanes = _kept_lanes(profile)
+    if lanes:
+        payload["lanes"] = _lane_rankings(profile, lanes, k, exclude)
     return payload
 
 
@@ -963,6 +1118,18 @@ def _machine_side(row: dict, report: dict) -> dict:
         ) from exc
 
 
+def _judgment_scope(candidate_id: str, lane_id: str | None) -> str:
+    """The generator's own scope shape, extended with the lane a laned ranking was made in (#153).
+
+    `candidate:<id>` unchanged when no lane produced this trace; `candidate:<id>/lane:<lane id>`
+    when it did. `record.py`'s own row schema has no field for this (it is generated, not this
+    repository's to extend), so the ledger's own carrier is `note` — see `make_judgment` and
+    `judgment-ledger.md`.
+    """
+    base = _candidate_scope(candidate_id)
+    return f"{base}/lane:{lane_id}" if lane_id else base
+
+
 @served(annotations=READ_ONLY)
 def make_judgment(
     trace_id: str, candidate_id: str, role_id: str, judgment: str, note: str = ""
@@ -977,13 +1144,17 @@ def make_judgment(
         trace = _load_trace(trace_id)
         row = _trace_row(trace, candidate_id, role_id)
         snapshot = _machine_side(row, trace["report"])
-        record = _shaped_row(candidate_id, role_id, judgment, note, snapshot)
+        lane_id = trace.get("lane") or None
+        # `record.py`'s row has no lane field of its own (#153) — `note` is the only one it carries
+        # through unedited, so a laned judgment's row says which lane it was made in there.
+        noted = f"[lane:{lane_id}] {note}".strip() if lane_id else note
+        record = _shaped_row(candidate_id, role_id, judgment, noted, snapshot)
     except Refused as exc:
         return {"refused": str(exc)}
     return {
         "record": record,
         "append_to": "judgments.jsonl",
-        "scope": _candidate_scope(candidate_id),
+        "scope": _judgment_scope(candidate_id, lane_id),
         "binding": LOCAL_BINDING,
         "ranked_at": trace.get("created", ""),
     }
@@ -1070,6 +1241,50 @@ def _thin_pool_hint(pool_count: int, bench_records: Sequence[dict]) -> str | Non
     return None
 
 
+def _lanes_proposed_hint(bench_records: Sequence[dict]) -> str | None:
+    """The search-init pointer for `next`, when a bench profile carries an unjudged lane (#153).
+
+    Named before an agent sweeps, ranks or reads coverage on a plan whose lanes were only ever
+    proposed — the same "named before guessing" posture `_thin_pool_hint` already holds for a thin
+    pool. Reads every bench record for the first one carrying a proposed lane, for the same reason
+    `_thin_pool_hint` does: planning and judging land per-candidate and out of order.
+    """
+    for record in bench_records:
+        plan = record.get("search_plan") if isinstance(record, dict) else None
+        lanes = plan.get("lanes") if isinstance(plan, dict) else None
+        proposed = [
+            lane["id"] for lane in lanes or []
+            if isinstance(lane, dict) and lane.get("status") == "proposed"
+        ]
+        if proposed:
+            return (
+                f"{record.get('id')!r}'s search plan carries {len(proposed)} unjudged lane(s) "
+                f"({', '.join(proposed)}) \N{EM DASH} judge the proposed lanes with search-init "
+                "(skill://search-init/SKILL.md) before sweeping, ranking or reading coverage for it."
+            )
+    return None
+
+
+def _thin_lane_hint(pool_count: int, bench_records: Sequence[dict]) -> str | None:
+    """The posted-demand pointer for `next`, per kept lane whose own expected thickness the whole
+    shared pool does not reach — the per-lane form of `_thin_pool_hint` (#153).
+    """
+    for record in bench_records:
+        plan = record.get("search_plan") if isinstance(record, dict) else None
+        lanes = plan.get("lanes") if isinstance(plan, dict) else None
+        for lane in lanes or []:
+            if not isinstance(lane, dict) or lane.get("status") != "kept":
+                continue
+            expected = lane.get("expected_thickness")
+            if isinstance(expected, int) and pool_count < expected:
+                return (
+                    f"{record.get('id')!r}'s {lane.get('label')!r} lane expects {expected} role(s); "
+                    f"the pool holds {pool_count} across the whole practice \N{EM DASH} sweep that "
+                    "lane's own titles and boards, not the whole plan's."
+                )
+    return None
+
+
 def _next_acts(
     pool_count: int, bench_count: int, pool_bad: int, bench_bad: int,
     pool_ids: Sequence[str] = (), bench_ids: Sequence[str] = (),
@@ -1108,6 +1323,8 @@ def _next_acts(
             "record that is silently not there."
         )
     thin_hint = _thin_pool_hint(pool_count, bench_records)
+    lanes_hint = _lanes_proposed_hint(bench_records)
+    thin_lane_hint = None if lanes_hint else _thin_lane_hint(pool_count, bench_records)
     if pool_count and bench_count:
         return acts + [
             f"{pool_count} role(s) in the pool and {bench_count} profile(s) on the bench "
@@ -1120,6 +1337,8 @@ def _next_acts(
             "make_judgment() shapes a judgment row against the trace_id a ranking returned and "
             "hands it back; you append it to judgments.jsonl in your clone and commit it.",
             *([thin_hint] if thin_hint else []),
+            *([lanes_hint] if lanes_hint else []),
+            *([thin_lane_hint] if thin_lane_hint else []),
             REPO_SENTENCE,
         ]
     acts.append(
@@ -1137,6 +1356,10 @@ def _next_acts(
         acts.append(LOAD_ACT)
     if thin_hint:
         acts.append(thin_hint)
+    if lanes_hint:
+        acts.append(lanes_hint)
+    elif thin_lane_hint:
+        acts.append(thin_lane_hint)
     acts += [PUBLISH_ACT, THEN_RANK, REPO_SENTENCE, NO_FILE_TOOLS]
     return acts
 
@@ -1290,23 +1513,53 @@ def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
             return {"refused": str(exc)}
 
 
+def _ledger_scoped_to_lane(ledger: Path, lane: str, tmp: Path) -> Path:
+    """A scratch copy of `ledger` holding only rows made against `lane` — for `gaps_report` (#153).
+
+    `record.py`'s row has no field for a lane (it is generated, not this repository's to extend);
+    `note` is where `make_judgment` writes it (`[lane:<id>] ...`), so that is what this greps for.
+    A row this narrows out is not this function's concern — `gaps_report()` with no `lane` reads
+    the whole ledger exactly as before.
+    """
+    tag = f"[lane:{lane}]"
+    lines = [
+        line for line in ledger.read_text(encoding="utf-8").splitlines()
+        if line.strip() and tag in json.loads(line).get("note", "")
+    ]
+    scoped = tmp / "judgments.jsonl"
+    scoped.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+    return scoped
+
+
 @served(annotations=READ_ONLY)
-def gaps_report() -> dict:
+def gaps_report(lane: str = "") -> dict:
     """Judgments that disagree with the marks, routed to proposed edits — run it before overriding
     either side of a disagreement; the report proposes, the human disposes.
 
-    Refuses by name when there is no `judgments.jsonl` to read. Full contract, including what a
-    stale or `unlisted` row means here: skill://recruiting-service/references/tool-contract.md.
+    `lane` narrows to judgments made against that lane id (#153), read off `note` since a laned
+    judgment's row has nowhere else to carry it — see `make_judgment`. Refuses by name when there
+    is no `judgments.jsonl` to read. Full contract: skill://recruiting-service/references/tool-contract.md.
     """
+    ledger = _ledger()
     try:
-        args = ["gaps", "--ledger", str(_ledger()), "--json"]
-        if _bench_dir().exists():
-            args += ["--current-candidates", str(_bench_dir())]
-        if _pool_dir().exists():
-            args += ["--current-roles", str(_pool_dir())]
-        return json.loads(_run("gaps.py", *args))
+        with tempfile.TemporaryDirectory() as tmpdir:
+            if lane:
+                if not ledger.exists():
+                    return {"refused": f"no ledger at {ledger} — record a judgment first"}
+                ledger_path = _ledger_scoped_to_lane(ledger, lane, Path(tmpdir))
+            else:
+                ledger_path = ledger
+            args = ["gaps", "--ledger", str(ledger_path), "--json"]
+            if _bench_dir().exists():
+                args += ["--current-candidates", str(_bench_dir())]
+            if _pool_dir().exists():
+                args += ["--current-roles", str(_pool_dir())]
+            payload = json.loads(_run("gaps.py", *args))
     except Refused as exc:
         return {"refused": str(exc)}
+    if lane:
+        payload["lane"] = lane
+    return payload
 
 
 @served(annotations=READ_ONLY)
@@ -2047,6 +2300,51 @@ def _sourcing_ledger() -> Path:
     return _root_for("sourcing.jsonl", SOURCING_LEDGER_VAR)
 
 
+def _scope_names_candidate(scope: Sequence[str], candidate_id: str) -> bool:
+    """Whether a sourcing row's `scope` names this whole candidate — laned or not (#153).
+
+    A laned sweep writes `<candidate>/<lane id>` (`skills/posted-demand/references/sourcing-jsonl.
+    md`); an unlaned one writes the candidate id alone. Both count toward this candidate's own
+    whole-window reading, which is why this replaces the old exact `candidate_id in row.scope`.
+    """
+    prefix = f"{candidate_id}/"
+    return any(one == candidate_id or one.startswith(prefix) for one in scope)
+
+
+def _scope_names_lane(scope: Sequence[str], candidate_id: str, lane_id: str) -> bool:
+    """Whether a sourcing row's `scope` names this one lane, exactly (#153)."""
+    return f"{candidate_id}/{lane_id}" in scope
+
+
+def _lane_coverage(rendered, rows: Sequence, candidate_id: str, lane: dict, window_days: int) -> dict:
+    """One kept lane's own coverage reading: the plan's shared window, this lane's own thickness.
+
+    Never the whole-window reading re-labelled (`does not count`, `skills/search-init/SKILL.md`) —
+    `rows` is filtered to this lane's own scoped rows before `coverage_report` ever sees them.
+    """
+    lane_id, label = lane.get("id"), lane.get("label")
+    expected = lane.get("expected_thickness")
+    if not isinstance(expected, int) or expected < 1:
+        return {"lane_id": lane_id, "label": label, "refused": (
+            f"lane {lane_id!r} carries no valid expected_thickness \N{EM DASH} re-derive this "
+            "plan with search-init"
+        )}
+    scoped = [row for row in rows if _scope_names_lane(row.scope, candidate_id, lane_id)]
+    report = rendered.coverage_report(scoped, window_days=window_days, expected_thickness=expected)
+    payload = rendered.coverage_report_dict(report)
+    payload["lane_id"], payload["label"] = lane_id, label
+    if not payload["by_source"] and not payload["by_motion"]:
+        payload["no_reading"] = True
+        label_bit = f"{candidate_id}/{lane_id}"
+        payload["note"] = (
+            f"{payload['rows_outside_window']} sourcing.jsonl row(s) scoped to {label_bit} exist, "
+            f"but none within the last {window_days}d" if payload["rows_outside_window"] else
+            f"no sourcing.jsonl rows are scoped to {label_bit} \N{EM DASH} nothing has swept for "
+            "this lane yet"
+        )
+    return payload
+
+
 @served(annotations=READ_ONLY)
 def coverage_report(
     candidate_id: str = "", window_days: int = 0, expected_thickness: int = 0
@@ -2054,8 +2352,9 @@ def coverage_report(
     """Are we finding what exists — the factory's thickness/yield reading over `sourcing.jsonl`,
     by `candidate_id` alone or by `window_days`+`expected_thickness` for the whole practice.
 
-    Refuses when there is no sweep ledger yet, or a `candidate_id` names no `search_plan.coverage`.
-    Full contract: skill://recruiting-service/references/tool-contract.md.
+    A laned candidate's reply also carries `lanes`, one reading per kept lane. Refuses when there is
+    no sweep ledger yet, or a `candidate_id` names no `search_plan.coverage`. Full contract:
+    skill://recruiting-service/references/tool-contract.md.
     """
     ledger = _sourcing_ledger()
     if not ledger.exists():
@@ -2098,7 +2397,10 @@ def coverage_report(
         )}
     try:
         rows = rendered.parse_sweep_jsonl(ledger.read_text(encoding="utf-8"))
-        scoped = [row for row in rows if candidate_id in row.scope] if candidate_id else rows
+        scoped = (
+            [row for row in rows if _scope_names_candidate(row.scope, candidate_id)]
+            if candidate_id else rows
+        )
         report = rendered.coverage_report(
             scoped, window_days=window_days, expected_thickness=expected_thickness
         )
@@ -2108,6 +2410,12 @@ def coverage_report(
     payload["candidate"] = candidate_id or None
     payload["scope"] = _candidate_scope(candidate_id) if candidate_id else SCOPE_DEFAULT
     payload["binding"] = LOCAL_BINDING
+    if candidate_id:
+        lanes = _kept_lanes(profile)
+        if lanes:
+            payload["lanes"] = [
+                _lane_coverage(rendered, rows, candidate_id, lane, window_days) for lane in lanes
+            ]
     if not payload["by_source"] and not payload["by_motion"]:
         label = candidate_id or "(whole practice)"
         payload["no_reading"] = True

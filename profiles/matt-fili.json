@@ -212,6 +212,51 @@
     "coverage": {
       "window_days": 30,
       "expected_thickness": 1
-    }
+    },
+    "lanes": [
+      {
+        "id": "data-analytics",
+        "label": "Data & Analytics",
+        "narrative": "Data & Analytics — data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct.",
+        "titles": [
+          "VP Data & Analytics",
+          "VP Analytics",
+          "Head of Data",
+          "Head of Analytics",
+          "VP Data Products",
+          "SVP Data & Analytics",
+          "Chief Data Officer",
+          "Chief Analytics Officer"
+        ],
+        "boards": "all",
+        "expected_thickness": 1,
+        "derived_from": [
+          "functional_focus: 'data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded'",
+          "titles: \"Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct.\""
+        ],
+        "status": "kept",
+        "judged": "2026-09-11",
+        "judged_note": "derived_from quotes the operator's own 2026-08-28 functional_focus statement naming both this lane's titles and the other lane's in one sentence; every title in this lane is a seat name the operator actually gave, so kept as its own lane rather than merged or dropped."
+      },
+      {
+        "id": "sales-engineering",
+        "label": "Sales & Engineering",
+        "narrative": "Sales & Engineering — data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct.",
+        "titles": [
+          "VP Sales Engineering",
+          "VP Solutions Engineering",
+          "Head of Sales Engineering"
+        ],
+        "boards": "all",
+        "expected_thickness": 1,
+        "derived_from": [
+          "functional_focus: 'data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded'",
+          "titles: \"Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct.\""
+        ],
+        "status": "kept",
+        "judged": "2026-09-11",
+        "judged_note": "derived_from quotes the operator's own 2026-08-28 functional_focus statement naming both this lane's titles and the other lane's in one sentence; every title in this lane is a seat name the operator actually gave, so kept as its own lane rather than merged or dropped."
+      }
+    ]
   }
 }

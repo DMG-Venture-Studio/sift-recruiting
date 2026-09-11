@@ -23,7 +23,7 @@ illustration, is authoritative):
 | `new_to_pool` | How many of that candidate's own matches were new to `pool/`. |
 | `dead_on_verify` | How many of that candidate's own matches were already closed when the ATS API was asked. |
 | `excluded` | How many of that candidate's own matches this sweep's own rules kept out — the agency diversions, both the ones written as `agency_posting` events and the ones dropped with a report line. |
-| `scope` | **The one candidate id this row belongs to**, as a one-element array — `coverage.py`'s validated parser requires the JSON type (`_parse_scope`), so a single candidate is still written `["cio-candidate"]`, never a bare string. |
+| `scope` | **The one candidate id this row belongs to**, as a one-element array — `coverage.py`'s validated parser requires the JSON type (`_parse_scope`), so a single candidate is still written `["cio-candidate"]`, never a bare string. For a profile carrying `search_plan.lanes` (#153), the one element is `"<candidate>/<lane id>"` instead of the bare candidate id — a sweep run for that lane's own titles and boards, never the whole plan's. |
 
 ## One board read, more than one candidate (#105)
 
