@@ -13,8 +13,8 @@
     "stale_after_days": 14
   },
   "skills/coverage": {
-    "sha256": "a60ab57336ecc7866b2378d9f0a433dd9b976b014c01545a984bdc6976a33064",
-    "verified": "2026-09-09",
+    "sha256": "7054b7b9494add36b9d6a32d96a9b0856630fbf482280b82ea5af53d7e86852d",
+    "verified": "2026-09-11",
     "stale_after_days": 30
   },
   "skills/deployment-audit": {
@@ -28,18 +28,18 @@
     "stale_after_days": 14
   },
   "skills/posted-demand": {
-    "sha256": "7f163d9f168d87e37b583492ce66b938c1954234df6232453a49ca948bce9eb2",
+    "sha256": "a22e45e9dbab46406ce796fe592b1c6fcede8eea4a1815f3482201b9ee90523e",
     "verified": "2026-09-11",
     "stale_after_days": 14
   },
   "skills/recruiting-service": {
-    "sha256": "1d57b9086d39fc3043228ef874b69e14af2ae3349a9f1566b34f3ea830d5a8ff",
+    "sha256": "f1740244a246ee4def3fe270adab083813e8de706f954d752b0771dfcc249377",
     "verified": "2026-09-11",
     "stale_after_days": 90
   },
   "skills/recruiting-support": {
-    "sha256": "cb7eace73310e906a35d9dbeca5576897fc24b3cb39cfafb451946a7c42b83e5",
-    "verified": "2026-09-10",
+    "sha256": "14b13045e16361501a02f0d21de0bd4b2e1ae03c8f791276654b86123c9706c6",
+    "verified": "2026-09-11",
     "stale_after_days": 180
   },
   "skills/role-brief": {
@@ -48,8 +48,8 @@
     "stale_after_days": 180
   },
   "skills/search-init": {
-    "sha256": "5f05038e7972896e8554a573cb366ef7085119e826aa77146b5037c68fcfcdbf",
-    "verified": "2026-09-09",
+    "sha256": "a0f89fa4be6733faaa3746fd763a84ffab64b22d6b510057ebf33c4c0bb07b06",
+    "verified": "2026-09-11",
     "stale_after_days": 90
   },
   "skills/so-what": {
@@ -58,8 +58,8 @@
     "stale_after_days": 30
   },
   "mcp/state_contract.json": {
-    "sha256": "49a168b921e861129306312a2dfd247979f6c898742caf7154dcfe0d1295330f",
-    "verified": "2026-09-10",
+    "sha256": "fba9f3b67085c3dd7eac541732c6be1a0ee39e42196f5627d07d5107b0b0eab5",
+    "verified": "2026-09-11",
     "stale_after_days": 14
   },
   "field-reports/2026-09-08-v2-acceptance": {
