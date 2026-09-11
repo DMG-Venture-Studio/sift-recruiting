@@ -63,6 +63,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGETS = ROOT / "targets"
+POOL = ROOT / "pool"
 SOURCE_RULES = ROOT / "skills" / "hiring-triggers" / "references" / "source-rules.md"
 CATEGORIES_DOC = ROOT / "skills" / "recruiting-support" / "references" / "categories.md"
 STATE_CONTRACT = ROOT / "mcp" / "state_contract.json"
@@ -566,7 +567,8 @@ def check_pool_record(path: Path, manifest: ManifestFields) -> list[str]:
 
 
 def main() -> int:
-    """Verify source-rules.md's confirmation-move column and every target in targets/.
+    """Verify source-rules.md's confirmation-move column, every target in targets/, and every
+    pool record in pool/ (#123, #147) — the pool walk runs after the targets walk, same posture.
 
     Exits 2 naming the offending row or file/field — the table check runs whether or not any
     target is currently on disk, because a blank confirmation cell (#101) is a defect in the
@@ -575,6 +577,7 @@ def main() -> int:
     try:
         tables = load_reference_tables()
         manifest = load_manifest_fields()
+        pool_manifest = load_pool_manifest_fields()
     except (OSError, ValueError, KeyError) as exc:
         print(f"check_targets: NOT CHECKED — reference table or manifest unreadable: {exc}")
         return 2
@@ -597,17 +600,32 @@ def main() -> int:
     # distinction nobody can act on.
     if not targets:
         print(f"{TARGETS.relative_to(ROOT)}/: no targets on disk — nothing to check, and that is a pass")
-        return 2 if failed else 0
+    else:
+        for path in targets:
+            problems = check_target(path, tables, manifest)
+            rel = path.relative_to(ROOT)
+            if problems:
+                failed = True
+                for problem in problems:
+                    print(f"{rel}: {problem}")
+            else:
+                print(f"{rel}: clean")
 
-    for path in targets:
-        problems = check_target(path, tables, manifest)
-        rel = path.relative_to(ROOT)
-        if problems:
-            failed = True
-            for problem in problems:
-                print(f"{rel}: {problem}")
-        else:
-            print(f"{rel}: clean")
+    pool_records = sorted(POOL.glob("*.json"))
+    # Same posture as the targets walk above (#147): an empty pool is a legitimate, explicit
+    # green, not a silent one.
+    if not pool_records:
+        print(f"{POOL.relative_to(ROOT)}/: no records on disk — nothing to check, and that is a pass")
+    else:
+        for path in pool_records:
+            problems = check_pool_record(path, pool_manifest)
+            rel = path.relative_to(ROOT)
+            if problems:
+                failed = True
+                for problem in problems:
+                    print(f"{rel}: {problem}")
+            else:
+                print(f"{rel}: clean")
 
     return 2 if failed else 0
 

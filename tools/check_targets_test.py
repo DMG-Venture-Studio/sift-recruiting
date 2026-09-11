@@ -21,7 +21,10 @@ that only asserts "some problem exists" would pass just as well if the wrong rul
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -89,6 +92,30 @@ def _check_pool(patch: dict) -> list[str]:
     path.write_text(json.dumps(record), encoding="utf-8")
     manifest = ct.load_pool_manifest_fields()
     return ct.check_pool_record(path, manifest)
+
+
+def _run_main_over_pool(records: list[dict]) -> tuple[int, str]:
+    """`ct.main()` with `ct.POOL` monkeypatched to a fresh temp directory holding `records` (#147).
+
+    Proves the wiring itself — `main()`'s own walk — catches a bad record, not just
+    `check_pool_record` called directly (already covered by `_check_pool` above): the ticket's
+    whole complaint was that nothing walked the live directory with it. The temp directory is
+    made under `ROOT` — `main()` prints every path via `path.relative_to(ROOT)` — and removed
+    again once the run completes.
+    """
+    directory = Path(tempfile.mkdtemp(dir=ROOT))
+    for record in records:
+        (directory / f"{record['id']}.json").write_text(json.dumps(record), encoding="utf-8")
+    original_pool = ct.POOL
+    ct.POOL = directory
+    buffer = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buffer):
+            exit_code = ct.main()
+    finally:
+        ct.POOL = original_pool
+        shutil.rmtree(directory)
+    return exit_code, buffer.getvalue()
 
 
 def expect_problem(name: str, patch: dict, needle: str, checker=_check) -> None:
@@ -252,6 +279,34 @@ def main() -> int:
         checker=_check_pool,
     )
 
+    # #147 — main() itself walks pool/ with check_pool_record: a planted record missing an owned
+    # field is caught by the module's own walk, exit 2, naming the file and field — not merely by
+    # calling check_pool_record directly, which the fixtures above already cover.
+    exit_code, output = _run_main_over_pool([{**BASE_POOL_RECORD, "first_seen": None}])
+    if exit_code != 2 or "acme--vp-engineering.json" not in output or "$.first_seen is an owned field" not in output:
+        FAILURES += 1
+        print(f"FAIL main() walks pool/ and catches a missing owned field (#147): exit {exit_code}\n{output}")
+    else:
+        print("ok   main() walks pool/ and catches a missing owned field (#147)")
+
+    # #147 — same walk, an undeclared top-level key.
+    exit_code, output = _run_main_over_pool([{**BASE_POOL_RECORD, "planted": True}])
+    if exit_code != 2 or "acme--vp-engineering.json" not in output or "$.planted is a top-level key" not in output:
+        FAILURES += 1
+        print(f"FAIL main() walks pool/ and catches an undeclared key (#147): exit {exit_code}\n{output}")
+    else:
+        print("ok   main() walks pool/ and catches an undeclared key (#147)")
+
+    # #147 — the empty-pool line: main() says so explicitly rather than printing nothing, the same
+    # posture #117 established for targets/. (The monkeypatched directory has a temp name, not
+    # `pool/`, so this asserts the fixed suffix of the line rather than its full text.)
+    exit_code, output = _run_main_over_pool([])
+    if exit_code != 0 or "/: no records on disk — nothing to check, and that is a pass" not in output:
+        FAILURES += 1
+        print(f"FAIL main() states the empty-pool line explicitly (#147): exit {exit_code}\n{output}")
+    else:
+        print("ok   main() states the empty-pool line explicitly (#147)")
+
     # #123 — the worked examples `jd-input-contract.md` points to must themselves conform; a
     # contract with worked examples that fail its own checker is worse than no examples.
     example_jds = sorted((ROOT / "skills" / "recruiting-support" / "assets" / "example-jds").glob("*.json"))
@@ -268,13 +323,14 @@ def main() -> int:
             else:
                 print(f"ok   {path.relative_to(ROOT)} conforms to check_pool_record (#123)")
 
-    # The other load-bearing fact: the real, committed targets/ (empty today) is a real pass.
+    # The other load-bearing fact: the real, committed targets/ (empty today) and pool/ (three
+    # records, #147) are both a real pass.
     result = subprocess.run([sys.executable, str(ROOT / "tools" / "check_targets.py")], capture_output=True, text=True)
     if result.returncode != 0:
         FAILURES += 1
-        print(f"FAIL check_targets.py on the real targets/: exit {result.returncode}\n{result.stdout}{result.stderr}")
+        print(f"FAIL check_targets.py on the real targets/ and pool/: exit {result.returncode}\n{result.stdout}{result.stderr}")
     else:
-        print("ok   check_targets.py passes on the real, committed targets/")
+        print("ok   check_targets.py passes on the real, committed targets/ and pool/")
 
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nall fixtures behaved as named")
     return 2 if FAILURES else 0
