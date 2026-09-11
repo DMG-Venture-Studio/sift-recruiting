@@ -1,0 +1,64 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["fastmcp>=3,<4", "fastembed>=0.4,<1", "numpy>=1.26,<3", "starlette>=0.40,<2"]
+# ///
+"""Every served skill URI must be named in this server's own instructions.
+
+#142's done-means, mechanized: a client that reads only `INSTRUCTIONS` and the tool list must
+already know every skill `SkillsDirectoryProvider` serves exists and how to fetch it. This imports
+the real server, asks it for its own resource list — never a hand-kept count — and reds by name on
+any `skill://.../SKILL.md` the instructions do not mention. Run with
+`uv run --script mcp/server_index_test.py`.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "mcp"))
+import server as srv  # noqa: E402 -- sibling module, path set immediately above
+
+FAILURES = 0
+
+
+def _fail(message: str) -> None:
+    global FAILURES
+    FAILURES += 1
+    print(f"FAIL {message}")
+
+
+def _ok(message: str) -> None:
+    print(f"ok   {message}")
+
+
+async def _resources():
+    return await srv.mcp.list_resources()
+
+
+def main() -> int:
+    """Every served `skill://.../SKILL.md` and `state://contract` named in `INSTRUCTIONS`."""
+    resources = asyncio.run(_resources())
+    skill_main_files = sorted(
+        str(r.uri) for r in resources
+        if str(r.uri).startswith("skill://") and str(r.uri).endswith("/SKILL.md")
+    )
+    if not skill_main_files:
+        _fail("no skill://.../SKILL.md resources were served at all -- has SkillsDirectoryProvider moved?")
+    for uri in skill_main_files:
+        if uri in srv.INSTRUCTIONS:
+            _ok(f"{uri} is named in INSTRUCTIONS")
+        else:
+            _fail(f"{uri} is served but INSTRUCTIONS never names it")
+    if "state://contract" in srv.INSTRUCTIONS:
+        _ok("state://contract is named in INSTRUCTIONS")
+    else:
+        _fail("state://contract is served but INSTRUCTIONS never names it")
+    print(f"\n{FAILURES} failure(s)" if FAILURES else "\nevery served resource is named in the instructions")
+    return 2 if FAILURES else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

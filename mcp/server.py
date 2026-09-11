@@ -79,6 +79,59 @@ ROOT = Path(__file__).resolve().parent.parent
 # lock check red on a tree nobody edited. Off, process-wide, because the guarantee is process-wide.
 sys.dont_write_bytecode = True
 
+
+def _frontmatter_field(text: str, field: str) -> str:
+    """One field's raw value from a SKILL.md's YAML frontmatter, single-line only.
+
+    Every `description:` in this repository's skills is one long line, so this reads exactly that
+    shape rather than pulling in a YAML dependency `mcp/server.py`'s own PEP 723 header does not
+    declare. A multi-line value would come back empty, not wrong — the caller below skips it.
+    """
+    header = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
+    if not header:
+        return ""
+    match = re.search(rf"^{field}:\s*(.+)$", header.group(1), re.MULTILINE)
+    return match.group(1).strip() if match else ""
+
+
+def _first_sentence(text: str) -> str:
+    """`text` up to and including its first sentence-ending period.
+
+    Split on the first `". "` rather than every `.`, so an index line is one sentence and not the
+    first clause before some other abbreviation — none of today's descriptions carry one, and a
+    text with no `". "` at all comes back whole rather than truncated to nothing.
+    """
+    end = text.find(". ")
+    return text[: end + 1] if end != -1 else text
+
+
+def _skill_index_tail() -> str:
+    """Every resource this server serves, so a client that reads only `INSTRUCTIONS` and the tool
+    list already knows each one exists and how to fetch it (#142).
+
+    Walks `ROOT / "skills"` — the same directory `SkillsDirectoryProvider` below is constructed
+    against — rather than carrying a second, hand-kept list beside it: `.claude-plugin/plugin.json`
+    went stale that way once already (#68, `tools/relock.py`'s `check_plugin_manifest`), and an
+    instructions string is exactly as easy to forget on the next new skill. One line per skill —
+    its own URI and the first sentence of its own frontmatter `description`, both read off disk,
+    never retyped — plus the one resource this file registers directly, `state://contract`.
+    """
+    lines = [
+        f"skill://{skill_dir.name}/SKILL.md \N{EM DASH} {sentence}"
+        for skill_dir in sorted(p for p in (ROOT / "skills").iterdir() if p.is_dir())
+        if (skill_dir / "SKILL.md").exists()
+        for sentence in [_first_sentence(_frontmatter_field(
+            (skill_dir / "SKILL.md").read_text(encoding="utf-8"), "description"
+        ))]
+        if sentence
+    ]
+    lines.append(
+        "state://contract \N{EM DASH} what this server owns (nothing), expects you to bring, and "
+        "derives"
+    )
+    return "\n".join(lines)
+
+
 INSTRUCTIONS = (
     "Ranks a pool of job descriptions against candidate profiles, and records human judgments "
     "about pairs.\n\n"
@@ -136,8 +189,11 @@ INSTRUCTIONS = (
     "because this server does not remember them; and a row you do not append is a row nobody "
     "recorded.\n\n"
     "The full contract is served beside this server as skills \u2014 read "
-    "skill://recruiting-service/SKILL.md first."
-)
+    "skill://recruiting-service/SKILL.md first.\n\n"
+    "EVERY RESOURCE THIS SERVER SERVES, so a client that reads only this text and the tool list "
+    "already knows each one exists and how to fetch it \u2014 read off this server's own skills "
+    "directory at connect time, never a hand-kept count:\n"
+) + _skill_index_tail()
 """What a cold client is told before it calls anything (dmg-sift legibility audit, 2026-09-04).
 
 The audit's finding was that this server sent a name and nothing else, so an agent's entire
@@ -756,22 +812,10 @@ def _load_trace(trace_id: str) -> dict:
 def match_roles(profile_json: str, k: int = 10, exclude: list[str] = []) -> dict:  # noqa: B006
     """Candidate → roles: rank the JD pool against a candidate profile (full JSON as a string).
 
-    The payload is `match.py rank --json` verbatim — every row's score, tier, marks and gated_out
-    flag, plus the model that produced them. Marks cover the dimensions `contract.json` declares;
-    a dimension neither side states reads `cannot_check`, and absence means "never asked". A role's
-    own `requirements` are NOT marked here — read them off the record yourself and say so
-    (promotion field report, finding 2; dmg-sift #464).
-
-    `exclude` names pool ids to leave out — the roles you have already judged this session. They
-    are removed BEFORE the ranking runs, so `k` and `ranked_from` both count what is left, and
-    they come back in `excluded`; an id that matched no record comes back as a warning rather than
-    as silence. Carrying that list is yours to do, and the cost is stated rather than hidden: this
-    server holds nothing between calls, and it does not see a judgment you have committed in your
-    own repository until an operator refreshes its inputs.
-
-    `trace_id` names the cached ranking this response came from. Hand it to `make_judgment` with
-    the pair you judged: the machine's side of that judgment is read out of the trace instead of
-    ranked again, so what gets recorded is the ranking you actually saw.
+    `exclude` removes pool ids before ranking runs, so `k` and `ranked_from` count what is left.
+    Refuses when the pool is empty or the profile carries no `narrative`. Full contract, including
+    `trace_id`, `warnings` and what marks a role's own `requirements`:
+    skill://recruiting-service/references/tool-contract.md.
     """
     try:
         report, excluded, unmatched = _rank_full(profile_json, _pool_dir(), exclude)
@@ -794,16 +838,10 @@ def match_roles(profile_json: str, k: int = 10, exclude: list[str] = []) -> dict
 def match_bench(jd_json: str, k: int = 10, exclude: list[str] = []) -> dict:  # noqa: B006
     """Role → bench: rank the candidate profiles against one JD (full JSON as a string).
 
-    The recruiter's primary motion: a role opens, who is worth floating. Same script, same payload,
-    same funnel. One caveat this direction now carries: marks are computed record-against-query, so
-    a dimension whose `query_relative` override reads a field on the *candidate* (this repository's
-    remote-from-states override) cannot fire here — it fires in `match_roles`, where the candidate
-    is the query. A remote-posture mark in this direction is the role's posted default
-    (promotion field report, finding 4; dmg-sift #466).
-
-    `exclude` and `trace_id` work exactly as they do in `match_roles`, one side over: the ids you
-    exclude are bench ids, and a `make_judgment` against this trace reads the ROLE from the trace
-    and the CANDIDATE off the ranked row.
+    `exclude` names bench ids to leave out; `trace_id` and refusals work exactly as in
+    `match_roles`, one side over. Marks here are computed record-against-query, so a
+    candidate-side `query_relative` override cannot fire — full contract:
+    skill://recruiting-service/references/tool-contract.md.
     """
     try:
         report, excluded, unmatched = _rank_full(jd_json, _bench_dir(), exclude)
@@ -928,25 +966,11 @@ def _machine_side(row: dict, report: dict) -> dict:
 def make_judgment(
     trace_id: str, candidate_id: str, role_id: str, judgment: str, note: str = ""
 ) -> dict:
-    """Validate one judgment against the ranking that produced it and hand back the finished row.
+    """Validate one judgment against the ranking that produced it and hand back the finished row —
+    this writes nothing; you append `record` to your own `judgments.jsonl` and commit it.
 
-    **This writes nothing.** The owner ruled it on 2026-09-07: *the served surface owns no durable
-    state; every served tool is read-only or pure compute.* So the judgments a practice records
-    live in the practice's own repository — you append `record` to your own `judgments.jsonl` as
-    one JSON line and commit it. A row you do not append is a row nobody recorded, and this server
-    cannot tell you afterwards whether you did.
-
-    `trace_id` is the one `match_roles` or `match_bench` returned. The pair must be IN that trace:
-    the query side must be the id it ranked for, and the other side must be a row it produced.
-    Both refusals name the trace and the pair. The machine's side of the row — score, rank, tier,
-    pool size, model and marks — is read out of that trace rather than ranked again, so the row
-    records the ranking the human was actually looking at, and `unlisted` is never a thing a
-    caller states: a pair in a trace always has a machine side, and a pair outside one is refused.
-
-    `record` is the row, shaped by `record.py` itself against a scratch file that is deleted
-    before this returns. `append_to` names the file it belongs in, `scope`/`binding` are the
-    wave-5 provenance stamp (#25), and `ranked_at` is when that ranking ran — a judgment made
-    today against a week-old trace is honest only if the week is visible.
+    Refuses when `trace_id` names no trace on this machine, or the pair is not one that trace
+    ranked. Full contract: skill://recruiting-service/references/tool-contract.md.
     """
     try:
         trace = _load_trace(trace_id)
@@ -1111,7 +1135,7 @@ def _practice_block(path: Path) -> dict:
     if not block["present"]:
         block["note"] = (
             "no practice.json at this path, so tiers and reveal read null rather than off — write "
-            "one at the repository root with the shape ticket #129 states "
+            "one at the repository root with this shape "
             '(`{"tiers": {...}, "reveal": {"per_session_cap": n}}`) and call reload_inputs. '
             "so-what refuses to act above the draft tier by name until this file exists."
         )
@@ -1131,45 +1155,12 @@ def _practice_block(path: Path) -> dict:
 
 @served(annotations=READ_ONLY)
 def pool_stats() -> dict:
-    """What is on file and what to do about it: counts, the sectors in use, ledger tallies, `next`.
+    """What is on file and what to do about it: counts, ledger tallies, `practice`, and `next` —
+    the first acts on an empty practice, the ranking denominator on a filled one.
 
-    **`next` is the answer an empty practice needs and the numbers alone never gave (#116).** Two
-    zeros say a first match is impossible and say nothing about what would make it possible, so
-    `next` carries the first acts in order — which skill elicits, which file to write, that the
-    file is written in YOUR OWN CLONE of this repository, and that `reload_inputs` is what brings
-    it here. On a filled practice it carries the denominator instead: a ranking is the closest of
-    the N on file. It is a list of short lines, meant to be read as a checklist and passed on.
-
-    **`pool.ids`/`bench.ids` are the handle a count is not (#135).** A cold-agent sweep on
-    2026-09-09 read "1 role, 1 profile" from this tool, then stopped: every served tool that acts
-    on a record takes it BY ID (`search_plan(candidate_id=...)`, `match_roles`, `match_bench`),
-    and nothing named one. Sorted, capped at the first 50 when there are more (`readable` above is
-    the true count either way), never a record's body, never a name lifted from inside a record —
-    just the id `_record_path` already resolves every other call by.
-
-    The judgments block reads a ledger this server does not own and never writes — the practice's
-    own committed file. When there is none where it looks, the block says so rather than reporting
-    a quiet zero: "no ledger here" and "nothing judged yet" are different answers, and on a
-    deployed machine the first is the ordinary one (the image carries no ledger).
-
-    **`commit` dates the answer (#118).** Every count here is a reading of a working tree that is
-    now a clone this machine pulls, so "the closest of the N on file" is a claim about one commit
-    and nothing said which. It is the clone's `HEAD` when there is one to read. **Null is three
-    different facts, not one** — this server is reading its own tree rather than a checkout, or
-    `git` is not installed, or the read did not finish — and this tool does not try to tell them
-    apart: call `reload_inputs`, whose `pull` block names which. A null here is never "the tree is
-    fine and unnamed". Carry the commit beside any ranking you report: two callers behind one
-    bearer token share that tree, and the one who pulled last moved it.
-
-    Staleness is deliberately absent and was not dropped quietly: it lives in `verify.py`, which
-    reads this corpus's own `retrieved` key and reports both stale records and a suggested
-    re-check cadence. Run that for it. Files that do not parse are named, never skipped.
-
-    **`practice` carries the four act-on-it tiers and the reveal's cap (#129, #130).** Read fresh
-    from `practice.json` every call, like every other declared input — never cached, so an operator
-    who edits a tier mid-session sees the change on the next call. Absent is named, not guessed:
-    a cold agent sees `present: false` and the file's shape, rather than four tiers silently
-    reading as off.
+    Never refuses; an absent ledger or `practice.json` reads as a named absence, not a zero. Full
+    field list, including `commit` and why `pool.ids`/`bench.ids` are a handle and not just a
+    count: skill://recruiting-service/references/tool-contract.md.
     """
     def _side(directory: Path) -> dict:
         records, unreadable, ids = [], [], []
@@ -1239,15 +1230,11 @@ def pool_stats() -> dict:
 
 @served(annotations=READ_ONLY)
 def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
-    """Measure whether the pool ranking means anything for this profile — `calibrate.py`.
+    """Measure whether the pool ranking means anything for this profile: spread, tie structure,
+    the off-domain floor, and (with `ablate_terms`) an ablation over a comma-separated vocabulary.
 
-    `ablate_terms` is a comma-separated domain vocabulary chosen by the caller: supplying it is
-    judgment, measuring it is not. Returns spread, tie structure, the off-domain floor, the
-    query-free pool self-similarity block with its named verdict, and (with terms) the ablation.
-
-    The rendered calibrate reads plain text, not records, so this projects both sides onto the
-    exact prose the ranking embeds — each record's `narrative` — and measures that. Same text,
-    same model, same null probe as `match_roles`: one floor, three verbs.
+    Refuses when the profile carries no `narrative` — the only field this reads, on both sides.
+    Full contract: skill://recruiting-service/references/tool-contract.md.
     """
     try:
         profile = json.loads(profile_json)
@@ -1278,15 +1265,11 @@ def calibrate(profile_json: str, ablate_terms: str = "") -> dict:
 
 @served(annotations=READ_ONLY)
 def gaps_report() -> dict:
-    """Judgments that disagree with the marks, routed to proposed edits — the rendered gaps verb.
+    """Judgments that disagree with the marks, routed to proposed edits — run it before overriding
+    either side of a disagreement; the report proposes, the human disposes.
 
-    Run it before overriding either side of a disagreement; the report proposes, the human
-    disposes. A disagreement about a role that has since left the pool is flagged stale rather than
-    presented as live.
-
-    The ledger it reads is the practice's own committed `judgments.jsonl` — a declared input this
-    server never writes. Rows you made with `make_judgment` and have not yet appended and deployed
-    are rows this report cannot see; it refuses by name when there is no ledger to read.
+    Refuses by name when there is no `judgments.jsonl` to read. Full contract, including what a
+    stale or `unlisted` row means here: skill://recruiting-service/references/tool-contract.md.
     """
     try:
         args = ["gaps", "--ledger", str(_ledger()), "--json"]
@@ -1301,18 +1284,11 @@ def gaps_report() -> dict:
 
 @served(annotations=READ_ONLY)
 def validate_record(record_json: str) -> dict:
-    """Check one document against what the rendered scripts require of it — and say what is left.
+    """Check one role record against what the rendered scripts require of it, and say what is left
+    unchecked — the JD field vocabulary is not among them; read `references/jd-input-contract.md`.
 
-    Two contracts are machine-checked: the ranking's (an id, and prose under `narrative`) and the
-    living-pool one (`id`, `source_url`, an ISO `retrieved`, and a well-formed `verifier`/`closes`
-    when present). Both are checked by importing the rendered scripts' own readers, so this cannot
-    drift from what they will accept.
-
-    What is NOT checked any more, and must be read by eye against
-    `references/jd-input-contract.md`: the structured field vocabulary (`company_type`,
-    `company_stage`, `seniority`, `remote_posture` enums), the required narrative fields, the
-    query-relative object form, and the `requirements` shape. That check retired with the
-    hand-built script and has no rendered counterpart — finding 3.
+    Refuses on unreadable JSON or a non-object. Full contract: does not check profiles, and what
+    the two machine-checked contracts cover: skill://recruiting-service/references/tool-contract.md.
     """
     try:
         record = json.loads(record_json)
@@ -1378,11 +1354,11 @@ def _board_get(url: str) -> dict:
 
 @served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def list_board_openings(board: str, slug: str) -> dict:
-    """List a company board's open postings from the board's own API (greenhouse|ashby|lever).
+    """List a company board's open postings from the board's own API (greenhouse|ashby|lever) —
+    discovers nothing, reads only the board you name.
 
-    The record-source floor for sourcing sweeps: only postings the API itself returned, so a
-    short honest list — never a padded one. Provenance is the caller's duty: whatever enters the
-    pool carries this API's URL in source_url.
+    Refuses when `board` is not one of the three. Full contract:
+    skill://recruiting-service/references/tool-contract.md.
     """
     if board not in _BOARD_ENDPOINTS:
         return {"refused": f"board must be one of {sorted(_BOARD_ENDPOINTS)}"}
@@ -1395,10 +1371,12 @@ def list_board_openings(board: str, slug: str) -> dict:
 
 @served(tags={"capability:record-verifier", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def check_posting_still_open(board: str, slug: str, posting_id: str) -> dict:
-    """Confirm one posting is still live against the board's own API — the 21%-one-day-mortality
-    lesson mechanized. OPEN / CLOSED / UNVERIFIABLE with evidence, never a guess from a fetch
-    failure. The `verifier` block it returns is the one to write onto the record, so verify.py
-    settles it through this endpoint instead of falling back to fetching the page (#425)."""
+    """Confirm one posting is still live against the board's own API: OPEN / CLOSED / UNVERIFIABLE
+    with evidence, never a guess from a fetch failure.
+
+    Refuses when `board` is not one of greenhouse/ashby/lever. Full contract, including the
+    `verifier` block to write onto the record: skill://recruiting-service/references/tool-contract.md.
+    """
     if board not in _BOARD_ENDPOINTS:
         return {"refused": f"board must be one of {sorted(_BOARD_ENDPOINTS)}"}
     url = _BOARD_ENDPOINTS[board].format(slug=slug)
@@ -1583,23 +1561,12 @@ def _edgar_event(hit: dict, source: str, kind: str | None, **extra) -> dict:
 
 @served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def edgar_search(query: str, since: str = "", until: str = "", limit: int = 50) -> dict:
-    """Turn SEC EDGAR full-text search into events, for the two queries the source rules name.
+    """Turn SEC EDGAR full-text search into events for one of two declared queries (`form_d`,
+    `officer_change`) — classifies nothing itself; kinds come from
+    skill://hiring-triggers/references/source-rules.md.
 
-    `query` is `form_d` (Form D raises) or `officer_change` (8-K Item 5.02, officer departures and
-    appointments) — the two declared in connectors/edgar.openapi.json's `x-sift-queries`, with
-    their kind mapping read off skills/hiring-triggers/references/source-rules.md. `since`/`until`
-    are a YYYY-MM-DD filing-date window; both or neither.
-
-    `form_d` yields `growth_round`. `officer_change` runs the declared text test AS the query —
-    EDGAR's own index matches each declared phrase against the filing's body, which is the only
-    place the words live, since full-text search returns no snippet — and then keeps only hits
-    whose own declared `items` contain 5.02. The phrases are narrow on purpose: a wrong `new_ceo`
-    builds a plausible target for a company that is not hiring, so this errs into `unclassified`. A filing returned by both the departure and the appointment
-    phrase said both things and comes back `unclassified` with that reason; so does one whose
-    items omit 5.02. Nothing is dropped and nothing is guessed.
-
-    Refuses by name (`{"refused": ...}` as a value, never an exception) when $SIFT_RECRUITING_CONTACT
-    is unset, when the SEC blocks or throttles the request, or when `query` is not one of the two.
+    Refuses when $SIFT_RECRUITING_CONTACT is unset, the SEC blocks or throttles, or `query` names
+    neither. Full contract: skill://recruiting-service/references/tool-contract.md.
     """
     try:
         queries = _declaration("edgar.openapi.json")["x-sift-queries"]
@@ -1739,26 +1706,12 @@ def _merge_kind(feeds: list[dict]) -> tuple[str | None, list[str] | None, str | 
 
 @served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
 def newswire_fetch(feeds: list[str] | None = None, limit: int = 200) -> dict:
-    """Read the declared press-wire feeds and return their items as events.
+    """Read the declared press-wire feeds (nine by default) and return their items as events,
+    merged across feeds and classified from skill://hiring-triggers/references/source-rules.md.
 
-    `limit` caps the EVENTS RETURNED, after merging — the same meaning it carries on
-    `edgar_search`, and after rather than before so deduplication sees every item a feed carried.
-    It defaults to 200 because nine feeds of twenty items is the whole surface; anything it does
-    withhold is counted in `withheld`, because a truncated read that looks like a complete one is
-    the same lie as a feed that was never fetched.
-
-    `feeds` names feed ids from connectors/newswire.feeds.json (all nine when omitted): the five
-    GlobeNewswire subject feeds (17 Financing Agreements, 27 M&A, 86 Management Changes, 11
-    Directors & Officers, 29 Partnerships) and PR Newswire's VC, Financing, M&A and Personnel
-    categories. The list is that file's, never this function's.
-
-    One release carried by two feeds is ONE event listing both sources. A feed the source rules
-    give more than one row leaves the event `unclassified` with its candidate kinds and the reason
-    — `prn/personnel` covers both an arrival and a departure, and those are opposite implied
-    seats. AN UNREACHABLE FEED IS REFUSED BY NAME IN `refused_feeds` AND THE REST STILL READ: a
-    wire being down is not a reason to report a quiet market. A feed that answers but carries no
-    items is named in `empty_feeds` for the same reason — a wire with nothing on it and a wire
-    that was never really read are different facts, and only one of them is a quiet market.
+    Refuses when $SIFT_RECRUITING_CONTACT is unset; an unreachable feed is named in
+    `refused_feeds` rather than a call-level refusal. Full contract:
+    skill://recruiting-service/references/tool-contract.md.
     """
     try:
         _contact()  # once, up front: an unset contact is one refusal, not nine "the wire is down"
@@ -1909,20 +1862,11 @@ def _sourcing_ledger() -> Path:
 def coverage_report(
     candidate_id: str = "", window_days: int = 0, expected_thickness: int = 0
 ) -> dict:
-    """Are we finding what exists — the factory's reading over `sourcing.jsonl`. Declares `surfaces.sourcing`.
+    """Are we finding what exists — the factory's thickness/yield reading over `sourcing.jsonl`,
+    by `candidate_id` alone or by `window_days`+`expected_thickness` for the whole practice.
 
-    Two ways to call it. `candidate_id` alone reads that candidate's own
-    `search_plan.coverage.{window_days,expected_thickness}` off their bench profile — never
-    invented here — and scopes the reading to rows whose `scope` names them. Without
-    `candidate_id`, supply both `window_days` and `expected_thickness` for a whole-practice
-    reading, ungrouped by candidate.
-
-    Returns one thickness verdict and a named reading (HEALTHY, SOURCE_EXHAUSTED, THIN_MARKET,
-    NOTHING_POSTED) per source and per motion — the factory's arithmetic (`coverage.py`),
-    unchanged and re-imported, never re-derived. What to do about a reading is the `coverage`
-    skill's domain judgment (spec §4.6's reading-to-move table), never this tool's — this tool
-    only carries the `scope`/`binding` stamp (`candidate:<id>` or the `SCOPE_DEFAULT` session
-    default; `binding` is always `"local"`).
+    Refuses when there is no sweep ledger yet, or a `candidate_id` names no `search_plan.coverage`.
+    Full contract: skill://recruiting-service/references/tool-contract.md.
     """
     ledger = _sourcing_ledger()
     if not ledger.exists():
@@ -1946,9 +1890,10 @@ def coverage_report(
         coverage_block = plan.get("coverage") if isinstance(plan, dict) else None
         if not isinstance(coverage_block, dict):
             return {"refused": (
-                f"{profile_path} has no search_plan.coverage block \N{EM DASH} run search-init "
-                "(#24) to derive one before asking for a coverage reading; this tool never "
-                "invents window_days or expected_thickness"
+                f"{profile_path} has no search_plan.coverage block \N{EM DASH} derive the search "
+                "plan from the profile's category with the search-init skill "
+                "(skill://search-init/SKILL.md) before asking for a coverage reading; this tool "
+                "never invents window_days or expected_thickness"
             )}
         window_days = coverage_block.get("window_days")
         expected_thickness = coverage_block.get("expected_thickness")
@@ -1995,14 +1940,10 @@ def coverage_report(
 
 @served(annotations=READ_ONLY)
 def search_plan(candidate_id: str) -> dict:
-    """One bench profile's own `search_plan` block — declares `surfaces.bench`.
+    """One bench profile's own `search_plan` block, derived by the search-init skill.
 
-    Three refusals, each opening with its own word: `not_elicited` (the playbook has not been run
-    for this candidate yet), `plan_missing` (elicited, but nothing has planned from the answers —
-    run search-init, #24), `plan_stale` (the plan's own `written` date predates `elicited` — the
-    answers changed since it was derived). `contract.json`'s `query_fields.search_plan` is the
-    schema this reads against; nothing here re-derives it, only reads what search-init already
-    wrote. A successful response carries the `scope`/`binding` stamp, same as `coverage_report`.
+    Refuses `not_elicited`, `plan_missing`, or `plan_stale` by name. Full contract:
+    skill://recruiting-service/references/tool-contract.md.
     """
     profile_path = _record_path(_bench_dir(), candidate_id)
     if profile_path is None:
@@ -2025,7 +1966,8 @@ def search_plan(candidate_id: str) -> dict:
     if not isinstance(plan, dict) or not plan:
         return {"refused": (
             f"{PLAN_MISSING}: {profile_path} is elicited but carries no 'search_plan' \N{EM DASH} "
-            "run search-init (#24) to derive one"
+            "derive the search plan from the profile's category with the search-init skill "
+            "(skill://search-init/SKILL.md)"
         )}
     written, elicited = plan.get("written"), profile.get("elicited")
     if isinstance(written, str) and isinstance(elicited, str) and written < elicited:
@@ -2471,56 +2413,10 @@ def state_contract() -> dict:
 def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
     """Pull the working-files clone, re-read every declared input, and say what moved.
 
-    **This is how a file you wrote reaches this machine (#118).** Write it in YOUR OWN CLONE of
-    this practice's repository, commit, push, then call this: when `$RECRUITING_REPO_DIR` names a
-    clone on this machine, this runs `git pull --ff-only` in it before re-reading, and the `pull`
-    block reports `commit_before`, `commit_after`, `pulled`, and — when it could not — the reason
-    in git's own words. No redeploy, no operator, no sftp.
-
-    **Still no push, and still no owned state.** Nothing here reaches back to you and nothing on
-    this machine is yours: the clone is a COPY of files you own in your own repository, and it is
-    re-fetchable by cloning again — the same shelf as the embedding cache and the ranking traces,
-    not state that moved house. A pull that fails is reported and the re-read happens anyway on
-    what is on disk, so a stale answer always says that it is stale.
-
-    **You carry the baseline, exactly the way you carry `exclude` and a `trace_id`.** Call it with
-    no arguments and you get `snapshot` — one entry per input, `present`/`count`/`sha256`. Hand that
-    same object back as `since` on your next call and every row also carries `before`, `after` and
-    `changed`. The server keeps nothing between the two calls, which is not an omission but the
-    whole design: a baseline held HERE would be one shared object with no per-caller identity (this
-    server cannot distinguish two holders of its bearer token), so the first agent to call would
-    consume the change and the second would be told nothing moved. It would also be silently
-    destroyed by every idle stop — `fly.toml` stops this machine at zero — and re-taken at wake
-    against whatever the disk held at that moment, so `changed: false` would mean "since some
-    instant you cannot observe" while reading like "since your last look". Held by you, the window
-    is exactly the one you chose.
-
-    **What that argument does NOT buy you any more, said plainly (#118).** It used to end "two
-    identical calls give two identical answers", and that is now false: the first of two identical
-    calls may pull and the second will not, so the two differ in `commit_after` and possibly in
-    every row. Worse, the reason the baseline may not live here — one shared object, no per-caller
-    identity, the first caller consuming the change — is now true of the CLONE this pulls. Two
-    agents behind one bearer token share `/data/repo`, so one caller's `reload_inputs` moves the
-    tree another caller's `match_roles` is about to rank, and neither is told. The baseline you
-    carry still means exactly what it says about the inputs; it is not a lock, there is no lock,
-    and a practice that wants one wants a second machine rather than a second argument.
-
-    One row per input in `state://contract`'s `expected_from_agent`. `count` is `*.json` files for
-    a directory, non-blank lines for a `.jsonl`, and 1 for any other file; `sha256` covers file
-    bytes, and for a directory the names as well as the bytes. `machine_path` is where this
-    machine reads it — under the clone when `$RECRUITING_REPO_DIR` is set, which is the deployed
-    shape — and the manifest's `path` is where your repository keeps it.
-
-    A path that is not there is `present: false` and never an error: on a fresh practice the pool
-    and the bench are genuinely empty and `pool_stats`' `next` says what to do about it. A path
-    that exists and cannot be read carries `error` with null counts instead — a corrupt input
-    reported as absent is a corrupt input nobody goes looking for.
-
-    Honest limit, because a report is only as good as what reads it: `targets/`,
-    `relationships.jsonl` and `scoping/session.json` are declared inputs of this PRACTICE that no
-    tool on this SERVER reads today — the skills read them through the filesystem. A change to one
-    of those rows is a true fact about the machine and changes no served answer. `state://contract`
-    is what says which is which.
+    Call with no arguments for a `snapshot`; hand it back as `since` on your next call to see
+    `before`/`after`/`changed` per input. Never refuses: a pull that fails is reported in
+    `pull_error` and the re-read happens anyway, on whatever is on disk. Full contract:
+    skill://recruiting-service/references/tool-contract.md.
     """
     pull = _pull()
     try:
