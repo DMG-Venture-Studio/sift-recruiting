@@ -1384,6 +1384,25 @@ SLUG_HINT = (
     "the ATS host and the slug — see skill://posted-demand/references/what-to-sweep.md."
 )
 
+# #150: Ashby answers 403 to a fetch carrying no `User-Agent` at all — an identical URL answers 200
+# to `curl`. Greenhouse and Lever were never observed to require one, but naming this practice costs
+# nothing and keeps all three board fetches on one code path.
+_BOARD_REPO_URL = "https://github.com/DMG-Venture-Studio/sift-recruiting"
+
+
+def _board_headers() -> dict[str, str]:
+    """The headers every board fetch sends: a `User-Agent` naming this practice by the contract's
+    own stated version, and an explicit `Accept` — never a guess at what an upstream defaults to.
+    """
+    try:
+        version = json.loads((ROOT / "contract.json").read_text(encoding="utf-8"))["version"]
+    except (OSError, ValueError, KeyError):
+        version = "0"
+    return {
+        "User-Agent": f"sift-recruiting/{version} (+{_BOARD_REPO_URL})",
+        "Accept": "application/json",
+    }
+
 
 class _BoardSlugNotFound(RuntimeError):
     """The board answered 404 — read as a wrong slug, not a board outage, everywhere it is raised."""
@@ -1394,13 +1413,16 @@ def _board_get(url: str) -> dict:
     import urllib.error
     import urllib.request
 
+    headers = _board_headers()
+    request = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(url, timeout=30) as resp:  # noqa: S310 -- https endpoints only
+        with urllib.request.urlopen(request, timeout=30) as resp:  # noqa: S310 -- https endpoints only
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             raise _BoardSlugNotFound(f"board API answered 404 for {url}") from exc
-        raise RuntimeError(f"board API answered {exc.code} for {url}") from exc
+        sent = ", ".join(f"{k}: {v}" for k, v in headers.items())
+        raise RuntimeError(f"board API answered {exc.code} for {url} (sent {sent})") from exc
     except urllib.error.URLError as exc:
         raise RuntimeError(f"board API unreachable: {url} ({exc.reason})") from exc
 
