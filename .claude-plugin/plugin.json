@@ -29,10 +29,7 @@
         "run",
         "--script",
         "${CLAUDE_PLUGIN_ROOT}/mcp/server.py"
-      ],
-      "env": {
-        "RECRUITING_POOL_DIR": "${CLAUDE_PLUGIN_ROOT}/pool"
-      }
+      ]
     }
   }
 }

@@ -4,9 +4,12 @@ What a tool *can* do bounds what any caller can have done.
 `../../recruiting-service/references/tool-contract.md` has the served tools — count them live
 (`tools/list`) rather than trusting a number here. **Since #61 no served tool writes anything a
 caller owns**: not the ledger, not a pool record, not a bench record. The only durable writes
-the served surface makes are the corpus's own derived caches — the embedding cache `match.py`
-writes beside the pool or the bench — and one ranking trace per ranking under
-`$RECRUITING_RANKINGS_DIR`.
+the served surface makes are derived caches a caller can rebuild by calling the same tool
+again — the embedding cache `match.py` writes beside a materialized corpus directory, one
+ranking trace per ranking under `$RECRUITING_RANKINGS_DIR`, and, since #157, the corpus cache
+itself under `$RECRUITING_CORPUS_CACHE_DIR`: `load_corpus(records)` is the one tool whose whole
+job is to write durably, and it writes back exactly the records the caller just handed it, keyed
+by their own content digest — a cache of the call's own argument, not a file anyone owns.
 
 Check it in two greps, because this server writes two ways and **either grep alone is blind to
 half of it**:
@@ -19,8 +22,16 @@ half of it**:
 
 **(a)** Every hit must write inside a `tempfile.TemporaryDirectory()` — its own, or one handed
 in as a `tmp: Path` from the frame above (`_pool_without` takes one from `_rank_full`; check the
-caller, not just the hit) — or be `_write_trace`, whose destination is `_rankings_dir()`. A hit
-writing anywhere else is the finding.
+caller, not just the hit) — or be `_write_trace`, whose destination is `_rankings_dir()`, or be
+`_materialize_records`'s one write_text line, whose destination is whatever `directory` its
+CALLER passed in. That last one needs one more step than the others (#157): `_materialize_records`
+is a shared helper with four call sites — `grep -n "_materialize_records(" mcp/server.py` — and
+three of them pass a `tmp / "..."` path from a `TemporaryDirectory()` (scratch, gone when the call
+returns). The fourth, in `load_corpus`, passes `_corpus_dir(digest)` — a PERSISTENT path under
+`_corpus_cache_root()`, and the one genuinely durable write this server makes. Confirm `_corpus_dir`
+only ever resolves under `_corpus_cache_root()` (never a path built from caller input beyond the
+digest itself, which is a hex string this server computed, never taken from the caller as a path)
+— that is what makes the one durable write safe rather than an arbitrary-path write in disguise.
 
 **(b)** is the half that matters, and the half a file-handle grep cannot see: every durable
 write this server has ever made to a caller's file went through argv, not through a file
@@ -41,11 +52,14 @@ The deployed half is static, in this repository: neither `Dockerfile` nor `fly.t
 `RECRUITING_JUDGMENTS` any more, so nothing served reads or writes `/data/judgments.jsonl`.
 Confirm the image is current (check 2 above) before believing any of it.
 
-**`reload_inputs` (#62) adds no hit to either grep, and that is the point of running them
-rather than reading its name.** A tool whose whole job is inputs is exactly the one you would
-expect to write, and it does not: it opens every declared input with `read_bytes`/`read_text`
-and returns what it read. `state://contract` is a resource and reads one file. Run both greps
-against this tree and against the pre-#62 tree; the hit lists are identical.
+**`reload_inputs` is gone (#157) — there is no clone left for it to pull and nothing left for it
+to re-read.** It used to add no hit to either grep, which was the point of running them rather
+than reading its name: a tool whose whole job was inputs looked exactly like the one you would
+expect to write, and it did not. `load_corpus` is the opposite case, worth naming explicitly so
+an auditor does not mistake the pattern: its whole job **is** to write, and the grep above is
+what confirms that write lands only in the corpus cache, never in a caller's own file.
+`state://contract` is a resource and reads one file — run (a) against this tree and check that
+its only new hit is the one `_materialize_records` line.
 
 **It holds nothing between calls either, which is why the clause below still says so.** The
 first draft of #62 kept the previous snapshot in a module-level table; both gate reviewers

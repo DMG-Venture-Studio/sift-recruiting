@@ -41,8 +41,10 @@ generator's own tested modules. `references/verb-index.md`.
 | A JD's company vetted | Read `references/company-research-moves.md` and do the research yourself — the contract has fields for what you find. |
 
 Run scripts with `uv run --script` from the plugin root. The pool directory is `pool/` at the
-plugin root unless `RECRUITING_POOL_DIR` says otherwise. The first run downloads the local
-embedding model (~100 MB, once). The input contract itself is load-bearing:
+plugin root — pass `--pool <dir>` explicitly to point a script anywhere else; there is no
+environment variable that changes it any more (#157 removed `RECRUITING_POOL_DIR` along with
+every other directory `mcp/server.py` used to resolve on its own). The first run downloads the
+local embedding model (~100 MB, once). The input contract itself is load-bearing:
 `references/input-contract.md`.
 
 ## Outreach floors

@@ -26,9 +26,8 @@ fi
 
 flyctl ssh console -a "$APP" -C "/bin/sh -c '
     echo \"--- /data\";            ls -la /data
-    echo \"--- pool\";             ls -la /data/pool 2>&1
-    echo \"--- profiles\";         ls -la /data/profiles 2>&1
-    echo \"--- ledger\";           ls -la /data/judgments.jsonl 2>&1; wc -l /data/judgments.jsonl 2>&1
+    echo \"--- corpus (digest-cached, #157)\"; ls -la /data/corpus 2>&1
+    echo \"--- rankings\";         ls -la /data/rankings 2>&1
     echo \"--- disk\";             df -h /data
 '"
 

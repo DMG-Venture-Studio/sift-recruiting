@@ -1,6 +1,20 @@
 # The served tools — input, output, refusal, and blind spot
 
-`contract.json` carries this practice's `version` — **`3.0.0` as of #156** (major: `list_board_openings`,
+`contract.json` carries this practice's `version` — **`4.0.0` as of #157** (major: the corpus
+arrives by value now, not by a clone this machine pulls. `reload_inputs` is **removed** — a tool a
+3.x caller may have been calling is gone, the same test #156 already applies — and a new tool,
+`load_corpus(records)`, replaces it: push the records you are ranking against and get back a
+`corpus_digest`. Every ranking tool's *input* shape changed to match: `match_roles`, `match_bench`
+and `calibrate` all gained a new, required-first `corpus_digest` argument, and refuse by name when
+it names no corpus this server holds. `pool_stats`, `search_plan`, `coverage_report` and
+`gaps_report` also changed shape — they take the records, ledger content and profile they used to
+read off a directory as arguments instead (`pool_records`, `bench_records`, `judgments_jsonl`,
+`sourcing_jsonl`, `bench_profile`, `practice`) — because there is no directory left for any of them
+to read: this server reads no repository and reaches no host. `pool_stats` no longer returns
+`commit` — there is no clone for a commit to name. A 3.x caller calling any ranking tool without
+`corpus_digest` gets a schema mismatch, not a refusal with the old meaning; a 3.x caller reading
+`pool_stats`' old `dir`/`unreadable`/`commit` fields finds them gone, renamed to `malformed`, or
+simply absent. `3.0.0` was #156's major: `list_board_openings`,
 `check_posting_still_open`, `edgar_search` and `newswire_fetch` are **removed**, the same move #61
 made removing `record_judgment` and #95 made removing `mount_apollo()`. A 2.4.0 caller that called any
 of the four now gets `tools/list` without it, not a refusal — the surface is narrower, not
@@ -45,9 +59,10 @@ rather than discovered later: carry the ids you have already judged into the nex
 nobody recorded.
 
 Count them live (`tools/list`) rather than trusting a number here — it has drifted before. As of
-this file's own last edit the count is 10, down from 14 at #156: the board, EDGAR and newswire
-tools are declarations now, not served tools — see the Capture section below. Apollo was never
-among them (#95). There are also two non-skill **resources**, `state://contract` and
+this file's own last edit the count is 10, unchanged from #156 in total (`load_corpus` replaced
+`reload_inputs` one-for-one, #157), down from 14 before #156: the board, EDGAR and newswire tools
+are declarations now, not served tools — see the Capture section below. Apollo was never among
+them (#95). There are also two non-skill **resources**, `state://contract` and
 `state://skill-versions` — see their own sections below.
 
 Every tool is pure request/response. The server is **stateless** (`stateless_http=True`), so nothing
@@ -66,30 +81,31 @@ that names nothing a caller could act on.
 
 | Tool | Takes | Returns | Refuses when | Will never tell you |
 |---|---|---|---|---|
-| `pool_stats()` | — | Corpus counts, the vocabulary actually in use, the judgment tallies of whatever ledger is declared as an input (`present: false` and a note when there is none), `commit`, `practice`, and **`next`** — short lines saying what this state allows: on an empty practice the first acts in order and where to write the files (your own clone), on a filled one the denominator every claim rests on | — | Whether the corpus is *representative*. Counts are not coverage, and `next` is a first act, not a plan. |
-| `match_roles(profile_json, k=10, exclude=[])` | A whole candidate profile as a JSON string; `exclude` names pool ids to leave out (the roles you have already judged this session) | `match.py rank --json`: rows with score, tier, marks, `gated_out`, model, `ranked_from`, `provenance_note`, **`warnings`**, plus **`trace_id`**, `excluded` and `exclude_unmatched` — and, for a laned profile, **`lanes`** (see below) | Pool empty or absent; the record carries no `narrative` | That a better role exists off-corpus (rank 1 of N is closest of N *still in play* — the excluded ones were never ranked), and whether a role's own `requirements` are met — this tool never marks them; read them off the record yourself (dmg-sift #464). |
-| `match_bench(jd_json, k=10, exclude=[])` | A whole role record as a JSON string; `exclude` names bench ids | Same shape, bench side | Same | Same — and marks are computed record-against-query, so a dimension whose override reads a field on the *candidate* cannot fire here (it fires in `match_roles`); a remote-posture mark in this direction reads the role's posted default, never the candidate's stated preference (dmg-sift #466). |
-| `calibrate(profile_json, ablate_terms="")` | A profile, optional terms to ablate | What the ranking is actually keying on | As above | Whether the thing it keys on is the thing you meant. Reads only the record's own `narrative` text on both sides — the same prose the ranking embeds — never the rest of the record. |
-| `gaps_report(lane="")` | Optionally a lane id, narrowing to judgments made against it | What the ledger's judgments imply is missing | No ledger to read where the server looks — it is a declared *input* now, not a file this service maintains | Anything about `unlisted` rows — it excludes them by design; and anything about a judgment you made but have not appended and deployed. |
+| `load_corpus(records=[])` | The pool or bench records you are about to rank against, as a list of JSON objects | `corpus_digest` (a content hash: the same records give the same digest, order-independent), `count`, `expires` | Never — an empty list is a legitimate corpus to push | Whether the digest will still be cached when you next call it. It is scrapped after its stated TTL and free to scrap sooner; treat every digest as perishable. |
+| `pool_stats(pool_records=[], bench_records=[], judgments_jsonl="", practice={})` | The records you are about to `load_corpus()`, your own `judgments.jsonl` content, and your own `practice.json` content — everything by value now (#157) | Corpus counts, the vocabulary actually in use, the judgment tallies over `judgments_jsonl`, `practice`, and **`next`** — short lines saying what this state allows: on an empty practice the first acts in order, on a filled one the denominator every claim rests on | Never | Whether the corpus is *representative*. Counts are not coverage, and `next` is a first act, not a plan. Also cannot tell "you hold nothing yet" apart from "you did not pass what you hold" — say which is true when you report this. |
+| `match_roles(corpus_digest, profile_json, k=10, exclude=[])` | The digest `load_corpus` gave you for the pool; a whole candidate profile as a JSON string; `exclude` names pool ids to leave out (the roles you have already judged this session) | `match.py rank --json`: rows with score, tier, marks, `gated_out`, model, `ranked_from`, `provenance_note`, **`warnings`**, plus **`trace_id`**, `excluded` and `exclude_unmatched` — and, for a laned profile, **`lanes`** (see below) | `corpus_digest` names no corpus this server holds (never loaded, or its TTL expired); the corpus is empty; the record carries no `narrative` | That a better role exists off-corpus (rank 1 of N is closest of N *still in play* — the excluded ones were never ranked), and whether a role's own `requirements` are met — this tool never marks them; read them off the record yourself (dmg-sift #464). |
+| `match_bench(corpus_digest, jd_json, k=10, exclude=[])` | The digest for the bench; a whole role record as a JSON string; `exclude` names bench ids | Same shape, bench side | Same | Same — and marks are computed record-against-query, so a dimension whose override reads a field on the *candidate* cannot fire here (it fires in `match_roles`); a remote-posture mark in this direction reads the role's posted default, never the candidate's stated preference (dmg-sift #466). |
+| `calibrate(corpus_digest, profile_json, ablate_terms="")` | The digest for the pool; a profile; optional terms to ablate | What the ranking is actually keying on | As above | Whether the thing it keys on is the thing you meant. Reads only the record's own `narrative` text on both sides — the same prose the ranking embeds — never the rest of the record. |
+| `gaps_report(lane="", judgments_jsonl="", bench_records=[], pool_records=[])` | Your own `judgments.jsonl` content, and optionally today's bench/pool records; optionally a lane id, narrowing to judgments made against it | What the ledger's judgments imply is missing | `judgments_jsonl` is empty | Anything about `unlisted` rows — it excludes them by design; and anything about a judgment you made but have not appended anywhere. |
 | `validate_record(record_json)` | A **role** record | What conformed, and **what it did not check**: the ranking contract (an `id`, and prose under `narrative`) and the living-pool one (`id`, `source_url`, an ISO `retrieved`, and a well-formed `verifier`/`closes` when present), both checked by importing the rendered scripts' own readers | Malformed JSON | Whether a *profile* conforms — it does not check profiles. Read the "did not check" list; it is the honest half of the answer. |
-| `coverage_report(candidate_id="", window_days=0, expected_thickness=0)` | `candidate_id` alone (reads that candidate's own `search_plan.coverage`), or `window_days`+`expected_thickness` with no `candidate_id` (whole-practice) | The factory's reading over `sourcing.jsonl` per source and motion — thickness, yield trend, one of HEALTHY/SOURCE_EXHAUSTED/THIN_MARKET/NOTHING_POSTED — plus `scope`/`binding`, and, for a laned candidate, **`lanes`** (see below) | No `sourcing.jsonl` yet; a `candidate_id` with no bench profile, or one with no `search_plan.coverage`; neither a candidate nor both numbers | What to do about a reading — that is the `coverage` skill's own domain judgment (spec §4.6), never this tool's. |
-| `search_plan(candidate_id)` | A candidate id | That candidate's own `search_plan` block (`contract.json`'s `query_fields.search_plan` schema), plus `scope`/`binding` | `not_elicited` (playbook never run), `plan_missing` (elicited, no plan — derive one with the search-init skill, `skill://search-init/SKILL.md`), `plan_stale` (`written` predates `elicited`); an unknown candidate | Whether the plan is still the right one for this market — only that it is not stale by its own dates. |
-| `reload_inputs(since={})` | Optionally the `snapshot` object a previous call returned | A **`pull`** block (`pulled`, `commit_before`, `commit_after`, and `pull_error` when it could not) and one row per declared input — the seven blocks in `state://contract`'s `expected_from_agent` — each with `machine_path`, `is_dir`, `after` (`present`, `count`, `sha256`) and, when you passed `since`, `before` and `changed`; plus `reloaded_at`, the `snapshot` to carry, the `changed` block list, and `unknown_blocks` for any name in `since` this server declares no input for | The manifest cannot be read, is not an object, is missing a section, has a section typed as anything but a list of objects, declares a non-empty `owned`, or omits a block this server resolves a path for. **A pull that fails never refuses the call** — it is reported in `pull_error` and the re-read happens anyway | **Whether the SERVED CODE is current.** It pulls and re-reads your working files, so a file you pushed a minute ago shows `changed: true`; a change to `skills/` or `mcp/` still needs a redeploy, and only the served SHA answers that. |
+| `coverage_report(candidate_id="", bench_profile={}, sourcing_jsonl="", window_days=0, expected_thickness=0)` | `candidate_id` with the profile you hold for it as `bench_profile` (reads that candidate's own `search_plan.coverage`), or `window_days`+`expected_thickness` with no `candidate_id` (whole-practice); `sourcing_jsonl` is your own sourcing.jsonl content either way | The factory's reading over the rows you handed it, per source and motion — thickness, yield trend, one of HEALTHY/SOURCE_EXHAUSTED/THIN_MARKET/NOTHING_POSTED — plus `scope`/`binding`, and, for a laned candidate, **`lanes`** (see below) | `sourcing_jsonl` is empty; a `candidate_id` with no `bench_profile`, one whose own `id` does not match, or one with no `search_plan.coverage`; neither a candidate nor both numbers | What to do about a reading — that is the `coverage` skill's own domain judgment (spec §4.6), never this tool's. |
+| `search_plan(candidate_id, bench_profile={})` | A candidate id, and the profile you hold for it as `bench_profile` | That candidate's own `search_plan` block (`contract.json`'s `query_fields.search_plan` schema), plus `scope`/`binding` | `not_elicited` (playbook never run), `plan_missing` (elicited, no plan — derive one with the search-init skill, `skill://search-init/SKILL.md`), `plan_stale` (`written` predates `elicited`); a missing `bench_profile`, or one whose own `id` does not match `candidate_id` | Whether the plan is still the right one for this market — only that it is not stale by its own dates. |
 
 ### `pool_stats` — the fields the table row has no room for
 
-**`commit` dates the answer.** Every count is a reading of a working tree that is now a clone this
-machine pulls, so "the closest of the N on file" is a claim about one commit, and this is which.
-It is the clone's `HEAD` when there is one to read. **Null is three different facts, not one** —
-this server is reading its own tree rather than a checkout, or `git` is not installed, or the read
-did not finish — and `pool_stats` does not try to tell them apart: call `reload_inputs`, whose
-`pull` block names which. Carry the commit beside any ranking you report: two callers behind one
-bearer token share that tree, and the one who pulled last moved it.
+**There is no `commit` field any more (#157).** It used to date the answer against the clone's own
+`HEAD`; there is no clone, so there is nothing for a commit to name. What dates the answer now is
+whatever you passed as `pool_records`/`bench_records` — the same records you are about to
+`load_corpus()` — so the honest provenance statement is "the records I handed pool_stats and
+load_corpus a moment ago," which you already hold and do not need this tool to confirm.
 
 **`pool.ids`/`bench.ids` are a handle, not just a count.** Every served tool that acts on a record
 takes it BY ID (`search_plan(candidate_id=...)`, `match_roles`, `match_bench`) and none of them
 takes a count, so these are sorted and capped at the first 50 when there are more — `readable`
-above is the true count either way — never a record's body.
+above is the true count either way — never a record's body. **`malformed`** replaces the old
+`unreadable` list: a `pool_records`/`bench_records` entry that is not a JSON object is counted, not
+named by filename — there is no filename any more, since these arrive as a list rather than a
+directory.
 
 **`practice` carries the four act-on-it tiers and the reveal's per-session cap**, read fresh from
 `practice.json` every call. Absent is named (`present: false` and the file's shape to write), not
@@ -188,60 +204,40 @@ two:
 longer states them, so there is one home rather than one per contract document (dmg-sift#609, #59).
 
 **Descriptive only, and this is the part to plan around.** There is no sync protocol and no tool
-that pushes a file to this server — the same ruling. Since #118 there is a path in the other
-direction, which is not the same thing: the machine holds a **clone** of your repository and
-`reload_inputs` **pulls** it, so a file you commit and push arrives when you ask for it. Nothing
-here reaches back to you, nothing here writes a file you own, and a change to `skills/` or `mcp/`
-is still a redeploy (`../../../deploy.md`) — the clone carries working files, never served code. A
-`expected_from_agent` entry is **not** a promise that a tool here reads that block: `targets`,
-`relationships` and `scoping_session` have no reader on this served surface at all today — the
-skills read them through the filesystem — and the manifest is where you find out which is which
-before you build on one.
+that writes a file you own — the same ruling. `load_corpus(records)` is the only direction there is
+(#157: the clone and `reload_inputs` are both gone) — you push a corpus BY VALUE and get a digest
+back, which is an arrival, not a re-read of anything. Nothing here reaches back to you, and a
+change to `skills/` or `mcp/` is still a redeploy (`../../../deploy.md`). An `expected_from_agent`
+entry is **not** a promise that a tool here reads that block: `targets`, `relationships` and
+`scoping_session` have no reader on this served surface at all — the skills read them through the
+filesystem — and the manifest is where you find out which is which before you build on one.
 
-**The manifest is scanned before anything from it is served — this resource and
-`reload_inputs` both.** Every string leaf goes through the same contact-shape patterns
-`tools/check_targets.py` runs over a target, and a hit refuses by JSON path **without repeating the
-value**. Both surfaces read the file through one function and the scan is inside it, so a contact
-planted in a `label` — which `reload_inputs` copies onto every row — refuses on both. It did not,
-until the theseus re-pass on PR #96 found that the scan sat at one of the two call sites. A manifest
-of field names should never trip it; the scan is what makes that a checked fact rather than a
-confident sentence.
+**The manifest is scanned before anything from it is served.** Every string leaf goes through the
+same contact-shape patterns `tools/check_targets.py` runs over a target, and a hit refuses by JSON
+path **without repeating the value**. A manifest of field names should never trip it; the scan is
+what makes that a checked fact rather than a confident sentence.
 
-### `reload_inputs` — it pulls, then reads; you carry the baseline
+### `load_corpus` — the one way a corpus reaches this machine (#157)
 
-**The loop it closes (#118).** Write in your own clone, `git commit`, `git push`, call this. It
-runs `git pull --ff-only` in the machine's clone at `$RECRUITING_REPO_DIR` and then re-reads every
-declared input, so the `pull` block's `commit_before` → `commit_after` and the row's `changed` are
-the two halves of one answer. **A pull that cannot run is reported, never raised**: no clone
-configured, not a checkout, no network, no key, diverged branches — each comes back in
-`pull_error` in git's own words with `pulled: false`, and the counts and digests below it are
-still true of the disk. A stale read that says it is stale beats an exception.
+**What replaced the clone and `reload_inputs`.** There is no path in the other direction any more:
+you do not write into a repository this machine pulls from, you call `load_corpus(records)` with
+the pool or bench records you are about to rank against, and it hands back `corpus_digest`,
+`count` and `expires`. That digest is what `match_roles`, `match_bench` and `calibrate` take as
+their first argument. Push the same records again — same content, any order — and you get the same
+digest back; change one record and you get a different one.
 
-Call it with no arguments and you get `snapshot`: one entry per declared input, `present` / `count`
-/ `sha256`. **Hand that same object back as `since` on your next call** and every row also carries
-`before`, `after` and `changed`. Nothing is remembered here between the two calls.
+**Cached, not stored.** A loaded corpus lives under its digest for `CORPUS_TTL_HOURS` hours and is
+free to be scrapped sooner — there is no lock, no reservation and no notification when it goes. A
+`corpus_digest` a ranking tool no longer recognizes refuses by name (`corpus '<digest>' not
+loaded`); the remedy is always the same, call `load_corpus` again, never to coordinate with
+whatever else may have called it. Two callers pushing different corpora land at two different
+digests and cannot collide by construction — the digest itself is content-addressed scoping, and
+there is no bearer identity on this surface to scope by instead (`state://contract`'s own readme
+says why: one shared token, no per-caller identity at all).
 
-That is the design and not a missing feature, for the same reason `exclude` is yours to carry. A
-baseline held on the server would be **one shared object behind one shared bearer token with no
-per-caller identity** — so the first agent to call would consume the change and the second would be
-told nothing moved. It would also die on every idle stop (`fly.toml` stops this machine at zero) and
-be re-taken at wake against whatever the disk held at that instant, so `changed: false` would mean
-"since a moment you cannot observe" while reading like "since your last look". Held by you, the
-window is the one you chose.
-
-**Two things that argument stopped buying you when this tool started pulling (#118), both worth
-planning around.** It used to end "two identical calls give two identical answers" — now the first
-of two identical calls may move the clone and the second will not. And the reason a baseline may
-not live on the server (one shared object, one shared bearer token, no per-caller identity, the
-first caller consuming the change) **is now true of the clone itself**: two agents behind that
-token share `/data/repo`, so one caller's `reload_inputs` moves the tree another caller's
-`match_roles` is about to rank, and nothing tells either. Your baseline still means exactly what it
-says about the inputs. It is not a lock, there is no lock, and a practice that needs one needs a
-second machine rather than a second argument. `pool_stats` returns `commit` for the same reason:
-so a ranking you report can name the tree it read.
-
-Read `machine_path` as what it says: where **this machine** reads that input, which is not always
-where your repository keeps it. The manifest's `path` is that one.
+**`pool_stats` no longer returns `commit`.** There is no clone for a commit to name; the closest
+equivalent honest statement is "the records I handed `pool_stats` and `load_corpus` a moment ago,"
+which you already hold.
 
 ## `state://skill-versions` — the version a pinned copy compares against
 
@@ -271,21 +267,22 @@ sibling resource, computed here, states the same fact without touching vendored 
 
 | Tool | Takes | Returns | Refuses when | Will never tell you |
 |---|---|---|---|---|
-| `make_judgment(trace_id, candidate_id, role_id, judgment, note="")` | The `trace_id` a ranking returned, the pair, a judgment word, free-text note | `record` (the finished `judgments.jsonl` row), `append_to`, `scope`/`binding` (`candidate:<id>/lane:<lane id>` when `trace_id` names a lane ranking — see below), and `ranked_at` (when that ranking ran) | The trace id is not one this server minted or is not on this machine; the query side is not the id the trace ranked for; the pair is not a row that ranking produced (and it says so if you excluded it); anything `record.py` itself refuses — the judgment word, the date, the ledger contract, or either id missing from bench/pool, naming the side, the id, the directory and how many records were in it | Whether you actually appended the row. **Nothing here writes: if you do not append it, nobody recorded it**, and the next `pool_stats` will not know either way |
+| `make_judgment(trace_id, candidate_id, role_id, judgment, note="")` | The `trace_id` a ranking returned, the pair, a judgment word, free-text note | `record` (the finished `judgments.jsonl` row), `append_to`, `scope`/`binding` (`candidate:<id>/lane:<lane id>` when `trace_id` names a lane ranking — see below), and `ranked_at` (when that ranking ran) | The trace id is not one this server minted or is not on this machine; the query side is not the id the trace ranked for; the pair is not a row that ranking produced (and it says so if you excluded it); anything `record.py` itself refuses — the judgment word, the date, or the ledger contract | Whether you actually appended the row. **Nothing here writes: if you do not append it, nobody recorded it**, and the next `pool_stats` will not know either way |
 
-**You append it.** `record` is one JSON line for your own repository's `judgments.jsonl`; write it
-and commit it. The row schema is `candidate, role, judgment, note, recorded, machine` — shaped by
+**You append it.** `record` is one JSON line for wherever you keep your own `judgments.jsonl`;
+write it there. The row schema is `candidate, role, judgment, note, recorded, machine` — shaped by
 `record.py` itself against a scratch file that is deleted before the call returns, so it is
-byte-for-byte the line the CLI would have appended.
+byte-for-byte the line the CLI would have appended. The dangling-id check `record.py` runs
+resolves against the SAME materialized corpus `match_roles`/`match_bench` ranked in
+(`trace["corpus_digest"]`) for one side of the pair, and a one-record stand-in for the id
+`_trace_row` already confirmed the trace ranked for on the other — never this server's own bench
+or pool, because there is none (#157).
 
-**The server reads it back once you push it, and not before (#118).** That paragraph used to end
-"a redeploy cannot supply this input", and it was true: `.dockerignore` keeps `judgments.jsonl` out
-of the build context, so the deployed machine read no ledger at all. It reads one now — the ledger
-inside the clone at `$RECRUITING_REPO_DIR` — which is the file you appended the row to and pushed.
-`.dockerignore` is unchanged and still right: what it keeps practice data out of is a published
-image registry, and a private repository read through a read-only deploy key is a different
-audience. Until you push, `pool_stats` reports the ledger absent by name and `gaps_report` refuses
-by name, which is the true answer and not a gap.
+**This server reads no ledger back, ever (#157).** There is no path from `judgments.jsonl` to a
+tool here other than the one you choose: pass its content as `judgments_jsonl` to `pool_stats` or
+`gaps_report` whenever you want a tally or a gaps reading over it. Nothing here reads a repository
+of any kind, so nothing here can tell you a row landed — that confirmation is wherever you wrote
+the file, not a call back to this server.
 
 **`unlisted` is not a parameter any more, and cannot be.** The machine's side comes out of the
 trace, so a pair in a trace always has one; a pair outside a trace is refused rather than recorded
@@ -367,10 +364,11 @@ Name these plainly rather than approximating them:
 - **Append a judgment, or anything else.** `make_judgment` hands you the row; the file it belongs
   in is yours. Nothing served here writes any file you own — that is the 2026-09-07 ruling, not a
   gap waiting to be filled.
-- **Push a file to this machine.** There is no sync protocol and no push tool, by the same ruling.
-  What you CAN do since #118 is make it fetch: `reload_inputs` pulls the machine's clone of your
-  repository, so the move is `git push` and then that call, never a transfer through this surface.
-  A change to `skills/` or `mcp/` is a redeploy and nothing else (`../../../deploy.md`).
+- **Push an arbitrary file to this machine.** There is no sync protocol and no general write, by the
+  same ruling. What you CAN do since #157 is push a corpus specifically: `load_corpus(records)`
+  caches whatever list of records you hand it and returns a digest — that is the one exception, and
+  it is a cache, not a file landing anywhere durable. A change to `skills/` or `mcp/` is still a
+  redeploy and nothing else (`../../../deploy.md`).
 - **Source, discover or search for roles.** There is no crawler. See the SKILL's own section.
 - **Learn who called before you.** Stateless, no author fields, and one shared bearer token with no
   per-client identity — the server cannot distinguish two callers at all.

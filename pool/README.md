@@ -5,9 +5,10 @@ One role, one JSON file, named `<company-slug>--<role-slug>.json`. **The contrac
 it enters this directory, and check it with the served `validate_record` tool, which says what it
 did not check.
 
-**You write these, in your own clone of this repository.** Commit, push, then call
-`reload_inputs()`; that is what brings a record to the deployed machine, which reads a clone and
-writes nothing you own. Worked examples: `../skills/recruiting-support/assets/example-jds/`.
+**You write these, in your own repository.** When you rank against them, call `load_corpus(records)`
+on the served surface with their content — that is what brings a corpus to the deployed machine
+now (#157): pushed BY VALUE, never by a clone this machine pulls. Worked examples:
+`../skills/recruiting-support/assets/example-jds/`.
 
 This directory is tracked in git — a job description is a public posting. Two things beside it are
 not: the `*.embeddings.json` cache (derived, `.gitignore`d) and the whole directory in a published

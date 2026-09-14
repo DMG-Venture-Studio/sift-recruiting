@@ -11,8 +11,9 @@
 #   3. UV_OFFLINE, so any gap in (2) fails loudly instead of quietly reaching for PyPI in prod.
 #
 # No corpus data is baked. See .dockerignore: the pool, the bench, the ledger and the computed
-# embeddings are all excluded from the build context, and /data supplies them at run time — since
-# #118 as a git clone the machine pulls, rather than as files an operator sftp-puts.
+# embeddings are all excluded from the build context, and /data supplies them at run time as a
+# cache `load_corpus` fills — a caller pushes its corpus by value over the same MCP connection
+# every other tool uses; nothing here fetches it (#157: the git clone this used to mean is gone).
 
 FROM ghcr.io/astral-sh/uv:0.9.30-python3.11-bookworm-slim
 
@@ -24,24 +25,18 @@ ARG GIT_SHA=unknown
 ARG GIT_BRANCH=unknown
 
 # What points into the volume, per the deployment plan's topology and the owner's 2026-09-07
-# ruling on state ownership: the corpus, and the derived caches the server rebuilds. There is no
+# ruling on state ownership: the corpus cache, and the derived caches beside it. There is no
 # RECRUITING_JUDGMENTS here any more (#61) — the served surface owns no durable state, so the
-# judgments ledger is the practice's own repository file, read as a declared input when one is
-# supplied and never written from here; nothing served reads or writes /data/judgments.jsonl.
-# RECRUITING_RANKINGS_DIR is where match_roles/match_bench cache the ranking a later
-# make_judgment validates against: derived, rebuildable by ranking again, and nothing prunes it
-# yet — a retention window is a decision, not a default. RECRUITING_CONTRACT is deliberately NOT
-# set: contract.json is authored practice knowledge that ships with the code, the same reason the
-# skills are not on the volume, so the server's own default finds it here.
-#
-# Since #118 the working files are not seeded onto the volume at all: the volume holds a CLONE of
-# this repository at RECRUITING_REPO_DIR, the agent commits and pushes into its own clone, and
-# reload_inputs pulls. So the pool and the bench point INSIDE that clone. Both are set explicitly
-# beside it rather than left to fall out of it, because a per-input variable still wins over the
-# root and the deployed shape should be readable without knowing that rule.
-ENV RECRUITING_REPO_DIR=/data/repo \
-    RECRUITING_POOL_DIR=/data/repo/pool \
-    RECRUITING_BENCH_DIR=/data/repo/profiles \
+# judgments ledger is the practice's own repository file, never read or written from here.
+# RECRUITING_CORPUS_CACHE_DIR is where `load_corpus` materializes whatever a caller pushes, keyed
+# by its own digest (#157: there is no clone and no RECRUITING_REPO_DIR/POOL_DIR/BENCH_DIR any
+# more — nothing on this machine resolves a pool or bench directory of its own). RECRUITING_RANKINGS_DIR
+# is where match_roles/match_bench cache the ranking a later make_judgment validates against:
+# derived, rebuildable by ranking again, and nothing prunes it yet — a retention window is a
+# decision, not a default. RECRUITING_CONTRACT is deliberately NOT set: contract.json is authored
+# practice knowledge that ships with the code, the same reason the skills are not on the volume,
+# so the server's own default finds it here.
+ENV RECRUITING_CORPUS_CACHE_DIR=/data/corpus \
     RECRUITING_RANKINGS_DIR=/data/rankings \
     MCP_TRANSPORT=http \
     MCP_HOST=0.0.0.0 \
@@ -53,14 +48,10 @@ ENV RECRUITING_REPO_DIR=/data/repo \
     GIT_SHA=$GIT_SHA \
     GIT_BRANCH=$GIT_BRANCH
 
-# git, for the one thing on this machine that uses it: reload_inputs runs `git pull --ff-only` in
-# the working-files clone on /data before it re-reads (#118). openssh-client because the clone is
-# reached with a read-only deploy key over SSH, and ca-certificates so an HTTPS remote works too
-# if an operator prefers one. This is a run-time dependency, so it is installed before UV_OFFLINE
-# below — that flag is about uv and PyPI and constrains nothing here.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends git openssh-client ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+# No git, openssh-client or ca-certificates any more (#157): those were installed for
+# reload_inputs' `git pull --ff-only` in the working-files clone, and both the clone and the pull
+# are gone. This image reaches no host at all now, and an image that still installed a client for
+# a deleted feature would be a Dockerfile lying about what the machine can do.
 
 WORKDIR /app
 COPY . /app
@@ -90,10 +81,9 @@ RUN MCP_TRANSPORT=warm-the-cache uv run --script mcp/server.py 2>&1 | grep -q 'i
 ENV UV_OFFLINE=1
 
 # The volume's mountpoint. Fly mounts over this; it exists so the image also runs without one, in
-# which case every declared input resolves under /data/repo, nothing is there, and the tools
-# honestly report an empty practice rather than failing to start — `pool_stats`' `next` block is
-# what an agent gets in that state, and it is the right answer for a machine with no clone yet as
-# well as for a practice with nothing in it. `reload_inputs` names the missing clone in `pull`.
+# which case the corpus cache falls back to a temp directory and nothing served fails to start —
+# `pool_stats`' `next` block is what an agent gets on a practice with nothing loaded, whether or
+# not the volume is there, since #157 no directory this server resolves depends on it existing.
 RUN mkdir -p /data
 
 EXPOSE 8080
