@@ -257,7 +257,16 @@ checks; run them in this order.
     # -> {"status": "ok", "sha": "<the GIT_SHA passed to fly deploy above>", "branch": "..."}
 
 Expect (b) to be slow the first time after a stop — that is the cold start, and it is the cost
-the topology trades for a zero idle bill. `fly logs` shows the wake.
+the topology trades for a zero idle bill.
+
+**An open session does not keep the machine awake, measured 2026-09-14** on a machine running this
+same posture (stop when idle, no minimum running). A client held one connection open and idle, then
+called again on it: at 5 and at 10 minutes the call answered in 0.2 seconds; at 16 minutes it hung
+for 177 seconds and failed with the connection closed; at 24 minutes it failed immediately. So the
+machine stops between ten and sixteen minutes even while a session is open, and the first call after
+that does not wake it — it fails, and the caller must reconnect. Any consumer that holds a session
+across a quiet period meets this. Reconnect rather than retry on a closed session, and treat a hung
+call on an old session as the stop rather than as the service being slow. `fly logs` shows the wake.
 
 ---
 
