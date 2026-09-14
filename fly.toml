@@ -91,14 +91,20 @@ primary_region = "iad"
 # fleet's next call would come back `404 Session not found` — measured on 2026-09-01, not
 # assumed. Stateless costs nothing here because every tool is pure request/response.
 # SUSPEND, NOT STOP (2026-09-14, measured by the consuming agent on a machine of its own).
-# A suspended machine preserves memory and disk and resumes faster, and the process survives — so
-# a client holding an open session keeps working straight across the sleep instead of losing the
-# session and paying a cold boot. Measured there: under an open session a stopped machine failed
-# the next call and cost ~50s to recover; a suspended one answered in 0.7s with no reconnect. This
-# machine wakes in ~8.7s rather than ~50, so the saving in seconds is smaller; the difference in
-# kind is the same one, a client that never notices the sleep versus one that must reconnect.
-# Unmeasured and not claimed: a suspend of hours rather than seconds, and whether Fly's own idle
-# timer suspends when asked rather than stopping. Both are one probe each.
+# A suspended machine preserves memory and disk and resumes faster than a stopped one boots. The
+# consumer measured, on its own box under an open client session: a stopped machine failed the
+# next call and cost ~50s to recover; a suspended one answered in 0.7s with no reconnect.
+#
+# BUT READ THE PARAGRAPH ABOVE BEFORE BORROWING THAT SECOND NUMBER HERE. Most of what suspend buys
+# on the consumer's box is that the server process survives, so the MCP SESSION it holds in memory
+# survives with it. THIS server is deliberately stateless for the reason stated above — sessions
+# died on stop back on 2026-09-01 — so there is no session here to save, and a client reconnects
+# on nothing. What suspend buys THIS machine is narrower and still real: a wake from preserved
+# memory rather than an ~8.7s cold boot. Taken on that ground alone.
+#
+# Unmeasured and not claimed: how much of that 8.7s a suspend actually saves here (nobody has
+# timed a resume on this app), a suspend of hours rather than seconds, and whether Fly's own idle
+# timer suspends when asked rather than stopping. Three probes, none of them run.
 [http_service]
   internal_port = 8080
   force_https = true
