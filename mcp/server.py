@@ -80,6 +80,19 @@ ROOT = Path(__file__).resolve().parent.parent
 # lock check red on a tree nobody edited. Off, process-wide, because the guarantee is process-wide.
 sys.dont_write_bytecode = True
 
+SKILLS_LOCK = ROOT / "skills-lock.json"
+
+
+def _contract_version() -> str:
+    """This practice's own `contract.json` version, read fresh — the one source every reader of it
+    shares (`_board_headers`'s User-Agent, the skill index, `state://skill-versions`), rather than
+    each re-reading the file and drifting on how a missing or unreadable one is handled.
+    """
+    try:
+        return json.loads((ROOT / "contract.json").read_text(encoding="utf-8"))["version"]
+    except (OSError, ValueError, KeyError):
+        return "0"
+
 
 def _frontmatter_field(text: str, field: str) -> str:
     """One field's raw value from a SKILL.md's YAML frontmatter, single-line only.
@@ -114,21 +127,36 @@ def _skill_index_tail() -> str:
     against — rather than carrying a second, hand-kept list beside it: `.claude-plugin/plugin.json`
     went stale that way once already (#68, `tools/relock.py`'s `check_plugin_manifest`), and an
     instructions string is exactly as easy to forget on the next new skill. One line per skill —
-    its own URI and the first sentence of its own frontmatter `description`, both read off disk,
-    never retyped — plus the one resource this file registers directly, `state://contract`.
+    its own URI, the first sentence of its own frontmatter `description`, and the version a pinned
+    copy can be compared against (this contract's own version plus the skill's own
+    `skills-lock.json` sha256, #159's version half) — plus the two resources this file registers
+    directly, `state://contract` and `state://skill-versions`.
     """
-    lines = [
-        f"skill://{skill_dir.name}/SKILL.md \N{EM DASH} {sentence}"
-        for skill_dir in sorted(p for p in (ROOT / "skills").iterdir() if p.is_dir())
-        if (skill_dir / "SKILL.md").exists()
-        for sentence in [_first_sentence(_frontmatter_field(
-            (skill_dir / "SKILL.md").read_text(encoding="utf-8"), "description"
-        ))]
-        if sentence
-    ]
+    try:
+        lock = json.loads(SKILLS_LOCK.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        lock = {}
+    contract_version = _contract_version()
+    lines = []
+    for skill_dir in sorted(p for p in (ROOT / "skills").iterdir() if p.is_dir()):
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.exists():
+            continue
+        sentence = _first_sentence(
+            _frontmatter_field(skill_md.read_text(encoding="utf-8"), "description")
+        )
+        if not sentence:
+            continue
+        entry = lock.get(f"skills/{skill_dir.name}")
+        version = f" [contract {contract_version}, sha256 {entry['sha256'][:12]}]" if entry else ""
+        lines.append(f"skill://{skill_dir.name}/SKILL.md \N{EM DASH} {sentence}{version}")
     lines.append(
         "state://contract \N{EM DASH} what this server owns (nothing), expects you to bring, and "
         "derives"
+    )
+    lines.append(
+        "state://skill-versions \N{EM DASH} every served skill's own version, in full (#159's "
+        "version half)"
     )
     return "\n".join(lines)
 
@@ -949,7 +977,7 @@ def _load_trace(trace_id: str) -> dict:
         return json.loads((_rankings_dir() / f"{trace_id}.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         raise Refused(
-            "no ranking was recorded under this id on this server — call match_roles again "
+            f"no ranking was recorded under {trace_id!r} on this server — call match_roles again "
             "(or match_bench, whichever direction you judged in) and make the judgment against "
             "the trace_id that call returns. Traces are a derived cache on whatever storage this "
             "server was given, and this server keeps no judgment of its own to fall back on."
@@ -1647,12 +1675,8 @@ def _board_headers() -> dict[str, str]:
     """The headers every board fetch sends: a `User-Agent` naming this practice by the contract's
     own stated version, and an explicit `Accept` — never a guess at what an upstream defaults to.
     """
-    try:
-        version = json.loads((ROOT / "contract.json").read_text(encoding="utf-8"))["version"]
-    except (OSError, ValueError, KeyError):
-        version = "0"
     return {
-        "User-Agent": f"sift-recruiting/{version} (+{_BOARD_REPO_URL})",
+        "User-Agent": f"sift-recruiting/{_contract_version()} (+{_BOARD_REPO_URL})",
         "Accept": "application/json",
     }
 
@@ -2904,6 +2928,34 @@ def state_contract() -> dict:
         return _load_manifest()
     except Refused as exc:
         return {"refused": str(exc)}
+
+
+@mcp.resource("state://skill-versions", mime_type="application/json")
+def skill_versions() -> dict:
+    """Each served skill's own pinnable version: this practice's `contract.json` version plus the
+    skill's own `skills-lock.json` entry (`sha256`, `verified`, `stale_after_days`) — what a
+    consumer that pinned a copy of a skill compares against to tell a moved skill from its own
+    copy (#159's version half). The contract version is one value shared across every skill,
+    because a served reply's shape is this whole server's contract, not one skill's own; the
+    sha256 is per skill, because that is `skills-lock.json`'s own unit.
+
+    Refuses by name when `skills-lock.json` cannot be read, or carries no entry for a directory
+    under `skills/` — the same drift `tools/relock.py` reds on, read here rather than re-checked.
+    """
+    try:
+        lock = json.loads(SKILLS_LOCK.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"refused": f"cannot read {SKILLS_LOCK}: {exc}"}
+    skills, missing = {}, []
+    for skill_dir in sorted(p for p in (ROOT / "skills").iterdir() if p.is_dir()):
+        entry = lock.get(f"skills/{skill_dir.name}")
+        if entry is None:
+            missing.append(skill_dir.name)
+            continue
+        skills[skill_dir.name] = entry
+    if missing:
+        return {"refused": f"{SKILLS_LOCK} carries no entry for {missing} — run tools/relock.py"}
+    return {"contract_version": _contract_version(), "skills": skills}
 
 
 @served(annotations=READ_ONLY_EXTERNAL)
