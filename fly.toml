@@ -90,10 +90,19 @@ primary_region = "iad"
 # stateful MCP session lives in the machine's memory, so the stop below would destroy it and the
 # fleet's next call would come back `404 Session not found` — measured on 2026-09-01, not
 # assumed. Stateless costs nothing here because every tool is pure request/response.
+# SUSPEND, NOT STOP (2026-09-14, measured by the consuming agent on a machine of its own).
+# A suspended machine preserves memory and disk and resumes faster, and the process survives — so
+# a client holding an open session keeps working straight across the sleep instead of losing the
+# session and paying a cold boot. Measured there: under an open session a stopped machine failed
+# the next call and cost ~50s to recover; a suspended one answered in 0.7s with no reconnect. This
+# machine wakes in ~8.7s rather than ~50, so the saving in seconds is smaller; the difference in
+# kind is the same one, a client that never notices the sleep versus one that must reconnect.
+# Unmeasured and not claimed: a suspend of hours rather than seconds, and whether Fly's own idle
+# timer suspends when asked rather than stopping. Both are one probe each.
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = "suspend"
   auto_start_machines = true
   min_machines_running = 0
   processes = ["app"]

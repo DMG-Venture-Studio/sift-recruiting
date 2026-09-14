@@ -257,6 +257,15 @@ checks; run them in this order.
 Expect (b) to be slow the first time after a stop — that is the cold start, and it is the cost
 the topology trades for a zero idle bill.
 
+**An explicit stop and an idle stop are not the same event for a client** (measured by the
+consuming agent, 2026-09-14). Stopped on purpose under an open session, the next call fails at
+once. Left to the platform's idle timer under an open session, the next call hung 177 seconds
+before failing — the explicit stop closes the connection, while the idle path can leave it
+half-open, and a half-open connection is what a client waits on forever. Write any timeout or
+retry against the slow case, not the fast one. Since 2026-09-14 this machine suspends rather than
+stops, which removes most of this for a client holding a session; the caution stands for anything
+that still meets a stop.
+
 **An open session does not keep the machine awake, measured 2026-09-14** on a machine running this
 same posture (stop when idle, no minimum running). A client held one connection open and idle, then
 called again on it: at 5 and at 10 minutes the call answered in 0.2 seconds; at 16 minutes it hung
