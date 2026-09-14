@@ -56,6 +56,10 @@ def main() -> int:
         _ok("state://contract is named in INSTRUCTIONS")
     else:
         _fail("state://contract is served but INSTRUCTIONS never names it")
+    if "state://skill-versions" in srv.INSTRUCTIONS:
+        _ok("state://skill-versions is named in INSTRUCTIONS")
+    else:
+        _fail("state://skill-versions is served but INSTRUCTIONS never names it")
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nevery served resource is named in the instructions")
     return 2 if FAILURES else 0
 

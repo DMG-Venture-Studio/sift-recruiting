@@ -33,8 +33,8 @@
     "stale_after_days": 14
   },
   "skills/recruiting-service": {
-    "sha256": "f1740244a246ee4def3fe270adab083813e8de706f954d752b0771dfcc249377",
-    "verified": "2026-09-11",
+    "sha256": "884f253261e15e95ad48284072c4f281799f2c1e8918e8b8ef0b5244b86bae0c",
+    "verified": "2026-09-14",
     "stale_after_days": 90
   },
   "skills/recruiting-support": {
