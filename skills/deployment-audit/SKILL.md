@@ -35,16 +35,18 @@ never establish **who**. Say that plainly at the top of any finding; it is usual
    finding: an audit of a drifted image is an audit of the wrong code.
 3. **Read the code before the data.** What a tool *can* do bounds what any caller can have done —
    the served tools are `../recruiting-service/references/tool-contract.md`; two greps over
-   `mcp/server.py`, a negative control against a pre-#61 tree, and why `reload_inputs` (#62) adds
-   no hit to either. `references/write-audit-greps.md`.
+   `mcp/server.py`, a negative control against a pre-#61 tree, and how `load_corpus` (#157) is the
+   one tool that IS meant to write durably, and where that write is confirmed to land.
+   `references/write-audit-greps.md`.
 4. **Served skills match the lock.** `resources/list` should carry one `SKILL.md` + one `_manifest`
    pair per directory under `skills/` (count it live, the same "trust the walk, not a number" rule
    as `tools/relock.py`), and each `SKILL.md`'s content should match what `skills-lock.json` has
    stamped. A served skill that disagrees with the lock is a deploy running stale content; a lock
    entry with no served resource is a skill nothing can read at all.
-5. **Ask the machine what it thinks it has, before you go and look (#62).** Two read-only surfaces
-   — `state://contract` and `reload_inputs()` — beat a guess about the volume. Neither is a
-   production write, though `reload_inputs` wakes a stopped machine. `references/reading-the-machine-state.md`.
+5. **Ask the machine what it thinks it has, before you go and look (#62).** `state://contract`
+   beats a guess about the volume; reading it is not a production write. `reload_inputs()` used to
+   sit beside it here — it is gone (#157), and there is no read-only replacement for what it
+   answered. `references/reading-the-machine-state.md`.
 6. **Volume last, and only if you must.** `scripts/volume-inventory.sh` starts the machine, reads,
    and stops it. That is a production action — see the contamination warning below.
 

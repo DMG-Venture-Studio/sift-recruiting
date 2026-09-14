@@ -18,24 +18,24 @@ what happens when a caller drives a write surface without its contract.
 
 ## Starting from empty
 
-**Your working files are yours, and they live in your own clone of this practice's repository** —
-`profiles/`, `pool/`, `targets/`, `sourcing.jsonl`, `judgments.jsonl`. This server reads a copy of
-them and writes nothing you own. **On an empty practice the first act is one candidate or one
-role**: elicit a candidate with `../recruiting-support/references/elicitation-playbook.md` and
-write `profiles/<id>.json` in your clone, or take a job description — a posting swept yourself
-(per `connectors/boards.declaration.json` and `skill://posted-demand`), one handed to you, one you
-read on the web — check it with `validate_record`, and write `pool/<id>.json`. **Without file tools
-of your own you cannot start a
-run from here at all**: say so and ask whoever is driving you for a clone of the repository and a
-way to write in it, rather than hunting this server for a file tool it does not have.
+**Your working files are yours, wherever you keep them** — profiles, roles, targets, sourcing
+rows, judgments. This server reads no repository of its own (#157: the clone and `reload_inputs`
+are both gone) — you push a corpus by value with `load_corpus` and it hands back a digest. **On an
+empty practice the first act is one candidate or one role**: elicit a candidate with
+`../recruiting-support/references/elicitation-playbook.md` and keep the answers as a candidate
+record, or take a job description — a posting swept yourself (per
+`connectors/boards.declaration.json` and `skill://posted-demand`), one handed to you, one you read
+on the web — check it with `validate_record`, and keep it as a role record. **Without a way to
+keep a candidate or role record between calls you cannot start a run from here at all**: say so
+and ask whoever is driving you for that, rather than hunting this server for a file tool it does
+not have.
 
 The loop, in order:
 
-    pool_stats()          -> read its `next` block; it says this in the state you are actually in
-    elicit or load        -> profiles/<id>.json (the playbook) or pool/<id>.json (validate_record first)
-    commit and push       -> in YOUR clone; this is the only way a file reaches the machine
-    reload_inputs()       -> the machine pulls and re-reads; the row for your file says `changed`
-    match_roles / match_bench
+    pool_stats()                        -> read its `next` block; it says this in the state you are actually in
+    elicit or load                      -> a candidate record, or a role checked with validate_record()
+    load_corpus(records)                -> pushes the corpus by value; returns corpus_digest
+    match_roles(corpus_digest, ...) / match_bench(corpus_digest, ...)
 
 `search-init` (`skill://search-init/SKILL.md`) is what reads an elicited profile and derives the
 `search_plan` every sourcing motion needs; it starts *after* elicitation and never elicits.
@@ -59,8 +59,10 @@ hold, and this skill will not guess.
 
 ## The contract, in one screen
 
-**Input.** Every tool takes plain JSON strings and scalars. The two ranking tools take a whole
-record as a JSON string (`profile_json`, `jd_json`) — the record is *not* fetched from the corpus,
+**Input.** Every tool takes plain JSON strings, scalars, or (`load_corpus`, the bulk-record
+arguments on `pool_stats`/`gaps_report`) a list of JSON objects. The two ranking tools take
+`corpus_digest` — from `load_corpus`, naming the corpus this server cached — plus the whole query
+record as a JSON string (`profile_json`, `jd_json`); the record is *not* fetched from the corpus,
 it is the thing you hand in. Records must conform to
 `../recruiting-support/references/jd-input-contract.md` (roles) and
 `../recruiting-support/references/candidate-profile-contract.md` (candidates).
@@ -80,8 +82,8 @@ an exception. **A dict with a `refused` key is a failure.** Check for it. It is 
 
 | Situation | What you get |
 |---|---|
-| Pool directory empty | `refused: <dir> holds no readable record to rank` — verified live 2026-09-04 |
-| Pool directory absent | `refused: no pool directory at <dir>` |
+| `corpus_digest` names no corpus this server holds (never loaded, or its TTL expired) | `refused: corpus '<digest>' not loaded on this machine — call load_corpus(records) again` |
+| An empty corpus loaded and ranked | `refused: <dir> holds no readable record to rank` — verified live 2026-09-04 |
 | Candidate id not in the bench (listed path) | `refused: candidate '<id>' is not in <dir> — fix the id, or pass unlisted=True` |
 | No bearer token | `401 {"error": "a bearer token is required"}` — the server refuses to start without one |
 

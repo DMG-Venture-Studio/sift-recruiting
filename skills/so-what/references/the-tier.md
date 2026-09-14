@@ -23,10 +23,12 @@ file** — say "`practice.json`'s `tiers.<name>` is off" rather than a shrug —
 yours to route around.
 
 **When `practice.json` itself is missing, refuse by name rather than guessing.** `pool_stats`
-reports `practice.present: false` on a fresh clone the same way it reports an empty pool — named,
-not a silent "every tier reads off". Tell the operator to write `practice.json` at the repository
-root with the shape above (`{"tiers": {...}, "reveal": {"per_session_cap": n}}`) and call
-`reload_inputs`; do not invent a default and do not treat "no file" as "every tier on" either.
+reports `practice.present: false` when no `practice` content was handed to it, the same way it
+reports an empty pool — named, not a silent "every tier reads off". This server reads no
+`practice.json` of its own (#157): pass its parsed content to `pool_stats` yourself. Tell the
+operator to write `practice.json` at the repository root with the shape above (`{"tiers": {...},
+"reveal": {"per_session_cap": n}}`); do not invent a default and do not treat "no file" as "every
+tier on" either.
 
 **The gate is the consumer's, and this practice only declares it.** `deploy.md` states it plainly:
 Tower's part holds the tool, asks the person, and this machine never sends and never gates. A

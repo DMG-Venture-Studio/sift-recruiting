@@ -33,11 +33,12 @@ What the log *is* good for: proving the machine was up in a window, and reading 
 
 ## The volume — the only durable state
 
-Mount `sift_recruiting_data` → `/data`. From `fly.toml [env]`:
+Mount `sift_recruiting_data` → `/data`. From `fly.toml [env]` (#157: no `RECRUITING_POOL_DIR`,
+`RECRUITING_BENCH_DIR` or `RECRUITING_JUDGMENTS` any more — there is no directory on this volume
+for any of them to name):
 
-    RECRUITING_POOL_DIR  = /data/pool
-    RECRUITING_BENCH_DIR = /data/profiles
-    RECRUITING_JUDGMENTS = /data/judgments.jsonl
+    RECRUITING_CORPUS_CACHE_DIR = /data/corpus
+    RECRUITING_RANKINGS_DIR     = /data/rankings
 
 Reading it needs a **started** machine — `flyctl ssh console` refuses with *"app has no started VMs"*
 otherwise. `scripts/volume-inventory.sh` does the start / read / stop cycle.

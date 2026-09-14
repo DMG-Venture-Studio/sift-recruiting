@@ -3,44 +3,37 @@
 # The runbook — first deploy, seeding, snapshots, key rotation — is deploy.md.
 #
 # ---------------------------------------------------------------------------------------------
-# THE EGRESS COMPROMISE, SAID OUT LOUD
+# EGRESS IS EMPTY, SAID PLAINLY (#157)
 #
-# This is one machine, and it is the machine that holds the résumés. It also talks to the
-# internet. Since #156 (the owner's ruling, 2026-09-14) intended egress is ONE host:
-#
-#     github.com
-#
-# #156 DELETED EVERY OTHER REACH THIS SERVER HELD. Until then this list also carried three board
-# hosts (boards-api.greenhouse.io, api.ashbyhq.com, api.lever.co) and, when $SIFT_RECRUITING_CONTACT
-# was set, two capture connectors (EDGAR at efts.sec.gov, the press wires at globenewswire.com and
-# prnewswire.com). The owner ruled that this server owns no egress at all — the same argument #95
-# already applied to Apollo, extended to everything this machine still reached. The variable is
-# deleted, not merely unset, and so are the four served tools that read those five hosts: nothing
-# on this machine mounts, reaches, or holds a session with any of them by any transport.
+# This is one machine, and it is the machine that holds the résumés. Egress is now the empty
+# list — this server reaches no host at all. #156 (the owner's ruling, 2026-09-14) had already
+# deleted every capture reach: three board hosts (boards-api.greenhouse.io, api.ashbyhq.com,
+# api.lever.co) and, when $SIFT_RECRUITING_CONTACT was set, two capture connectors (EDGAR at
+# efts.sec.gov, the press wires at globenewswire.com and prnewswire.com) — the same argument #95
+# already applied to Apollo, extended to everything this machine still reached.
 # connectors/boards.declaration.json, connectors/edgar.openapi.json and
 # connectors/newswire.feeds.json stay as declarations the consuming agent's own toolset builds its
 # own call from — the same shelf connectors/apollo.connector.json has held since #95.
 #
-# GITHUB.COM REMAINS, AND IT IS THE ONE HOST STILL PENDING #157. The volume holds a clone of this
-# practice's repository and reload_inputs runs `git pull --ff-only` in it, which is the only path
-# a file the agent commits has to the machine that reads it (#118 states the call and its
-# falsifying scenario: if this machine must stay zero-egress, one more host is one too many and
-# the design is wrong — #157 is what removes even this one, replacing the clone with
-# corpus-by-digest). It is READ-ONLY in both senses — a read-only deploy key, and a
-# fast-forward-only pull that can never write back — and it carries working files, never code: a
-# change to skills/ or mcp/ is still a redeploy.
+# GITHUB.COM IS GONE TOO (#157). Until this, the volume held a clone of this practice's repository
+# and reload_inputs ran `git pull --ff-only` in it — the last host this list carried, and the one
+# #118 named as a falsifying scenario for zero-egress if it were ever needed and never removed.
+# It is removed: the clone, the deploy key, `reload_inputs` and the pull are all deleted, not
+# merely unused. A corpus reaches this machine by `load_corpus(records)` now — pushed BY VALUE
+# over the same MCP connection every other tool already uses, never fetched.
 #
 # The model host is not on that list because the embedding model is baked into the image at
 # build time, and PyPI is not on it because every uv environment is warmed at build time and
 # UV_OFFLINE is set for the run stage.
 #
-# Fly has no built-in egress firewall. So for this round that list is POLICY, NOT ENFORCEMENT.
-# Nothing in this file blocks a single outbound packet, and nothing below should be read as if
-# it does. A process on this machine that wanted to reach some other host could. What buys real
-# enforcement is the two-machine split this round deliberately defers — a zero-egress matcher
-# holding the volume with the résumés, a boards-only sourcer holding nothing, a private network
-# between them — or an egress proxy in front of this one. Until one of those exists, the
-# restriction is a documented intention that the operator upholds, and that is all it is.
+# Fly has no built-in egress firewall. So this empty list is POLICY, NOT ENFORCEMENT. Nothing in
+# this file blocks a single outbound packet, and nothing below should be read as if it does. A
+# process on this machine that wanted to reach some other host could — there is simply nothing
+# left in this repository's own code that tries. What buys real enforcement is an egress proxy or
+# network policy in front of this machine; until one exists, the restriction is a documented
+# intention the image's own code now upholds by construction (nothing in it dials out), and that
+# is what changed with #157 — before it, this was a promise about behavior; now it is a fact
+# about what the code can even attempt.
 # ---------------------------------------------------------------------------------------------
 
 app = "sift-recruiting"
@@ -52,37 +45,22 @@ primary_region = "iad"
 [build]
   dockerfile = "Dockerfile"
 
-# THE WORKING FILES ARE A CLONE ON THE VOLUME (#118). RECRUITING_REPO_DIR is the root every
-# declared input resolves under — targets/, profiles/, pool/, sourcing.jsonl, judgments.jsonl,
-# relationships.jsonl, scoping/session.json — and `reload_inputs` pulls it before it re-reads. The
-# pool and the bench are set explicitly beneath it as well: a per-input variable still wins over
-# the root, so stating them is how this file says what the deployed shape is without a reader
-# having to know that rule. RECRUITING_JUDGMENTS stays absent for the reason below, and is now
-# absent for a second one too — the ledger the practice commits is inside the clone, so the
-# default finds it without a variable.
-#
-# GIT_SSH_COMMAND is how the pull authenticates: a read-only deploy key the operator puts on the
-# volume once (deploy.md, "Starting a fresh run"), never in this repository and never in the
-# image. `IdentitiesOnly` so it cannot silently fall back to some other key, and an explicit
-# known_hosts so a first pull cannot be prompted at by a host key nobody is there to accept.
-#
-# The corpus and the derived caches point into the volume. RECRUITING_JUDGMENTS is gone (#61):
-# the owner ruled on 2026-09-07 that the served surface owns no durable state, so the judgments
-# ledger is the practice's own repository file and nothing served reads or writes the machine's.
-# This block is not decoration — it OVERRIDES the image's own ENV at run time, so a variable left
-# here would keep the volume's ledger wired to the readers no matter what the Dockerfile says.
-# RECRUITING_RANKINGS_DIR is the ranking cache a make_judgment validates against: derived,
-# rebuildable, and nothing prunes it yet. RECRUITING_CONTRACT is deliberately absent: contract.json
-# is authored practice knowledge that ships with the code, not living state — the same reason the
-# skills are not on the volume — so the server's own in-image default finds it. The transport
-# variables are already set in the image; they are repeated here as the deployed shape, in the one
-# file an operator reads to see what this machine is.
+# THERE IS NO WORKING-FILES CLONE ON THE VOLUME ANY MORE (#157). RECRUITING_REPO_DIR,
+# RECRUITING_POOL_DIR, RECRUITING_BENCH_DIR and GIT_SSH_COMMAND are all deleted, not merely unset
+# — there is no directory left for any of them to name and no deploy key left to authenticate a
+# pull that no longer happens. The volume holds only derived caches now:
+# RECRUITING_CORPUS_CACHE_DIR is where `load_corpus` materializes whatever a caller pushes,
+# keyed by its own digest, with a stated time to live and free to scrap at any time.
+# RECRUITING_RANKINGS_DIR is the ranking cache `make_judgment` validates against: also derived,
+# also rebuildable. Both survive a redeploy because they sit on the volume rather than the image.
+# RECRUITING_CONTRACT is deliberately absent: contract.json is authored practice knowledge that
+# ships with the code, not living state — the same reason the skills are not on the volume — so
+# the server's own in-image default finds it. The transport variables are already set in the
+# image; they are repeated here as the deployed shape, in the one file an operator reads to see
+# what this machine is.
 [env]
-  RECRUITING_REPO_DIR = "/data/repo"
-  RECRUITING_POOL_DIR = "/data/repo/pool"
-  RECRUITING_BENCH_DIR = "/data/repo/profiles"
+  RECRUITING_CORPUS_CACHE_DIR = "/data/corpus"
   RECRUITING_RANKINGS_DIR = "/data/rankings"
-  GIT_SSH_COMMAND = "ssh -i /data/.ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/data/.ssh/known_hosts"
   MCP_TRANSPORT = "http"
   MCP_HOST = "0.0.0.0"
   MCP_PORT = "8080"
@@ -91,12 +69,14 @@ primary_region = "iad"
 # secret (`fly secrets set`), and the server refuses to start without it rather than serving the
 # corpus through an open door. See deploy.md for issuing and rotating it.
 
-# One volume, mounted where the state trees above point: /data/repo (the working-files clone),
-# /data/rankings (derived), and /data/.ssh (the deploy key and its known_hosts, put there once by
-# the operator). Fly snapshots volumes daily on its own and keeps them for `snapshot_retention`
-# days; 7 is a week of daily restore points. Note what a snapshot is worth now — the clone is a
-# copy of a repository whose origin is the real record, so a restore buys back a few commits of
-# convenience rather than the only copy of anything.
+# One volume, mounted where the state trees above point: /data/corpus (a pushed corpus, cached by
+# digest) and /data/rankings (derived). There is no /data/repo and no /data/.ssh any more (#157) —
+# the deploy key that authenticated the old clone's pull is retired; deploy.md names unsetting
+# $SIFT_RECRUITING_DEPLOY_KEY and removing it from the repository as the operator's own one-time
+# step. Fly snapshots volumes daily on its own and keeps them for `snapshot_retention` days; 7 is
+# a week of daily restore points. Note what a snapshot is worth now — everything on this volume is
+# a cache a caller can rebuild by pushing its corpus again, so a restore buys back nothing a fresh
+# `load_corpus` call would not recreate on its own.
 [[mounts]]
   source = "sift_recruiting_data"
   destination = "/data"

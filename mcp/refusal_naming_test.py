@@ -7,13 +7,12 @@
 #160's done-means, mechanized: `contract.json`'s `refusal` requirement says a refusal is a value
 under `refused` that names what was missing or wrong in the caller's own terms. This walks the
 refusal path of every served tool that can be triggered without a network call or a durable write
-(fixture pool/bench/ledger directories, never this repository's own `pool/`/`profiles/`), and reds
-on any `refused` string that names nothing a caller could act on.
+(a `$RECRUITING_CORPUS_CACHE_DIR`/`$RECRUITING_RANKINGS_DIR` scoped to a temp directory, #157 —
+there is no pool/bench directory of this server's own any more), and reds on any `refused` string
+that names nothing a caller could act on.
 
-`pool_stats` never refuses (its own docstring) and `reload_inputs` only refuses on a malformed
-`mcp/state_contract.json`, which this repository's own tree never is — both are out of this walk's
-reach without touching a file this lane does not touch. Run with
-`uv run --script mcp/refusal_naming_test.py`.
+`pool_stats` never refuses (its own docstring) — out of this walk's reach without touching a file
+this lane does not touch. Run with `uv run --script mcp/refusal_naming_test.py`.
 """
 
 from __future__ import annotations
@@ -69,24 +68,17 @@ def _check(label: str, reply: dict) -> None:
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
-        pool, bench = tmp / "pool", tmp / "profiles"
-        pool.mkdir()
-        bench.mkdir()
-        (tmp / "sourcing.jsonl").write_text("", encoding="utf-8")
-        os.environ["RECRUITING_POOL_DIR"] = str(pool)
-        os.environ["RECRUITING_BENCH_DIR"] = str(bench)
+        os.environ["RECRUITING_CORPUS_CACHE_DIR"] = str(tmp / "corpus")
         os.environ["RECRUITING_RANKINGS_DIR"] = str(tmp / "rankings")
-        os.environ["RECRUITING_SOURCING_LEDGER"] = str(tmp / "sourcing.jsonl")
-        os.environ["RECRUITING_JUDGMENTS"] = str(tmp / "no-such-judgments.jsonl")
         import server as srv  # noqa: E402 -- deferred: env vars above must be set first
 
-        _check("match_roles", srv.match_roles("{}"))
-        _check("match_bench", srv.match_bench("{}"))
+        _check("match_roles", srv.match_roles("no-such-digest", "{}"))
+        _check("match_bench", srv.match_bench("no-such-digest", "{}"))
         _check("make_judgment", srv.make_judgment("0" * 16, "no-such-candidate", "no-such-role", "floated"))
         _check("validate_record", srv.validate_record("not json"))
-        _check("coverage_report", srv.coverage_report(candidate_id="no-such-candidate"))
+        _check("coverage_report", srv.coverage_report(candidate_id="no-such-candidate", sourcing_jsonl="{}"))
         _check("search_plan", srv.search_plan("no-such-candidate"))
-        _check("calibrate", srv.calibrate("{}"))
+        _check("calibrate", srv.calibrate("no-such-digest", "{}"))
         _check("gaps_report", srv.gaps_report(lane="no-such-lane"))
 
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nevery reachable refusal names an artefact")

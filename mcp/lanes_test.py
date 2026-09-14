@@ -8,9 +8,10 @@
 Ruled 2026-09-11 (#153): a generalist's plan carries lanes, so `match_roles` returns one ranking
 per kept lane beside the unchanged whole-pool one, `coverage_report` returns one reading per kept
 lane beside the unchanged whole-window one, and a judgment made against a lane's own ranking says
-so in its `scope` and its ledger `note`. This runs the served functions in-process against fixture
-pool/bench/ledger directories (`$RECRUITING_POOL_DIR` etc.) — never the real `pool/`/`profiles/` —
-so it never depends on, or risks, this repository's own real records.
+so in its `scope` and its ledger `note`. This runs the served functions in-process against a
+corpus pushed through `load_corpus` (#157: there is no `$RECRUITING_POOL_DIR`/`$RECRUITING_BENCH_DIR`
+directory any more) and a `$RECRUITING_CORPUS_CACHE_DIR` scoped to a temp directory, so it never
+depends on, or risks, this repository's own real records.
 """
 
 from __future__ import annotations
@@ -89,21 +90,10 @@ POOL_RECORDS = {
 }
 
 
-def _write_fixtures(tmp: Path) -> tuple[Path, Path]:
-    pool, bench = tmp / "pool", tmp / "profiles"
-    pool.mkdir()
-    bench.mkdir()
-    for record_id, record in POOL_RECORDS.items():
-        (pool / f"{record_id}.json").write_text(json.dumps(record), encoding="utf-8")
-    (bench / f"{LANED_PROFILE['id']}.json").write_text(json.dumps(LANED_PROFILE), encoding="utf-8")
-    (bench / f"{UNLANED_PROFILE['id']}.json").write_text(json.dumps(UNLANED_PROFILE), encoding="utf-8")
-    return pool, bench
-
-
-def test_match_roles_laned_vs_unlaned(srv) -> None:
+def test_match_roles_laned_vs_unlaned(srv, corpus_digest: str) -> None:
     """Two rankings on a laned profile, none on an unlaned one — the top-level ranking unchanged
     either way (#153's own must-have: `a two-lane profile gets two rankings`)."""
-    laned = srv.match_roles(json.dumps(LANED_PROFILE), k=10)
+    laned = srv.match_roles(corpus_digest, json.dumps(LANED_PROFILE), k=10)
     if "refused" in laned:
         _fail(f"match_roles refused the laned fixture: {laned['refused']}")
         return
@@ -126,16 +116,16 @@ def test_match_roles_laned_vs_unlaned(srv) -> None:
     else:
         _ok("sales-engineering lane ranks only the record its own titles match")
 
-    unlaned = srv.match_roles(json.dumps(UNLANED_PROFILE), k=10)
+    unlaned = srv.match_roles(corpus_digest, json.dumps(UNLANED_PROFILE), k=10)
     if "lanes" in unlaned:
         _fail(f"an unlaned profile's reply should carry no `lanes` key, got {unlaned['lanes']}")
     else:
         _ok("an unlaned profile's match_roles reply carries no `lanes` key at all")
 
 
-def test_make_judgment_carries_the_lane(srv) -> None:
+def test_make_judgment_carries_the_lane(srv, corpus_digest: str) -> None:
     """A judgment made against a lane's own trace says so in `scope` and in the ledger `note`."""
-    laned = srv.match_roles(json.dumps(LANED_PROFILE), k=10)
+    laned = srv.match_roles(corpus_digest, json.dumps(LANED_PROFILE), k=10)
     lane = next(lane for lane in laned["lanes"] if lane["lane_id"] == "sales-engineering")
     judged = srv.make_judgment(
         lane["trace_id"], LANED_PROFILE["id"], "sales-eng-role", "floated", note="strong fit"
@@ -154,7 +144,7 @@ def test_make_judgment_carries_the_lane(srv) -> None:
     else:
         _ok(f"the ledger row's note carries the lane: {note!r}")
 
-    unlaned = srv.match_roles(json.dumps(UNLANED_PROFILE), k=10)
+    unlaned = srv.match_roles(corpus_digest, json.dumps(UNLANED_PROFILE), k=10)
     plain = srv.make_judgment(
         unlaned["trace_id"], UNLANED_PROFILE["id"], "data-role", "passed"
     )
@@ -164,9 +154,8 @@ def test_make_judgment_carries_the_lane(srv) -> None:
         _ok("an unlaned judgment's scope is unchanged: no `/lane:` suffix")
 
 
-def test_coverage_report_per_lane(srv, tmp: Path) -> None:
+def test_coverage_report_per_lane(srv) -> None:
     """A laned candidate's `coverage_report` carries one reading per kept lane, correctly scoped."""
-    ledger = tmp / "sourcing.jsonl"
     rows = [
         {"sweep": "2026-09-08T09:00Z", "motion": "posted-demand", "source": "greenhouse",
          "query": "title:VP Data & Analytics", "returned": 3, "new_to_pool": 1, "dead_on_verify": 0,
@@ -175,9 +164,8 @@ def test_coverage_report_per_lane(srv, tmp: Path) -> None:
          "query": "title:VP Sales Engineering", "returned": 2, "new_to_pool": 0, "dead_on_verify": 0,
          "excluded": 0, "scope": [f"{LANED_PROFILE['id']}/sales-engineering"]},
     ]
-    ledger.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
-    os.environ["RECRUITING_SOURCING_LEDGER"] = str(ledger)
-    report = srv.coverage_report(candidate_id=LANED_PROFILE["id"])
+    sourcing_jsonl = "\n".join(json.dumps(row) for row in rows) + "\n"
+    report = srv.coverage_report(candidate_id=LANED_PROFILE["id"], bench_profile=LANED_PROFILE, sourcing_jsonl=sourcing_jsonl)
     if "refused" in report:
         _fail(f"coverage_report refused the laned fixture: {report['refused']}")
         return
@@ -199,7 +187,8 @@ def test_coverage_report_per_lane(srv, tmp: Path) -> None:
         _ok("sales-engineering lane reads THINNER — thin in this lane, inside a HEALTHY window")
 
     unlaned_report = srv.coverage_report(
-        candidate_id=UNLANED_PROFILE["id"], window_days=30, expected_thickness=1
+        candidate_id=UNLANED_PROFILE["id"], bench_profile=UNLANED_PROFILE,
+        sourcing_jsonl=sourcing_jsonl, window_days=30, expected_thickness=1,
     )
     if "lanes" in unlaned_report:
         _fail(f"an unlaned candidate's coverage_report should carry no `lanes`, got {unlaned_report['lanes']}")
@@ -210,15 +199,16 @@ def test_coverage_report_per_lane(srv, tmp: Path) -> None:
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
-        pool, bench = _write_fixtures(tmp)
-        os.environ["RECRUITING_POOL_DIR"] = str(pool)
-        os.environ["RECRUITING_BENCH_DIR"] = str(bench)
+        os.environ["RECRUITING_CORPUS_CACHE_DIR"] = str(tmp / "corpus")
         os.environ["RECRUITING_RANKINGS_DIR"] = str(tmp / "rankings")
         import server as srv  # noqa: E402 -- deferred: env vars above must be set first
 
-        test_match_roles_laned_vs_unlaned(srv)
-        test_make_judgment_carries_the_lane(srv)
-        test_coverage_report_per_lane(srv, tmp)
+        loaded = srv.load_corpus(list(POOL_RECORDS.values()))
+        corpus_digest = loaded["corpus_digest"]
+
+        test_match_roles_laned_vs_unlaned(srv, corpus_digest)
+        test_make_judgment_carries_the_lane(srv, corpus_digest)
+        test_coverage_report_per_lane(srv)
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nall lane fixtures behaved as named")
     return 2 if FAILURES else 0
 

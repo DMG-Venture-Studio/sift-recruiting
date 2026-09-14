@@ -1,12 +1,12 @@
 # What must never reach an image registry. The volume carries the corpus; the image never does.
 #
-# THIS FILE AND .gitignore ANSWER DIFFERENT QUESTIONS, and since #118 they answer them
-# differently: `pool/` is TRACKED in git (a job description is a public posting, and the agent
-# commits one as the second act of a fresh run) and still excluded here. There is no
-# contradiction — a private repository read through a read-only deploy key is not a published
-# image layer, and only one of the two is a registry. A Docker build context is also read off the
-# filesystem rather than off git, so this list has to name `profiles/`, `judgments.jsonl` and the
-# `*.embeddings.json` caches itself no matter what git does with them. Résumés and job
+# THIS FILE AND .gitignore ANSWER DIFFERENT QUESTIONS: `pool/` is TRACKED in the AGENT's own
+# repository (a job description is a public posting, and the agent commits one as the second act
+# of a fresh run) and still excluded here. There is no contradiction — the agent's own private
+# repository is not a published image layer, and this server does not even clone it any more
+# (#157: a corpus arrives by `load_corpus(records)`, never by a repository this image reads). A
+# Docker build context is read off this filesystem regardless, so this list has to name
+# `profiles/`, `judgments.jsonl` and the `*.embeddings.json` caches itself. Résumés and job
 # descriptions do not belong in a registry, and neither do vectors computed from them.
 pool/
 profiles/
@@ -33,8 +33,9 @@ __pycache__/
 .ruff_cache/
 Dockerfile
 .dockerignore
-# the working files the agent owns (2026-09-09): the machine reads every declared input from the
-# clone on its volume (deploy.md, "Starting a fresh run"), so the image carries none of them
+# the working files the agent owns (2026-09-09): this machine reads no repository of its own at
+# all (#157) — every one of these arrives by value on the call that needs it, if at all — so the
+# image carries none of them
 targets/
 sourcing.jsonl
 relationships.jsonl
