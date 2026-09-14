@@ -8,8 +8,8 @@
 binds this server, and the tutorial that used to live in them moved to
 skills/recruiting-service/references/tool-contract.md instead of shrinking by deleting the refusal
 a caller must expect. This imports the real server and measures what it actually serves — never a
-hand-counted total (ten as of #156, down from fourteen: the board, EDGAR and newswire tools are
-declarations now, not served tools). Run with `uv run --script mcp/server_descriptions_test.py`.
+hand-counted total (twelve as of #155, up from ten: `list_guidance` and `read_guidance` are the
+tool-only caller's own mirror of the resources). Run with `uv run --script mcp/server_descriptions_test.py`.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ async def _tools():
 
 
 def main() -> int:
-    """Every served tool's description under 600 chars, and the fourteen together under 6,000."""
+    """Every served tool's description under 600 chars, and all of them together under 6,000."""
     tools = asyncio.run(_tools())
     if len(tools) != len(srv.REGISTRATION_ORDER):
         _fail(

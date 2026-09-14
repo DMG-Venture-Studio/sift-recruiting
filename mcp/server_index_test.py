@@ -7,8 +7,9 @@
 #142's done-means, mechanized: a client that reads only `INSTRUCTIONS` and the tool list must
 already know every skill `SkillsDirectoryProvider` serves exists and how to fetch it. This imports
 the real server, asks it for its own resource list — never a hand-kept count — and reds by name on
-any `skill://.../SKILL.md` the instructions do not mention. Run with
-`uv run --script mcp/server_index_test.py`.
+any `skill://.../SKILL.md` the instructions do not mention. Also #155's own instructions-half: a
+caller that cannot open any of those addresses must be told, in the same text, which tool opens
+one for it. Run with `uv run --script mcp/server_index_test.py`.
 """
 
 from __future__ import annotations
@@ -60,6 +61,11 @@ def main() -> int:
         _ok("state://skill-versions is named in INSTRUCTIONS")
     else:
         _fail("state://skill-versions is served but INSTRUCTIONS never names it")
+    for tool_name in ("list_guidance", "read_guidance"):
+        if tool_name in srv.INSTRUCTIONS:
+            _ok(f"{tool_name} is named in INSTRUCTIONS")
+        else:
+            _fail(f"{tool_name} is served but INSTRUCTIONS never tells a tool-only caller to call it")
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nevery served resource is named in the instructions")
     return 2 if FAILURES else 0
 
