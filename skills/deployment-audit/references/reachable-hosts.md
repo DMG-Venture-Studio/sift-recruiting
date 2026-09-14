@@ -13,3 +13,19 @@ by construction rather than by a variable someone could set. `connectors/boards.
 `connectors/edgar.openapi.json`, `connectors/newswire.feeds.json` and
 `connectors/apollo.connector.json` are all declarations, never a mount, read by the consuming
 agent's own toolset.
+
+## What the first real record should look like, written down before it arrives
+
+The consuming agent stated this on 2026-09-14, before running its chartered leg, and it is recorded
+here rather than in a message so it can be checked rather than remembered:
+
+- **Every board, filing and press-wire row should be `self`** — the consumer's own toolset builds
+  those calls from this repository's declarations, so its own code makes the request and its own
+  box witnesses it.
+- **The Apollo row should be `pin`** — that one resolves through a hosted service at one address,
+  and the consumer is repeating that service's declared host rather than witnessing the request.
+
+So the first record should be mostly `self`. If it arrives mostly `pin`, that is a finding about
+the consumer's own construction and not noise in the data — say so rather than explaining it away.
+A prediction written after the evidence is not a prediction, which is the whole reason this
+paragraph exists before the leg has run.
