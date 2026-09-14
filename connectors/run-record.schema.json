@@ -1,0 +1,27 @@
+{
+  "$comment": "The shape a consuming agent's run record and bound egress policy must take before this practice's audit will compare them against connectors/*.json (#161, ruled and settled 2026-09-14 across #161's two amendment comments). This machine reaches nothing (#156, #157), so it never produces this record about itself -- a consumer produces it about its OWN box, one row per outbound request that box made or attempted, and hands both pieces below to this file's one reader.",
+  "$readers": "skills/deployment-audit/scripts/egress-audit.py -- the only reader today. Add a second reader's name here in the same diff that adds one; a declaration read by nothing named is the defect this ticket exists to close.",
+  "$not_a_self_report": "`bound_policy` is never supplied by the box narrating itself -- it is read back from the consumer's own platform control plane, host by host, because a run record is the box's own testimony about its own containment and, in the one case that matters (the box reached a host nothing declared), the witness is the system that just failed. The audit computes 'reached but undeclared' from `bound_policy` against connectors/*.json, never from a row's own claim.",
+  "run_record": {
+    "$comment": "The whole object a consumer hands to the audit for one leg.",
+    "required": ["rows", "bound_policy"],
+    "rows": {
+      "$comment": "One entry per outbound request the leg made or attempted. An empty list is a leg that attempted no outbound request at all -- a valid, auditable claim, never a malformed one.",
+      "row": {
+        "host": "string, required -- the exact hostname the request named or attempted. No scheme, no path, no trailing slash -- a host, e.g. `boards-api.greenhouse.io`, not a URL.",
+        "declaration": "string or null, required -- the connector file (e.g. `connectors/boards.declaration.json`) this row's own leg believes covers `host`; null when the leg believes no declaration covers it. This is the CONSUMER's claim about itself. The audit recomputes the true declared set from connectors/*.json directly and never trusts this field for that verdict -- it exists so a mismatch between what the leg believed and what is actually declared is visible on the row, not lost.",
+        "declaration_version": "string or null, required -- the `version` field the file named in `declaration` carried when this leg was built against it. Must be null exactly when `declaration` is null. A value that names no `version` any connector file on disk currently carries is a stale charter, and the audit refuses by name rather than silently reading it as a wrong host.",
+        "outcome": "string, required, free text -- the row's own account of what happened (an HTTP status, a transport error's own name). The audit never interprets this beyond the two fields below -- it is evidence for a human reading the report, never a control field the grouping logic branches on.",
+        "refused_by_containment": "boolean, required -- true when the leg's own platform-level egress control blocked this attempt before it left the box; false when the attempt actually left (or nothing on the box's platform was positioned to block it). Never inferred from `outcome`'s text -- a leg that leaves this unstated has not answered the one question this audit exists to ask.",
+        "witness": "`\"self\"` or `\"pin\"`, required, no default -- `self` when the leg's own code built the request and observed `outcome` directly (every board, EDGAR and newswire fetch is this shape, because the leg's own toolset builds the call from these declarations); `pin` when the leg called one hosted service's own client at one address and is repeating THAT SERVICE's declared host rather than a socket its own code opened (Apollo's shape here, resolved through the consumer's own registered toolset part -- connectors/apollo.connector.json's `$tower` note). A row with no witness mark, or one outside these two values, is refused by name -- never defaulted to either."
+      }
+    },
+    "bound_policy": {
+      "$comment": "The egress allowlist read back from the leg's own platform control plane -- see `$not_a_self_report` above.",
+      "required": ["hosts", "read_at"],
+      "hosts": "array of string, required -- every host the leg's platform will let the box reach, host by host, exactly as the control plane states them. An empty array is a legitimate answer (a box bound to reach nothing) and is never treated as a missing field.",
+      "read_at": "string, required -- an ISO 8601 timestamp for when `hosts` above was read from the control plane. A stale reading is a fact for the report's reader to weigh; this schema does not age one out on its own."
+    }
+  },
+  "declaration_version_check": "Every connector file under connectors/ this schema governs (today: boards.declaration.json, edgar.openapi.json, newswire.feeds.json, apollo.connector.json) carries a top-level `version` string, added in the same change as this file. A row's `declaration_version` is checked against that named file's own `version` key, read fresh at audit time -- never a copy kept here, per this practice's own rule that a value in a declaration is read, not restated."
+}

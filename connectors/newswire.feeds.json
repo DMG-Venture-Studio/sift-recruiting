@@ -1,4 +1,6 @@
 {
+  "version": "1.0.0",
+  "$run_record_schema": "connectors/run-record.schema.json declares the run record a consuming agent hands `skills/deployment-audit/scripts/egress-audit.py`, which is now a second reader of this file: it reads `feeds[].url` to build the declared set, and this `version` value to check a row's own `declaration_version` against it (#161).",
   "$comment": "The press-wire feed list, as data. #15's does-NOT-count is 'a feed list in code rather than data', so this file is the list. Until #156 mcp/server.py's newswire_fetch read it and fetched each URL itself; the owner's ruling of 2026-09-14 applied the #95 move here too — this machine holds no egress at all, and the consuming agent's own toolset reads this file to build its own fetch, the same way it already does for connectors/edgar.openapi.json and connectors/boards.declaration.json.",
   "attribution": {
     "rule": "These are RSS feeds, not an authenticated API, and neither wire has been observed to require a header the way the SEC and Ashby do. Send one anyway, on the same discipline as the other two declarations: your own name, never a shared one, so a wire that starts rate-limiting can be traced to whoever is actually calling it rather than to this repository, which makes no call here at all.",

@@ -1,6 +1,6 @@
 ---
 name: deployment-audit
-description: Audit the deployed sift-recruiting service on Fly — what is on the volume, what changed and when, what the machine did, and what the deployment structurally cannot tell you. Use when someone asks "did an agent really call this", "who wrote these rows", "what is actually in the pool right now", or when reconciling a claim about the hosted service against evidence. Read before answering any question about the live deployment from memory.
+description: Audit the deployed sift-recruiting service on Fly — what is on the volume, what changed and when, what the machine did, and what the deployment structurally cannot tell you. Also audits a consuming agent's own egress against this practice's connectors/*.json declarations, given that agent's run record and its platform's bound egress policy. Use when someone asks "did an agent really call this", "who wrote these rows", "what is actually in the pool right now", "did the consumer only reach what it declared", or when reconciling a claim about the hosted service — or about a consumer's own egress — against evidence. Read before answering any question about the live deployment from memory.
 generated_from: hand-built 2026-09-04 from a live access audit that refuted one claim, confirmed two, and established that caller attribution is impossible on this deployment
 ---
 
@@ -59,6 +59,37 @@ rows" now traces to a commit rather than the deployment. `references/wave-5-decl
 `deploy.md`'s "egress compromise" section and `fly.toml`'s header comment are the source of truth,
 not this skill. `references/reachable-hosts.md`.
 
+## Auditing a consumer's egress conformance
+
+This machine reaches nothing (`references/reachable-hosts.md`), so this audit is never about what
+*this* deployment called. It is about a **consuming agent's own leg**: did it reach only what
+`connectors/*.json` declares? Run it whenever a consumer hands over a run record and asks that
+question, or whenever an acceptance claim ("the agent reached the six declared hosts and nothing
+else") needs evidence rather than the agent's own word about itself — which the owner's ruling of
+2026-09-14 (#161) names as the one testimony this audit must never accept, because in the one case
+that matters the witness is the system that just failed.
+
+**What to ask the consumer for**, per `connectors/run-record.schema.json`: one row per outbound
+request its leg made or attempted (`host`, the `declaration` and `declaration_version` it believes
+covers that host, its `outcome`, whether its own containment refused the attempt, and a `witness`
+mark — `self` when its own code made the request, `pin` when it repeated a hosted service's own
+declared host instead of a socket it opened itself); and, beside the rows, `bound_policy` — the
+egress allowlist read back from its platform's own control plane, host by host, never self-reported.
+
+**Run it**: `uv run --script skills/deployment-audit/scripts/egress-audit.py audit --record
+<path>`. It derives the declared set from `connectors/*.json` itself (never a list typed into the
+script) and reports four groups, each split by witness: declared and reached; declared and never
+reached; refused by containment, host named; and the bound policy beside the declared set — where a
+host the platform binds but no declaration names is the one hard failure, computed from the bound
+policy against the declarations, never from a row's own claim of what it reached. It refuses by
+name — the missing field, the bad witness mark, the stale `declaration_version` — rather than
+passing an unaudited leg. `references/worked-run-record-2026-09-14.json` is a worked fixture
+carrying one of each; run it through the script and read the report before trusting one from
+elsewhere.
+
+**The one sentence that matters:** a clean report is evidence about the consumer's platform
+bindings, not a promise about its behaviour.
+
 ## Contamination — you are in the evidence now
 
 Starting the machine and opening an SSH session writes lines into the same log you are reading.
@@ -86,3 +117,8 @@ callers at all. The correct phrasing is "consistent with, and nothing on the ser
   actually contains, and the four it does not have.
 - **`references/worked-audit-2026-09-04.md`** — the audit this skill came from: five questions, the
   commands, and which claims survived.
+- **`connectors/run-record.schema.json`** — the shape a consumer's run record and bound policy must
+  take before `scripts/egress-audit.py` will compare them against `connectors/*.json`.
+- **`references/worked-run-record-2026-09-14.json`** — a worked run record carrying one undeclared
+  host in its bound policy and one row taken on a pin's word; run it through `scripts/egress-audit.py`
+  before trusting a report built elsewhere.
