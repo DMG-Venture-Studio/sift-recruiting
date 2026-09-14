@@ -1,8 +1,16 @@
 # The served tools — input, output, refusal, and blind spot
 
-`contract.json` carries this practice's `version` — **`2.4.0` as of #160 / #159's version half**
-(minor: `contract.json` gained a stated `refusal` requirement — every refusal names an artefact in
-the caller's own terms, tested by `mcp/refusal_naming_test.py` — and a new resource,
+`contract.json` carries this practice's `version` — **`3.0.0` as of #156** (major: `list_board_openings`,
+`check_posting_still_open`, `edgar_search` and `newswire_fetch` are **removed**, the same move #61
+made removing `record_judgment` and #95 made removing `mount_apollo()`. A 2.4.0 caller that called any
+of the four now gets `tools/list` without it, not a refusal — the surface is narrower, not
+differently shaped underneath. Nothing else about the remaining ten tools changed: every input,
+output and refusal a 2.4.0 caller relied on still means what it meant. The four hosts these tools
+reached are declarations now — `connectors/boards.declaration.json` (new), `connectors/edgar.openapi.json`
+and `connectors/newswire.feeds.json` (both updated) — that a 2.x caller's own toolset builds its own
+call from, per skill://posted-demand and skill://hiring-triggers). `2.4.0` was #160 / #159's version
+half (minor: `contract.json` gained a stated `refusal` requirement — every refusal names an artefact
+in the caller's own terms, tested by `mcp/refusal_naming_test.py` — and a new resource,
 `state://skill-versions`, carries each served skill's own pinnable version, this contract's version
 plus the skill's own `skills-lock.json` sha256; the same pair is now one line of `INSTRUCTIONS`'
 own skill index. Every existing field means what it meant, and an untouched caller's replies are
@@ -20,7 +28,8 @@ tools taking an `exclude` list and returning a `trace_id`; `1.1.0` was #25's, wh
 tools. Bump it whenever this file changes with the surface. **The test is what a caller must
 change, not what the server does**: minor for an added tool, an added field, or new behaviour a
 caller written against the previous version does not have to know about; major when an existing
-input, output or refusal means something different, so that caller breaks. That sentence read
+input, output or refusal means something different, so that caller breaks, **or a tool the caller
+may have been calling is gone** — #156 is squarely this case, the same as #61's. That sentence read
 "major for anything that changes what an existing one does" until #118, which is the case that
 forced the precision — `reload_inputs` now pulls before it reads, which plainly changes what it
 does, while every input, output and refusal a 2.1.0 caller relied on still means what it meant and
@@ -36,8 +45,9 @@ rather than discovered later: carry the ids you have already judged into the nex
 nobody recorded.
 
 Count them live (`tools/list`) rather than trusting a number here — it has drifted before. As of
-this file's own last edit the count is 14. Apollo is never among them (#95) — see the Capture
-section below. There are also two non-skill **resources**, `state://contract` and
+this file's own last edit the count is 10, down from 14 at #156: the board, EDGAR and newswire
+tools are declarations now, not served tools — see the Capture section below. Apollo was never
+among them (#95). There are also two non-skill **resources**, `state://contract` and
 `state://skill-versions` — see their own sections below.
 
 Every tool is pure request/response. The server is **stateless** (`stateless_http=True`), so nothing
@@ -293,31 +303,37 @@ the machine that shaped the row. There is **no author field and no session field
 itself**: it cannot say who made a judgment. If provenance matters to you, it has to go in the note,
 deliberately.
 
-## Outward — two tools, and they discover nothing
+## Outward and Capture — gone (#156), kept as declarations
 
-| Tool | Takes | Returns | Reality |
+Until #156 this server served two outward tools (`list_board_openings`, `check_posting_still_open`)
+and two capture tools (`edgar_search`, `newswire_fetch`). The owner ruled 2026-09-14: this surface
+owns no egress at all, the same argument #95 already applied to Apollo — the consuming agent owns
+every outbound request, every key and every identity, and this practice's job is the domain
+knowledge (skills) and the input/output contracts (declarations), never the reach itself. All four
+tools are deleted, and everything they used to fetch is now one of three declarations a consuming
+agent's own toolset builds a call from:
+
+| Was served as | Reached | Now declared in | Skill that carries the method |
 |---|---|---|---|
-| `list_board_openings(board, slug)` | `board` ∈ greenhouse/ashby/lever/workday, and a slug | One compact row per opening — id, title, location, date, url, excerpt — capped at `LIST_ROW_CAP` (100); `openings_total` and `truncated_at` say when the board held more. Never the board's raw payload. | **You supply the employer.** This finds no companies. It is a reader for one board you already named. A 404 names how a real slug is found rather than just the failure. |
-| `check_posting_still_open(board, slug, posting_id, content=False)` | The above plus a posting id, and optionally `content=True` | Whether that posting is still listed; with `content=True`, that one posting's own text too — plain, capped at 20,000 characters, `truncated: true` when cut | The authoritative liveness surface — trust it over any HTML you fetched yourself. The only way to read a posting's full text; `list_board_openings` never carries it. |
+| `list_board_openings`, `check_posting_still_open` | Greenhouse, Ashby, Lever | `connectors/boards.declaration.json` | `skill://posted-demand` |
+| `edgar_search` | `efts.sec.gov` | `connectors/edgar.openapi.json` | `skill://hiring-triggers` |
+| `newswire_fetch` | GlobeNewswire, PR Newswire (nine feeds) | `connectors/newswire.feeds.json` | `skill://hiring-triggers` |
+| (never served) | Apollo | `connectors/apollo.connector.json` | `skill://recruiting-service/references/apollo-toolset.md` |
 
-## Capture — three sources, one event vocabulary
-
-Added 2026-09-07. Every one returns `{source, kind, text, url, date}` and **none of them
-classifies**: `kind` is read off `skills/hiring-triggers/references/source-rules.md`, and a source
-that table gives several rows comes back `kind: "unclassified"` with `candidate_kinds` and the
-reason. Read the reason; it names the fork the table has already stated.
-
-| Tool | Takes | Returns | Refuses when | Will never tell you |
-|---|---|---|---|---|
-| `edgar_search(query, since="", until="", limit=50)` | `query` ∈ `form_d`, `officer_change`; a YYYY-MM-DD window, both dates or neither | Events. `form_d` → `growth_round`. `officer_change` → `exec_departure` / `new_ceo` / `interim_in_seat` / `unclassified`, plus `counts` | `$SIFT_RECRUITING_CONTACT` unset (the SEC requires a contact in the User-Agent); the SEC blocks or throttles; an undeclared `query` | What the filing SAYS. EDGAR full-text search returns no document body, so `text` is EDGAR's own metadata and the text test runs *as the query*, inside the SEC's index. Open the `url` to read it. |
-| `newswire_fetch(feeds=None, limit=200)` | Feed ids from `connectors/newswire.feeds.json`, all nine when omitted; `limit` caps events **after** merging (default 200 — nine feeds of twenty), the same meaning it has on `edgar_search`; anything truncated is counted in `withheld` | Events, plus `feeds_read`, `refused_feeds`, `empty_feeds`, `counts`, `deduplicated`, `withheld` | `$SIFT_RECRUITING_CONTACT` unset; an unknown feed id | Whether a quiet result is a quiet market. **Read `refused_feeds` and `empty_feeds` first** — one wire down does not stop the others, and both lists are the difference between "nothing happened" and "we did not look". A wrong subject code answers 200 with no items, which is why an empty feed is named rather than silently contributing nothing. |
-| Apollo (`apollo_people_search`, `apollo_people_enrich`, …) | — | **Not served here at all.** `connectors/apollo.connector.json` is this practice's declaration of the vendor surface; the tools themselves are the consuming agent's own toolset part, on its own machine, with its own key (the 2026-09-08 ruling, `field-reports/2026-09-07-fly-headless-apollo-session.md`). `apollo-toolset.md` names which of the part's tools to call, by Tower's registered name, per motion, at what cost. | Always — this server mounts no Apollo connector and holds no Apollo credential. | That a raise happened. The vendor **enriches a company already named**; it never detects one. |
+Every declaration states the same three things the deleted tools used to hold in code: the
+endpoint shape (URL template, response fields, where the rows live), the pace or attribution rule
+(your own contact and your own rate budget — never a value this repository sets or shares across
+callers), and the skill that explains how to read what comes back. **None of them classifies** —
+that has not moved: `kind` is read off `skills/hiring-triggers/references/source-rules.md`, and a
+source that table gives several rows is `unclassified` with `candidate_kinds` and the reason.
 
 **`officer_change` never guesses between a departure and an appointment.** A filing whose own text
 matches both the declared departure and appointment phrases, or whose declared `items` omit Item
-5.02 entirely, comes back `unclassified` with the reason named rather than a picked side.
+5.02 entirely, is `unclassified` with the reason named rather than a picked side — that judgment
+lives in `connectors/edgar.openapi.json`'s `x-sift-queries`, read the same way whether this server
+or the consuming agent runs the query.
 
-### Two things the capture surface will not do, by construction
+### Two things the capture declarations state, by construction
 
 - **The reveal is declared and gated, never free.** `apollo_people_enrich` — the only step that
   spends at the reveal — is declared in `connectors/apollo.connector.json` with `hitl: gate` since
@@ -329,12 +345,16 @@ matches both the declared departure and appointment phrases, or whose declared `
   today — offers three on the vendor's own surface; all three are hidden and the reason is in the
   tool's declared description. Honest limit: this is a SCHEMA-level refusal — the parameter is gone,
   so there is no runtime message naming the correction when someone reaches for it. Detection of a
-  raise is `edgar_search` and `newswire_fetch`. If you find yourself wanting to ask the vendor which
-  companies raised, that is the correction talking to you.
+  raise is `connectors/edgar.openapi.json`'s `form_d` query and `connectors/newswire.feeds.json`'s
+  financing feeds. If you find yourself wanting to ask the vendor which companies raised, that is
+  the correction talking to you.
 
 **One release in two feeds is one event.** It carries `sources` with every feed that ran it. If
 those feeds disagree about the kind, the event is `unclassified` and the reason says so — a second
-wire copy is not a second event, and the source rules say it is not a confirmation either.
+wire copy is not a second event, and the source rules say it is not a confirmation either. Merging
+across feeds is now the caller's own work (`skill://hiring-triggers` states the rule: same headline,
+case- and punctuation-insensitive, is the same release).
+
 
 ## What you cannot do from here at all
 
@@ -415,10 +435,10 @@ judgment*:
 
 - **Your email / document tools** get you the candidate material → **you** write the profile JSON to
   the contract → the service ranks it. The service will not fetch anything for you.
-- **Your search tools** find a company → `list_board_openings` reads its board authoritatively →
-  you format the JD to the input contract. Do not let a search result skip the board check; the
-  board API is the surface that has been measured as truthful, and stale HTML is how 21% of a pool
-  went dead in one day in the 2026-08-28 field runs.
+- **Your search tools** find a company → **you** read its board authoritatively, per
+  `connectors/boards.declaration.json` → you format the JD to the input contract. Do not let a
+  search result skip the board check; the board API is the surface that has been measured as
+  truthful, and stale HTML is how 21% of a pool went dead in one day in the 2026-08-28 field runs.
 - **Your own storage** is where anything the service cannot persist has to go, and you must say so
   out loud when you use it. "I could not save this; here it is" is a result. A note that nothing
   reads is not.

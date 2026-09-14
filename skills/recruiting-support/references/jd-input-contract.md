@@ -150,8 +150,9 @@ split for a target; ruled by the owner (2026-09-09, #123), here is its applicati
 | **Cached** | `title`; `company`; `mandate`; `context`; `narrative`; every structured field (`company_type`, `company_stage`, `sector`, `functional_focus`, `seniority`, `remote_posture`, `location`, `comp_notes`, `remote_from_states`); `requirements`; `evidence`; `fixture`; the liveness fields `verifier` and `closes` | A snapshot of the board **while the posting is live** — re-fetchable by reading the posting again, dated by `retrieved`, and never presented as current beyond that date. See the closing-day rule below. |
 | **Read, never stored** | None | Unlike a target's `warmth`, nothing about a pool record is read fresh at render time in place of being written — every field here is either owned outright or a dated cache. |
 
-**The closing-day rule.** The day the board stops answering — `check_posting_still_open` reports
-`CLOSED`, or `source_url` 404s — every cached field above stops being re-fetchable and becomes,
+**The closing-day rule.** The day the board stops answering — a re-read of it (per
+`connectors/boards.declaration.json`'s `liveness_check`) reports `CLOSED`, or `source_url` 404s —
+every cached field above stops being re-fetchable and becomes,
 from that day on, the only copy that will ever exist: the practice keeps the last fetched copy
 exactly as it read it, and `retrieved` is what records the day that copy was taken. Nothing else
 happens to the record on closing day — no field moves, no key is renamed — because the Owned/Cached

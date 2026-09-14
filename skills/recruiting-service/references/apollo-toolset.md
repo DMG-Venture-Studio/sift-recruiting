@@ -68,7 +68,8 @@ operator is already looking at, never a batch nobody has read yet.
 **Two funding filters are hidden on `apollo_org_lookup` (not in the part), by schema, not by refusal
 message.** `latest_funding_date_range`, `latest_funding_amount_range` and `total_funding_range` are
 removed from the argument list the declaration exposes — asking the vendor which companies raised is
-DETECTION, and detection is `edgar_search` / `newswire_fetch`, never Apollo. See
+DETECTION, and detection is `connectors/edgar.openapi.json`'s `form_d` query and
+`connectors/newswire.feeds.json`'s financing feeds, never Apollo. See
 `connectors/apollo.connector.json`'s own reason on each hidden argument.
 
 ## Per motion

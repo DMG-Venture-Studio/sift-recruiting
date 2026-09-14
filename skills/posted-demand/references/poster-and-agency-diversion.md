@@ -3,9 +3,9 @@
 Every survivor gets `poster` before it can enter `pool/` — the full rule and value table are
 `../../recruiting-support/references/jd-input-contract.md`'s; this is how a sweep applies it:
 
-- **By construction:** a posting verified through the employer's own board API (`list_board_openings`
-  / `check_posting_still_open`) is `poster: employer` at the same moment `verifier` is written — no
-  separate classification step.
+- **By construction:** a posting verified through the employer's own board API (fetched per
+  `connectors/boards.declaration.json`'s `liveness_check`) is `poster: employer` at the same moment
+  `verifier` is written — no separate classification step.
 - **Everything else is classified from evidence.** Check `agency-domains.md` first — a
   domain already classified there is the fast path, but **re-read the posting anyway**; the file is
   never the verdict. Otherwise apply the tells in the JD contract (agency ATS domain, "our client"

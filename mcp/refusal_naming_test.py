@@ -78,17 +78,12 @@ def main() -> int:
         os.environ["RECRUITING_RANKINGS_DIR"] = str(tmp / "rankings")
         os.environ["RECRUITING_SOURCING_LEDGER"] = str(tmp / "sourcing.jsonl")
         os.environ["RECRUITING_JUDGMENTS"] = str(tmp / "no-such-judgments.jsonl")
-        os.environ["SIFT_RECRUITING_CONTACT"] = "sift-recruiting-test (test@example.com)"
         import server as srv  # noqa: E402 -- deferred: env vars above must be set first
 
         _check("match_roles", srv.match_roles("{}"))
         _check("match_bench", srv.match_bench("{}"))
         _check("make_judgment", srv.make_judgment("0" * 16, "no-such-candidate", "no-such-role", "floated"))
         _check("validate_record", srv.validate_record("not json"))
-        _check("list_board_openings", srv.list_board_openings("no-such-board", "slug"))
-        _check("check_posting_still_open", srv.check_posting_still_open("no-such-board", "slug", "id"))
-        _check("edgar_search", srv.edgar_search("no-such-query"))
-        _check("newswire_fetch", srv.newswire_fetch(feeds=["no-such-feed-id"]))
         _check("coverage_report", srv.coverage_report(candidate_id="no-such-candidate"))
         _check("search_plan", srv.search_plan("no-such-candidate"))
         _check("calibrate", srv.calibrate("{}"))

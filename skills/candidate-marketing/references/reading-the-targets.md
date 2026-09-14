@@ -21,7 +21,8 @@ research and costs nothing; showing that buyer to anyone is what the rule forbid
 once — fill it, and keep it out of the brief.
 
 **When nothing on file is buyer-bearing** (AC-2): say so plainly, **write nothing**, and propose the
-trigger motion by name — `hiring-triggers` over the financing feeds and Form D
-(`newswire_fetch(['globenewswire/financing','prn/financing','prn/vc'])`, `edgar_search(query="form_d")`).
+trigger motion by name — `hiring-triggers` over the financing feeds
+(`connectors/newswire.feeds.json`'s `globenewswire/financing`, `prn/financing`, `prn/vc`) and Form D
+(`connectors/edgar.openapi.json`'s `form_d` query).
 A bench holding only an `exec_departure` target and a `discovery` target is exactly this case. Do not
 manufacture a buyer from a target that names none.

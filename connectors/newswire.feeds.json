@@ -1,5 +1,11 @@
 {
-  "$comment": "The press-wire feed list, as data. #15's does-NOT-count is 'a feed list in code rather than data', so this file is the list and mcp/server.py's newswire_fetch only reads it.",
+  "$comment": "The press-wire feed list, as data. #15's does-NOT-count is 'a feed list in code rather than data', so this file is the list. Until #156 mcp/server.py's newswire_fetch read it and fetched each URL itself; the owner's ruling of 2026-09-14 applied the #95 move here too — this machine holds no egress at all, and the consuming agent's own toolset reads this file to build its own fetch, the same way it already does for connectors/edgar.openapi.json and connectors/boards.declaration.json.",
+  "attribution": {
+    "rule": "These are RSS feeds, not an authenticated API, and neither wire has been observed to require a header the way the SEC and Ashby do. Send one anyway, on the same discipline as the other two declarations: your own name, never a shared one, so a wire that starts rate-limiting can be traced to whoever is actually calling it rather than to this repository, which makes no call here at all.",
+    "headers": {
+      "User-Agent": "name yourself and a real contact or repository URL — never this repository's own name"
+    }
+  },
   "kind_map_source": "skills/hiring-triggers/references/source-rules.md — every `kind` and every `candidate_kinds` below is read off that table's `source` column. Nothing here classifies; a feed that the table gives more than one row is `unclassified` with its candidates named, and the understanding layer (hiring-triggers, wave 4) settles it from the item's own text.",
   "verified": "2026-09-07 — all nine fetched live, HTTP 200, 20 items each, no redirect",
   "feeds": [

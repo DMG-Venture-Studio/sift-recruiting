@@ -4,11 +4,12 @@
 # ///
 """Every served tool description stays inside its per-tool and per-request budget.
 
-#143's done-means, mechanized: a caller pays for these fourteen descriptions on every request that
+#143's done-means, mechanized: a caller pays for these descriptions on every request that
 binds this server, and the tutorial that used to live in them moved to
 skills/recruiting-service/references/tool-contract.md instead of shrinking by deleting the refusal
 a caller must expect. This imports the real server and measures what it actually serves — never a
-hand-counted total. Run with `uv run --script mcp/server_descriptions_test.py`.
+hand-counted total (ten as of #156, down from fourteen: the board, EDGAR and newswire tools are
+declarations now, not served tools). Run with `uv run --script mcp/server_descriptions_test.py`.
 """
 
 from __future__ import annotations

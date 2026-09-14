@@ -12,8 +12,8 @@ Say all of it, in this order:
 5. **Targets with `confirmed_by: null`**, named. These are the research queue.
 6. **Boards hunted, found and not found.**
 7. **Credits spent**, stated against what was declared.
-8. **Append the sourcing ledger**: one `sourcing.jsonl` row per feed `newswire_fetch` read this
-   run, exactly nine keys — `sweep` (this run's own ISO timestamp, the same value on every row of
+8. **Append the sourcing ledger**: one `sourcing.jsonl` row per feed you read this run, exactly
+   nine keys — `sweep` (this run's own ISO timestamp, the same value on every row of
    the run), `motion: "hiring-triggers"`, `source` (the feed id), `query` (the feed's declared
    `kind` — this row is about the feed's own claim, not a search string), `returned` (events this
    run whose `sources` include the feed), `new_to_pool` (targets written from that feed's events

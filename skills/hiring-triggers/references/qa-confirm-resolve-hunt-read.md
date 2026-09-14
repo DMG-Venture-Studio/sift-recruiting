@@ -46,10 +46,11 @@ is authoritative: `patientiq.io/careers` links to `apply.workable.com/patientiq`
 in one fetch. Endpoints and slugs: `../../posted-demand/SKILL.md`'s board table — do not restate them
 here, and re-verify against it, because board content rots in days.
 
-`board.kind` takes the ATS kinds `target-contract.md` declares, and nothing else. **Of
-those, only the kinds `list_board_openings` and `check_posting_still_open` actually serve can be
-read or re-verified here** — ask the tools, and expect a `board.kind` the contract allows but the
-tools refuse to be as unverifiable in practice as no board at all. Say which you got.
+`board.kind` takes the ATS kinds `target-contract.md` declares, and nothing else. **Of those, only
+the three `connectors/boards.declaration.json` covers (greenhouse, ashby, lever) can actually be
+read or re-verified**, by fetching them yourself — ask the declaration, and expect a `board.kind`
+the contract allows but the declaration does not cover (e.g. Workday) to be as unverifiable in
+practice as no board at all. Say which you got.
 
 **A company on any other ATS gets `board: null`** — PatientIQ is on Workable, so its postings will
 never be verifiable through an API this repository trusts, and that is worth recording rather than
@@ -58,10 +59,11 @@ tried.
 
 ## Read the postings
 
-`list_board_openings(board, slug)`, then write every posting into `postings_seen` with the day you
-first saw it. Record **all** of them, not only the ones matching an implied seat: without the full
-read, a posting that appears next month is indistinguishable from one that was there all along,
-and "the seat we predicted landed" is the claim this field exists to support.
+Fetch the board yourself, per `connectors/boards.declaration.json`, then write every posting into
+`postings_seen` with the day you first saw it. Record **all** of them, not only the ones matching
+an implied seat: without the full read, a posting that appears next month is indistinguishable
+from one that was there all along, and "the seat we predicted landed" is the claim this field
+exists to support.
 
 The board read does a second job. Hiring across many functions is one of the two independent
 signals `company_stage: hypergrowth` needs

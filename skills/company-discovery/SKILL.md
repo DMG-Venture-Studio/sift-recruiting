@@ -48,8 +48,8 @@ surface and its cost, not called through.
    have one) on people-search returns the employer set as a side effect at 0 credits. This step is
    confirmation, never origination — it tightens confidence, it does not replace step 1's citation.
 3. **Resolve the domain and hunt the board slug**, exactly as `posted-demand` does, and read it
-   through the board's own API (`list_board_openings` if it is mounted, or the same public endpoint
-   directly — see `../posted-demand/SKILL.md`'s board table).
+   through the board's own API, fetched by your own toolset — `connectors/boards.declaration.json`
+   states the three endpoint shapes; see `../posted-demand/SKILL.md`'s board table too.
 4. **A posting that conforms is not this motion's to format.** If the board already carries an
    open, matching posting, say so in the target's `evidence` and leave `postings_seen` empty —
    graduating it into `pool/` is `posted-demand`'s motion, not this one. A

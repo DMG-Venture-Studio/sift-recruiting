@@ -3,21 +3,21 @@
   "info": {
     "title": "SEC EDGAR full-text search",
     "version": "2026-09-07",
-    "description": "The two EDGAR queries this practice's source rules name, and nothing else.\n\nThis is a minimal, hand-written OpenAPI document over `efts.sec.gov`, in the shape `sift.mcp.connectors.compose_connectors` composes an `openapi` connector from (`FastMCP.from_openapi` takes an already-parsed document, not a URL). This repository has no `config.yaml` and no runtime dependency on the generator \u2014 `tools/render_scripts.py`'s rule, 'the generator is a source dependency of this repository, never a runtime one' \u2014 so `mcp/server.py` reads this document directly rather than importing `compose_connectors` to do it. The document is the artifact either path consumes; only the reader differs.\n\nWhy a document at all, rather than two URLs in code: the queries below are this practice's judgment about what EDGAR is being asked, and judgment belongs in a file someone can argue with, beside `skills/hiring-triggers/references/source-rules.md`, not inside a fetch call.",
+    "description": "The two EDGAR queries this practice's source rules name, and nothing else.\n\nThis is a minimal, hand-written OpenAPI document over `efts.sec.gov`, in the shape `sift.mcp.connectors.compose_connectors` composes an `openapi` connector from (`FastMCP.from_openapi` takes an already-parsed document, not a URL). This repository has no `config.yaml` and no runtime dependency on the generator \u2014 `tools/render_scripts.py`'s rule, 'the generator is a source dependency of this repository, never a runtime one'.\n\nSINCE #156 NOBODY HERE READS THIS DOCUMENT TO MAKE A CALL. `mcp/server.py` served `edgar_search` over it until the owner's ruling of 2026-09-14: this machine holds no egress at all, EDGAR included, the same move #95 already made for Apollo. This file is now what the consuming agent's own toolset builds its own fetch from \u2014 the operation, the two declared queries, and the pace to hold to \u2014 read alongside `skills/hiring-triggers`, which is where the judgment (which kind an event implies) still lives.\n\nWhy a document at all, rather than two URLs in code: the queries below are this practice's judgment about what EDGAR is being asked, and judgment belongs in a file someone can argue with, beside `skills/hiring-triggers/references/source-rules.md`, not inside a fetch call.",
     "contact": {
-      "name": "The SEC requires a declared User-Agent carrying a real contact. It is read from $SIFT_RECRUITING_CONTACT and never written here \u2014 see the SIFT_RECRUITING_CONTACT header parameter below."
+      "name": "The SEC requires a declared User-Agent carrying a real contact, and it must be the CALLER's own (#156) \u2014 never a value this repository sets or holds, and never one shared across callers. See the User-Agent header parameter below."
     }
   },
   "servers": [
     {
       "url": "https://efts.sec.gov",
-      "description": "EDGAR full-text search. Free, no key. The SEC's stated ceiling is about ten requests a second; `mcp/server.py` paces to it and refuses rather than exceeding it."
+      "description": "EDGAR full-text search. Free, no key. The SEC's stated ceiling is about ten requests a second \u2014 the caller's own client paces to it and refuses rather than exceeding it; this repository makes no call here to pace at all."
     }
   ],
   "x-sift-rate-limit": {
     "requests_per_second": 10,
     "source": "the spec's \u00a75.1 capture table, and the SEC's own fair-access statement",
-    "enforced_by": "mcp/server.py's _edgar_get \u2014 a minimum interval between calls, not a promise"
+    "enforced_by": "the consuming agent's own client, against its own rate budget (#156) \u2014 a minimum interval between calls, not a promise. This repository held that pace in mcp/server.py's `_edgar_get` until #156 deleted it; nothing here calls this API any more, so nothing here can enforce anything on it."
   },
   "x-sift-queries": {
     "$comment": "The two declared queries. `kind` is read off skills/hiring-triggers/references/source-rules.md's `source` column, never decided here. A query with no unambiguous row emits `unclassified` plus its reason \u2014 never a guess.",
@@ -123,7 +123,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The SEC requires a User-Agent naming the caller and a real contact address. Its value is read from the $SIFT_RECRUITING_CONTACT environment variable and is never written into this repository \u2014 a hardcoded User-Agent is on #14's does-NOT-count list. With the variable unset, the connector refuses by name rather than sending an anonymous request the SEC is entitled to block."
+            "description": "The SEC requires a User-Agent naming the caller and a real contact address, and since #156 it must be the CALLER's own: a hardcoded User-Agent is on #14's does-NOT-count list, and a shared one is exactly the fair-access problem #156's ruling names \u2014 one identity, one rate budget, for however many callers hide behind it. This repository holds no such variable any more; the consuming agent supplies its own value and refuses by name, itself, rather than sending an anonymous request the SEC is entitled to block."
           }
         ],
         "responses": {
