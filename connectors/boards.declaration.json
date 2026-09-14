@@ -1,0 +1,77 @@
+{
+  "$comment": "The employer-ATS board declaration (#156). Until #156 this repository served `list_board_openings` and `check_posting_still_open` as read-only tools over these three hosts; the owner's ruling of 2026-09-14 applied the #95 move (mount_apollo() deleted, connectors/apollo.connector.json kept as a declaration) to every remaining reach, boards included. Nobody fetches these hosts from this repository any more. This file is what a consuming agent's own toolset builds its own fetch from: the three endpoint shapes, the row a sweep needs, how a slug is actually found, the bounded-reply discipline the deleted tools had learned the hard way, and the 403 lesson. Read alongside skill://posted-demand, which is where the sweep method — not the wire format — now lives.",
+  "$not_an_mcp_connector": "Unlike connectors/apollo.connector.json, this is not a `sift.config.models.Connector` — there is no MCP server in front of these three hosts to proxy, OAuth or transform. Each is a plain, keyless REST endpoint any HTTP-capable tool can call directly. The shape below is this practice's own, documenting exactly enough to build the call: the URL template, where the job rows live in the response, and which fields on each job object become the row `skill://posted-demand` asks for.",
+  "slug_rule": "A board slug is never guessed. It comes from the employer's own careers page: the apply link on it names the ATS host and the slug is the path segment after it — e.g. `job-boards.greenhouse.io/strivehealth` names board `greenhouse`, slug `strivehealth`. A 404 from any endpoint below is far more often a guessed slug than the board being down; re-hunt the careers page rather than retrying the same slug. Full method: skill://posted-demand/references/what-to-sweep.md.",
+  "attribution": {
+    "rule": "Every fetch against these hosts names its own caller. Ashby answers 403 to a request carrying no `User-Agent` at all — measured live, #150 — while an identical URL answers 200 to `curl`. Greenhouse and Lever have never been observed to require one, but naming yourself costs nothing and keeps all three fetches on one discipline. This is the same attribution argument #156's ruling makes about the SEC contact: a request is attributed to whoever makes it, so the caller's own name belongs in the caller's own header, never a string this repository holds on a shared machine.",
+    "headers": {
+      "User-Agent": "name yourself and a real contact or repository URL, e.g. `your-agent-name/1.0 (+https://github.com/you/your-repo)` — never this repository's own name, which would attribute every caller's traffic to one identity",
+      "Accept": "application/json"
+    }
+  },
+  "row_shape": {
+    "$comment": "What skill://posted-demand's sweep and the JD input contract expect out of one listing row — build this from whichever board's own fields the table below names.",
+    "id": "string — the board's own posting id, stable across re-reads; this is `verifier.locator`",
+    "title": "string",
+    "location": "string or null",
+    "date": "ISO date the board itself states (posted or last-updated), or null",
+    "url": "the posting's own public URL — this is `source_url`",
+    "excerpt": "the posting's own descriptive text, plain (HTML stripped, entities decoded), truncated to excerpt_chars — never the raw field verbatim, however long it is"
+  },
+  "excerpt_chars": 300,
+  "content_char_cap": 20000,
+  "list_row_cap": 100,
+  "$row_cap_reason": "#145's own motivating measurement: a board-wide read of one Greenhouse board with `?content=true` ran to 1,616,020 characters for 55 openings. Never ask a board-wide listing for full content; fetch one posting's own text as a separate, per-id request once it is the one you are formatting, and cap what you keep to content_char_cap either way.",
+  "boards": {
+    "greenhouse": {
+      "list_endpoint": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs",
+      "content_endpoint": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs/{posting_id}",
+      "list_never_requests": "?content=true — see $row_cap_reason above; the list endpoint below carries no descriptive text at all when called without it, so a listing row's `excerpt` is null on Greenhouse unless you fetch each posting's own content endpoint",
+      "jobs_array_path": "$.jobs[]",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "location": "location.name",
+        "date": "updated_at, else first_published",
+        "url": "absolute_url",
+        "content_html": "content — present only from content_endpoint, HTML that is itself entity-escaped (e.g. `&lt;h2&gt;` for a literal `<h2>`): unescape once to reach real tags, strip them, unescape again for the entities the tags were hiding"
+      }
+    },
+    "ashby": {
+      "list_endpoint": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
+      "content_endpoint": null,
+      "content_endpoint_note": "not needed — the list endpoint already carries each job's full description",
+      "jobs_array_path": "$.jobs[]",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "location": "location",
+        "date": "publishedAt",
+        "url": "jobUrl",
+        "content_html": "descriptionHtml (fallback when descriptionPlain is absent)",
+        "content_plain": "descriptionPlain"
+      }
+    },
+    "lever": {
+      "list_endpoint": "https://api.lever.co/v0/postings/{slug}?mode=json",
+      "content_endpoint": null,
+      "content_endpoint_note": "not needed — the list endpoint already carries each posting's full description",
+      "jobs_array_path": "$[]",
+      "$jobs_array_path_note": "Lever's own payload is a bare JSON array, not an object keyed on `jobs` — unlike Greenhouse and Ashby.",
+      "fields": {
+        "id": "id",
+        "title": "text",
+        "location": "categories.location",
+        "date": "createdAt (epoch milliseconds — convert to a YYYY-MM-DD date)",
+        "url": "hostedUrl",
+        "content_html": "description (fallback when descriptionPlain is absent)",
+        "content_plain": "descriptionPlain"
+      }
+    }
+  },
+  "liveness_check": {
+    "rule": "A posting is OPEN when its own id still appears anywhere in a fresh call to its board's `list_endpoint`, CLOSED when it does not, and UNVERIFIABLE when the board could not be reached at all (never inferred as CLOSED from a fetch failure). This is `check_posting_still_open`'s old rule, unchanged: the board's own listing is the authoritative liveness surface, always preferred over any HTML fetched elsewhere — the 2026-08-28 field runs measured 21% of postings sourced from stale HTML dead within a day.",
+    "write_onto_the_record": "{\"endpoint\": \"<the list_endpoint URL you actually called>\", \"locator\": \"<the posting id>\"}  — this is the record's `verifier` block, per skills/recruiting-support/references/jd-input-contract.md."
+  },
+  "used_by_skill": "skill://posted-demand — read its Step 0 and its board table before the first fetch; this file states the wire shape, that skill states the sweep."
+}

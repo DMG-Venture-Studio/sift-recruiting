@@ -20,12 +20,14 @@ or without a posting. Four steps, in order, none optional. The whole value is in
 — capture is mechanical and anybody can do it, and a target written without the understanding and
 the QA is a plausible sentence about a company that is not hiring.
 
-**The division of labor.** The tools fetch; **you decide**. `newswire_fetch` and `edgar_search`
-hand you items with a `kind` already on them, and **that kind is a claim about the feed, not about
-the item**. Measured on 2026-09-07: all 19 items on `globenewswire/financing` came back
-`growth_round`, and among them were two Nasdaq inducement-grant notices, a distribution agreement
-and a mining company paying its annual BLM claim fees. None of those is a raise. Reading the item
-against its row is your job and it is the reason this skill exists.
+**The division of labor.** Since #156 this repository fetches nothing at all — you do, from your
+own toolset, against the declarations below — and **you decide**. Items you pull from
+`connectors/newswire.feeds.json`'s feeds or `connectors/edgar.openapi.json`'s queries carry a
+`kind` on the declaration, and **that kind is a claim about the feed, not about the item**.
+Measured on 2026-09-07: all 19 items on `globenewswire/financing` came back `growth_round`, and
+among them were two Nasdaq inducement-grant notices, a distribution agreement and a mining company
+paying its annual BLM claim fees. None of those is a raise. Reading the item against its row is
+your job and it is the reason this skill exists.
 
 ## Step 0 — read the plan, every sweep
 
@@ -48,28 +50,32 @@ Each swept profile's own `search_plan.hiring_triggers` block
 
 ## Step 1 — Capture
 
-Three free tools, and the `source` string each emits is the one in the source-rules table's own
-first column, so an event lands on a row without anyone re-deriving the map. Step 0's `kinds`
-narrows what a scoped run keeps; an unscoped run captures everything this table can classify.
+Three declared sources, fetched by your own toolset (#156 — this repository holds none of these
+reaches itself), and the `source` string each declaration emits is the one in the source-rules
+table's own first column, so an event lands on a row without anyone re-deriving the map. Step 0's
+`kinds` narrows what a scoped run keeps; an unscoped run captures everything this table can
+classify.
 
-| Tool | Reads | Emits |
+| Declaration | Build a call against | Emits |
 |---|---|---|
-| `newswire_fetch(feeds=None, limit=200)` | every feed declared in `connectors/newswire.feeds.json` (all of them when `feeds` is omitted) | events, plus `feeds_read`, `refused_feeds`, `empty_feeds`, `counts`, `deduplicated`, `withheld` |
-| `edgar_search(query, since, until, limit)` | `form_d` (raises) and `officer_change` (8-K Item 5.02) | events, plus `counts` |
-| `list_board_openings(board, slug)` | one company's own ATS API | that board's open postings |
+| `connectors/newswire.feeds.json` | every feed listed (all nine unless you have a reason to narrow) | one item per feed entry — merge same-headline items across feeds yourself, the way the deleted `newswire_fetch` used to (`_merge_key`: case- and punctuation-insensitive headline match), so one release read from two feeds is one event, not two |
+| `connectors/edgar.openapi.json` | its two declared `x-sift-queries`: `form_d` (raises) and `officer_change` (8-K Item 5.02) | one event per hit; `officer_change`'s `text_test` phrases are ANDed per EDGAR's own query syntax — run one request per phrase and union the hits, per kind, exactly as the declaration's `$comment` states |
+| `connectors/boards.declaration.json` | one company's own ATS API, by board and slug | that board's open postings |
 
-**Read `refused_feeds` and `empty_feeds` before you read the events.** A wire that was down and a
-wire with nothing on it are different facts, and both differ from a quiet market — say which you got.
+**Say what a feed or query gave you before you read the events.** A wire that was down, a wire
+with nothing on it, and a wire nobody asked are three different facts, and all three differ from a
+quiet market — name which you got, the way the deleted `newswire_fetch` used to in `refused_feeds`
+and `empty_feeds`.
 
 Two limits worth knowing, because neither announces itself:
 
-- **`edgar_search` returns at most 100 hits per call and does not paginate.** Form D volume is
-  above 100 a day, so any multi-day window is a **sample, not an enumeration** — never report "no
-  Form D for X" from it. Absence of a hit is absence of evidence.
-- **`edgar_search`'s `date` is the *filing* date.** The contract wants the date the event happened,
-  and the two differ — Netcapital's two 8-Ks were filed days after the resignations they reported.
-  **Open the filing and correct the date**, since it moves `decays`, what a reader acts on. EDGAR
-  full-text search carries no document body; the filing itself is one fetch away.
+- **EDGAR full-text search returns at most 100 hits per call and does not paginate.** Form D
+  volume is above 100 a day, so any multi-day window is a **sample, not an enumeration** — never
+  report "no Form D for X" from it. Absence of a hit is absence of evidence.
+- **EDGAR's `_source.file_date` is the *filing* date.** The contract wants the date the event
+  happened, and the two differ — Netcapital's two 8-Ks were filed days after the resignations they
+  reported. **Open the filing and correct the date**, since it moves `decays`, what a reader acts
+  on. EDGAR full-text search carries no document body; the filing itself is one fetch away.
 
 Nothing in capture classifies. A source the table gives several rows arrives `unclassified`,
 carrying `candidate_kinds` and the reason, waiting for you.

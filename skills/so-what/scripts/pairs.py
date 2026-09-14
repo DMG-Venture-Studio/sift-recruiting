@@ -145,7 +145,7 @@ def _none_needed_kinds(check_targets_module) -> frozenset[str]:
 
 # The target's global `posting` branch (independent of category), three states now that a
 # `board: null` company's postings are shown too, labelled unverifiable rather than hidden (#102).
-POSTING_API_VERIFIABLE = "api_verifiable"  # board names a slug — `check_posting_still_open` re-reads it
+POSTING_API_VERIFIABLE = "api_verifiable"  # board names a slug — connectors/boards.declaration.json re-reads it
 POSTING_UNVERIFIABLE_URL = "unverifiable_url"  # board is null — postings carry a URL locator instead
 POSTING_NONE = "none"  # no posting seen at all, whichever board state
 
@@ -419,7 +419,7 @@ def exclusion(record: dict, confirmed: tuple[Event, ...]) -> str | None:
     (see `read_category`'s `decayed` handling), never the whole target: `target-contract.md`
     states exactly one hard fence, `confirmed_by: null`, and its `decays` section states value
     rules and a reader rule (#72), not a suppression of the record itself. A decayed target with a
-    live board still has postings whose freshness `check_posting_still_open` answers, and
+    live board still has postings whose freshness a board re-read answers, and
     excluding it would hide them.
     """
     origin, events = record.get("origin"), record.get("events") or []
@@ -684,7 +684,7 @@ def _print_readings(read: TargetRead) -> None:
     if read.posting_branch == POSTING_API_VERIFIABLE:
         print(f"  branch `posting`: board {read.board_slug}, {read.postings_seen} posting(s) seen — RE-READ the board; the titles on file are a cache")
     elif read.posting_branch == POSTING_UNVERIFIABLE_URL:
-        print(f"  branch `posting`: {read.postings_seen} posting(s) seen, NOT API-verifiable — board is null, so `posting_id` is a URL locator, never handed to `check_posting_still_open` (#102)")
+        print(f"  branch `posting`: {read.postings_seen} posting(s) seen, NOT API-verifiable — board is null, so `posting_id` is a URL locator, never a board-API id (#102)")
     elif read.board_slug:
         print("  branch `posting`: none — board names a slug, but no posting has been seen on it")
     else:

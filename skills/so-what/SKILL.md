@@ -81,8 +81,8 @@ as the absence, which is a research task and says so.
 - **Never cite an unconfirmed event on a target that is otherwise eligible.** Name it as research.
 - **Never present a cached field as current.** The target's structured fields are a snapshot as of
   `retrieved`; the board is re-read. **A `board: null` posting is shown too, labelled
-  not-API-verifiable** (#102) — its `posting_id` is a stable URL, never a board id, and
-  `check_posting_still_open` cannot re-read it.
+  not-API-verifiable** (#102) — its `posting_id` is a stable URL, never a board id, and no board
+  API re-read can confirm it.
 - **Never infer warmth.** It is read from `relationships.jsonl` at render time; no bound tool's
   output is a warmth reading, and `cannot_check` is not `cold`.
 - **Never write an email or a phone into a card before a recorded reveal row exists.** The reveal

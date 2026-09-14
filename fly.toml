@@ -6,38 +6,33 @@
 # THE EGRESS COMPROMISE, SAID OUT LOUD
 #
 # This is one machine, and it is the machine that holds the résumés. It also talks to the
-# internet. Intended egress is three board hosts and — since #118 — one git host:
+# internet. Since #156 (the owner's ruling, 2026-09-14) intended egress is ONE host:
 #
-#     boards-api.greenhouse.io      api.ashbyhq.com      api.lever.co      github.com
+#     github.com
 #
-# GITHUB.COM IS NEW AND IT IS DELIBERATE. The volume holds a clone of this practice's repository
-# and reload_inputs runs `git pull --ff-only` in it, which is the only path a file the agent
-# commits has to the machine that reads it (#118 states the call and its falsifying scenario: if
-# this machine must stay zero-egress, one more host is one too many and the design is wrong). It
-# is READ-ONLY in both senses — a read-only deploy key, and a fast-forward-only pull that can
-# never write back — and it carries working files, never code: a change to skills/ or mcp/ is
-# still a redeploy.
+# #156 DELETED EVERY OTHER REACH THIS SERVER HELD. Until then this list also carried three board
+# hosts (boards-api.greenhouse.io, api.ashbyhq.com, api.lever.co) and, when $SIFT_RECRUITING_CONTACT
+# was set, two capture connectors (EDGAR at efts.sec.gov, the press wires at globenewswire.com and
+# prnewswire.com). The owner ruled that this server owns no egress at all — the same argument #95
+# already applied to Apollo, extended to everything this machine still reached. The variable is
+# deleted, not merely unset, and so are the four served tools that read those five hosts: nothing
+# on this machine mounts, reaches, or holds a session with any of them by any transport.
+# connectors/boards.declaration.json, connectors/edgar.openapi.json and
+# connectors/newswire.feeds.json stay as declarations the consuming agent's own toolset builds its
+# own call from — the same shelf connectors/apollo.connector.json has held since #95.
+#
+# GITHUB.COM REMAINS, AND IT IS THE ONE HOST STILL PENDING #157. The volume holds a clone of this
+# practice's repository and reload_inputs runs `git pull --ff-only` in it, which is the only path
+# a file the agent commits has to the machine that reads it (#118 states the call and its
+# falsifying scenario: if this machine must stay zero-egress, one more host is one too many and
+# the design is wrong — #157 is what removes even this one, replacing the clone with
+# corpus-by-digest). It is READ-ONLY in both senses — a read-only deploy key, and a
+# fast-forward-only pull that can never write back — and it carries working files, never code: a
+# change to skills/ or mcp/ is still a redeploy.
 #
 # The model host is not on that list because the embedding model is baked into the image at
 # build time, and PyPI is not on it because every uv environment is warmed at build time and
-# UV_OFFLINE is set for the run stage. Apollo is not on it at all: enrichment lives with
-# whatever agent drives the practice, never on this machine.
-#
-# Since #14-#17 (cycle 8) the code also DECLARES two more capture connectors that this server can
-# reach — EDGAR (efts.sec.gov) and the two press wires (globenewswire.com, prnewswire.com) — gated
-# on one variable, and this deployed image sets it to nothing:
-#
-#     SIFT_RECRUITING_CONTACT   unset -> EDGAR + both press wires stay unreached
-#
-# Apollo is not one of them and carries no gate at all (#95, the 2026-09-08 ruling): mount_apollo()
-# and the SIFT_RECRUITING_APOLLO variable that gated it are deleted, so nothing on this machine
-# mounts, reaches, or holds a session with Apollo by any transport.
-# connectors/apollo.connector.json stays only as the practice's declaration for the consuming
-# agent's own toolset part.
-#
-# So this machine's actual egress today is the three board hosts plus github.com, by construction
-# rather than by promise — same as the model host and PyPI. Setting SIFT_RECRUITING_CONTACT would
-# open EDGAR and the two press wires.
+# UV_OFFLINE is set for the run stage.
 #
 # Fly has no built-in egress firewall. So for this round that list is POLICY, NOT ENFORCEMENT.
 # Nothing in this file blocks a single outbound packet, and nothing below should be read as if

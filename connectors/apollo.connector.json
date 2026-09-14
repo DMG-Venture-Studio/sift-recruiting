@@ -24,7 +24,7 @@
           "cost:free"
         ],
         "enabled": true,
-        "description": "Search Apollo's people index by employer technology, headcount, headcount growth, job title, posted-job window, seniority and domain. 0 CREDITS, 100 a page, 500 pages; returns the employer set and person ids as a side effect and returns NO email and NO phone (last names come back masked). Two slots, one endpoint: as `record-source` it answers 'which companies run this stack / are posting these titles'; as `counterparty-source` it answers 'who holds this title at this domain'.\n\nIT CANNOT TELL YOU A RAISE HAPPENED. This endpoint carries no funding filters at all \u2014 verified against the paid key on 2026-09-03 and again on 2026-09-07. Detection of `growth_round` is `edgar_search(query='form_d')` and `newswire_fetch` over the financing feeds; Apollo's role on that kind is enrichment after the company is named. `organization_headcount_growth_range` is the closest live proxy for 'who is scaling', and it is a proxy, not a detection \u2014 see skills/hiring-triggers/references/source-rules.md."
+        "description": "Search Apollo's people index by employer technology, headcount, headcount growth, job title, posted-job window, seniority and domain. 0 CREDITS, 100 a page, 500 pages; returns the employer set and person ids as a side effect and returns NO email and NO phone (last names come back masked). Two slots, one endpoint: as `record-source` it answers 'which companies run this stack / are posting these titles'; as `counterparty-source` it answers 'who holds this title at this domain'.\n\nIT CANNOT TELL YOU A RAISE HAPPENED. This endpoint carries no funding filters at all \u2014 verified against the paid key on 2026-09-03 and again on 2026-09-07. Detection of `growth_round` is connectors/edgar.openapi.json's `form_d` query and connectors/newswire.feeds.json's financing feeds, fetched by your own toolset (#156); Apollo's role on that kind is enrichment after the company is named. `organization_headcount_growth_range` is the closest live proxy for 'who is scaling', and it is a proxy, not a detection \u2014 see skills/hiring-triggers/references/source-rules.md."
       },
       "apollo_organizations_enrich": {
         "name": "apollo_enrich",
@@ -42,19 +42,19 @@
           "cost:free"
         ],
         "enabled": true,
-        "description": "NOT IN THE CONSUMER'S PART TODAY \u2014 Tower does not register this tool. Resolve a company name or domain to its Apollo organization id and shallow record (id, name, domain, website, logo). FREE. This is the id source `apollo_organization_job_postings` requires \u2014 it refuses a guessed id \u2014 so it is exposed for that reason before any other.\n\nThe three funding filters this endpoint offers are hidden here on purpose. They exist on Apollo's surface, and using them would be DETECTION \u2014 asking a vendor's index which companies raised \u2014 which is the exact wire the verify-first pass moved. Apollo's funding record is assembled after the fact and lags the wire (measured 2026-09-07: a company's latest round dated thirteen months stale). Detection is `edgar_search(query='form_d')` and `newswire_fetch(['globenewswire/financing','prn/financing','prn/vc'])`; Apollo enriches once the company has a name.",
+        "description": "NOT IN THE CONSUMER'S PART TODAY \u2014 Tower does not register this tool. Resolve a company name or domain to its Apollo organization id and shallow record (id, name, domain, website, logo). FREE. This is the id source `apollo_organization_job_postings` requires \u2014 it refuses a guessed id \u2014 so it is exposed for that reason before any other.\n\nThe three funding filters this endpoint offers are hidden here on purpose. They exist on Apollo's surface, and using them would be DETECTION \u2014 asking a vendor's index which companies raised \u2014 which is the exact wire the verify-first pass moved. Apollo's funding record is assembled after the fact and lags the wire (measured 2026-09-07: a company's latest round dated thirteen months stale). Detection is connectors/edgar.openapi.json's `form_d` query and connectors/newswire.feeds.json's `globenewswire/financing`, `prn/financing` and `prn/vc` feeds, fetched by your own toolset (#156); Apollo enriches once the company has a name.",
         "arguments": {
           "latest_funding_date_range": {
             "hide": true,
-            "description": "Hidden: this is funding DETECTION. press/EDGAR detect a raise; Apollo enriches a named company. Use edgar_search(query='form_d') or newswire_fetch over the financing feeds."
+            "description": "Hidden: this is funding DETECTION. press/EDGAR detect a raise; Apollo enriches a named company. Use connectors/edgar.openapi.json's form_d query or connectors/newswire.feeds.json's financing feeds, fetched by your own toolset (#156)."
           },
           "latest_funding_amount_range": {
             "hide": true,
-            "description": "Hidden: this is funding DETECTION. press/EDGAR detect a raise; Apollo enriches a named company. Use edgar_search(query='form_d') or newswire_fetch over the financing feeds."
+            "description": "Hidden: this is funding DETECTION. press/EDGAR detect a raise; Apollo enriches a named company. Use connectors/edgar.openapi.json's form_d query or connectors/newswire.feeds.json's financing feeds, fetched by your own toolset (#156)."
           },
           "total_funding_range": {
             "hide": true,
-            "description": "Hidden: this is funding DETECTION. press/EDGAR detect a raise; Apollo enriches a named company. Use edgar_search(query='form_d') or newswire_fetch over the financing feeds."
+            "description": "Hidden: this is funding DETECTION. press/EDGAR detect a raise; Apollo enriches a named company. Use connectors/edgar.openapi.json's form_d query or connectors/newswire.feeds.json's financing feeds, fetched by your own toolset (#156)."
           }
         }
       },
@@ -65,7 +65,7 @@
           "cost:per_call"
         ],
         "enabled": true,
-        "description": "The postings Apollo holds for ONE named organization id (from `apollo_org_lookup`, which is not in the consumer's part today — see that transform's own note). 1 CREDIT PER REQUEST. A posting this returns is a lead, not a record: it is re-verified against the employer's own ATS endpoint (`check_posting_still_open`) before it enters the pool, because that is the surface the 2026-08-28 runs measured as authoritative."
+        "description": "The postings Apollo holds for ONE named organization id (from `apollo_org_lookup`, which is not in the consumer's part today — see that transform's own note). 1 CREDIT PER REQUEST. A posting this returns is a lead, not a record: it is re-verified against the employer's own ATS endpoint (per connectors/boards.declaration.json, fetched by your own toolset since #156) before it enters the pool, because that is the surface the 2026-08-28 runs measured as authoritative."
       },
       "apollo_people_match": {
         "name": "apollo_people_enrich",

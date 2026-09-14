@@ -28,9 +28,10 @@ stale HTML.
 2. **A plausibly matching operator-attached MCP is offered, never adopted.** If the session has
    an attached MCP whose tools look like a posting source, name it and ask — silence is not
    consent.
-3. **The repo's own server, first rung: the board APIs.** List this repo's MCP tools and filter
-   on tags containing `capability:record-source` / `capability:record-verifier` — `list_board_openings`
-   and `check_posting_still_open` carry them. Match on the tag, never on a tool's name.
+3. **First rung: the board APIs, fetched by your own toolset.** As of #156 this repository serves
+   no board tool at all — the same move #95 already made for Apollo. `connectors/boards.declaration.json`
+   is the declaration: the three endpoint shapes, the row fields, the attribution rule, and the
+   403/404 lessons. Build the call with whatever HTTP-capable tool you hold.
 4. **The repo's own server, second rung: `apollo_people_search`.** `bindings.json`'s
    `record-source` slot also names `apollo_people_search` — the Apollo `people_search` endpoint,
    proxied under this repository's namespace, free (`cost: free` on its transform in
@@ -62,14 +63,17 @@ the point, and a synonym table is a maintenance surface with no owner (#146's ow
   or one carrying a `proposed` lane refuses by name, pointing at `search-init`.
   `references/what-to-sweep.md`.
 - **The board APIs always beat stale HTML.** A posting found anywhere else gets its company's board
-  slug hunted and re-verified through the API before it enters a sweep's results:
+  slug hunted and re-verified through the API before it enters a sweep's results. The full shape to
+  build from — endpoint, row fields, the 403/404 lessons — is `connectors/boards.declaration.json`
+  (#156: this repository fetches none of them itself any more); the table below is the same three
+  endpoints for a quick lookup, plus the one ATS the declaration does not cover:
 
   | Board | Endpoint |
   |---|---|
-  | Greenhouse | `https://boards-api.greenhouse.io/v1/boards/<slug>/jobs` — no `?content=true`; `list_board_openings` never fetches it, since one board's full descriptions ran to 1.6M characters (#145). One posting's own text is `check_posting_still_open(..., content=True)`'s job. |
+  | Greenhouse | `https://boards-api.greenhouse.io/v1/boards/<slug>/jobs` — never `?content=true`, since one board's full descriptions ran to 1.6M characters (#145); fetch one posting's own text (`/<slug>/jobs/<id>`) as a separate call once it is the one you are formatting. |
   | Ashby | `https://api.ashbyhq.com/posting-api/job-board/<slug>` |
   | Lever | `https://api.lever.co/v0/postings/<slug>?mode=json` |
-  | Workday | the tenant's CXS endpoint: `https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/jobs` (POST, JSON body) |
+  | Workday | the tenant's CXS endpoint: `https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/jobs` (POST, JSON body) — not in the declaration; build it from this row. |
 
 - **Every survivor gets `poster` before it can enter `pool/`**, and `poster: agency` never enters
   the pool — it is diverted to an `agency_posting` event on the employer's target, or dropped with a

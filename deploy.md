@@ -25,20 +25,22 @@ here it is, and it is also written into `fly.toml` where an operator will meet i
 
 **The machine that holds the résumés is also the machine that talks to the internet.**
 
-Intended egress is three board hosts and one git host — `boards-api.greenhouse.io`,
-`api.ashbyhq.com`, `api.lever.co`, and `github.com`.
+Intended egress is one host — `github.com` — and even that one is pending removal (#157). Until
+2026-09-14 this list also carried three board hosts, EDGAR and the two press wires; the owner ruled
+that day (#156) that this server owns no egress at all, the same argument #95 already applied to
+Apollo, extended to everything this machine still reached.
 
-**`github.com` is new, since #118, and it is the line that design turns on.** The volume holds a
-clone of this practice's repository and `reload_inputs` runs `git pull --ff-only` in it, which is
-the only path a file the agent commits has to the machine that reads it. Before it, a declared
-input had no path from its owner to its reader at all: an agent could elicit a candidate, commit
-the profile, push, call `reload_inputs`, and be told bench count 0 forever, because the only thing
-that could change that disk was an operator's `fly ssh sftp put`. The reach is read-only in both
-senses — a read-only deploy key, and a fast-forward-only pull that can never write back — and it
-carries working files only: a change to `skills/` or `mcp/` is still a redeploy. #118 records the
-falsifying scenario in as many words: **if this machine must stay zero-egress, one more host is
-one too many and this design is wrong**; the alternative is push-on-commit through a redeploy
-carrying the files, which `.dockerignore` forbids for reasons that have not changed.
+**`github.com` is the line that design turns on, since #118.** The volume holds a clone of this
+practice's repository and `reload_inputs` runs `git pull --ff-only` in it, which is the only path a
+file the agent commits has to the machine that reads it. Before it, a declared input had no path
+from its owner to its reader at all: an agent could elicit a candidate, commit the profile, push,
+call `reload_inputs`, and be told bench count 0 forever, because the only thing that could change
+that disk was an operator's `fly ssh sftp put`. The reach is read-only in both senses — a read-only
+deploy key, and a fast-forward-only pull that can never write back — and it carries working files
+only: a change to `skills/` or `mcp/` is still a redeploy. #118 records the falsifying scenario in
+as many words: **if this machine must stay zero-egress, one more host is one too many and this
+design is wrong**; #157 is what removes even this one host, replacing the clone with
+corpus-by-digest.
 
 Two things that would otherwise be on that list have been removed by construction rather than by
 promise:
@@ -58,24 +60,24 @@ its own box, with its own key; this machine matches and holds no Apollo credenti
 here that morning is removed as part of the same ruling. Evidence and ruling:
 `field-reports/2026-09-07-fly-headless-apollo-session.md`.
 
-**Since #14-#17 (cycle 8) the code also *declares* two more capture connectors that this server can
-reach** — EDGAR (`efts.sec.gov`) and the two press wires (`globenewswire.com`, `prnewswire.com`) —
-gated on one variable this deployed image sets to nothing:
+**The three board hosts, EDGAR and the two press wires are gone the same way, since #156.** Cycle
+8 (#14-#17) had declared EDGAR (`efts.sec.gov`) and the two press wires (`globenewswire.com`,
+`prnewswire.com`) as capture connectors this server could reach, gated on
+`$SIFT_RECRUITING_CONTACT`; the board hosts (`boards-api.greenhouse.io`, `api.ashbyhq.com`,
+`api.lever.co`) carried no gate at all and were reached by construction whenever a sweep named a
+slug. The owner's 2026-09-14 ruling (#156) applied #95's argument to all five: the variable is
+**deleted, not merely unset**, and the four served tools that read those hosts
+(`list_board_openings`, `check_posting_still_open`, `edgar_search`, `newswire_fetch`) are deleted
+with it. `connectors/boards.declaration.json`, `connectors/edgar.openapi.json` and
+`connectors/newswire.feeds.json` stay as declarations of those surfaces, read by
+`skills/posted-demand` and `skills/hiring-triggers` so the consuming agent's own toolset knows what
+to build — never mounted, proxied, or reached from this repository, the same shelf
+`connectors/apollo.connector.json` has held since #95.
 
-- `$SIFT_RECRUITING_CONTACT` unset means EDGAR and both press wires stay unreached. Setting it
-  (e.g. `sift-recruiting (you@example.com)`, the SEC's own required form) would open all three.
-
-**Apollo is not one of them, and carries no gate at all (#95, the 2026-09-08 ruling).**
-`mount_apollo()` and the `$SIFT_RECRUITING_APOLLO` variable that gated it are deleted: nothing on
-this machine mounts, reaches, or holds a session with Apollo by any transport.
-`connectors/apollo.connector.json` stays only as the practice's declaration of the Apollo surface,
-read by the served Apollo skill (`skills/recruiting-service/references/apollo-toolset.md`) so the
-consuming agent's own toolset part knows what to call, by flat name — never mounted, proxied, or
-reached from this repository.
-
-So today's intended egress is the three board hosts plus `github.com`, by construction rather
-than by promise, the same way the model host and PyPI were removed. `api.apollo.io` is reached by
-the consuming agent's own declared part, from its own box, and is not on this machine's list.
+So today's intended egress is `github.com` alone, by construction rather than by promise, the same
+way the model host, PyPI, the board hosts, EDGAR and the press wires were all removed. `api.apollo.io`
+is reached by the consuming agent's own declared part, from its own box, and is not on this
+machine's list.
 
 **Two surfaces, and only one of them refuses.** Measured 2026-09-07 and re-confirmed 2026-09-08:
 *Apollo's hosted MCP*, `https://mcp.apollo.io/mcp`, which is what
@@ -112,10 +114,9 @@ this machine still mounts no Apollo connector, holds no Apollo credential, and s
 **Everything else about that list is policy, not enforcement.** Fly has no built-in egress
 firewall, and nothing in this repository blocks a single outbound packet. A process on this
 machine that wanted to reach some other host could, and would not be stopped. Do not read the
-four-host list as a control; read it as a documented intention that the operator upholds. That
-applies to the git host as much as to the boards: nothing stops a process here pushing to
-`github.com` rather than pulling from it — what stops it is that the key on the volume is
-read-only, which is a property of the key and not of this machine.
+one-host list as a control; read it as a documented intention that the operator upholds. Nothing
+stops a process here pushing to `github.com` rather than pulling from it — what stops it is that
+the key on the volume is read-only, which is a property of the key and not of this machine.
 
 What buys real enforcement is the two-machine split this round deliberately defers — a
 zero-egress matcher holding the volume with the résumés, a boards-only sourcer holding nothing,
@@ -394,8 +395,8 @@ consumed by whichever agent called first.
 
 ### What this changes about the machine, said plainly
 
-- **It reaches `github.com`** (read-only, one deploy key, `--ff-only`). That is a fourth host on a
-  list that had three, and the egress section above is where that is argued.
+- **It reaches `github.com`** (read-only, one deploy key, `--ff-only`). Since #156 that is the
+  *only* host this machine reaches at all, and the egress section above is where that is argued.
 - **It does not reach back to you.** There is still no push tool and no served write; the clone is
   a copy of files the agent owns, re-fetchable by cloning again.
 - **`.dockerignore` is unchanged, on purpose.** `pool/`, `profiles/` and `judgments.jsonl` stay

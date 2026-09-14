@@ -22,9 +22,10 @@ what happens when a caller drives a write surface without its contract.
 `profiles/`, `pool/`, `targets/`, `sourcing.jsonl`, `judgments.jsonl`. This server reads a copy of
 them and writes nothing you own. **On an empty practice the first act is one candidate or one
 role**: elicit a candidate with `../recruiting-support/references/elicitation-playbook.md` and
-write `profiles/<id>.json` in your clone, or take a job description — a posting from
-`list_board_openings`, one handed to you, one you read on the web — check it with
-`validate_record`, and write `pool/<id>.json`. **Without file tools of your own you cannot start a
+write `profiles/<id>.json` in your clone, or take a job description — a posting swept yourself
+(per `connectors/boards.declaration.json` and `skill://posted-demand`), one handed to you, one you
+read on the web — check it with `validate_record`, and write `pool/<id>.json`. **Without file tools
+of your own you cannot start a
 run from here at all**: say so and ask whoever is driving you for a clone of the repository and a
 way to write in it, rather than hunting this server for a file tool it does not have.
 
@@ -87,10 +88,10 @@ an exception. **A dict with a `refused` key is a failure.** Check for it. It is 
 ## Where roles come from — say this plainly to your user
 
 This service **does not source roles.** It does not scour the web, it does not search job boards,
-and it has no crawler. The pool is a directory of JD files that a human or a sweep put there. The
-only outward-facing tools are `list_board_openings(board, slug)` and
-`check_posting_still_open(...)`, and both read **one** employer's ATS board that **you** name — they
-discover nothing.
+it has no crawler, and since #156 it holds no outward-facing tool at all. The pool is a directory
+of JD files that a human or a sweep put there. `connectors/boards.declaration.json` is what a sweep
+reads **one** employer's ATS board from, by name **you** supply — it discovers nothing, and neither
+does the agent building the call from it.
 
 So: if the pool is thin, your ranking is thin, and the honest sentence is "there are N roles on
 file and here is the closest of those," never "here is what is out there." If the pool is empty you

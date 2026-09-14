@@ -94,17 +94,20 @@ So the wire is moved, and this is the shape to build:
 No motion is lost; one wire moves from Apollo to a feed. Anything in this repository that still
 implies Apollo can *find* a funding event is wrong and should be corrected against this paragraph.
 
-## Which tool reads which source (capture, since 2026-09-07)
+## Which declaration reads which source (capture, since 2026-09-14 — #156)
 
-This table names sources; three tools now read them, and the `source` string they emit is the one
-in the table's first column, so an event lands on a row without anyone re-deriving the map.
+This table names sources; three declarations name them in turn, and the `source` string each one
+states is the one in the table's first column, so an event lands on a row without anyone
+re-deriving the map. Nothing on this served surface fetches any of them (#156 — the same move #95
+already made for Apollo): the consuming agent's own toolset builds the call, against its own
+contact and its own rate budget, never a shared one this machine held.
 
-| Source in the table | Read by | Cost |
+| Source in the table | Declared in | Fetched by |
 |---|---|---|
-| `edgar/form-d`, `edgar/8-k` | `edgar_search(query="form_d" \| "officer_change")` | free |
-| `globenewswire/financing`, `globenewswire/27`, `globenewswire/86`, `globenewswire/11`, `globenewswire/29`, `prn/vc`, `prn/financing`, `prn/m&a`, `prn/personnel` | `newswire_fetch(feeds=[...])` | free |
-| the ATS surfaces the confirmation moves name | `list_board_openings`, `check_posting_still_open` | free |
-| enrichment once a company is named | `apollo_org_lookup`, `apollo_enrich` — not in the consumer's part today | see `bindings.json` |
+| `edgar/form-d`, `edgar/8-k` | `connectors/edgar.openapi.json`'s `x-sift-queries` (`form_d` \| `officer_change`) | the consuming agent, paced to the SEC's stated ceiling |
+| `globenewswire/financing`, `globenewswire/27`, `globenewswire/86`, `globenewswire/11`, `globenewswire/29`, `prn/vc`, `prn/financing`, `prn/m&a`, `prn/personnel` | `connectors/newswire.feeds.json`'s `feeds` | the consuming agent |
+| the ATS surfaces the confirmation moves name | `connectors/boards.declaration.json`'s `boards` | the consuming agent |
+| enrichment once a company is named | `connectors/apollo.connector.json` — not in the consumer's part today | the consuming agent's own Apollo toolset part |
 
 The feed list is `connectors/newswire.feeds.json`; the two EDGAR queries and their text test are
 `connectors/edgar.openapi.json`'s `x-sift-queries`. Both files read their kinds off THIS table and

@@ -52,7 +52,6 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import html
 import importlib
 import json
 import os
@@ -61,7 +60,6 @@ import secrets
 import shutil
 import subprocess
 import sys
-import threading
 import tempfile
 from collections.abc import Sequence
 from datetime import datetime, timezone
@@ -85,8 +83,8 @@ SKILLS_LOCK = ROOT / "skills-lock.json"
 
 def _contract_version() -> str:
     """This practice's own `contract.json` version, read fresh — the one source every reader of it
-    shares (`_board_headers`'s User-Agent, the skill index, `state://skill-versions`), rather than
-    each re-reading the file and drifting on how a missing or unreadable one is handled.
+    shares (the skill index, `state://skill-versions`), rather than each re-reading the file and
+    drifting on how a missing or unreadable one is handled.
     """
     try:
         return json.loads((ROOT / "contract.json").read_text(encoding="utf-8"))["version"]
@@ -179,19 +177,22 @@ INSTRUCTIONS = (
     "every claim you are about to make: a ranking is 'closest of the N on file', never 'best in "
     "the market' — and it lists the ids on file, so you have a handle to call search_plan, "
     "match_roles or match_bench by name rather than guessing one.\n\n"
-    "This server does NOT source roles. There is no crawler. The pool is a directory someone "
-    "filled; list_board_openings reads ONE employer's board that you name and discovers nothing. "
-    "An empty pool refuses by name rather than returning an empty ranking.\n\n"
-    "CAPTURE IS SEPARATE FROM THE POOL. edgar_search and newswire_fetch read SEC filings and nine "
-    "press-wire feeds and return events \u2014 {source, kind, text, url, date} \u2014 which are "
-    "signals about companies, not roles, and nothing admits them to the pool. They CLASSIFY "
-    "NOTHING: every kind is read off a table in skill://hiring-triggers, and a source that table "
-    "gives several rows comes back kind 'unclassified' with its candidates and the reason. Both "
-    "need $SIFT_RECRUITING_CONTACT set (the SEC requires a contact) and refuse by name without "
-    "it. The Apollo tools are never served here; they are the consuming agent's own, declared in "
-    "connectors/apollo.connector.json by the vendor's tool name with a description, the five that "
-    "act on the world gated on the consumer's side; read "
-    "skill://recruiting-service/references/apollo-toolset.md before calling any of them.\n\n"
+    "This server does NOT source roles. There is no crawler and, since #156, no served fetch tool "
+    "at all. The pool is a directory someone filled; an empty pool refuses by name rather than "
+    "returning an empty ranking.\n\n"
+    "THIS MACHINE'S EGRESS LIST IS ONE HOST, github.com, FOR THE WORKING-FILES CLONE ONLY (#156; "
+    "#157 removes even that). Every capture surface that used to be a tool here \u2014 the three "
+    "job-board APIs, SEC EDGAR, the nine press-wire feeds, the same move already made for Apollo "
+    "\u2014 is now a declaration YOU build your own call from: "
+    "connectors/boards.declaration.json, connectors/edgar.openapi.json, "
+    "connectors/newswire.feeds.json, connectors/apollo.connector.json. Each names the endpoint "
+    "shape, the rate limit, and the attribution rule \u2014 your own contact, your own rate budget, "
+    "never a shared one this machine held \u2014 and the skill that explains how to use it: "
+    "skill://posted-demand for the boards, skill://hiring-triggers for EDGAR and the wires, "
+    "skill://recruiting-service/references/apollo-toolset.md for Apollo. THEY CLASSIFY NOTHING: "
+    "every event kind is read off a table in skill://hiring-triggers, and a source that table "
+    "gives several rows is 'unclassified' with its candidates and the reason \u2014 read the "
+    "reason before you decide.\n\n"
     "YOU MUST SUPPLY RECORD TEXT YOURSELF. match_roles takes a whole candidate profile as JSON and "
     "match_bench takes a whole JD. There is no getter \u2014 nothing here returns a stored record "
     "\u2014 so if you cannot read the file, say so rather than ranking on a placeholder. A ranking "
@@ -1228,7 +1229,8 @@ ELICIT_ACT = (
     "from a title or a resume."
 )
 LOAD_ACT = (
-    "One role: take a posting from list_board_openings(board, slug), a job description someone "
+    "One role: take a posting from a board you swept yourself (per "
+    "connectors/boards.declaration.json and skill://posted-demand), a job description someone "
     "hands you, or one you read on the web; check it with validate_record(); write it as "
     "pool/<id>.json in your clone, against "
     "skill://recruiting-support/references/jd-input-contract.md."
@@ -1635,306 +1637,20 @@ def validate_record(record_json: str) -> dict:
     }
 
 
-# --- board tools: hand-wired per the #406 owner ruling, tagged for slot resolution -------------
-# The sourcing-sweep skill's step (c) finds these by tag, never by name. Field-proven endpoints
-# (the 2026-08-28 runs: board APIs beat stale HTML — Ashby's HTML said open, its API said closed).
-#
-# #145: measured 2026-09-11, `list_board_openings(greenhouse, strivehealth)` relayed the board's
-# raw `?content=true` payload whole — 1,616,020 characters for 55 openings — and a client with no
-# return cap of its own reads the lot into its context before it has asked to read one posting.
-# Below, the board-wide read never asks Greenhouse for `content` at all (Ashby's and Lever's own
-# list payloads always carry a full description regardless of what we ask for, so those two are
-# bounded on the way OUT instead: excerpted here, never relayed whole). One posting's full text is
-# `check_posting_still_open(..., content=True)`'s job, never the board-wide listing's.
-
-_BOARD_ENDPOINTS = {
-    "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs",
-    "ashby": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
-    "lever": "https://api.lever.co/v0/postings/{slug}?mode=json",
-}
-
-LIST_ROW_CAP = 100
-EXCERPT_CHARS = 300
-CONTENT_CHAR_CAP = 20_000
-
-# #148: a 404 is far more often a guessed slug than a board outage — say how a real one is found,
-# by the same reference the posted-demand sweep itself reads (`what-to-sweep.md`), rather than
-# just naming the failure and leaving the next guess to the caller.
-SLUG_HINT = (
-    " A board slug is never guessed: the employer's careers page names it — its apply link names "
-    "the ATS host and the slug — see skill://posted-demand/references/what-to-sweep.md."
-)
-
-# #150: Ashby answers 403 to a fetch carrying no `User-Agent` at all — an identical URL answers 200
-# to `curl`. Greenhouse and Lever were never observed to require one, but naming this practice costs
-# nothing and keeps all three board fetches on one code path.
-_BOARD_REPO_URL = "https://github.com/DMG-Venture-Studio/sift-recruiting"
-
-
-def _board_headers() -> dict[str, str]:
-    """The headers every board fetch sends: a `User-Agent` naming this practice by the contract's
-    own stated version, and an explicit `Accept` — never a guess at what an upstream defaults to.
-    """
-    return {
-        "User-Agent": f"sift-recruiting/{_contract_version()} (+{_BOARD_REPO_URL})",
-        "Accept": "application/json",
-    }
-
-
-class _BoardSlugNotFound(RuntimeError):
-    """The board answered 404 — read as a wrong slug, not a board outage, everywhere it is raised."""
-
-
-def _board_get(url: str) -> dict:
-    """One JSON GET against a board API, refusing by name on any non-200 — never a guessed body."""
-    import urllib.error
-    import urllib.request
-
-    headers = _board_headers()
-    request = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(request, timeout=30) as resp:  # noqa: S310 -- https endpoints only
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            raise _BoardSlugNotFound(f"board API answered 404 for {url}") from exc
-        sent = ", ".join(f"{k}: {v}" for k, v in headers.items())
-        raise RuntimeError(f"board API answered {exc.code} for {url} (sent {sent})") from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"board API unreachable: {url} ({exc.reason})") from exc
-
-
-def _html_to_text(raw: str) -> str:
-    """Plain text from a board's HTML content: entity-decoded, tags stripped, whitespace collapsed.
-
-    Greenhouse's `content` field is HTML source that has itself been entity-escaped (`&lt;h2&gt;`
-    for a literal `<h2>`), so this unescapes once to reach real tags, strips them, and unescapes
-    again for the entities (`&amp;nbsp;`, `&#39;`) those tags were hiding.
-    """
-    stripped = re.sub(r"<[^>]+>", " ", html.unescape(raw or ""))
-    return " ".join(html.unescape(stripped).split())
-
-
-def _excerpt(text: str | None) -> str | None:
-    """The first `EXCERPT_CHARS` of `text`, whitespace-collapsed — `None` for no text at all."""
-    return " ".join(text.split())[:EXCERPT_CHARS] if text else None
-
-
-def _board_jobs(board: str, payload: object) -> list[dict]:
-    """The job objects inside one board's own payload shape — Lever's is a bare array, Greenhouse's
-    and Ashby's are `{"jobs": [...]}`.
-    """
-    if board == "lever":
-        return payload if isinstance(payload, list) else []
-    return payload.get("jobs", []) if isinstance(payload, dict) else []
-
-
-def _lever_date(created_at: object) -> str | None:
-    """Lever's `createdAt` (epoch milliseconds, as a string) as a YYYY-MM-DD date, or `None`."""
-    try:
-        return datetime.fromtimestamp(int(created_at) / 1000, tz=timezone.utc).date().isoformat()
-    except (TypeError, ValueError):
-        return None
-
-
-def _job_row(board: str, job: dict) -> dict:
-    """One posting as `list_board_openings` returns it: id, title, location, date, url, and an
-    excerpt built from whatever descriptive text the job object actually carries — never the raw
-    field itself, however long it is.
-    """
-    if board == "greenhouse":
-        location = job.get("location")
-        return {
-            "id": str(job.get("id", "")),
-            "title": job.get("title"),
-            "location": location.get("name") if isinstance(location, dict) else location,
-            "date": job.get("updated_at") or job.get("first_published"),
-            "url": job.get("absolute_url"),
-            "excerpt": _excerpt(_html_to_text(job["content"])) if job.get("content") else None,
-        }
-    if board == "ashby":
-        text = job.get("descriptionPlain") or _html_to_text(job.get("descriptionHtml") or "")
-        return {
-            "id": str(job.get("id", "")),
-            "title": job.get("title"),
-            "location": job.get("location"),
-            "date": job.get("publishedAt"),
-            "url": job.get("jobUrl"),
-            "excerpt": _excerpt(text),
-        }
-    categories = job.get("categories") if isinstance(job.get("categories"), dict) else {}
-    text = job.get("descriptionPlain") or _html_to_text(job.get("description") or "")
-    return {
-        "id": str(job.get("id", "")),
-        "title": job.get("text"),
-        "location": categories.get("location"),
-        "date": _lever_date(job.get("createdAt")),
-        "url": job.get("hostedUrl"),
-        "excerpt": _excerpt(text),
-    }
-
-
-def _posting_content(board: str, slug: str, posting_id: str, payload: object) -> dict:
-    """One posting's own text, plain and capped at `CONTENT_CHAR_CAP` — a fresh per-posting fetch
-    for Greenhouse (whose board-wide read above carries no content at all), else lifted straight
-    out of `payload` (Ashby and Lever already carry a full description there).
-    """
-    if board == "greenhouse":
-        url = f"{_BOARD_ENDPOINTS['greenhouse'].format(slug=slug)}/{posting_id}"
-        try:
-            job = _board_get(url)
-        except RuntimeError as exc:
-            return {"refused": str(exc)}
-        text = _html_to_text(job.get("content") or "")
-    else:
-        job = next((j for j in _board_jobs(board, payload) if str(j.get("id")) == posting_id), None)
-        if job is None:
-            return {"refused": f"posting {posting_id!r} is not on {board}'s board at {slug!r}"}
-        text = job.get("descriptionPlain") or _html_to_text(
-            job.get("descriptionHtml") or job.get("description") or ""
-        )
-    return {"text": text[:CONTENT_CHAR_CAP], "truncated": len(text) > CONTENT_CHAR_CAP}
-
-
-@served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
-def list_board_openings(board: str, slug: str) -> dict:
-    """List a company board's open postings from the board's own API (greenhouse|ashby|lever) —
-    discovers nothing, reads only the board you name. One compact row per opening (id, title,
-    location, date, url, excerpt), at most `LIST_ROW_CAP`; `openings_total` and `truncated_at` say
-    when the board held more. Never a `content=true` fetch — read one posting's full text with
-    `check_posting_still_open(..., content=True)`.
-
-    Refuses when `board` is not one of the three; a 404 says how a slug is actually found. Full
-    contract: skill://recruiting-service/references/tool-contract.md.
-    """
-    if board not in _BOARD_ENDPOINTS:
-        return {"refused": f"board must be one of {sorted(_BOARD_ENDPOINTS)}"}
-    url = _BOARD_ENDPOINTS[board].format(slug=slug)
-    try:
-        payload = _board_get(url)
-    except _BoardSlugNotFound as exc:
-        return {"refused": f"{exc}.{SLUG_HINT}"}
-    except RuntimeError as exc:
-        return {"refused": str(exc)}
-    jobs = _board_jobs(board, payload)
-    result = {
-        "board": board, "slug": slug, "source_url": url,
-        "openings_total": len(jobs), "openings": [_job_row(board, j) for j in jobs[:LIST_ROW_CAP]],
-    }
-    if len(jobs) > LIST_ROW_CAP:
-        result["truncated_at"] = LIST_ROW_CAP
-    return result
-
-
-@served(tags={"capability:record-verifier", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
-def check_posting_still_open(
-    board: str, slug: str, posting_id: str, content: bool = False
-) -> dict:
-    """Confirm one posting is still live against the board's own API: OPEN / CLOSED / UNVERIFIABLE
-    with evidence, never a guess from a fetch failure. `content=True` adds that one posting's own
-    text, plain, capped at `CONTENT_CHAR_CAP` characters with `truncated: true` when cut.
-
-    Refuses when `board` is not one of greenhouse/ashby/lever; a 404 says how a slug is actually
-    found. Full contract, including the `verifier` block to write onto the record:
-    skill://recruiting-service/references/tool-contract.md.
-    """
-    if board not in _BOARD_ENDPOINTS:
-        return {"refused": f"board must be one of {sorted(_BOARD_ENDPOINTS)}"}
-    url = _BOARD_ENDPOINTS[board].format(slug=slug)
-    try:
-        payload = _board_get(url)
-    except _BoardSlugNotFound as exc:
-        return {"status": "UNVERIFIABLE", "evidence": f"{exc}.{SLUG_HINT}", "checked_url": url}
-    except RuntimeError as exc:
-        return {"status": "UNVERIFIABLE", "evidence": str(exc), "checked_url": url}
-    text = json.dumps(payload)
-    status = "OPEN" if posting_id in text else "CLOSED"
-    result = {
-        "status": status,
-        "evidence": (
-            f"board API listing at {url} "
-            f"{'contains' if status == 'OPEN' else 'no longer contains'} id {posting_id}"
-        ),
-        "checked_url": url,
-        "verifier": {"endpoint": url, "locator": posting_id},
-    }
-    if content:
-        result["content"] = _posting_content(board, slug, posting_id, payload)
-    return result
-
-
-# --- capture: EDGAR and the press wires become events; Apollo is declared, never reached
-# (#14 #15 #16, #95) -----------------------------------------------------------------------------
-# Three outside sources, one event vocabulary: {source, kind, text, url, date}. EDGAR and the
-# wires are fetch tools over declarations in connectors/. Apollo is declared the same way
-# (connectors/apollo.connector.json is a `sift.config.models.Connector` verbatim) but this server
-# reaches it by NO PATH: the owner ruled 2026-09-08 that Apollo I/O lives with the consuming agent,
-# as its own toolset part on its own machine holding its own key
-# (field-reports/2026-09-07-fly-headless-apollo-session.md, "Recommendation"). This repository
-# keeps the declaration for that part to read and for the served Apollo skill
-# (skills/recruiting-service/references/apollo-toolset.md) to cite; nothing here mounts it,
-# proxies it, or holds a credential for it.
-#
-# Why fetch tools rather than a composed OpenAPI connector for EDGAR and the wires: a transform can
-# rename, re-describe, tag, hide and disable a tool, and it CANNOT reshape a response
-# (`ToolTransformConfig` carries name/description/tags/enabled/arguments and nothing else). A
-# composed OpenAPI connector over EDGAR therefore returns EDGAR's Elasticsearch JSON, and over a
-# wire returns RSS XML — neither is an event, and the kind test has nowhere to run. So the shape
-# of the DECLARATION stays the generator's (connectors/edgar.openapi.json is the document
-# `FastMCP.from_openapi` takes) and this repository reads it, because this repository has no
-# config.yaml and no runtime dependency on the generator — tools/render_scripts.py's standing rule.
-#
-# NOTHING HERE CLASSIFIES. Every kind, and every refusal to name one, is read off
-# skills/hiring-triggers/references/source-rules.md. A source the table gives more than one row
-# is `unclassified` with its candidate kinds and the reason named — never a guess, and never
-# dropped. `unclassified` is the capture layer's word for "this table has several rows and only
-# the item's own text can choose"; `unruled`, in that file, is the understanding layer's word for
-# a source × kind the table has NO row for. Different layers, different words, on purpose.
+# --- capture: deleted, kept as declarations (#156) --------------------------------------------
+# `list_board_openings`, `check_posting_still_open`, `edgar_search` and `newswire_fetch` are gone
+# the way `mount_apollo()` went in #95: the owner ruled 2026-09-14 (#156) that this server owns no
+# egress at all — the consuming agent owns every outbound request, every key and every identity,
+# boards, EDGAR and the press wires included, not just Apollo. `connectors/edgar.openapi.json`,
+# `connectors/newswire.feeds.json` and `connectors/boards.declaration.json` stay as declarations
+# the consuming agent's own toolset builds its part from — the endpoint shapes, the rate limits,
+# the attribution rule (a caller's own contact and its own rate budget, never a shared one this
+# machine held), and which skill explains how to use each. NOTHING HERE CLASSIFIES, and that
+# survives the move unchanged: every kind, and every refusal to name one, is read off
+# skills/hiring-triggers/references/source-rules.md, which `_source_map_check` below still
+# checks the three declarations against on every startup.
 
 CONNECTORS = ROOT / "connectors"
-CONTACT_VAR = "SIFT_RECRUITING_CONTACT"  # e.g. "sift-recruiting (you@example.com)" — never a secret
-
-# EDGAR and the wires are gated on the variable above, and the deployed image sets it to nothing.
-# That is not incidental: deploy.md and fly.toml both promise that the machine holding the résumés
-# talks to three board hosts and, since #118, github.com — and nothing else. Apollo carries no
-# such gate at all (#95): it is off this machine by construction — no mount, no variable, no
-# credential — rather than by a note nobody enforces.
-
-
-def _contact() -> str:
-    """The SEC-required contact string, from $SIFT_RECRUITING_CONTACT — never written in this repo.
-
-    Raises RuntimeError naming the variable when it is unset: an anonymous request is one the SEC
-    is entitled to block, and a hardcoded contact is on #14's does-NOT-count list.
-    """
-    value = os.environ.get(CONTACT_VAR, "").strip()
-    if not value:
-        raise RuntimeError(
-            f"${CONTACT_VAR} is not set. The SEC requires a User-Agent naming a real contact, and "
-            f"the press wires are read with the same one. Export it (e.g. "
-            f'{CONTACT_VAR}="sift-recruiting (you@example.com)") and retry. The deployed image '
-            "sets no value, so these three destinations stay unreached there. Setting it widens "
-            "this machine's egress: deploy.md and fly.toml declare four hosts \N{EM DASH} three "
-            "board APIs and github.com \N{EM DASH} and name this variable as what would add "
-            "efts.sec.gov, globenewswire.com and prnewswire.com to them."
-        )
-    return value
-
-
-def _wire_get(url: str, *, timeout: int = 30) -> bytes:
-    """One GET carrying this repository's declared User-Agent, refusing by name on anything but 200."""
-    import urllib.error
-    import urllib.request
-
-    request = urllib.request.Request(url, headers={"User-Agent": _contact()})
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 -- https only
-            return response.read()
-    except urllib.error.HTTPError as exc:
-        hint = " (the SEC blocks an absent or rejected User-Agent, and throttles above ~10 req/s)" if exc.code in (403, 429) else ""
-        raise RuntimeError(f"{url} answered HTTP {exc.code}{hint}") from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"{url} unreachable ({exc.reason})") from exc
 
 
 def _declaration(filename: str) -> dict:
@@ -1948,306 +1664,6 @@ def _declaration(filename: str) -> dict:
         # refusal. Catching only OSError let a syntax error past every `except RuntimeError` and
         # out of tools whose docstrings promise {"refused": ...} as a value, never an exception.
         raise RuntimeError(f"cannot read the connector declaration at {path}: {exc}") from exc
-
-
-# --- EDGAR (#14) -------------------------------------------------------------------------------
-
-# The pace is READ from the declaration, never restated here: the document says
-# `"enforced_by": "mcp/server.py's _edgar_get"`, and a constant repeating its number would let the
-# two drift while each cited the other. The lock is because FastMCP runs a sync tool on whichever
-# worker thread it likes, and an unguarded clock is a pace that two concurrent calls both skip.
-_edgar_clock = threading.Lock()
-_edgar_last_call = 0.0
-
-
-def _edgar_operation(spec: dict) -> tuple[str, dict]:
-    """The declared search operation, found by `operationId` — never by whichever path is first."""
-    for path, methods in spec["paths"].items():
-        for operation in methods.values():
-            if operation.get("operationId") == "edgar_full_text_search":
-                return path, operation
-    raise RuntimeError(
-        "connectors/edgar.openapi.json declares no operation with operationId "
-        "'edgar_full_text_search'"
-    )
-
-
-def _edgar_get(params: dict[str, str]) -> dict:
-    """One paced full-text-search request. Paces to the SEC's stated ceiling rather than trusting it."""
-    import time
-    import urllib.parse
-
-    global _edgar_last_call
-    spec = _declaration("edgar.openapi.json")
-    path, operation = _edgar_operation(spec)
-    if unknown := [k for k in params if k not in {p["name"] for p in operation["parameters"]}]:
-        # A parameter the document does not declare is a claim nobody can check — the inert half
-        # of an OpenAPI file drifting away from the half that runs. Refuse rather than send it.
-        raise RuntimeError(
-            f"edgar_search would send {sorted(unknown)}, which connectors/edgar.openapi.json does "
-            f"not declare; add them to the operation's parameters or stop sending them"
-        )
-    base = spec["servers"][0]["url"] + path
-    query = urllib.parse.urlencode({k: v for k, v in params.items() if v})
-    with _edgar_clock:
-        wait = 1.0 / spec["x-sift-rate-limit"]["requests_per_second"] - (
-            time.monotonic() - _edgar_last_call
-        )
-        if wait > 0:
-            time.sleep(wait)
-        body = _wire_get(f"{base}?{query}")
-        _edgar_last_call = time.monotonic()
-    payload = json.loads(body.decode("utf-8"))
-    if "hits" not in payload:
-        raise RuntimeError(f"EDGAR answered without hits: {str(payload)[:200]}")
-    return payload
-
-
-def _edgar_event(hit: dict, source: str, kind: str | None, **extra) -> dict:
-    """One EDGAR hit as an event. `text` is EDGAR's own metadata — full-text search returns no body."""
-    src = hit["_source"]
-    cik = (src.get("ciks") or ["0"])[0]
-    adsh = src["adsh"]
-    items = src.get("items") or []
-    filed = src.get("file_date", "")
-    return {
-        "source": source,
-        "kind": kind or "unclassified",
-        "text": (
-            f"{(src.get('display_names') or ['(unnamed filer)'])[0]} filed a {src.get('form', '?')}"
-            + (f" (items {', '.join(items)})" if items else "")
-            + f" on {filed}"
-        ),
-        "url": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{adsh.replace('-', '')}/{adsh}-index.htm",
-        "date": filed,
-        "accession": adsh,
-        **extra,
-    }
-
-
-@served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
-def edgar_search(query: str, since: str = "", until: str = "", limit: int = 50) -> dict:
-    """Turn SEC EDGAR full-text search into events for one of two declared queries (`form_d`,
-    `officer_change`) — classifies nothing itself; kinds come from
-    skill://hiring-triggers/references/source-rules.md.
-
-    Refuses when $SIFT_RECRUITING_CONTACT is unset, the SEC blocks or throttles, or `query` names
-    neither. Full contract: skill://recruiting-service/references/tool-contract.md.
-    """
-    try:
-        queries = _declaration("edgar.openapi.json")["x-sift-queries"]
-    except RuntimeError as exc:
-        return {"refused": str(exc)}
-    declared = {k: v for k, v in queries.items() if not k.startswith("$")}
-    if query not in declared:
-        return {"refused": f"query must be one of {sorted(declared)}"}
-    if bool(since) != bool(until):
-        return {"refused": "since and until are a window: supply both YYYY-MM-DD dates, or neither"}
-
-    rule = declared[query]
-    window = {"startdt": since, "enddt": until, "dateRange": "custom" if since else ""}
-    try:
-        if not rule.get("text_test"):
-            hits = _edgar_get({"forms": rule["forms"], **window})["hits"]["hits"][:limit]
-            events = [_edgar_event(h, rule["source"], rule["kind"]) for h in hits]
-        else:
-            by_kind: dict[str, dict[str, dict]] = {}
-            for kind, phrases in rule["text_test"].items():
-                if kind.startswith("$"):
-                    continue
-                # One request per declared phrase, unioned: EDGAR's `q` ANDs quoted phrases and
-                # has no OR, so a kind whose test is several alternative phrasings is several
-                # queries. Paced by _edgar_get, not fired in parallel.
-                hits: dict[str, dict] = {}
-                for phrase in phrases:
-                    page = _edgar_get({"q": phrase, "forms": rule["forms"], **window})
-                    hits.update({h["_source"]["adsh"]: h for h in page["hits"]["hits"]})
-                by_kind[kind] = hits
-            events = _phrase_union_events(by_kind, rule)[:limit]
-    except RuntimeError as exc:
-        return {"refused": str(exc)}
-    return {
-        "query": query,
-        "source": rule["source"],
-        "window": {"since": since or None, "until": until or None},
-        "rule": rule["rule"],
-        "events": events,
-        "counts": _kind_counts(events),
-    }
-
-
-def _phrase_union_events(by_kind: dict[str, dict[str, dict]], rule: dict) -> list[dict]:
-    """Merge a rule's per-kind phrase hits into one event per filing, per its declared tests.
-
-    General over any `x-sift-queries` rule carrying a `text_test` and a `structural_test`; it reads
-    nothing specific to the 8-K query it happens to be the only caller of today.
-
-    One phrase matched -> that kind. Both matched -> `unclassified`, because the filing said both
-    and only its own text can settle which seat this event is about. `items` without 5.02 ->
-    `unclassified` too: the phrase matched somewhere else in the document, which is a real fact
-    about the hit and not a reason to drop it silently.
-    """
-    required = rule["structural_test"]["requires"]
-    events = []
-    for adsh in sorted({a for hits in by_kind.values() for a in hits}):
-        matched = [k for k, hits in by_kind.items() if adsh in hits]
-        hit = by_kind[matched[0]][adsh]
-        if required not in (hit["_source"].get("items") or []):
-            events.append(_edgar_event(
-                hit, rule["source"], None,
-                candidate_kinds=rule["candidate_kinds"],
-                reason=(
-                    f"the filing's own declared items do not include Item {required}, so the "
-                    f"phrase matched elsewhere in the document; the source rules' 8-K row covers "
-                    f"Item {required} only"
-                ),
-            ))
-        elif len(matched) == 1:
-            events.append(_edgar_event(hit, rule["source"], matched[0], matched_test=matched[0]))
-        else:
-            events.append(_edgar_event(
-                hit, rule["source"], None,
-                candidate_kinds=sorted(matched),
-                reason=(
-                    "the filing's own text matched both declared tests "
-                    f"({' and '.join(sorted(matched))}); Item {required} covers a departure and an "
-                    "appointment alike, so read the filing and settle which seat this is about"
-                ),
-            ))
-    return events
-
-
-# --- the press wires (#15) ---------------------------------------------------------------------
-
-
-def _rss_items(body: bytes) -> list[dict]:
-    """One feed's items as {title, link, date} — RFC-822 pubDate normalised to a YYYY-MM-DD date."""
-    import email.utils
-    import xml.etree.ElementTree as ET
-
-    items = []
-    for node in ET.fromstring(body).iter("item"):
-        title = (node.findtext("title") or "").strip()
-        published = (node.findtext("pubDate") or "").strip()
-        try:
-            date = email.utils.parsedate_to_datetime(published).date().isoformat()
-        except (TypeError, ValueError):
-            date = ""
-        items.append({"title": title, "link": (node.findtext("link") or "").strip(), "date": date})
-    return items
-
-
-def _merge_key(title: str) -> str:
-    """The identity of a release across feeds: its headline, case- and punctuation-insensitive.
-
-    Keyed on the headline rather than the link because the same release carries a different URL in
-    every feed that syndicates it, which is exactly the case #15's AC-3 is about.
-    """
-    return " ".join("".join(c if c.isalnum() or c.isspace() else " " for c in title).lower().split())
-
-
-def _merge_kind(feeds: list[dict]) -> tuple[str | None, list[str] | None, str | None]:
-    """The kind for an item carried by `feeds` — or None with its candidates and the reason why.
-
-    One distinct declared kind across every feed that carried it wins. Several distinct kinds, or
-    a feed the source rules give more than one row, leaves it unclassified and says which.
-    """
-    named = sorted({f["kind"] for f in feeds if f.get("kind")})
-    if len(named) == 1 and all(f.get("kind") for f in feeds):
-        return named[0], None, None
-    candidates = sorted({k for f in feeds for k in (f.get("candidate_kinds") or ([f["kind"]] if f.get("kind") else []))})
-    if len(named) > 1:
-        reason = (
-            f"the feeds that carried this item map to different kinds ({', '.join(named)}); the "
-            "release's own text settles which, and the entity rule differs between them"
-        )
-    else:
-        reason = next(
-            (f["reason"] for f in feeds if f.get("reason")),
-            f"{feeds[0]['id']} declares neither a kind nor a reason in "
-            "connectors/newswire.feeds.json — one of the two is owed here",
-        )
-    return None, candidates, reason
-
-
-@served(tags={"capability:record-source", "cost:free"}, annotations=READ_ONLY_EXTERNAL)
-def newswire_fetch(feeds: list[str] | None = None, limit: int = 200) -> dict:
-    """Read the declared press-wire feeds (nine by default) and return their items as events,
-    merged across feeds and classified from skill://hiring-triggers/references/source-rules.md.
-
-    Refuses when $SIFT_RECRUITING_CONTACT is unset; an unreachable feed is named in
-    `refused_feeds` rather than a call-level refusal. Full contract:
-    skill://recruiting-service/references/tool-contract.md.
-    """
-    try:
-        _contact()  # once, up front: an unset contact is one refusal, not nine "the wire is down"
-        declared = {f["id"]: f for f in _declaration("newswire.feeds.json")["feeds"]}
-    except RuntimeError as exc:
-        return {"refused": str(exc)}
-    wanted = list(declared) if not feeds else feeds
-    if unknown := [f for f in wanted if f not in declared]:
-        return {"refused": f"unknown feed ids {unknown} — declared ids are {sorted(declared)}"}
-
-    merged: dict[str, dict] = {}
-    read, refused, empty = [], [], []
-    for feed_id in wanted:
-        feed = declared[feed_id]
-        try:
-            items = _rss_items(_wire_get(feed["url"]))
-        except (RuntimeError, Exception) as exc:  # noqa: BLE001 -- a malformed feed refuses like an unreachable one
-            refused.append({"feed": feed_id, "reason": f"{feed['label']}: {exc}"})
-            continue
-        read.append(feed_id)
-        if not items:
-            # A wire that answers 200 with no items is not the same fact as a quiet market, and
-            # the two are indistinguishable downstream. Measured 2026-09-07: GlobeNewswire serves
-            # a well-formed, EMPTY feed for an unknown subject code (`.../subjectcode/9999-x`) —
-            # so a typo in the declaration would otherwise read as "nothing happened there".
-            empty.append({"feed": feed_id, "reason": f"{feed['label']}: answered 200 with no items"})
-        for item in items:
-            entry = merged.setdefault(
-                _merge_key(item["title"]) or item["link"],
-                {"item": item, "feeds": []},
-            )
-            if feed not in entry["feeds"]:
-                entry["feeds"].append(feed)
-
-    events = []
-    for entry in merged.values():
-        item, carried = entry["item"], entry["feeds"]
-        kind, candidates, reason = _merge_kind(carried)
-        event = {
-            "source": carried[0]["id"],
-            "sources": [f["id"] for f in carried],
-            "kind": kind or "unclassified",
-            "text": item["title"],
-            "url": item["link"],
-            "date": item["date"],
-        }
-        if kind is None:
-            event["candidate_kinds"], event["reason"] = candidates, reason
-        events.append(event)
-
-    # Counted over everything merged, then truncated — so `deduplicated` describes the read and
-    # `withheld` says plainly what the caller is not being shown.
-    deduplicated = sum(1 for e in events if len(e["sources"]) > 1)
-    return {
-        "feeds_read": read,
-        "refused_feeds": refused,
-        "empty_feeds": empty,
-        "events": events[:limit],
-        "counts": _kind_counts(events[:limit]),
-        "deduplicated": deduplicated,
-        "withheld": max(0, len(events) - limit),
-    }
-
-
-def _kind_counts(events: list[dict]) -> dict[str, int]:
-    """How many events of each kind — so a caller reads the unclassified share, not just the rows."""
-    counts: dict[str, int] = {}
-    for event in events:
-        counts[event["kind"]] = counts.get(event["kind"], 0) + 1
-    return dict(sorted(counts.items()))
 
 
 # --- source-map validation: EDGAR and newswire kinds against source-rules.md -------------------
@@ -3021,10 +2437,12 @@ def reload_inputs(since: dict = {}) -> dict:  # noqa: B006
 # --- the order a cold client meets this practice (#112) ----------------------------------------
 # A client lists tools in registration order and the first one it reads is the first thing it
 # learns about this system. This tuple IS that order, and it is the fresh run's own shape: what is
-# on file, what moved since you looked, then the rank / judge / validate loop, then the four
-# capture surfaces, then the two readings over what capture wrote, then the two measurement verbs
-# a settled practice reaches for last. `@served` above carries each tool's annotations; this
-# carries the door.
+# on file, what moved since you looked, then the rank / judge / validate loop, then the two
+# readings over what a sweep already wrote, then the two measurement verbs a settled practice
+# reaches for last. The four capture surfaces that used to sit here — the board tools, EDGAR,
+# the press wires — are gone (#156): every one of them is now a declaration the consuming agent's
+# own toolset builds from, not a tool this server serves. `@served` above carries each remaining
+# tool's annotations; this carries the door.
 
 REGISTRATION_ORDER = (
     pool_stats,  # the entry point the instructions name, and the only honest answer when empty
@@ -3033,10 +2451,6 @@ REGISTRATION_ORDER = (
     match_bench,
     make_judgment,
     validate_record,
-    list_board_openings,
-    check_posting_still_open,
-    edgar_search,
-    newswire_fetch,
     coverage_report,
     search_plan,
     calibrate,
