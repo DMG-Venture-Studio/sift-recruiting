@@ -1,6 +1,14 @@
 # The served tools — input, output, refusal, and blind spot
 
-`contract.json` carries this practice's `version` — **`4.0.0` as of #157** (major: the corpus
+`contract.json` carries this practice's `version` — **`4.1.0` as of #155** (minor: two tools
+added, `list_guidance` and `read_guidance` — the resources' own mirror for a caller that cannot
+reach `resources/list`/`resources/read` at all, because a widely used agent framework calls those
+as client-side methods the model itself never sees. `list_guidance()` returns every document these
+instructions name (address, name, first sentence); `read_guidance(uri)` returns one, the same bytes
+the resource itself would have served, truncated past 20,000 characters with `truncated: true` and
+the real `total_chars` rather than relayed whole. Every existing field means what it meant, and an
+untouched caller's replies are byte-for-byte what a 4.0.0 caller already knows). `4.0.0` was #157's
+major: the corpus
 arrives by value now, not by a clone this machine pulls. `reload_inputs` is **removed** — a tool a
 3.x caller may have been calling is gone, the same test #156 already applies — and a new tool,
 `load_corpus(records)`, replaces it: push the records you are ranking against and get back a

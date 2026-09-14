@@ -51,6 +51,7 @@ rather than letting a caller read a narrower check as the old one. See
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import importlib
@@ -67,6 +68,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastmcp import FastMCP
+from fastmcp.exceptions import NotFoundError
 from fastmcp.server.providers.skills import SkillsDirectoryProvider
 from starlette.middleware import Middleware
 
@@ -91,6 +93,15 @@ def _contract_version() -> str:
         return json.loads((ROOT / "contract.json").read_text(encoding="utf-8"))["version"]
     except (OSError, ValueError, KeyError):
         return "0"
+
+
+def _deployed_commit() -> str:
+    """The commit this server was built from — `$GIT_SHA`, baked in by the Dockerfile's build args
+    the same way `/health` reports it (`unknown` off a plain `docker build` with neither supplied)
+    — so the instructions' own first line and the health endpoint tell the same story rather than
+    a reader cross-checking two routes for one fact.
+    """
+    return os.environ.get("GIT_SHA", "unknown")
 
 
 def _frontmatter_field(text: str, field: str) -> str:
@@ -118,16 +129,17 @@ def _first_sentence(text: str) -> str:
     return text[: end + 1] if end != -1 else text
 
 
-def _skill_index_tail() -> str:
-    """Every resource this server serves, so a client that reads only `INSTRUCTIONS` and the tool
-    list already knows each one exists and how to fetch it (#142).
+def _skill_index_entries() -> list[dict]:
+    """Every resource this server serves — its own URI, name and first sentence of guidance — the
+    one walk `_skill_index_tail` (INSTRUCTIONS' own text) and `list_guidance` (the tool-only
+    caller's mirror of it, #155) both build from, so the two cannot drift apart into two counts.
 
     Walks `ROOT / "skills"` — the same directory `SkillsDirectoryProvider` below is constructed
     against — rather than carrying a second, hand-kept list beside it: `.claude-plugin/plugin.json`
     went stale that way once already (#68, `tools/relock.py`'s `check_plugin_manifest`), and an
-    instructions string is exactly as easy to forget on the next new skill. One line per skill —
-    its own URI, the first sentence of its own frontmatter `description`, and the version a pinned
-    copy can be compared against (this contract's own version plus the skill's own
+    instructions string is exactly as easy to forget on the next new skill. One entry per skill —
+    its own URI, its name, the first sentence of its own frontmatter `description`, and the version
+    a pinned copy can be compared against (this contract's own version plus the skill's own
     `skills-lock.json` sha256, #159's version half) — plus the two resources this file registers
     directly, `state://contract` and `state://skill-versions`.
     """
@@ -136,7 +148,7 @@ def _skill_index_tail() -> str:
     except (OSError, ValueError):
         lock = {}
     contract_version = _contract_version()
-    lines = []
+    entries = []
     for skill_dir in sorted(p for p in (ROOT / "skills").iterdir() if p.is_dir()):
         skill_md = skill_dir / "SKILL.md"
         if not skill_md.exists():
@@ -147,22 +159,44 @@ def _skill_index_tail() -> str:
         if not sentence:
             continue
         entry = lock.get(f"skills/{skill_dir.name}")
-        version = f" [contract {contract_version}, sha256 {entry['sha256'][:12]}]" if entry else ""
-        lines.append(f"skill://{skill_dir.name}/SKILL.md \N{EM DASH} {sentence}{version}")
-    lines.append(
-        "state://contract \N{EM DASH} what this server owns (nothing), expects you to bring, and "
-        "derives"
-    )
-    lines.append(
-        "state://skill-versions \N{EM DASH} every served skill's own version, in full (#159's "
-        "version half)"
-    )
+        version = f"contract {contract_version}, sha256 {entry['sha256'][:12]}" if entry else None
+        entries.append({
+            "uri": f"skill://{skill_dir.name}/SKILL.md",
+            "name": skill_dir.name,
+            "first_sentence": sentence,
+            "version": version,
+        })
+    entries.append({
+        "uri": "state://contract",
+        "name": "contract",
+        "first_sentence": "what this server owns (nothing), expects you to bring, and derives",
+        "version": None,
+    })
+    entries.append({
+        "uri": "state://skill-versions",
+        "name": "skill-versions",
+        "first_sentence": "every served skill's own version, in full (#159's version half)",
+        "version": None,
+    })
+    return entries
+
+
+def _skill_index_tail() -> str:
+    """`_skill_index_entries()`, rendered as the one line per resource INSTRUCTIONS carries — so a
+    client that reads only `INSTRUCTIONS` and the tool list already knows each one exists and how
+    to fetch it (#142).
+    """
+    lines = []
+    for entry in _skill_index_entries():
+        suffix = f" [{entry['version']}]" if entry["version"] else ""
+        lines.append(f"{entry['uri']} \N{EM DASH} {entry['first_sentence']}{suffix}")
     return "\n".join(lines)
 
 
 INSTRUCTIONS = (
     "Ranks a pool of job descriptions against candidate profiles, and records human judgments "
-    "about pairs.\n\n"
+    f"about pairs. This is recruiting-match {_contract_version()}, built from commit "
+    f"{_deployed_commit()} — the same two numbers /health and contract.json report.\n\n"
     "STARTING FROM EMPTY \u2014 read this first, because it is the case this server used to leave "
     "an agent to work out for itself. Your working files are YOURS, wherever you keep them "
     "\u2014 profiles, roles, targets, sourcing rows, judgments \u2014 and this server holds none "
@@ -231,7 +265,9 @@ INSTRUCTIONS = (
     "skill://recruiting-service/SKILL.md first.\n\n"
     "EVERY RESOURCE THIS SERVER SERVES, so a client that reads only this text and the tool list "
     "already knows each one exists and how to fetch it \u2014 read off this server's own skills "
-    "directory at connect time, never a hand-kept count:\n"
+    "directory at connect time, never a hand-kept count. A caller that cannot open one of these "
+    "addresses at all (#155 \u2014 resources do not cross every MCP wire) can call list_guidance() "
+    "and read_guidance(uri) instead:\n"
 ) + _skill_index_tail()
 """What a cold client is told before it calls anything (dmg-sift legibility audit, 2026-09-04).
 
@@ -254,6 +290,13 @@ version it meets before it calls anything."""
 mcp = FastMCP(
     "recruiting-match",
     instructions=INSTRUCTIONS,
+    # #141: unset, this defaulted to the fastmcp library's own version (3.4.7 as of this writing)
+    # rather than anything about this practice — a client's `initialize` reply named a number that
+    # matched neither `/health` nor `contract.json`. The contract version is what a client can pin
+    # to (it is served, versioned, and bumped in the same commits this file changes in), so it is
+    # the one FastMCP itself has a field for; the commit is the other half and lives in the
+    # instructions' first line instead, next to it.
+    version=_contract_version(),
     # The 32 files of guidance in skills/ were unreachable by every remote caller: files do not
     # cross an MCP wire, so the skill written FOR headless agents was readable by everyone except
     # headless agents. `supporting_files` defaults to "template", which is progressive disclosure —
@@ -1715,6 +1758,70 @@ def validate_record(record_json: str) -> dict:
     }
 
 
+# --- list_guidance / read_guidance: the tool-only caller's mirror of the resources (#155) -------
+# Files do not cross an MCP wire any more legibly than the wire itself allows: a widely used agent
+# framework calls `resources/list`/`resources/read` as client-side methods the model never sees, so
+# a caller in that shape was told to read `skill://recruiting-service/SKILL.md` and thirteen other
+# addresses (INSTRUCTIONS' own tail, above) with no tool that could open any of them. dmg-sift #730
+# hit the same gap and fixed it generically, bridging every resource via fastmcp's own
+# `ResourcesAsTools` transform. That shape was measured against this file and not reused: it lists
+# resources in the protocol's own terms (uri/name/description/mime_type, full docstrings and all —
+# `state_contract`'s alone is nine sentences), where `list_guidance` below wants the same
+# name-address-first-sentence shape INSTRUCTIONS already carries, built from the one walk
+# `_skill_index_entries()` also builds INSTRUCTIONS' own tail from, so the two cannot drift apart.
+# `read_guidance` does take the generic shape: it opens any address this server serves, including
+# one a document points to that `list_guidance` never named (INSTRUCTIONS itself does this — see
+# the Apollo paragraph's `skill://recruiting-service/references/apollo-toolset.md`), by calling
+# `mcp.read_resource` itself rather than a second file read, so a tool-only caller reads the exact
+# bytes a resource read would have.
+
+DOCUMENT_CHAR_CAP = 20_000  # the retired board reader's own cap for one posting's full text (#145)
+
+
+def _resource_text(result) -> str:
+    """One `read_resource` result's contents, flattened to text.
+
+    Every document this server serves is text (markdown, JSON) end to end, so the multi-part and
+    binary branches below are the untaken path — kept rather than assumed away, the same honesty
+    `_format_result` in dmg-sift #730 keeps for the same reason.
+    """
+    parts = [
+        c.content if isinstance(c.content, str) else base64.b64encode(c.content).decode()
+        for c in result.contents
+    ]
+    return parts[0] if len(parts) == 1 else json.dumps(parts)
+
+
+@served(annotations=READ_ONLY)
+def list_guidance() -> dict:
+    """Every document this server's instructions name, for a caller with no way to reach a
+    resource at all (#155) — one entry per address: its `uri`, `name`, and first sentence of what
+    it holds. Read one with `read_guidance(uri)`.
+    """
+    return {"guidance": _skill_index_entries()}
+
+
+@served(annotations=READ_ONLY)
+async def read_guidance(uri: str) -> dict:
+    """Read one document by address, the same bytes a resource read of it would return — a
+    tool-only caller's only path to any of it (#155), not just `list_guidance()`'s own entries: a
+    document may point deeper into itself, and any address this server serves resolves here too.
+
+    Refuses by name on an address nothing serves. Past `DOCUMENT_CHAR_CAP` characters, comes back
+    `truncated: true` with the real `total_chars`, never relayed whole.
+    """
+    try:
+        result = await mcp.read_resource(uri)
+    except NotFoundError as exc:
+        return {"refused": str(exc)}
+    text = _resource_text(result)
+    truncated = len(text) > DOCUMENT_CHAR_CAP
+    reply = {"uri": uri, "text": text[:DOCUMENT_CHAR_CAP], "truncated": truncated}
+    if truncated:
+        reply["total_chars"] = len(text)
+    return reply
+
+
 # --- capture: deleted, kept as declarations (#156) --------------------------------------------
 # `list_board_openings`, `check_posting_still_open`, `edgar_search` and `newswire_fetch` are gone
 # the way `mount_apollo()` went in #95: the owner ruled 2026-09-14 (#156) that this server owns no
@@ -2186,8 +2293,10 @@ def skill_versions() -> dict:
 # learns about this system. This tuple IS that order, and it is the fresh run's own shape: what
 # you already hold, how a corpus reaches this machine (#157: load_corpus, in place of
 # reload_inputs), then the rank / judge / validate loop, then the two readings over what a sweep
-# already wrote, then the two measurement verbs a settled practice reaches for last. The four
-# capture surfaces that used to sit here — the board tools, EDGAR, the press wires — are gone
+# already wrote, then the two measurement verbs a settled practice reaches for last, then the
+# tool-only caller's own path to everything above (#155) — last because a caller that can see
+# resources never needs it, and a caller that cannot has already met every other door first. The
+# four capture surfaces that used to sit here — the board tools, EDGAR, the press wires — are gone
 # (#156): every one of them is now a declaration the consuming agent's own toolset builds from,
 # not a tool this server serves. `@served` above carries each remaining tool's annotations; this
 # carries the door.
@@ -2203,6 +2312,8 @@ REGISTRATION_ORDER = (
     search_plan,
     calibrate,
     gaps_report,
+    list_guidance,  # #155: what a tool-only caller cannot see the resource list to discover itself
+    read_guidance,  # #155: what a tool-only caller cannot open any of those addresses to read
 )
 
 
