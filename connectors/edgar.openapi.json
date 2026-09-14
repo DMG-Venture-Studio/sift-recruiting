@@ -1,5 +1,7 @@
 {
   "openapi": "3.1.0",
+  "version": "1.0.0",
+  "x-sift-run-record-schema": "connectors/run-record.schema.json declares the run record a consuming agent hands `skills/deployment-audit/scripts/egress-audit.py`, which is now a second reader of this file: it reads `servers[].url` to build the declared set, and the top-level `version` above (distinct from `info.version`, which dates this OpenAPI document's own content) to check a row's own `declaration_version` against it (#161).",
   "info": {
     "title": "SEC EDGAR full-text search",
     "version": "2026-09-07",
