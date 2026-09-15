@@ -1,0 +1,23 @@
+{
+  "id": "guidewell--vp-ai-factory",
+  "title": "VP AI Factory",
+  "company": "GuideWell (Florida Blue parent)",
+  "mandate": "Design, build and operate GuideWell's AI Factory \u2014 the infrastructure and operating model that lets the health-plan organization unlock value from data and execute the full AI lifecycle at enterprise scale. Year one spans co-developing the enterprise AI strategy with senior leadership, leading cross-functional teams converting business problems into deployed AI solutions, standing up AI governance (bias, data quality, security, internally and with third parties), and building KPI and ROI tracking for the AI portfolio. Framed as a high-visibility role driving adoption and change management across the health plan.",
+  "context": "A cross-functional Technology-function role in GuideWell Mutual Holding Corp; the leader builds and manages a high-performing team, reporting line not stated. Posted 2026-06-02, live on GuideWell's Oracle Recruiting site 2026-08-28. Asks 10+ years IT/AI/data science with 5+ years leadership, preferably in a payer environment. The workplace field is explicitly Hybrid, Jacksonville FL.",
+  "company_type": "corporate",
+  "company_stage": "established",
+  "sector": "healthcare",
+  "functional_focus": "enterprise_ai_platform",
+  "seniority": "vp",
+  "remote_posture": "hybrid",
+  "location": "Jacksonville, FL (workplace type explicitly Hybrid)",
+  "comp_notes": null,
+  "source_url": "https://fa-etum-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/41580",
+  "evidence": [
+    {
+      "url": "https://fa-etum-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%2241580%22,siteNumber=CX_1",
+      "note": "Oracle Recruiting API: organization GuideWell Mutual Holding Corp, WorkplaceType Hybrid."
+    }
+  ],
+  "retrieved": "2026-08-28"
+}

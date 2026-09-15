@@ -1,0 +1,36 @@
+{
+  "id": "clario--head-of-rd-ai-integrations",
+  "title": "Head of R&D, AI Integrations",
+  "company": "Clario (part of Thermo Fisher Scientific)",
+  "mandate": "Lead the evolution of Clario's global technology and R&D organization with an explicit charter to modernize the clinical-trial endpoint-data platform around AI and ML \u2014 generative AI and predictive modeling for endpoint collection, AI/ML frameworks in the engineering stack, and AI infrastructure and data-science talent investment via ownership of the global R&D budget. Partners with executive leadership on product architecture and long-term technical strategy, leads global multidisciplinary engineering teams, and is accountable for regulatory-grade quality of AI-enabled medical software, including LLM-related data privacy and security.",
+  "context": "Clario (the ERT/Bioclinica combination) is a global leader in clinical-trial endpoint technology; the posting identifies it as part of Thermo Fisher Scientific, reflecting its acquisition. Requisition R17462 posted 2026-08-13; hiring across US Remote, Canada Remote and UK Remote. Asks 15+ years leading enterprise R&D organizations; bachelor's degree or equivalent professional experience.",
+  "company_type": "corporate",
+  "company_stage": "established",
+  "sector": "life_sciences",
+  "functional_focus": "ai_ml_platform",
+  "seniority": "evp_svp",
+  "remote_posture": "remote_friendly",
+  "location": "Remote - US / Canada / UK",
+  "comp_notes": null,
+  "source_url": "https://clarioclinical.wd1.myworkdayjobs.com/clarioclinical_careers/job/Canada-Remote/Head-of-R-D--AI-Integrations_R17462-1",
+  "evidence": [
+    {
+      "url": "https://clarioclinical.wd1.myworkdayjobs.com/clarioclinical_careers/job/Canada-Remote/Head-of-R-D--AI-Integrations_R17462-1",
+      "note": "Workday CXS JSON, posted 2026-08-13."
+    },
+    {
+      "url": "https://clarioclinical.wd1.myworkdayjobs.com/wday/cxs/clarioclinical/clarioclinical_careers/job/Canada-Remote/Head-of-R-D--AI-Integrations_R17462-1",
+      "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://clarioclinical.wd1.myworkdayjobs.com/wday/cxs/clarioclinical/clarioclinical_careers/job/Canada-Remote/Head-of-R-D--AI-Integrations_R17462-1 \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own workday API for Head-of-R-D--AI-Integrations_R17462-1. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    }
+  ],
+  "retrieved": "2026-08-28",
+  "narrative": "Head of R&D, AI Integrations. Lead the evolution of Clario's global technology and R&D organization with an explicit charter to modernize the clinical-trial endpoint-data platform around AI and ML \u2014 generative AI and predictive modeling for endpoint collection, AI/ML frameworks in the engineering stack, and AI infrastructure and data-science talent investment via ownership of the global R&D budget. Partners with executive leadership on product architecture and long-term technical strategy, leads global multidisciplinary engineering teams, and is accountable for regulatory-grade quality of AI-enabled medical software, including LLM-related data privacy and security. Clario (the ERT/Bioclinica combination) is a global leader in clinical-trial endpoint technology; the posting identifies it as part of Thermo Fisher Scientific, reflecting its acquisition. Requisition R17462 posted 2026-08-13; hiring across US Remote, Canada Remote and UK Remote. Asks 15+ years leading enterprise R&D organizations; bachelor's degree or equivalent professional experience.",
+  "first_seen": "2026-08-13",
+  "poster": "employer",
+  "verifier": {
+    "endpoint": "https://clarioclinical.wd1.myworkdayjobs.com/wday/cxs/clarioclinical/clarioclinical_careers/job/Canada-Remote/Head-of-R-D--AI-Integrations_R17462-1",
+    "locator": "Head-of-R-D--AI-Integrations_R17462-1"
+  },
+  "closes": null,
+  "requirements": []
+}

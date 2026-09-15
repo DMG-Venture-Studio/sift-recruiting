@@ -1,0 +1,21 @@
+{
+  "id": "charan-mann",
+  "narrative": "An enterprise technology leader who modernizes and transforms at scale. Sitting CIO of a $600M NYSE automotive aftermarket manufacturer, recruited to modernize enterprise technology: SOX-compliant IT controls that met year-one 404(b) requirements with zero reportable findings, a cybersecurity program built from the ground up, a scalable enterprise data architecture that accelerated acquisition integration and established an AI-ready foundation, and a multi-year ERP modernization program. Before that, eight years at a $3B mutual insurance organization: VP of IT running enterprise IT operations and strategic transformation ($120M+ budgets, a major outsourcing transition completed 46% under budget, maintenance compliance from 40% to 90%), Managing Director of the enterprise PMO ($80M portfolio, executive project budget overruns from 25% to 1.25%, annual planning from 4-6 months to 6 weeks), and Senior Director of application management (90+ professionals, $60M budget, major outages down more than 90%). Earlier: operational transformation at two digital-marketing technology companies through their acquisitions (customer onboarding time down 67%; a campaign-implementation function built into a $1M profitable business at 40% margins), and thirteen years at Cummins culminating in global application hosting ownership - $40M budget, four data centers, 250 worldwide locations, a 200-person team, an enterprise chargeback model that recovered $80M annually. ITIL, Six Sigma Black Belt, CISA; BS in organizational leadership, MBA, MS in sustainability; MIT Sloan executive education in AI strategy. The through-line is operational excellence and enterprise transformation - governance, ERP, M&A integration, cybersecurity, AI-ready foundations - rather than data products. Based in the Louisville, KY / Nashville, TN area.",
+  "preferences": [],
+  "elicitation_notes": {
+    "status": "UNELICITED - built from resume only (2026-08-28); no preference conversation has happened. Run references/elicitation-playbook.md before acting on any ranking for this candidate. Zero marks below means never-asked, not no-constraints.",
+    "location_note": "Resume states Louisville, KY / Nashville, TN area; no single location_state recorded, so query-relative remote overrides deliberately do not fire."
+  },
+  "elicited": null,
+  "resume_source": "Charan Mann Resume.pdf (provided 2026-08-28)",
+  "degrees": [
+    "BS",
+    "MBA",
+    "MS"
+  ],
+  "credentials": [
+    "CISA",
+    "ITIL",
+    "Six Sigma Black Belt"
+  ]
+}

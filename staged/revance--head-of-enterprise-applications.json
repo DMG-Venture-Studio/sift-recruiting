@@ -1,0 +1,36 @@
+{
+  "id": "revance--head-of-enterprise-applications",
+  "title": "Executive Director, Head of Enterprise Applications",
+  "company": "Revance",
+  "mandate": "Own support, enhancement and roadmap for Revance's core business-application portfolio. Year one: build and grow the team of business analysts, functional experts, solution architects and project managers; partner with Commercial, Finance, Supply Chain and Customer Service leaders to turn business strategy into an application roadmap with measurable outcomes; lead business-process re-engineering before automating; and stand up KPIs for availability, delivery predictability and business satisfaction plus BC/DR readiness.",
+  "context": "Reports to the CTO. A hands-on strategic leader combining internal team-building with management of outsourced partners; partners with the Data & AI group on integration and data architecture. Pharma/biotech commercial-systems background strongly preferred. Title as posted is Executive Director (VP-equivalent head-of-function, recorded honestly). Hybrid with a Nashville TN option among five cities. Board API updated 2026-08-20.",
+  "company_type": "corporate",
+  "company_stage": null,
+  "sector": "life_sciences",
+  "functional_focus": "enterprise_applications",
+  "seniority": "vp",
+  "remote_posture": "hybrid",
+  "location": "Nashville TN / Johnson City TN / Dallas TX / Los Angeles CA / San Francisco CA (hybrid)",
+  "comp_notes": "$225,000-$250,000 + performance bonus + equity (verbatim)",
+  "source_url": "http://www.revance.com/careers/job-listings/?gh_jid=8728508002",
+  "requirements": [
+    {
+      "name": "bachelors_degree",
+      "field": "degrees",
+      "requires": [
+        "BS",
+        "BA",
+        "MS",
+        "MBA",
+        "PhD"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/revance/jobs/8728508002",
+      "note": "record-verifier binding: Greenhouse board API, updated 2026-08-20"
+    }
+  ],
+  "retrieved": "2026-08-28"
+}

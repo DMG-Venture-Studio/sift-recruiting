@@ -1,0 +1,36 @@
+{
+  "id": "9amhealth--vp-data",
+  "title": "VP, Data",
+  "company": "9amHealth",
+  "mandate": "End-to-end ownership of the entire data function \u2014 data engineering and platform, analytics and BI, and data science, ML and AI \u2014 at an AI-enabled virtual specialty care company for cardiometabolic conditions. Builds and grows the data organization across disciplines, sets the data vision and roadmap, owns core company metrics, and partners on experimentation and production ML deployment across a distributed team. Effectively the company's first unified data executive over an existing multi-discipline group.",
+  "context": "Reports directly to the CFO and sits on the executive team. 9amHealth (founded 2021) manages obesity, diabetes, hypertension and dyslipidemia through partnerships with employers, health plans and PBMs, and is backed by Define Ventures, SemperVirens, 7Wire Ventures and The Cigna Group Ventures, all stated in the posting. Posted 2026-07-23, confirmed live on the employer board 2026-08-28. Stated gates are experiential: full data-function ownership at scale, production ML, PHI/HIPAA experience.",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "growth",
+  "sector": "healthcare",
+  "functional_focus": "full_stack_data_leadership",
+  "seniority": "vp",
+  "remote_posture": "remote_friendly",
+  "location": "United States (remote; hubs San Diego and Vienna)",
+  "comp_notes": null,
+  "source_url": "https://jobs.ashbyhq.com/join9am/26aec47e-d471-41ce-95d7-177c19cf63b4",
+  "evidence": [
+    {
+      "url": "https://api.ashbyhq.com/posting-api/job-board/join9am",
+      "note": "Board JSON: live, remote, publishedAt 2026-07-23."
+    },
+    {
+      "url": "https://api.ashbyhq.com/posting-api/job-board/join9am",
+      "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://api.ashbyhq.com/posting-api/job-board/join9am \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own ashby API for 26aec47e-d471-41ce-95d7-177c19cf63b4. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    }
+  ],
+  "retrieved": "2026-08-28",
+  "narrative": "VP, Data. End-to-end ownership of the entire data function \u2014 data engineering and platform, analytics and BI, and data science, ML and AI \u2014 at an AI-enabled virtual specialty care company for cardiometabolic conditions. Builds and grows the data organization across disciplines, sets the data vision and roadmap, owns core company metrics, and partners on experimentation and production ML deployment across a distributed team. Effectively the company's first unified data executive over an existing multi-discipline group. Reports directly to the CFO and sits on the executive team. 9amHealth (founded 2021) manages obesity, diabetes, hypertension and dyslipidemia through partnerships with employers, health plans and PBMs, and is backed by Define Ventures, SemperVirens, 7Wire Ventures and The Cigna Group Ventures, all stated in the posting. Posted 2026-07-23, confirmed live on the employer board 2026-08-28. Stated gates are experiential: full data-function ownership at scale, production ML, PHI/HIPAA experience.",
+  "first_seen": "2026-07-23",
+  "poster": "employer",
+  "verifier": {
+    "endpoint": "https://api.ashbyhq.com/posting-api/job-board/join9am",
+    "locator": "26aec47e-d471-41ce-95d7-177c19cf63b4"
+  },
+  "closes": null,
+  "requirements": []
+}

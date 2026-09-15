@@ -1,0 +1,54 @@
+{
+  "id": "healthverity--svp-product",
+  "title": "Senior Vice President, Product",
+  "company": "HealthVerity",
+  "mandate": "This is a post-merger integration mandate dressed as a product role. HealthVerity has closed its acquisition of Symphony Health, and this executive is hired to set a single product vision across the combined asset base \u2014 closed claims, open claims, EMR, labs, sell-in and wholesale, consumer, SDOH and tokenized linkage \u2014 rather than run two catalogs in parallel. Year one means merging Symphony's commercial analytics products onto HealthVerity's data infrastructure, defining the AI strategy for the combined portfolio, and building a product management organization with a real operating model and leveling scheme where one does not yet exist at that scale. The role carries product P&L: revenue, margin and adoption all sit on this person.",
+  "context": "The posting states the role reports directly to the CEO. It exists because of the Symphony Health acquisition, which the posting names explicitly and which closed in 2026. The mandate includes building the product organization from its current state, and the preferred list asks for product integration experience from mergers and board engagement, signalling an executive-team seat with board exposure. Bar is 18+ years of product leadership including 5+ as a senior product leader, with hands-on depth across multiple healthcare data types and delivery to both life sciences and payer clients.",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "growth",
+  "sector": "healthcare",
+  "functional_focus": "data_products",
+  "seniority": "evp_svp",
+  "remote_posture": {
+    "default": "hybrid",
+    "query_relative": [
+      {
+        "query_field": "location_state",
+        "membership_field": "remote_states",
+        "value": "remote_friendly"
+      }
+    ]
+  },
+  "location": "Philadelphia, PA HQ; 3 days/week in office for local employees; remote permitted from named hubs and from CT, DE, FL, GA, IL, IN, MA, MD, MI, NC, NJ, NY, OH, PA, TN, VA (posting-stated). Encoded query-relatively: hybrid as posted, remote for a candidate in a listed state.",
+  "comp_notes": "$280,000 - $320,000 base plus annual bonus",
+  "source_url": "https://healthverity.com/careers/jobs/?gh_jid=5363757008",
+  "evidence": [
+    {
+      "url": "https://healthverity.com/news/heathverity-acquires-symphony-health/",
+      "note": "Company announcement of the Symphony Health acquisition that creates this role."
+    },
+    {
+      "url": "https://www.healthcareittoday.com/2026/05/18/healthverity-completes-acquisition-of-symphony-health-marking-a-new-era-for-the-healthcare-data-industry/",
+      "note": "Confirms the deal completed, dating the integration mandate."
+    }
+  ],
+  "retrieved": "2026-08-28",
+  "remote_states": [
+    "CT",
+    "DE",
+    "FL",
+    "GA",
+    "IL",
+    "IN",
+    "MA",
+    "MD",
+    "MI",
+    "NC",
+    "NJ",
+    "NY",
+    "OH",
+    "PA",
+    "TN",
+    "VA"
+  ]
+}

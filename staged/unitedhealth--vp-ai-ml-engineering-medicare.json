@@ -1,0 +1,23 @@
+{
+  "id": "unitedhealth--vp-ai-ml-engineering-medicare",
+  "title": "VP AI ML Engineering, Medicare & Retirement",
+  "company": "UnitedHealth Group (Optum Tech)",
+  "mandate": "This person is hired to run an AI-first engineering transformation across UnitedHealth's Medicare Advantage and DSNP portfolios. The posting's own framing is to define and execute an enterprise AI/ML strategy aligned to Medicare and Retirement business priorities and growth objectives, so the mandate is explicitly tied to business outcomes in the Medicare book rather than to research. Practically, year one means standing up enterprise AI/ML platforms and putting MLOps, AI pipelines and engineering delivery practices in place \u2014 platform and pipeline infrastructure work adjacent to core data engineering. The scale challenge is as much organizational as technical, given the teams are matrixed and globally distributed.",
+  "context": "The role sits within Optum Tech and leads matrixed, globally distributed engineering teams across the Medicare Advantage and DSNP business portfolios. Reporting line is not stated in the posting. For calibration: this is an AI/ML engineering leadership role rather than a dedicated data platform role, weighting AI strategy and deployment more heavily than core data infrastructure, though platform and pipeline build is clearly in scope.",
+  "company_type": "corporate",
+  "company_stage": "established",
+  "sector": "healthcare",
+  "functional_focus": "ai_ml_platform",
+  "seniority": "vp",
+  "remote_posture": "remote_friendly",
+  "location": "Minnetonka, Minnesota (flexible remote within the U.S.)",
+  "comp_notes": "$200,400 to $343,500 annually. Mandatory office presence of minimum four days per week for Minneapolis-area hires.",
+  "source_url": "https://careers.unitedhealthgroup.com/job/minnetonka/vp-ai-ml-engineering-medicare-and-retirement/34088/98421417488",
+  "evidence": [
+    {
+      "url": "https://careers.unitedhealthgroup.com/job/minnetonka/vp-ai-ml-engineering-medicare-and-retirement/34088/98421417488",
+      "note": "Posting identifies Optum Tech within UnitedHealth Group."
+    }
+  ],
+  "retrieved": "2026-08-28"
+}

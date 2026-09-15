@@ -1,0 +1,26 @@
+{
+  "id": "pointclickcare--svp-gm-acute-payer",
+  "title": "Senior Vice President & General Manager, Acute & Payer",
+  "company": "PointClickCare",
+  "mandate": "Run PointClickCare's Acute & Payer business unit \u2014 the care-coordination and decision-support portfolio assembled from the Collective Medical and Audacious Inquiry acquisitions, built on what the company calls the largest long-term and post-acute care dataset \u2014 with full P&L accountability while scaling beyond $100M in annual revenue against EBITDA margin targets. Year one: sustain post-acquisition growth, deepen integration and cross-sell across the combined portfolio, and drive strategy and commercialization of AI-powered products in partnership with Product and Engineering, including packaging, pricing and go-to-market.",
+  "context": "Reports to the Chief Revenue Officer. The posting frames the unit as a high-growth business formed via M&A that now needs portfolio integration and AI monetization; the seat also owns end-to-end customer experience across health system, health plan and convener markets. US posting is Remote, USA with travel to Mississauga and/or Salt Lake City for onboarding and periodic events. A GM seat over a data-network product portfolio rather than a pure data-org role.",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "growth",
+  "sector": "healthcare_adjacent",
+  "functional_focus": "data_products_general_management",
+  "seniority": "evp_svp",
+  "remote_posture": "remote_friendly",
+  "location": "Remote, USA (travel to Mississauga / Salt Lake City for onboarding and events)",
+  "comp_notes": null,
+  "source_url": "https://jobs.lever.co/pointclickcare/f1aeaf10-a602-41a3-b63b-b279132f8ace",
+  "evidence": [
+    {
+      "url": "https://pointclickcare.com/press-releases/hellman-friedman-new-investor-dragoneer-existing-investor/",
+      "note": "H&F/Dragoneer minority investment; private, PE-backed."
+    }
+  ],
+  "retrieved": "2026-08-28",
+  "narrative": "Senior Vice President & General Manager, Acute & Payer. Run PointClickCare's Acute & Payer business unit \u2014 the care-coordination and decision-support portfolio assembled from the Collective Medical and Audacious Inquiry acquisitions, built on what the company calls the largest long-term and post-acute care dataset \u2014 with full P&L accountability while scaling beyond $100M in annual revenue against EBITDA margin targets. Year one: sustain post-acquisition growth, deepen integration and cross-sell across the combined portfolio, and drive strategy and commercialization of AI-powered products in partnership with Product and Engineering, including packaging, pricing and go-to-market. Reports to the Chief Revenue Officer. The posting frames the unit as a high-growth business formed via M&A that now needs portfolio integration and AI monetization; the seat also owns end-to-end customer experience across health system, health plan and convener markets. US posting is Remote, USA with travel to Mississauga and/or Salt Lake City for onboarding and periodic events. A GM seat over a data-network product portfolio rather than a pure data-org role.",
+  "closure_evidence": "absent from a fresh read of https://api.lever.co/v0/postings/pointclickcare?mode=json on 2026-09-15, while the same board answered for other postings \u2014 the declaration's liveness rule, applied at migration.",
+  "closure_date": "2026-09-15"
+}

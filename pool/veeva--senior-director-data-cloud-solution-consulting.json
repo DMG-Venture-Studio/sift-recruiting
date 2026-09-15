@@ -1,0 +1,36 @@
+{
+  "id": "veeva--senior-director-data-cloud-solution-consulting",
+  "title": "Senior Director - Data Cloud Solution Consulting",
+  "company": "Veeva Systems",
+  "mandate": "Own pre-sales for Veeva Data Cloud (Compass Patient/Prescriber/National, HCP Pulse) as the senior solution-consulting leader for the Compass commercial strategy. Year one: design the pre-sales framework itself \u2014 standardized processes, methodologies, and analysis templates for a repeatable engagement motion \u2014 while personally running custom data assessments and demonstrations for biopharma prospects and feeding market signal back into the Compass product roadmap.",
+  "context": "Sits in Strategy, Compass-NA. A player-coach presales leadership seat: manages multiple analytics projects and directs day-to-day activities of other team members rather than a large standing org. Title is Senior Director (sub-VP as posted) \u2014 recorded honestly; the scope is head-of-presales for the Data Cloud line at a $3B+ public benefit corporation. Live on the Lever board as of 2026-08-28.",
+  "company_type": "corporate",
+  "company_stage": "established",
+  "sector": "life_sciences",
+  "functional_focus": "solutions_engineering",
+  "seniority": "vp",
+  "remote_posture": "remote_friendly",
+  "location": "New York, NY / Philadelphia, PA (Work Anywhere, remote)",
+  "comp_notes": "Base pay $150,000 - $300,000 plus variable bonus and/or stock bonus (verbatim)",
+  "source_url": "https://jobs.lever.co/veeva/a558c207-8fe9-46ea-970c-456921de823b",
+  "evidence": [
+    {
+      "url": "https://api.lever.co/v0/postings/veeva?mode=json",
+      "note": "record-verifier binding: Lever postings API, workplaceType remote, live 2026-08-28"
+    },
+    {
+      "url": "https://api.lever.co/v0/postings/veeva?mode=json",
+      "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://api.lever.co/v0/postings/veeva?mode=json \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own lever API for a558c207-8fe9-46ea-970c-456921de823b. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    }
+  ],
+  "retrieved": "2026-08-28",
+  "narrative": "Senior Director - Data Cloud Solution Consulting. Own pre-sales for Veeva Data Cloud (Compass Patient/Prescriber/National, HCP Pulse) as the senior solution-consulting leader for the Compass commercial strategy. Year one: design the pre-sales framework itself \u2014 standardized processes, methodologies, and analysis templates for a repeatable engagement motion \u2014 while personally running custom data assessments and demonstrations for biopharma prospects and feeding market signal back into the Compass product roadmap. Sits in Strategy, Compass-NA. A player-coach presales leadership seat: manages multiple analytics projects and directs day-to-day activities of other team members rather than a large standing org. Title is Senior Director (sub-VP as posted) \u2014 recorded honestly; the scope is head-of-presales for the Data Cloud line at a $3B+ public benefit corporation. Live on the Lever board as of 2026-08-28.",
+  "first_seen": "2025-10-02",
+  "poster": "employer",
+  "verifier": {
+    "endpoint": "https://api.lever.co/v0/postings/veeva?mode=json",
+    "locator": "a558c207-8fe9-46ea-970c-456921de823b"
+  },
+  "closes": null,
+  "requirements": []
+}

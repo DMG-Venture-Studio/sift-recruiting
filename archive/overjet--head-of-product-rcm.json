@@ -1,0 +1,25 @@
+{
+  "id": "overjet--head-of-product-rcm",
+  "title": "Head of Product, Revenue Cycle Management",
+  "company": "Overjet",
+  "mandate": "Overjet is handing one person the whole RCM product vertical and asking them to turn a single foundational product customers already like into a flagship multi-product portfolio. Year one is setting vision and roadmap for that suite, making high-leverage prioritization calls across modules based on market, economics and pricing power, and driving execution against outcomes rather than feature counts. The hire acts as the primary product conduit between executive leadership, GTM partners and product teams, and partners with Sales and Marketing on go-to-market. They are also expected to think at platform level about how the products in the suite connect, while keeping the underlying SaaS workflow quality strong as it scales.",
+  "context": "The posting describes this as a key leader on the Product team who will own the RCM product suite end to end and will build, hire and develop teams as the suite scales, so the team is to be built rather than inherited at size. Qualifications ask for experience managing and developing product managers or product leads, and for executive presence to influence at the highest levels, confirming an exec-adjacent level. Overjet describes itself as the world leader in dental AI, serving dental providers and insurers.",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "growth",
+  "sector": "healthcare",
+  "functional_focus": "product_leadership",
+  "seniority": "vp",
+  "remote_posture": "hybrid",
+  "location": "San Mateo, California. Posting describes geo-hubs in San Mateo, New York City, Boston, Salt Lake City and Lahore with Tuesday and Wednesday office days.",
+  "comp_notes": null,
+  "source_url": "https://jobs.ashbyhq.com/overjet/a234b6fb-7a62-4a8a-b6be-ae414943c947",
+  "evidence": [
+    {
+      "url": "https://www.overjet.com/blog/overjet-raises-53-million-the-largest-investment-in-the-history-of-dental-ai",
+      "note": "Overjet's own announcement of its $53M Series C."
+    }
+  ],
+  "retrieved": "2026-08-28",
+  "closure_evidence": "absent from Overjet's Ashby posting-api board on 2026-08-28; stale HTML still served \u2014 the board API was the authoritative signal",
+  "closure_date": "2026-08-28"
+}
