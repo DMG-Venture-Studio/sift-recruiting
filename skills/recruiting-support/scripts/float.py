@@ -59,6 +59,7 @@ from typing import Any
 JUDGMENTS = ('floated', 'passed', 'placed', 'declined')
 MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
 UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
+UNKNOWN_SOURCE = ''  # a row from before #640's rank/score source
 UNLISTED_KEY = 'unlisted'  # spliced in (#400: the escape names itself)
 FLOAT_JUDGMENT = 'floated'  # spliced from the shipped vocabulary (#430)
 WARMTH_STATED = 'stated'
@@ -67,6 +68,7 @@ WARMTH_ENTITY_KEY = 'entity'
 ELICITATION_STATUS_KEY = 'elicitation_status'  # this corpus's own field (#432)
 UNELICITED_STATUS = 'unelicited'
 UNELICITED_FLAG = 'unelicited'
+UNELICITED_NOTE_TEMPLATE = 'floated without a recorded elicitation ({spelling})'  # spelling filled in (#699)
 UNELICITED_NOTE = 'floated without a recorded elicitation (--unelicited)'
 RANKING_QUERY_KEY = 'query'
 RANKING_MODEL_KEY = 'model'
@@ -106,15 +108,29 @@ class MachineSnapshot:
     it (#468). `UNLABELLED_TIER_SCALE` for a row recorded before the label existed; carried through
     uninterpreted, exactly like `Mark.weight`, because this module's job is to say what a row holds
     and never what a domain's words mean.
+
+    `tier` is `None` for a ranking that cut no tie groups at all (#639) — the served `match` tool's
+    own case, which has no decision-layer engine and so no tiering to report. Serving a constant
+    there (every row `tier=1`) reads as data to a reader who cannot tell it apart from a real one,
+    and `sift.render.tiny_corpus_artifact.train`'s bias term is collinear with exactly that kind of
+    constant column. Omitting the field is the honest state; `tier_scale` is meaningless without a
+    `tier` and stays `UNLABELLED_TIER_SCALE` alongside it.
+
+    `rank_source`/`score_source` name which authority actually produced `rank`/`score` (#640,
+    ADR-0006's fourth clause) — `RETRIEVAL_SOURCE` unless a declared preference reordered the list,
+    in which case `rank_source` names that preference instead. `UNKNOWN_SOURCE` for a row recorded
+    before this field existed, the same posture `UNLABELLED_TIER_SCALE` holds for `tier_scale`.
     """
 
     score: float
     rank: int
-    tier: int
     ranked_from: int
     model: str
     preferences: tuple[Mark, ...]
+    tier: int | None = None
     tier_scale: str = UNLABELLED_TIER_SCALE
+    score_source: str = UNKNOWN_SOURCE
+    rank_source: str = UNKNOWN_SOURCE
 
 
 @dataclass(frozen=True)
@@ -191,17 +207,26 @@ def parse_mark(raw: Mapping[str, object]) -> Mark:
 
 
 def parse_machine_snapshot(raw: Mapping[str, object] | None) -> MachineSnapshot | None:
-    """`raw["machine"]` into a `MachineSnapshot`, or `None` when the entry has no machine side."""
+    """`raw["machine"]` into a `MachineSnapshot`, or `None` when the entry has no machine side.
+
+    `tier` absent or `null` reads as `None` — no tier was ever recorded (#639) — never as a guessed
+    integer. `rank_source`/`score_source` absent or empty read as `UNKNOWN_SOURCE`, the same
+    graceful posture `tier_scale` already holds: a row from the rendered CLI path, which does not
+    yet write these two fields, must stay readable rather than refused.
+    """
     if raw is None:
         return None
+    tier = raw.get("tier")
     return MachineSnapshot(
         score=float(raw["score"]),
         rank=int(raw["rank"]),
-        tier=int(raw["tier"]),
         ranked_from=int(raw["ranked_from"]),
         model=str(raw["model"]),
         preferences=tuple(parse_mark(m) for m in raw.get("preferences", [])),
+        tier=int(tier) if tier is not None else None,
         tier_scale=str(raw.get("tier_scale") or UNLABELLED_TIER_SCALE),
+        score_source=str(raw.get("score_source") or UNKNOWN_SOURCE),
+        rank_source=str(raw.get("rank_source") or UNKNOWN_SOURCE),
     )
 
 
@@ -484,18 +509,30 @@ def row_for(report: Mapping[str, Any], record_id: str) -> dict[str, Any]:
     raise MatchContractError(f"{record_id!r} is not in this ranking — it ranked {held}")
 
 
-def machine_snapshot(row: Mapping[str, Any], ranked_from: int, model: str) -> MachineSnapshot:
+def machine_snapshot(
+    row: Mapping[str, Any],
+    ranked_from: int,
+    model: str,
+    *,
+    ordering_authority: str = UNKNOWN_SOURCE,
+    declared_preference: Sequence[str] = (),
+) -> MachineSnapshot:
     """One ranked row as the machine's side of a judgment — what `record.py` writes to the ledger.
 
     `score` is whatever ordered this run — a cosine similarity, or a reciprocal-rank-fused score if
-    the pipeline fused; the ranking report names which (`ordering_authority`) and the snapshot
-    records the model beside it, so a number read back off the ledger months later is still
-    attributable to the run that produced it.
+    the pipeline fused; the ranking report names which (`ordering_authority`) and `score_source`
+    carries it through, so a number read back off the ledger months later is still attributable to
+    the run that produced it. `rank_source` is that same authority unless `declared_preference`
+    reordered the pool instead (#493) — the choice `sift.mcp.match_trace._rank_source` makes on the
+    served side, read off this module's own labels (`ordering_authority`) rather than the served
+    path's `"retrieval"` (#640). Both default to `UNKNOWN_SOURCE`, so a caller that still omits
+    them reads as "not recorded" rather than a fabricated value.
 
     Built through `ledger.parse_mark`, so a mark this ranking produced that the ledger would refuse
     is refused here, at the moment it is produced, rather than at the moment somebody tries to
     record a judgment on it.
     """
+    rank_source = ", ".join(declared_preference) if declared_preference else ordering_authority
     return MachineSnapshot(
         score=float(row["score"]),
         rank=int(row["rank"]),
@@ -504,6 +541,8 @@ def machine_snapshot(row: Mapping[str, Any], ranked_from: int, model: str) -> Ma
         ranked_from=int(ranked_from),
         model=str(model),
         preferences=tuple(parse_mark(mark) for mark in row["marks"]),
+        score_source=ordering_authority,
+        rank_source=rank_source,
     )
 
 
@@ -521,12 +560,21 @@ def snapshot_dict(snapshot: MachineSnapshot) -> dict[str, object]:
     so a caller that hand-typed this dict and got one wrong would raise `KeyError` rather than the
     `LedgerContractError` a refusal is built from. Building the dataclass and serializing it here
     is what makes that impossible rather than merely tested.
+
+    `tier`/`tier_scale` are omitted together when `snapshot.tier` is `None` (#639) — a reader sees
+    their absence, never a fabricated pair.
     """
+    tier_fields: dict[str, object] = (
+        {"tier": snapshot.tier, "tier_scale": snapshot.tier_scale}
+        if snapshot.tier is not None
+        else {}
+    )
     return {
         "score": snapshot.score,
+        "score_source": snapshot.score_source,
         "rank": snapshot.rank,
-        "tier": snapshot.tier,
-        "tier_scale": snapshot.tier_scale,
+        "rank_source": snapshot.rank_source,
+        **tier_fields,
         "ranked_from": snapshot.ranked_from,
         "model": snapshot.model,
         "preferences": [mark_dict(mark) for mark in snapshot.preferences],
@@ -566,12 +614,20 @@ def read_ranking_report(path: Path) -> Mapping[str, Any]:
 def row_snapshot(report: Mapping[str, Any], row: Mapping[str, Any]) -> dict[str, object]:
     """One ranked `row` of `report` as the machine-side object `record.py --machine` reads.
 
-    The report supplies what a row alone cannot: how many records it was ranked out of, and which
-    model embedded them. Built through `machine_snapshot`, so a mark the ledger would refuse is
-    refused here rather than at the moment somebody tries to record a judgment on it.
+    The report supplies what a row alone cannot: how many records it was ranked out of, which
+    model embedded them, and what actually ordered it (`ordering_authority`/`declared_preference`,
+    passed through to `machine_snapshot`'s `score_source`/`rank_source`). Built through
+    `machine_snapshot`, so a mark the ledger would refuse is refused here rather than at the moment
+    somebody tries to record a judgment on it.
     """
     return snapshot_dict(
-        machine_snapshot(row, report[RANKING_RANKED_FROM_KEY], str(report[RANKING_MODEL_KEY]))
+        machine_snapshot(
+            row,
+            report[RANKING_RANKED_FROM_KEY],
+            str(report[RANKING_MODEL_KEY]),
+            ordering_authority=str(report["ordering_authority"]),
+            declared_preference=report.get("declared_preference") or (),
+        )
     )
 
 
@@ -811,36 +867,45 @@ def require_elicited(candidate: str, status: str, *, escaped: bool) -> None:
         raise UnelicitedProfile(candidate)
 
 
-def escape_note(note: str | None) -> str:
-    """`note` with the escape's own audit phrase appended — the trail #432's `--unelicited` needs.
+def escape_note(note: str | None, *, spelling: str = f"--{UNELICITED_FLAG}") -> str:
+    """`note` with the escape's own audit phrase appended, spelled the way `spelling` names it.
 
     Appended rather than replacing an operator's own words: both survive, so a row can carry
     "spoke to their manager, not them directly" *and* the fact that the escape was taken.
+    `spelling` defaults to the rendered CLI's own `--unelicited` flag; a served caller passes
+    `unelicited=True` instead (#699), since it holds no command line to spell.
     """
-    return f"{note} \N{EM DASH} {UNELICITED_NOTE}" if note else UNELICITED_NOTE
+    phrase = UNELICITED_NOTE_TEMPLATE.format(spelling=spelling)
+    return f"{note} \N{EM DASH} {phrase}" if note else phrase
 
 
-def elicitation_gate(
+def elicitation_gate(  # noqa: PLR0913
     candidate: str,
     record: Mapping[str, Any] | None,
     *,
     escape: bool,
     status_key: str = ELICITATION_STATUS_KEY,
     note: str | None = None,
+    spelling: str = f"--{UNELICITED_FLAG}",
 ) -> str | None:
     """The `note` to hand `float_pair`, after checking `candidate`'s own elicitation status.
 
     Composes the three small functions above into the one check `float`'s CLI runs before it ever
     calls `float_pair` — reading a ranking and assembling a package never reach this, only the act
     of floating does. Returns `note` unchanged when `candidate` is elicited; folds the escape's
-    audit phrase in when `escape` lifted a refusal that would otherwise have fired.
+    audit phrase in when `escape` lifted a refusal that would otherwise have fired, spelled the way
+    `spelling` names the caller's own escape (#699 — a served caller's `unelicited=True` is not the
+    rendered CLI's `--unelicited`, and the note should not claim it is).
 
     Raises:
         UnelicitedProfile: `record` states no elicitation (or is `None`) and `escape` is `False`.
     """
+    # cq-allow: PLR0913 — composes `elicitation_status`/`require_elicited`/`escape_note`'s own
+    # parameters into the one call both `float`'s CLI and `make_judgment`'s served tool run
+    # verbatim; `spelling` (#699) is the escape's own wording, added to the four already here.
     status = elicitation_status(record, status_key=status_key)
     require_elicited(candidate, status, escaped=escape)
-    return escape_note(note) if status == UNELICITED_STATUS else note
+    return escape_note(note, spelling=spelling) if status == UNELICITED_STATUS else note
 
 
 def assemble_package(

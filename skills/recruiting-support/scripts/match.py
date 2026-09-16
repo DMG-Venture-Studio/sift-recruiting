@@ -99,6 +99,7 @@ DEFAULT_RERANKER_MODEL = 'BAAI/bge-reranker-base'  # module constant, no config 
 TIER_SCALE = 'dense_tie_groups'  # which tiering produced a tier integer (#468)
 MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
 UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
+UNKNOWN_SOURCE = ''  # a row from before #640's rank/score source
 DimensionMark = Literal['satisfied', 'missed', 'gated_out', 'cannot_check']  # one vocabulary in this script, spliced from MARK_STATUSES (#448)
 MARK_KINDS = ('gate', 'equality', 'membership', 'ordinal_within', 'monotone')  # the dimension kinds a contract may declare
 MONOTONE_DIRECTIONS = ('more_is_better', 'less_is_better')  # which way a monotone kind runs (#493)
@@ -399,15 +400,29 @@ class MachineSnapshot:
     it (#468). `UNLABELLED_TIER_SCALE` for a row recorded before the label existed; carried through
     uninterpreted, exactly like `Mark.weight`, because this module's job is to say what a row holds
     and never what a domain's words mean.
+
+    `tier` is `None` for a ranking that cut no tie groups at all (#639) — the served `match` tool's
+    own case, which has no decision-layer engine and so no tiering to report. Serving a constant
+    there (every row `tier=1`) reads as data to a reader who cannot tell it apart from a real one,
+    and `sift.render.tiny_corpus_artifact.train`'s bias term is collinear with exactly that kind of
+    constant column. Omitting the field is the honest state; `tier_scale` is meaningless without a
+    `tier` and stays `UNLABELLED_TIER_SCALE` alongside it.
+
+    `rank_source`/`score_source` name which authority actually produced `rank`/`score` (#640,
+    ADR-0006's fourth clause) — `RETRIEVAL_SOURCE` unless a declared preference reordered the list,
+    in which case `rank_source` names that preference instead. `UNKNOWN_SOURCE` for a row recorded
+    before this field existed, the same posture `UNLABELLED_TIER_SCALE` holds for `tier_scale`.
     """
 
     score: float
     rank: int
-    tier: int
     ranked_from: int
     model: str
     preferences: tuple[Mark, ...]
+    tier: int | None = None
     tier_scale: str = UNLABELLED_TIER_SCALE
+    score_source: str = UNKNOWN_SOURCE
+    rank_source: str = UNKNOWN_SOURCE
 
 
 def mark_dict(mark: Mark) -> dict[str, object]:
@@ -1909,18 +1924,30 @@ def row_for(report: Mapping[str, Any], record_id: str) -> dict[str, Any]:
     raise MatchContractError(f"{record_id!r} is not in this ranking — it ranked {held}")
 
 
-def machine_snapshot(row: Mapping[str, Any], ranked_from: int, model: str) -> MachineSnapshot:
+def machine_snapshot(
+    row: Mapping[str, Any],
+    ranked_from: int,
+    model: str,
+    *,
+    ordering_authority: str = UNKNOWN_SOURCE,
+    declared_preference: Sequence[str] = (),
+) -> MachineSnapshot:
     """One ranked row as the machine's side of a judgment — what `record.py` writes to the ledger.
 
     `score` is whatever ordered this run — a cosine similarity, or a reciprocal-rank-fused score if
-    the pipeline fused; the ranking report names which (`ordering_authority`) and the snapshot
-    records the model beside it, so a number read back off the ledger months later is still
-    attributable to the run that produced it.
+    the pipeline fused; the ranking report names which (`ordering_authority`) and `score_source`
+    carries it through, so a number read back off the ledger months later is still attributable to
+    the run that produced it. `rank_source` is that same authority unless `declared_preference`
+    reordered the pool instead (#493) — the choice `sift.mcp.match_trace._rank_source` makes on the
+    served side, read off this module's own labels (`ordering_authority`) rather than the served
+    path's `"retrieval"` (#640). Both default to `UNKNOWN_SOURCE`, so a caller that still omits
+    them reads as "not recorded" rather than a fabricated value.
 
     Built through `ledger.parse_mark`, so a mark this ranking produced that the ledger would refuse
     is refused here, at the moment it is produced, rather than at the moment somebody tries to
     record a judgment on it.
     """
+    rank_source = ", ".join(declared_preference) if declared_preference else ordering_authority
     return MachineSnapshot(
         score=float(row["score"]),
         rank=int(row["rank"]),
@@ -1929,6 +1956,8 @@ def machine_snapshot(row: Mapping[str, Any], ranked_from: int, model: str) -> Ma
         ranked_from=int(ranked_from),
         model=str(model),
         preferences=tuple(parse_mark(mark) for mark in row["marks"]),
+        score_source=ordering_authority,
+        rank_source=rank_source,
     )
 
 
@@ -1946,12 +1975,21 @@ def snapshot_dict(snapshot: MachineSnapshot) -> dict[str, object]:
     so a caller that hand-typed this dict and got one wrong would raise `KeyError` rather than the
     `LedgerContractError` a refusal is built from. Building the dataclass and serializing it here
     is what makes that impossible rather than merely tested.
+
+    `tier`/`tier_scale` are omitted together when `snapshot.tier` is `None` (#639) — a reader sees
+    their absence, never a fabricated pair.
     """
+    tier_fields: dict[str, object] = (
+        {"tier": snapshot.tier, "tier_scale": snapshot.tier_scale}
+        if snapshot.tier is not None
+        else {}
+    )
     return {
         "score": snapshot.score,
+        "score_source": snapshot.score_source,
         "rank": snapshot.rank,
-        "tier": snapshot.tier,
-        "tier_scale": snapshot.tier_scale,
+        "rank_source": snapshot.rank_source,
+        **tier_fields,
         "ranked_from": snapshot.ranked_from,
         "model": snapshot.model,
         "preferences": [mark_dict(mark) for mark in snapshot.preferences],
@@ -2097,7 +2135,13 @@ def cmd_rank(args: argparse.Namespace) -> int:
         except MatchContractError as exc:
             print(f"refused: {exc}", file=sys.stderr)
             return 2
-        snapshot = machine_snapshot(row, report["ranked_from"], report["model"])
+        snapshot = machine_snapshot(
+            row,
+            report["ranked_from"],
+            report["model"],
+            ordering_authority=report["ordering_authority"],
+            declared_preference=report.get("declared_preference") or (),
+        )
         print(json.dumps(snapshot_dict(snapshot), indent=2))
         return 0
     if args.json:
@@ -2149,6 +2193,12 @@ def cmd_validate(args: argparse.Namespace) -> int:
     A record named with --query is checked against the contract's query_fields block instead of
     its fields block: the two record classes are different shapes, and checking either against the
     other's rules would refuse it for not carrying fields it was never meant to have.
+
+    Rankability is checked too, against the same `--text-field` `rank` reads (#511). Those two
+    checks answer different questions — the contract governs the structured fields, the ranking
+    reads one key off every record — and a record can pass one while failing the other. When it
+    does, this verb is the surface that has to say so: a record it calls `conforms` and a ranking
+    then drops is named only in a note nobody gates on.
     """
     try:
         raw_contract = _read_contract(args.contract)
@@ -2160,7 +2210,10 @@ def cmd_validate(args: argparse.Namespace) -> int:
     except (MatchContractError, FieldContractError) as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
-    results = [_validate_one(path, rules[block], block=block) for path, block in named]
+    results = [
+        _validate_one(path, rules[block], block=block, text_field=args.text_field)
+        for path, block in named
+    ]
     failed = [result for result in results if result["violations"]]
     if args.json:
         print(json.dumps({"checked": len(results), "records": results}, indent=2))
@@ -2174,7 +2227,32 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 2 if failed else 0
 
 
-def _validate_one(path: Path, rules: dict, *, block: str = FIELDS_KEY) -> dict:
+def _rankability_violations(raw: Mapping, text_field: str) -> list:
+    """Why `rank` would refuse this record, even if every field rule passed (#511).
+
+    The field contract governs the structured fields; the ranking reads exactly one key off every
+    record and refuses anything without it (`read_record`). A record that satisfies the first and
+    fails the second is the gap this closes — it passes a sweep's gate, enters the pool, and is
+    then dropped from every ranking with a note, which is not a gate.
+
+    Reported ALONGSIDE the field violations rather than instead of them, and never as an early
+    return: a record can fail its field contract while carrying no text at all, and refusing it for
+    the missing text would hide the reasons the operator actually needs. Worded as `read_record`
+    words it, because a reader who meets this message here and there should not have to work out
+    that they are the same finding.
+    """
+    text = raw.get(text_field)
+    if isinstance(text, str) and text.strip():
+        return []
+    return [
+        f"carries no {text_field!r} text to rank on — `rank` refuses it; name the field "
+        "that does with --text-field, or add it to the record"
+    ]
+
+
+def _validate_one(
+    path: Path, rules: dict, *, block: str = FIELDS_KEY, text_field: str = TEXT_FIELD
+) -> dict:
     """One record file's verdict: where it is, which block judged it, and every way it fails.
 
     `block` is reported so a caller reading the JSON can tell a pool record's verdict from a query
@@ -2198,7 +2276,10 @@ def _validate_one(path: Path, rules: dict, *, block: str = FIELDS_KEY) -> dict:
     return {
         "record": str(path),
         "checked_against": block,
-        "violations": list(record_violations(raw, rules)),
+        "violations": [
+            *record_violations(raw, rules),
+            *_rankability_violations(raw, text_field),
+        ],
     }
 
 
@@ -2282,6 +2363,12 @@ def main() -> int:
         action="append",
         help="one record of the class a pool is ranked FOR, checked against the contract's "
         "query_fields block instead of its fields block; repeatable",
+    )
+    v.add_argument(
+        "--text-field",
+        default=TEXT_FIELD,
+        help="which field carries a record's prose — the same field `rank` reads, so this verb "
+        "and that one agree about which records are rankable",
     )
     v.add_argument("--json", action="store_true")
     v.set_defaults(fn=cmd_validate)
