@@ -27,7 +27,15 @@ And one that is different in kind: `clover-health--head-of-engineering-data-plat
 same day by a `verify` run over a pool that was already live — the board answered with 65 other
 openings and simply no longer carried posting 7983258. **This is the first closure this practice
 caught by watching rather than by importing**, which is the whole behaviour the directory exists to
-support. It is also the record whose board-stated `first_seen` of 2026-06-04 independently
+support.
+
+**Why that distinction is the evidence, and not the tidier number beside it.** The same day's fetch
+fix took a verify run from 14 open / 4 unverifiable to 18 / 0, which proves only that the checker
+can now *reach* a board it previously got a 403 from. This closure proves something strictly
+stronger: that the watch catches a **transition** — a posting that was open when the day started
+and was gone hours later, distinguished from 65 siblings that were not, by a board that answered
+normally throughout. A liveness check that runs and a liveness check that works are different
+claims, and only the second one is worth keeping a pool for. It is also the record whose board-stated `first_seen` of 2026-06-04 independently
 confirmed the migration's method that morning, so it went from evidence to archive inside a day —
 a fair illustration of why `retrieved` dates every cached field.
 

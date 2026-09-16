@@ -16,8 +16,29 @@ installed package, not a directory on `sys.path`. The generator is found at $SIF
 defaulting to a sibling checkout at ../sift.
 
 The generator is a source dependency of this repository, never a runtime one: nothing under
-skills/ imports sift, and the nine scripts it emits stay standalone PEP-723 files that import
+skills/ imports sift, and the ten scripts it emits stay standalone PEP-723 files that import
 neither sift nor anything else in this repository.
+
+WHAT THIS CHECK DOES NOT TELL YOU, and it caught nobody out until it cost a whole cycle
+(2026-09-15). A bare run answers exactly one question: do these scripts match the generator
+**currently on disk at $SIFT_GENERATOR**. It does not answer "are these scripts from the generator
+cycle this repository intends to be on", because this repository records no generator version
+anywhere — there is no `config.yaml`, no `meta.generator_version`, nothing. So a checkout sitting
+several cycles back renders happily and reports every script green, and a checkout several cycles
+ahead reports drift that reads like local damage. On 2026-09-15 this repository turned out to be a
+full generator cycle behind and nothing had said so; it surfaced only because a re-render was
+forced for an unrelated reason, and it arrived as 528 unexpected insertions across nine scripts.
+
+Do not expect `sift doctor` to cover that gap. Its generator-version row compares only the MAJOR
+of `meta.generator_version` against the generator's own `sift.__version__`, which has read
+`0.1.0` since 2026-08-06 and has never moved — so the comparison is `"0" != "0"` for every
+repository that has ever been rendered, and the row reports OK every time (dmg-sift #739). The row
+being green is not evidence. This repository would not even reach that check, having no config for
+it to read.
+
+Until #389 gives this repository a config the generator reads, the only honest way to know which
+cycle these scripts came from is to look: `git -C $SIFT_GENERATOR log --oneline -1` beside the
+commit that last rewrote them here.
 """
 
 from __future__ import annotations
