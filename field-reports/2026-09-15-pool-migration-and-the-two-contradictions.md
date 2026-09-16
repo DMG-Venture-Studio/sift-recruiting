@@ -140,12 +140,12 @@ runs that post-date the capture, and the two from today are the first of that ki
   thirty `train.py` needs, and `gaps.py` already says out loud that three is "too small to
   generalize". No amount of machinery substitutes. Record every float, pass, place and decline the
   day it happens.
-- **Three lock entries stay drifted** — `recruiting-support`, `so-what`, `mcp/state_contract.json`
-  — because nobody has re-read them and a stamp claims someone has. `relock.py --refresh <path>`
-  now exists so they can be cleared one honest review at a time.
 - **`skills/recruiting-support` will drift on every re-render**, since its `scripts/` are
-  generated. Worth deciding whether generated content belongs under a lock whose stated purpose is
-  making hand-written references rot visibly.
+  generated. It is stamped now on a different basis from the others — 696 render tests, byte-
+  identical render parity, both behavioural changes verified live — rather than on someone having
+  read the code. Worth deciding whether generated content belongs under a lock whose stated purpose
+  is making hand-written references rot visibly, because it will drift again on the next re-render
+  and nobody will have read it then either.
 - **The sixteen staged records** need their employers' board slugs hunted from their careers pages
   before they can be pooled, and some employers run no public board API at all.
 - **Workday verifiers can report OPEN or UNVERIFIABLE but never CLOSED.** The CXS detail endpoint
@@ -155,8 +155,10 @@ runs that post-date the capture, and the two from today are the first of that ki
 
 ## Green, at the close
 
-Ten test suites in this repository and 696 render tests in the generator. All ten scripts match
-their render. All 18 pool records pass `check_targets.py`, the served `validate_record`, and the
+Ten test suites in this repository and 696 render tests in the generator. `relock.py` — this
+repository's one gate, which also runs the target contract, the served-registration order, the
+relative-link check, the conventions-citation check and the plugin manifest — exits 0 with every
+lock entry clean. All ten scripts match their render. All 18 pool records pass `check_targets.py`, the served `validate_record`, and the
 now-stricter CLI `validate`; `rank` returns 18 rows across 11 tiers with zero unreadable notes;
 `verify` settles all 18 against live boards. The working tree is clean at `origin/main` plus this
 work, and the 339-commit-behind clone that held the only copy of the corpus no longer exists as a
