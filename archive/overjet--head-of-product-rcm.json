@@ -7,8 +7,10 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "healthcare",
-  "functional_focus": "product_leadership",
-  "seniority": "vp",
+  "functional_focus": [
+    "product_management"
+  ],
+  "seniority": "head_of",
   "remote_posture": "hybrid",
   "location": "San Mateo, California. Posting describes geo-hubs in San Mateo, New York City, Boston, Salt Lake City and Lahore with Tuesday and Wednesday office days.",
   "comp_notes": null,
@@ -21,5 +23,10 @@
   ],
   "retrieved": "2026-08-28",
   "closure_evidence": "absent from Overjet's Ashby posting-api board on 2026-08-28; stale HTML still served \u2014 the board API was the authoritative signal",
-  "closure_date": "2026-08-28"
+  "closure_date": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "provider"
+  ]
 }

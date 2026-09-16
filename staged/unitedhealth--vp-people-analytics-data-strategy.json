@@ -7,7 +7,10 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "healthcare",
-  "functional_focus": "people_analytics",
+  "functional_focus": [
+    "people_analytics",
+    "analytics_bi"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "Eden Prairie, Minnesota (remote from anywhere within the U.S.)",
@@ -19,5 +22,9 @@
       "note": "Posting on UnitedHealth Group's own careers domain."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "health_insurance",
+  "vertical": [
+    "payer"
+  ]
 }

@@ -7,7 +7,9 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "healthcare",
-  "functional_focus": "sales_leadership",
+  "functional_focus": [
+    "sales_leadership"
+  ],
   "seniority": "vp",
   "remote_posture": "hybrid",
   "location": "United States - San Francisco Bay Area, New York City and Chicago hubs with remote options",
@@ -32,5 +34,10 @@
     "locator": "8621393002"
   },
   "closes": null,
-  "requirements": []
+  "requirements": [],
+  "industry": "healthcare",
+  "vertical": [
+    "rwd_data_analytics",
+    "health_tech_saas"
+  ]
 }

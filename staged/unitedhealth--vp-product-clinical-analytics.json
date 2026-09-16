@@ -7,7 +7,11 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "healthcare",
-  "functional_focus": "analytics_product",
+  "functional_focus": [
+    "data_products",
+    "analytics_bi",
+    "clinical_informatics"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "Eden Prairie, Minnesota (remote-eligible anywhere in the U.S.)",
@@ -19,5 +23,10 @@
       "note": "Posting identifies the business unit as Optum Insight within UnitedHealth Group."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "rwd_data_analytics"
+  ]
 }

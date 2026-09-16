@@ -1,6 +1,6 @@
 {
   "id": "matt-fili",
-  "narrative": "A healthcare data and analytics leader who builds the thing and then builds the function around it. Fifteen years across every operating context: M&A consulting at PwC (carve-outs, PE due diligence for KKR), growing a 40-year family industrial business 4x through to acquisition, startup engineering leadership, then a decade in healthcare data — establishing the business intelligence department at a Series-B palliative care provider through its acquisition by Elevance, including patient-vector-embedding triage indicators live in clinician workflows, and most recently a founding staff-engineer/VP seat at a healthcare analytics provider, where he founded a product skunk works that launched multiple data assets to ~$500K ARR, led complex analytics across sales and consulting, built an LLM-aided OCR library that turns CMS's published PDFs into structured markdown, and stood up an internal Claude plugin marketplace — skills, subagents, hooks and MCP servers — that put AI to work across sales and marketing, from per-rep ICP targeting wired into HubSpot to individualized nurture campaigns. Published in the New York Times (January 2024) on pharmacy-claims patient centroiding and, through his employer (March 2025, picked up by STAT and Becker's), on a CMS HCC risk-adjustment scoring engine for population health. Wants to lead something — the mandate itself is open: build, scale, fix, or integrate are all live, and his history shows all four. He currently leads sales engineering at that healthcare analytics provider — a team of 6 sales executives and 13 account executives pitching, building, and provisioning complex analytics — so sales engineering and solutions leadership seats are squarely in scope alongside data leadership. The constant is healthcare or healthcare-adjacent (serving healthcare counts), a leadership seat, and remote.",
+  "narrative": "A healthcare data and analytics leader who builds the thing and then builds the function around it. Fifteen years across every operating context: M&A consulting at PwC (carve-outs, PE due diligence for KKR), growing a 40-year family industrial business 4x through to acquisition, startup engineering leadership, then a decade in healthcare data \u2014 establishing the business intelligence department at a Series-B palliative care provider through its acquisition by Elevance, including patient-vector-embedding triage indicators live in clinician workflows, and most recently a founding staff-engineer/VP seat at a healthcare analytics provider, where he founded a product skunk works that launched multiple data assets to ~$500K ARR, led complex analytics across sales and consulting, built an LLM-aided OCR library that turns CMS's published PDFs into structured markdown, and stood up an internal Claude plugin marketplace \u2014 skills, subagents, hooks and MCP servers \u2014 that put AI to work across sales and marketing, from per-rep ICP targeting wired into HubSpot to individualized nurture campaigns. Published in the New York Times (January 2024) on pharmacy-claims patient centroiding and, through his employer (March 2025, picked up by STAT and Becker's), on a CMS HCC risk-adjustment scoring engine for population health. Wants to lead something \u2014 the mandate itself is open: build, scale, fix, or integrate are all live, and his history shows all four. He currently leads sales engineering at that healthcare analytics provider \u2014 a team of 6 sales executives and 13 account executives pitching, building, and provisioning complex analytics \u2014 so sales engineering and solutions leadership seats are squarely in scope alongside data leadership. The constant is healthcare or healthcare-adjacent (serving healthcare counts), a leadership seat, and remote.",
   "preferences": [
     {
       "dimension": "sector",
@@ -23,35 +23,22 @@
       "dimension": "functional_focus",
       "kind": "membership",
       "value": [
-        "ai_engineering_enablement",
-        "ai_imaging_data_products",
-        "ai_ml_platform",
-        "ai_product",
-        "analytics",
-        "analytics_product",
-        "applied_ai",
-        "clinical_data_products",
-        "commercial_technology",
-        "data_analytics_ai_technology",
-        "data_consulting_services",
-        "data_platform",
-        "data_platform_engineering",
-        "data_products",
-        "data_products_general_management",
-        "digital_data_ai_transformation",
-        "enterprise_ai_platform",
-        "enterprise_data_and_ai",
-        "full_stack_data_leadership",
-        "healthcare_media_data_platform",
-        "product_engineering",
-        "sales_engineering",
-        "sales_leadership",
-        "solutions_architecture",
-        "solutions_engineering",
-        "value_engineering"
+        "sales_engineering_solutions",
+        "ai_engineering",
+        "data_science_ml"
       ],
       "weight": "want",
-      "answer_literal": "data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded"
+      "answer_literal": "\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `sales_engineering_solutions` and `ai_engineering` are his two words; `data_science_ml` is included as the modelling half of \"applied AI\" and is the one value here he did not say outright \u2014 drop it if that reads wrong."
+    },
+    {
+      "dimension": "vertical",
+      "kind": "membership",
+      "value": [
+        "rwd_data_analytics",
+        "health_tech_saas"
+      ],
+      "weight": "want",
+      "answer_literal": "\"Analytics, SaaS\" (stated 2026-09-16). Asked as: which part of healthcare \u2014 payers, providers, pharma, pharmacy, health-tech software, real-world data, clinical trials, digital health. Payers were not named and are therefore not included; that is his answer, not an omission, and it is checkable against the six payer records in the pool."
     }
   ],
   "sector": [
@@ -61,32 +48,9 @@
   ],
   "remote_posture": "remote_friendly",
   "functional_focus": [
-    "ai_engineering_enablement",
-    "ai_imaging_data_products",
-    "ai_ml_platform",
-    "ai_product",
-    "analytics",
-    "analytics_product",
-    "applied_ai",
-    "clinical_data_products",
-    "commercial_technology",
-    "data_analytics_ai_technology",
-    "data_consulting_services",
-    "data_platform",
-    "data_platform_engineering",
-    "data_products",
-    "data_products_general_management",
-    "digital_data_ai_transformation",
-    "enterprise_ai_platform",
-    "enterprise_data_and_ai",
-    "full_stack_data_leadership",
-    "healthcare_media_data_platform",
-    "product_engineering",
-    "sales_engineering",
-    "sales_leadership",
-    "solutions_architecture",
-    "solutions_engineering",
-    "value_engineering"
+    "sales_engineering_solutions",
+    "ai_engineering",
+    "data_science_ml"
   ],
   "category": [
     "functional_leader",
@@ -103,11 +67,19 @@
     "Chief Analytics Officer",
     "VP Sales Engineering",
     "VP Solutions Engineering",
-    "Head of Sales Engineering"
+    "Head of Sales Engineering",
+    "Founding Head of Data",
+    "First Data Hire",
+    "Head of AI",
+    "VP AI",
+    "Head of Applied AI",
+    "VP Solutions Architecture",
+    "Head of Solutions Engineering",
+    "VP Sales Engineering & Solutions"
   ],
   "stack": null,
   "elicitation_notes": {
-    "operating_context": "any and all — PE/VC portfolio, corporate, and consulting are all live; no context recorded as a preference on purpose",
+    "operating_context": "any and all \u2014 PE/VC portfolio, corporate, and consulting are all live; no context recorded as a preference on purpose",
     "mandate": "open",
     "soft_signal": "Lead something",
     "comp_floor": "$250-350k base (stated 2026-08-28); comp is NOT a checkable dimension in the contract, so this filtered sourcing, not annotation",
@@ -115,14 +87,14 @@
     "engagement_shape": "full-time employee and fractional/advisory both open (stated 2026-08-28)",
     "functional_focus": "sales engineering leadership folded into preferences (stated 2026-08-28)",
     "category": {
-      "answer_literal": "Derived 2026-09-11 by the Tower session from the candidate's own recorded statements of 2026-08-28 — seniority: 'VP/SVP and founding/first-exec both live, ranked together'; soft signal: 'Lead something' — read as functional_leader and executive together. Not over_market: the stated $250-350k base sits inside what posted VP/SVP data seats state. The playbook's three step-0 questions were not asked as such; the candidate is the operator and corrects this in one line."
+      "answer_literal": "Derived 2026-09-11 by the Tower session from the candidate's own recorded statements of 2026-08-28 \u2014 seniority: 'VP/SVP and founding/first-exec both live, ranked together'; soft signal: 'Lead something' \u2014 read as functional_leader and executive together. Not over_market: the stated $250-350k base sits inside what posted VP/SVP data seats state. The playbook's three step-0 questions were not asked as such; the candidate is the operator and corrects this in one line."
     },
     "titles": {
-      "answer_literal": "Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct."
+      "answer_literal": "Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct. Widened 2026-09-16 on the operator's ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks \u2014 a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list."
     },
     "comp_structure": {
       "cash_floor_stated": true,
-      "answer_literal": "$250-350k base (stated 2026-08-28) — recorded 2026-09-11 under the key the derivation reads; the same statement sits under comp_floor"
+      "answer_literal": "$250-350k base (stated 2026-08-28) \u2014 recorded 2026-09-11 under the key the derivation reads; the same statement sits under comp_floor"
     }
   },
   "elicited": "2026-08-27",
@@ -217,7 +189,7 @@
       {
         "id": "data-analytics",
         "label": "Data & Analytics",
-        "narrative": "Data & Analytics — data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct.",
+        "narrative": "Data & Analytics \u2014 data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct.",
         "titles": [
           "VP Data & Analytics",
           "VP Analytics",
@@ -232,7 +204,7 @@
         "expected_thickness": 1,
         "derived_from": [
           "functional_focus: 'data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded'",
-          "titles: \"Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct.\""
+          "titles: \"Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct.\""
         ],
         "status": "kept",
         "judged": "2026-09-11",
@@ -241,7 +213,7 @@
       {
         "id": "sales-engineering",
         "label": "Sales & Engineering",
-        "narrative": "Sales & Engineering — data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct.",
+        "narrative": "Sales & Engineering \u2014 data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct.",
         "titles": [
           "VP Sales Engineering",
           "VP Solutions Engineering",
@@ -251,12 +223,16 @@
         "expected_thickness": 1,
         "derived_from": [
           "functional_focus: 'data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded'",
-          "titles: \"Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct.\""
+          "titles: \"Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct.\""
         ],
         "status": "kept",
         "judged": "2026-09-11",
         "judged_note": "derived_from quotes the operator's own 2026-08-28 functional_focus statement naming both this lane's titles and the other lane's in one sentence; every title in this lane is a seat name the operator actually gave, so kept as its own lane rather than merged or dropped."
       }
     ]
-  }
+  },
+  "vertical": [
+    "rwd_data_analytics",
+    "health_tech_saas"
+  ]
 }

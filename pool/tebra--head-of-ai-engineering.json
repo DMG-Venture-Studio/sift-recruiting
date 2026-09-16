@@ -7,8 +7,10 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "healthcare_adjacent",
-  "functional_focus": "ai_engineering_enablement",
-  "seniority": "vp",
+  "functional_focus": [
+    "ai_engineering"
+  ],
+  "seniority": "head_of",
   "remote_posture": "remote_friendly",
   "location": "United States - Remote; strong preference for West Coast / Pacific Time",
   "comp_notes": "Zone 1 (National Average) $224,000 - $325,000 USD (geo-zone based)",
@@ -32,5 +34,10 @@
     "locator": "4713311005"
   },
   "closes": null,
-  "requirements": []
+  "requirements": [],
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "provider"
+  ]
 }

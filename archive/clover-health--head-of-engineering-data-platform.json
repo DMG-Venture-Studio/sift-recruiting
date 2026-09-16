@@ -17,8 +17,10 @@
   "company_type": null,
   "company_stage": null,
   "sector": "healthcare",
-  "functional_focus": "data_platform_engineering",
-  "seniority": null,
+  "functional_focus": [
+    "data_platform_engineering"
+  ],
+  "seniority": "head_of",
   "remote_posture": "remote_friendly",
   "location": "Remote - USA",
   "comp_notes": "Competitive base salary and equity opportunities, performance-based bonus program, 401k matching and an Employee Stock Purchase Plan, as the posting states; no salary range stated.",
@@ -38,5 +40,9 @@
     }
   ],
   "closure_evidence": "'7983258' absent from https://boards-api.greenhouse.io/v1/boards/cloverhealth/jobs?content=true \u2014 the authoritative source's own listing no longer carries it",
-  "closure_date": "2026-09-15"
+  "closure_date": "2026-09-15",
+  "industry": "health_insurance",
+  "vertical": [
+    "payer"
+  ]
 }

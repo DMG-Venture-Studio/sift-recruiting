@@ -7,8 +7,10 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "hypergrowth",
   "sector": "healthcare",
-  "functional_focus": "data_platform",
-  "seniority": "vp",
+  "functional_focus": [
+    "data_platform_engineering"
+  ],
+  "seniority": "director",
   "remote_posture": "hybrid",
   "location": "San Francisco, California (primary); Denver, Colorado (secondary). Ashby workplace type hybrid.",
   "comp_notes": "Estimated starting annual base salary range $225,000 to $322,000 USD; posting states the range is a guideline from Pave data.",
@@ -25,5 +27,10 @@
   ],
   "retrieved": "2026-08-28",
   "closure_evidence": "absent from Candid Health's Ashby posting-api board on 2026-08-28; no engineering-leadership role among ~12 live jobs",
-  "closure_date": "2026-08-28"
+  "closure_date": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "provider"
+  ]
 }

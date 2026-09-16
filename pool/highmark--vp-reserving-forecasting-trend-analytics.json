@@ -7,7 +7,9 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "healthcare",
-  "functional_focus": "actuarial_analytics",
+  "functional_focus": [
+    "actuarial_finance_analytics"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "Pittsburgh, PA / PA Working at Home (posting lists 51 locations)",
@@ -48,5 +50,9 @@
     "endpoint": "https://highmarkhealth.wd1.myworkdayjobs.com/wday/cxs/highmarkhealth/highmark/job/PA-Working-at-Home---Pennsylvania/VP-Reserving-Forecasting---Trend_J282083",
     "locator": "VP-Reserving-Forecasting---Trend_J282083"
   },
-  "closes": null
+  "closes": null,
+  "industry": "health_insurance",
+  "vertical": [
+    "payer"
+  ]
 }

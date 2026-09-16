@@ -7,7 +7,10 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "healthcare",
-  "functional_focus": "ai_ml_platform",
+  "functional_focus": [
+    "ai_engineering",
+    "data_platform_engineering"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "Minnetonka, Minnesota (flexible remote within the U.S.)",
@@ -19,5 +22,9 @@
       "note": "Posting identifies Optum Tech within UnitedHealth Group."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "health_insurance",
+  "vertical": [
+    "payer"
+  ]
 }

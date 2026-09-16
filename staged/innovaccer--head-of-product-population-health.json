@@ -7,8 +7,11 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "healthcare",
-  "functional_focus": "data_products",
-  "seniority": "vp",
+  "functional_focus": [
+    "data_products",
+    "clinical_informatics"
+  ],
+  "seniority": "head_of",
   "remote_posture": "remote_friendly",
   "location": "Remote, United States",
   "comp_notes": null,
@@ -19,5 +22,10 @@
       "note": "$275M Series F confirming venture-backed growth stage."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "care_delivery_value_based"
+  ]
 }

@@ -7,7 +7,10 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "healthcare",
-  "functional_focus": "data_platform",
+  "functional_focus": [
+    "data_platform_engineering",
+    "analytics_bi"
+  ],
   "seniority": "vp",
   "remote_posture": "hybrid",
   "location": "Hybrid - Atlanta or Philadelphia, Wednesdays in office; posting states remote may be considered for other U.S. locations",
@@ -36,5 +39,10 @@
     "locator": "5994327004"
   },
   "closes": null,
-  "requirements": []
+  "requirements": [],
+  "industry": "healthcare",
+  "vertical": [
+    "rwd_data_analytics",
+    "health_tech_saas"
+  ]
 }

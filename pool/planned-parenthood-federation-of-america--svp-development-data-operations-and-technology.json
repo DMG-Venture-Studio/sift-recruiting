@@ -17,7 +17,10 @@
   "company_type": "other",
   "company_stage": null,
   "sector": "healthcare",
-  "functional_focus": "development_data_operations",
+  "functional_focus": [
+    "analytics_bi",
+    "data_platform_engineering"
+  ],
   "seniority": "evp_svp",
   "remote_posture": "hybrid",
   "location": "Washington, DC or New York, NY (hybrid)",
@@ -34,7 +37,11 @@
     },
     {
       "url": "https://jobs.lever.co/ppfa/2bba59ee-9575-49d5-a4d8-1a11e9766879",
-      "note": "Pooled on the strength of the title's content — a Senior Vice President over data, analytics, operations and technology at a healthcare organization — not on string equality with the plan's 'SVP Data & Analytics'; the function is fundraising (development) operations, and the posting's 20-year fundraising-operations ask is an experience claim, not a credential, so `requirements` is empty and a reader must weigh it. `functional_focus: development_data_operations` names that function honestly rather than the candidate's own vocabulary."
+      "note": "Pooled on the strength of the title's content \u2014 a Senior Vice President over data, analytics, operations and technology at a healthcare organization \u2014 not on string equality with the plan's 'SVP Data & Analytics'; the function is fundraising (development) operations, and the posting's 20-year fundraising-operations ask is an experience claim, not a credential, so `requirements` is empty and a reader must weigh it. `functional_focus: development_data_operations` names that function honestly rather than the candidate's own vocabulary."
     }
+  ],
+  "industry": "healthcare",
+  "vertical": [
+    "provider"
   ]
 }

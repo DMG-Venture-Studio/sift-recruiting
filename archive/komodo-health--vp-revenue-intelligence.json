@@ -7,7 +7,10 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "healthcare",
-  "functional_focus": "commercial_technology",
+  "functional_focus": [
+    "analytics_bi",
+    "enterprise_it_applications"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "United States - open to US remote, or SF/NYC hybrid",
@@ -21,5 +24,10 @@
   ],
   "retrieved": "2026-08-28",
   "closure_evidence": "Greenhouse API 404 for komodohealth/8536420002 on 2026-08-28 while the same board served other jobs",
-  "closure_date": "2026-08-28"
+  "closure_date": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "rwd_data_analytics",
+    "health_tech_saas"
+  ]
 }

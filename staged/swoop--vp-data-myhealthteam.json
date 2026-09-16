@@ -7,7 +7,10 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "life_sciences",
-  "functional_focus": "data_platform",
+  "functional_focus": [
+    "data_platform_engineering",
+    "analytics_bi"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "Remote, United States; optional two days per week at One Post Plaza, San Francisco for Bay Area candidates",
@@ -23,5 +26,10 @@
       "note": "MyHealthTeam acquisition explains why this role exists as a consolidation mandate."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "digital_health",
+    "rwd_data_analytics"
+  ]
 }

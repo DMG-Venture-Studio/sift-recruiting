@@ -7,7 +7,10 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "healthcare",
-  "functional_focus": "enterprise_data_and_ai",
+  "functional_focus": [
+    "data_platform_engineering",
+    "ai_engineering"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "Remote, United States",
@@ -19,5 +22,9 @@
       "note": "Employer posting; site API carries posted_date 2026-08-26, location Remote, pay range."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "provider"
+  ]
 }

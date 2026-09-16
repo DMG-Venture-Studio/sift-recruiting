@@ -7,7 +7,11 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "life_sciences",
-  "functional_focus": "data_analytics_ai_technology",
+  "functional_focus": [
+    "data_platform_engineering",
+    "analytics_bi",
+    "ai_engineering"
+  ],
   "seniority": "vp",
   "remote_posture": "hybrid",
   "location": "San Diego, CA or Princeton, NJ (tagged #LI-Hybrid)",
@@ -44,5 +48,9 @@
     "endpoint": "https://bristolmyerssquibb.wd5.myworkdayjobs.com/wday/cxs/bristolmyerssquibb/BMS/job/San-Diego---RayzeBio/Vice-President--Data--Analytics--AI---Technology_R1602812",
     "locator": "Vice-President--Data--Analytics--AI---Technology_R1602812"
   },
-  "closes": "2026-09-21"
+  "closes": "2026-09-21",
+  "industry": "life_sciences",
+  "vertical": [
+    "pharma_biotech"
+  ]
 }

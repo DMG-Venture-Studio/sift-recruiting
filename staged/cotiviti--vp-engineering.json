@@ -7,7 +7,9 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "established",
   "sector": "healthcare",
-  "functional_focus": "product_engineering",
+  "functional_focus": [
+    "data_platform_engineering"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "US Nationwide Remote",
@@ -23,5 +25,10 @@
       "note": "CTO hire that frames the engineering org this role joins."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "payer",
+    "rwd_data_analytics"
+  ]
 }

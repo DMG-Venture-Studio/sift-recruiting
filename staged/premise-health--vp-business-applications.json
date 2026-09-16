@@ -7,7 +7,9 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "established",
   "sector": "healthcare",
-  "functional_focus": "enterprise_applications",
+  "functional_focus": [
+    "enterprise_it_applications"
+  ],
   "seniority": "vp",
   "remote_posture": "hybrid",
   "location": "Brentwood, TN (Nashville metro)",
@@ -36,5 +38,10 @@
       "note": "record-verifier binding: employer career-site page (Radancy), structured job data, datePosted 2026-06-17"
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "provider",
+    "care_delivery_value_based"
+  ]
 }
