@@ -44,6 +44,7 @@ from typing import Any
 JUDGMENTS = ('floated', 'passed', 'placed', 'declined')
 MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
 UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
+UNKNOWN_SOURCE = ''  # a row from before #640's rank/score source
 UNLISTED_KEY = 'unlisted'  # spliced in (#400: the escape names itself)
 LIVE_JUDGMENTS = frozenset(('floated',))  # spliced in (#430)
 DRAFT_NOTE_PREFIX = 'draft:'  # a drafted, not floated, act (#71)
@@ -97,15 +98,29 @@ class MachineSnapshot:
     it (#468). `UNLABELLED_TIER_SCALE` for a row recorded before the label existed; carried through
     uninterpreted, exactly like `Mark.weight`, because this module's job is to say what a row holds
     and never what a domain's words mean.
+
+    `tier` is `None` for a ranking that cut no tie groups at all (#639) — the served `match` tool's
+    own case, which has no decision-layer engine and so no tiering to report. Serving a constant
+    there (every row `tier=1`) reads as data to a reader who cannot tell it apart from a real one,
+    and `sift.render.tiny_corpus_artifact.train`'s bias term is collinear with exactly that kind of
+    constant column. Omitting the field is the honest state; `tier_scale` is meaningless without a
+    `tier` and stays `UNLABELLED_TIER_SCALE` alongside it.
+
+    `rank_source`/`score_source` name which authority actually produced `rank`/`score` (#640,
+    ADR-0006's fourth clause) — `RETRIEVAL_SOURCE` unless a declared preference reordered the list,
+    in which case `rank_source` names that preference instead. `UNKNOWN_SOURCE` for a row recorded
+    before this field existed, the same posture `UNLABELLED_TIER_SCALE` holds for `tier_scale`.
     """
 
     score: float
     rank: int
-    tier: int
     ranked_from: int
     model: str
     preferences: tuple[Mark, ...]
+    tier: int | None = None
     tier_scale: str = UNLABELLED_TIER_SCALE
+    score_source: str = UNKNOWN_SOURCE
+    rank_source: str = UNKNOWN_SOURCE
 
 
 @dataclass(frozen=True)
@@ -182,17 +197,26 @@ def parse_mark(raw: Mapping[str, object]) -> Mark:
 
 
 def parse_machine_snapshot(raw: Mapping[str, object] | None) -> MachineSnapshot | None:
-    """`raw["machine"]` into a `MachineSnapshot`, or `None` when the entry has no machine side."""
+    """`raw["machine"]` into a `MachineSnapshot`, or `None` when the entry has no machine side.
+
+    `tier` absent or `null` reads as `None` — no tier was ever recorded (#639) — never as a guessed
+    integer. `rank_source`/`score_source` absent or empty read as `UNKNOWN_SOURCE`, the same
+    graceful posture `tier_scale` already holds: a row from the rendered CLI path, which does not
+    yet write these two fields, must stay readable rather than refused.
+    """
     if raw is None:
         return None
+    tier = raw.get("tier")
     return MachineSnapshot(
         score=float(raw["score"]),
         rank=int(raw["rank"]),
-        tier=int(raw["tier"]),
         ranked_from=int(raw["ranked_from"]),
         model=str(raw["model"]),
         preferences=tuple(parse_mark(m) for m in raw.get("preferences", [])),
+        tier=int(tier) if tier is not None else None,
         tier_scale=str(raw.get("tier_scale") or UNLABELLED_TIER_SCALE),
+        score_source=str(raw.get("score_source") or UNKNOWN_SOURCE),
+        rank_source=str(raw.get("rank_source") or UNKNOWN_SOURCE),
     )
 
 
@@ -487,18 +511,30 @@ class MatchContractError(ValueError):
     """
 
 
-def machine_snapshot(row: Mapping[str, Any], ranked_from: int, model: str) -> MachineSnapshot:
+def machine_snapshot(
+    row: Mapping[str, Any],
+    ranked_from: int,
+    model: str,
+    *,
+    ordering_authority: str = UNKNOWN_SOURCE,
+    declared_preference: Sequence[str] = (),
+) -> MachineSnapshot:
     """One ranked row as the machine's side of a judgment — what `record.py` writes to the ledger.
 
     `score` is whatever ordered this run — a cosine similarity, or a reciprocal-rank-fused score if
-    the pipeline fused; the ranking report names which (`ordering_authority`) and the snapshot
-    records the model beside it, so a number read back off the ledger months later is still
-    attributable to the run that produced it.
+    the pipeline fused; the ranking report names which (`ordering_authority`) and `score_source`
+    carries it through, so a number read back off the ledger months later is still attributable to
+    the run that produced it. `rank_source` is that same authority unless `declared_preference`
+    reordered the pool instead (#493) — the choice `sift.mcp.match_trace._rank_source` makes on the
+    served side, read off this module's own labels (`ordering_authority`) rather than the served
+    path's `"retrieval"` (#640). Both default to `UNKNOWN_SOURCE`, so a caller that still omits
+    them reads as "not recorded" rather than a fabricated value.
 
     Built through `ledger.parse_mark`, so a mark this ranking produced that the ledger would refuse
     is refused here, at the moment it is produced, rather than at the moment somebody tries to
     record a judgment on it.
     """
+    rank_source = ", ".join(declared_preference) if declared_preference else ordering_authority
     return MachineSnapshot(
         score=float(row["score"]),
         rank=int(row["rank"]),
@@ -507,6 +543,8 @@ def machine_snapshot(row: Mapping[str, Any], ranked_from: int, model: str) -> Ma
         ranked_from=int(ranked_from),
         model=str(model),
         preferences=tuple(parse_mark(mark) for mark in row["marks"]),
+        score_source=ordering_authority,
+        rank_source=rank_source,
     )
 
 
@@ -524,12 +562,21 @@ def snapshot_dict(snapshot: MachineSnapshot) -> dict[str, object]:
     so a caller that hand-typed this dict and got one wrong would raise `KeyError` rather than the
     `LedgerContractError` a refusal is built from. Building the dataclass and serializing it here
     is what makes that impossible rather than merely tested.
+
+    `tier`/`tier_scale` are omitted together when `snapshot.tier` is `None` (#639) — a reader sees
+    their absence, never a fabricated pair.
     """
+    tier_fields: dict[str, object] = (
+        {"tier": snapshot.tier, "tier_scale": snapshot.tier_scale}
+        if snapshot.tier is not None
+        else {}
+    )
     return {
         "score": snapshot.score,
+        "score_source": snapshot.score_source,
         "rank": snapshot.rank,
-        "tier": snapshot.tier,
-        "tier_scale": snapshot.tier_scale,
+        "rank_source": snapshot.rank_source,
+        **tier_fields,
         "ranked_from": snapshot.ranked_from,
         "model": snapshot.model,
         "preferences": [mark_dict(mark) for mark in snapshot.preferences],
@@ -569,12 +616,20 @@ def read_ranking_report(path: Path) -> Mapping[str, Any]:
 def row_snapshot(report: Mapping[str, Any], row: Mapping[str, Any]) -> dict[str, object]:
     """One ranked `row` of `report` as the machine-side object `record.py --machine` reads.
 
-    The report supplies what a row alone cannot: how many records it was ranked out of, and which
-    model embedded them. Built through `machine_snapshot`, so a mark the ledger would refuse is
-    refused here rather than at the moment somebody tries to record a judgment on it.
+    The report supplies what a row alone cannot: how many records it was ranked out of, which
+    model embedded them, and what actually ordered it (`ordering_authority`/`declared_preference`,
+    passed through to `machine_snapshot`'s `score_source`/`rank_source`). Built through
+    `machine_snapshot`, so a mark the ledger would refuse is refused here rather than at the moment
+    somebody tries to record a judgment on it.
     """
     return snapshot_dict(
-        machine_snapshot(row, report[RANKING_RANKED_FROM_KEY], str(report[RANKING_MODEL_KEY]))
+        machine_snapshot(
+            row,
+            report[RANKING_RANKED_FROM_KEY],
+            str(report[RANKING_MODEL_KEY]),
+            ordering_authority=str(report["ordering_authority"]),
+            declared_preference=report.get("declared_preference") or (),
+        )
     )
 
 

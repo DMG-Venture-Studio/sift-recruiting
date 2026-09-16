@@ -1,0 +1,27 @@
+{
+  "id": "swoop--vp-data-myhealthteam",
+  "title": "VP of Data, MyHealthTeam",
+  "company": "Swoop",
+  "mandate": "Swoop is consolidating data engineering, analytics, governance and AI readiness for its MyHealthTeam business under one executive. The first-year job is structural: build a multiyear data architecture roadmap explicitly aligned to AI capability, then systematize ingestion across product databases, Google Analytics and media platforms so the sources stop being handled one-off. Alongside that, the posting wants analytics moved up from reporting to strategic insight generation, and clear patterns defined for putting AI and LLM tooling into everyday workflows. Governance, data quality standards and service-level improvement are named as the operational floor underneath all of it.",
+  "context": "MyHealthTeam runs online communities for people living with chronic and rare conditions, reaching millions monthly; Swoop acquired it in January 2025 and monetizes that audience through pharma engagement, which is why the ingestion scope spans product data and media platforms together. The posting was reposted roughly three weeks before capture, so this is an active search rather than a dormant listing. Reporting line and team size are not stated, though the role spans both engineering and analytics teams.",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "growth",
+  "sector": "life_sciences",
+  "functional_focus": "data_platform",
+  "seniority": "vp",
+  "remote_posture": "remote_friendly",
+  "location": "Remote, United States; optional two days per week at One Post Plaza, San Francisco for Bay Area candidates",
+  "comp_notes": "$220,000 - $260,000 annually",
+  "source_url": "https://builtin.com/job/vp-data-myhealthteam/9188405",
+  "evidence": [
+    {
+      "url": "https://swoop.com/blog/new-mountain-capital-establishes-swoop-as-independent-company-to-power-the-omnichannel-revolution-in-healthcare-engagement/",
+      "note": "New Mountain Capital established Swoop as an independent PE-backed company."
+    },
+    {
+      "url": "https://businesswire.com/news/home/20250107212436/en/Swoop-Expands-Patient-Centric-Engagement-with-Acquisition-of-MyHealthTeam-a-Leading-Opted-In-Patient-Community-in-the-U.S",
+      "note": "MyHealthTeam acquisition explains why this role exists as a consolidation mandate."
+    }
+  ],
+  "retrieved": "2026-08-28"
+}

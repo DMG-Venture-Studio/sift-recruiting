@@ -34,6 +34,7 @@ POSITIVE_JUDGMENTS = frozenset(('floated', 'placed'))
 NEGATIVE_JUDGMENTS = frozenset(('declined', 'passed'))
 MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
 UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
+UNKNOWN_SOURCE = ''  # a row from before #640's rank/score source
 SELF_DESCRIBING_TIERS_LANDED = '2026-09-03'  # (#468)
 TWO_SIDED_CAPTURE_LANDED = '2026-08-28'  # spliced in (#411)
 TRAIN_MIN_JUDGMENTS = 30  # spliced in (#411 AC-1)
@@ -73,15 +74,29 @@ class MachineSnapshot:
     it (#468). `UNLABELLED_TIER_SCALE` for a row recorded before the label existed; carried through
     uninterpreted, exactly like `Mark.weight`, because this module's job is to say what a row holds
     and never what a domain's words mean.
+
+    `tier` is `None` for a ranking that cut no tie groups at all (#639) — the served `match` tool's
+    own case, which has no decision-layer engine and so no tiering to report. Serving a constant
+    there (every row `tier=1`) reads as data to a reader who cannot tell it apart from a real one,
+    and `sift.render.tiny_corpus_artifact.train`'s bias term is collinear with exactly that kind of
+    constant column. Omitting the field is the honest state; `tier_scale` is meaningless without a
+    `tier` and stays `UNLABELLED_TIER_SCALE` alongside it.
+
+    `rank_source`/`score_source` name which authority actually produced `rank`/`score` (#640,
+    ADR-0006's fourth clause) — `RETRIEVAL_SOURCE` unless a declared preference reordered the list,
+    in which case `rank_source` names that preference instead. `UNKNOWN_SOURCE` for a row recorded
+    before this field existed, the same posture `UNLABELLED_TIER_SCALE` holds for `tier_scale`.
     """
 
     score: float
     rank: int
-    tier: int
     ranked_from: int
     model: str
     preferences: tuple[Mark, ...]
+    tier: int | None = None
     tier_scale: str = UNLABELLED_TIER_SCALE
+    score_source: str = UNKNOWN_SOURCE
+    rank_source: str = UNKNOWN_SOURCE
 
 
 @dataclass(frozen=True)
@@ -141,17 +156,26 @@ def parse_mark(raw: Mapping[str, object]) -> Mark:
 
 
 def parse_machine_snapshot(raw: Mapping[str, object] | None) -> MachineSnapshot | None:
-    """`raw["machine"]` into a `MachineSnapshot`, or `None` when the entry has no machine side."""
+    """`raw["machine"]` into a `MachineSnapshot`, or `None` when the entry has no machine side.
+
+    `tier` absent or `null` reads as `None` — no tier was ever recorded (#639) — never as a guessed
+    integer. `rank_source`/`score_source` absent or empty read as `UNKNOWN_SOURCE`, the same
+    graceful posture `tier_scale` already holds: a row from the rendered CLI path, which does not
+    yet write these two fields, must stay readable rather than refused.
+    """
     if raw is None:
         return None
+    tier = raw.get("tier")
     return MachineSnapshot(
         score=float(raw["score"]),
         rank=int(raw["rank"]),
-        tier=int(raw["tier"]),
         ranked_from=int(raw["ranked_from"]),
         model=str(raw["model"]),
         preferences=tuple(parse_mark(m) for m in raw.get("preferences", [])),
+        tier=int(tier) if tier is not None else None,
         tier_scale=str(raw.get("tier_scale") or UNLABELLED_TIER_SCALE),
+        score_source=str(raw.get("score_source") or UNKNOWN_SOURCE),
+        rank_source=str(raw.get("rank_source") or UNKNOWN_SOURCE),
     )
 
 
@@ -240,9 +264,13 @@ def require_one_tier_scale(entries: Sequence[LedgerEntry]) -> tuple[LedgerEntry,
     unlabelled one, are caught. Two *unlabelled* rows that came from different tierings are not —
     nothing recorded enough to tell, which is the whole reason the label exists from
     `SELF_DESCRIBING_TIERS_LANDED` onward. Rows with no machine side are ignored here; they carry no
-    tier and `require_two_sided` is what refuses them.
+    tier and `require_two_sided` is what refuses them. A row whose machine side carries no `tier` at
+    all (#639 — a served, untiered ranking) is ignored the same way: there is no integer there to
+    disagree with anything, so counting its `tier_scale` would flag a `MixedTierScales` conflict
+    that never happened.
     """
-    scales = {e.machine.tier_scale for e in entries if e.machine is not None}
+    tiered = (e.machine for e in entries if e.machine is not None and e.machine.tier is not None)
+    scales = {machine.tier_scale for machine in tiered}
     if len(scales) > 1:
         raise MixedTierScales(scales)
     return tuple(entries)
@@ -287,24 +315,39 @@ def dimensions_seen(entries: Sequence[LedgerEntry]) -> tuple[str, ...]:
     return tuple(sorted(names))
 
 
-def feature_names(dimensions: Sequence[str]) -> tuple[str, ...]:
+def has_tier(entries: Sequence[LedgerEntry]) -> bool:
+    """Whether every `entries` row carries a real `tier` — dropped as a feature otherwise (#639).
+
+    A row with no tier (`MachineSnapshot.tier` is `None` — the served `match` tool's own honest
+    absence, since it cuts no tie groups) is not a zero to substitute: mixing a real tier with a
+    fabricated one would give the model a column that means two different things depending on the
+    row. A ledger fed only by such rows used to carry a `tier` column that was the same constant on
+    every row — collinear with the bias term, a feature that carries no information while looking
+    like one.
+    """
+    return bool(entries) and all(entry.machine.tier is not None for entry in entries)
+
+
+def feature_names(dimensions: Sequence[str], *, has_tier: bool) -> tuple[str, ...]:
     """The design matrix's own column names, in the exact order `feature_vector` fills them."""
-    names = ["bias", "score", "tier"]
+    names = ["bias", "score", *(["tier"] if has_tier else [])]
     for dimension in dimensions:
         names.extend(f"{dimension}:{status}" for status in MARK_STATUSES)
     return tuple(names)
 
 
-def feature_vector(entry: LedgerEntry, dimensions: Sequence[str]) -> list[float]:
-    """One entry's row: bias, score, tier, then one-hot mark status per `dimensions`.
+def feature_vector(entry: LedgerEntry, dimensions: Sequence[str], *, has_tier: bool) -> list[float]:
+    """One entry's row: bias, score, tier (when `has_tier`), then one-hot mark status.
 
-    A `dimension` absent from this entry's own marks contributes an all-zero block — "never asked,"
-    the same absence-means-absence rule `ledger.MachineSnapshot.preferences` already holds.
+    One block per `dimensions` entry. A `dimension` absent from this entry's own marks contributes
+    an all-zero block — "never asked," the same absence-means-absence rule `ledger.MachineSnapshot.
+    preferences` already holds.
 
     `tier` enters as a plain number, which is only meaningful because `train` has already refused a
-    ledger whose rows come from more than one tiering (`require_one_tier_scale`, #468).
+    ledger whose rows come from more than one tiering (`require_one_tier_scale`, #468) — and is
+    dropped entirely when any row carries none (#639), rather than read as a fabricated zero.
     """
-    row = [1.0, entry.machine.score, float(entry.machine.tier)]
+    row = [1.0, entry.machine.score, *([float(entry.machine.tier)] if has_tier else [])]
     status_by_dimension = {mark.dimension: mark.status for mark in entry.machine.preferences}
     for dimension in dimensions:
         status = status_by_dimension.get(dimension)
@@ -331,8 +374,12 @@ def build_design_matrix(
 ) -> tuple[np.ndarray, np.ndarray, tuple[str, ...], tuple[str, ...]]:
     """`(X, y, feature_names, dimensions)` over every two-sided `entries` row."""
     dimensions = dimensions_seen(entries)
-    names = feature_names(dimensions)
-    x = np.array([feature_vector(entry, dimensions) for entry in entries], dtype=np.float64)
+    tiered = has_tier(entries)
+    names = feature_names(dimensions, has_tier=tiered)
+    x = np.array(
+        [feature_vector(entry, dimensions, has_tier=tiered) for entry in entries],
+        dtype=np.float64,
+    )
     y = np.array([outcome(entry) for entry in entries], dtype=np.float64)
     return x, y, names, dimensions
 
@@ -394,10 +441,22 @@ def leave_one_out(
 
 
 def side_by_side_orderings(
-    entries: Sequence[LedgerEntry], weights: np.ndarray, dimensions: Sequence[str]
+    entries: Sequence[LedgerEntry],
+    weights: np.ndarray,
+    dimensions: Sequence[str],
+    *,
+    has_tier: bool,
 ) -> list[dict[str, object]]:
-    """Every entry's heuristic rank (by `machine.score`) beside its learned rank (AC-3)."""
-    x = np.array([feature_vector(entry, dimensions) for entry in entries], dtype=np.float64)
+    """Every entry's heuristic rank (by `machine.score`) beside its learned rank (AC-3).
+
+    `has_tier` must be the same flag `weights` was fitted with (`build_design_matrix`'s own) — the
+    design matrix built here has to have the identical column count or `x @ weights` is a shape
+    mismatch, not a wrong answer.
+    """
+    x = np.array(
+        [feature_vector(entry, dimensions, has_tier=has_tier) for entry in entries],
+        dtype=np.float64,
+    )
     probability = predict_proba(x, weights)
     heuristic_order = sorted(range(len(entries)), key=lambda i: -entries[i].machine.score)
     learned_order = sorted(range(len(entries)), key=lambda i: -probability[i])
@@ -456,7 +515,9 @@ def train(
         "weights": dict(zip(names, (round(float(w), 4) for w in weights), strict=True)),
         "leave_one_out": loo,
         "leave_one_out_accuracy": round(loo_accuracy, 4),
-        "orderings": side_by_side_orderings(two_sided, weights, dimensions),
+        "orderings": side_by_side_orderings(
+            two_sided, weights, dimensions, has_tier=has_tier(two_sided)
+        ),
         "adoption_note": (
             "the learned ranker is a third column, never a silent replacement of cosine or the "
             "structured marks — adopting it for real ranking is an explicit operator choice"

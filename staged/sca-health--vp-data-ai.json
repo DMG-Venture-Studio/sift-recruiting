@@ -1,0 +1,23 @@
+{
+  "id": "sca-health--vp-data-ai",
+  "title": "Vice President Data and Artificial Intelligence",
+  "company": "SCA Health (Optum / UnitedHealth Group)",
+  "mandate": "An explicitly greenfield executive seat owning enterprise data strategy, platform and governance plus the AI/ML capability \u2014 from MLOps foundations through clinical decision support and operational AI \u2014 for the largest ambulatory surgery company in the US. The brief spans a multi-year cloud data platform roadmap, EHR and practice-system integration (HST, Athena, eCW), a responsible-AI framework including an AI review board and FDA SaMD tracking, and building the technical team from scratch to serve 300+ facilities. Direct partnership with the CMO, CFO, COO and clinical leaders is written into the role.",
+  "context": "Reports directly to the CIO as one of eight direct reports. SCA Health, part of Optum, runs 370+ ambulatory surgical centers and 400+ specialty clinics with 15,000+ teammates. The posting frames the hire as building the data and AI foundation that will define the company's competitive position for the next decade, and prefers experience operating in a PE-backed or acquisition-driven environment. Posted 2026-08-26.",
+  "company_type": "corporate",
+  "company_stage": "established",
+  "sector": "healthcare",
+  "functional_focus": "enterprise_data_and_ai",
+  "seniority": "vp",
+  "remote_posture": "remote_friendly",
+  "location": "Remote, United States",
+  "comp_notes": "$225,000 - $275,000/yr (verbatim), UHG-standard benefits",
+  "source_url": "https://careers.sca.health/jobs/48822",
+  "evidence": [
+    {
+      "url": "https://careers.sca.health/jobs/48822",
+      "note": "Employer posting; site API carries posted_date 2026-08-26, location Remote, pay range."
+    }
+  ],
+  "retrieved": "2026-08-28"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "ingram-content--vp-application-services",
+  "title": "VP, Application Services",
+  "company": "Ingram Content Group",
+  "mandate": "Provide executive-level product, technical and strategic leadership across Ingram Content Group's software engineering, software architecture, data engineering and AI functions. Year one: own operational excellence and on-time delivery of the applications portfolio through disciplined processes and accountable teams, set engineering standards for architecture and quality, and drive AI/ML initiatives into production \u2014 including scaling AI-assisted development tooling and platform engineering across 50+ engineers.",
+  "context": "Sits on the IT senior leadership team at the La Vergne, TN headquarters (greater Nashville), leading diverse engineering teams in a matrix organization with scaled agile delivery. Ingram is the largest book distribution and content logistics company. SmartRecruiters API flags the role onsite (remote:false, hybrid:false). Released 2026-07-16.",
+  "company_type": "corporate",
+  "company_stage": "established",
+  "sector": "distribution",
+  "functional_focus": "enterprise_it",
+  "seniority": "vp",
+  "remote_posture": "onsite",
+  "location": "1 Ingram Blvd, La Vergne, TN 37086 (greater Nashville)",
+  "comp_notes": null,
+  "source_url": "https://jobs.smartrecruiters.com/IngramContentGroup1/744000138198869-vp-application-services",
+  "requirements": [
+    {
+      "name": "bachelors_degree",
+      "field": "degrees",
+      "requires": [
+        "BS",
+        "BA",
+        "MS",
+        "MBA",
+        "PhD"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "url": "https://api.smartrecruiters.com/v1/companies/IngramContentGroup1/postings/744000138198869",
+      "note": "record-verifier binding: SmartRecruiters postings API, released 2026-07-16, remote:false"
+    }
+  ],
+  "retrieved": "2026-08-28"
+}

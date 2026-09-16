@@ -1,0 +1,27 @@
+{
+  "id": "kipu-health--vp-sales-engineering-solution-architecture",
+  "title": "VP, Sales Engineering & Solution Architecture",
+  "company": "Kipu Health",
+  "mandate": "Build Kipu's unified Solution Architect function by consolidating today's separate sales engineer and sales specialist roles into a single technical-sales organization. Year one is org design and change leadership: assess current technical sales talent against the new model, recruit externally where needed, define a single defensible comp band with People and Finance, and stand up the operating cadence \u2014 scorecards, QBRs, deal-coverage metrics, win-rate impact, time-to-answer on escalations. The posting frames it as a build role and a seat at the table.",
+  "context": "Reports directly to the CRO as a peer to the heads of New Business, Growth & Expansion, and Revenue Operations. Open because Kipu \u2014 a behavioral-health EMR, CRM and RCM platform, TCV-backed \u2014 is restructuring its technical sales function into one solution-architect model; this hire leads the transition and owns the resulting team. Posted 2026-08-12; verified via the ADP Workforce Now career-center API.",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "growth",
+  "sector": "healthcare",
+  "functional_focus": "sales_engineering",
+  "seniority": "vp",
+  "remote_posture": "remote_friendly",
+  "location": "United States (remote)",
+  "comp_notes": "Not stated \u2014 'highly competitive salary based on your local market'",
+  "source_url": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=254765ba-54c2-40a1-9a0f-8d338c4e4b28&ccId=19000101_000001&lang=en_US",
+  "evidence": [
+    {
+      "url": "https://www.kipuhealth.com/news/kipu-announces-strategic-investment-from-tcv-appoints-paul-joiner-as-ceo-and-rick-pharr-as-coo/",
+      "note": "TCV strategic investment - PE/VC portfolio"
+    },
+    {
+      "url": "https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions?cid=254765ba-54c2-40a1-9a0f-8d338c4e4b28",
+      "note": "record-verifier binding: ADP career-center API, req live 2026-08-28"
+    }
+  ],
+  "retrieved": "2026-08-28"
+}

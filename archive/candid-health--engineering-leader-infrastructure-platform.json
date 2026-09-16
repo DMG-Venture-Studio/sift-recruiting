@@ -1,0 +1,29 @@
+{
+  "id": "candid-health--engineering-leader-infrastructure-platform",
+  "title": "Engineering Leader - Infrastructure & Platform",
+  "company": "Candid Health",
+  "mandate": "This is a manager-of-managers seat owning the entire technical foundation under Candid's revenue-cycle platform: scalability, reliability, application performance, data pipelines, developer experience, load testing and AI tooling strategy. Year one means taking three existing teams \u2014 Production Infrastructure, Developer Infrastructure and Data Engineering \u2014 and getting them to deliver against best-in-class quality, durability and performance standards for a platform that provider customers run mission-critical financial workflows on. Beyond execution, the hire defines technical strategy with company and product leadership, designs the systems and architecture to hit long-term objectives, and recruits engineers and managers. They also partner with security, data privacy and compliance on customer data protection, disaster recovery and internal controls.",
+  "context": "The posting states the hire reports directly to the Head of Engineering and works closely with the founders and leadership team. Team shape is specified: at least three distinct teams to start \u2014 Production Infrastructure (compute, networking, observability, data storage, auth), Developer Infrastructure (internal tooling, dev productivity, AI tooling, testing infra, CI/CD) and Data Engineering (streaming, eventing, data warehouse, reporting infra). Qualifications ask for 6+ years in a software engineering leadership position as a Senior Manager or Manager of Managers, with prior experience managing and developing engineering managers, so this layer sits above existing tech leads.",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "hypergrowth",
+  "sector": "healthcare",
+  "functional_focus": "data_platform",
+  "seniority": "vp",
+  "remote_posture": "hybrid",
+  "location": "San Francisco, California (primary); Denver, Colorado (secondary). Ashby workplace type hybrid.",
+  "comp_notes": "Estimated starting annual base salary range $225,000 to $322,000 USD; posting states the range is a guideline from Pave data.",
+  "source_url": "https://jobs.ashbyhq.com/candidhealth/455315d8-a1da-4121-afdd-eedb405c0d1d",
+  "evidence": [
+    {
+      "url": "https://techcrunch.com/2025/02/12/six-months-after-raising-29m-candid-health-nabs-another-52-5m-to-ease-medical-billing/",
+      "note": "$52.5M Series C six months after a $29M round, supporting hypergrowth pace."
+    },
+    {
+      "url": "https://www.oakhcft.com/news/candid-health-raises-52-5-million-series-c-to-enhance-genai-features-expand-revenue-cycle-automation-platform-to-more-providers",
+      "note": "Lead investor Oak HC/FT announcement of the Series C."
+    }
+  ],
+  "retrieved": "2026-08-28",
+  "closure_evidence": "absent from Candid Health's Ashby posting-api board on 2026-08-28; no engineering-leadership role among ~12 live jobs",
+  "closure_date": "2026-08-28"
+}

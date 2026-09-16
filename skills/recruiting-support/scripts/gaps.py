@@ -35,6 +35,7 @@ POSITIVE_JUDGMENTS = frozenset(('floated', 'placed'))
 NEGATIVE_JUDGMENTS = frozenset(('declined', 'passed'))
 MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
 UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
+UNKNOWN_SOURCE = ''  # a row from before #640's rank/score source
 TWO_SIDED_CAPTURE_LANDED = '2026-08-28'  # spliced in (#407)
 MIN_JUDGMENTS_FOR_RATES = 10  # spliced in (#407 AC-3)
 _CONFLICTING_STATUSES = ('missed', 'gated_out')
@@ -73,15 +74,29 @@ class MachineSnapshot:
     it (#468). `UNLABELLED_TIER_SCALE` for a row recorded before the label existed; carried through
     uninterpreted, exactly like `Mark.weight`, because this module's job is to say what a row holds
     and never what a domain's words mean.
+
+    `tier` is `None` for a ranking that cut no tie groups at all (#639) — the served `match` tool's
+    own case, which has no decision-layer engine and so no tiering to report. Serving a constant
+    there (every row `tier=1`) reads as data to a reader who cannot tell it apart from a real one,
+    and `sift.render.tiny_corpus_artifact.train`'s bias term is collinear with exactly that kind of
+    constant column. Omitting the field is the honest state; `tier_scale` is meaningless without a
+    `tier` and stays `UNLABELLED_TIER_SCALE` alongside it.
+
+    `rank_source`/`score_source` name which authority actually produced `rank`/`score` (#640,
+    ADR-0006's fourth clause) — `RETRIEVAL_SOURCE` unless a declared preference reordered the list,
+    in which case `rank_source` names that preference instead. `UNKNOWN_SOURCE` for a row recorded
+    before this field existed, the same posture `UNLABELLED_TIER_SCALE` holds for `tier_scale`.
     """
 
     score: float
     rank: int
-    tier: int
     ranked_from: int
     model: str
     preferences: tuple[Mark, ...]
+    tier: int | None = None
     tier_scale: str = UNLABELLED_TIER_SCALE
+    score_source: str = UNKNOWN_SOURCE
+    rank_source: str = UNKNOWN_SOURCE
 
 
 @dataclass(frozen=True)
@@ -141,17 +156,26 @@ def parse_mark(raw: Mapping[str, object]) -> Mark:
 
 
 def parse_machine_snapshot(raw: Mapping[str, object] | None) -> MachineSnapshot | None:
-    """`raw["machine"]` into a `MachineSnapshot`, or `None` when the entry has no machine side."""
+    """`raw["machine"]` into a `MachineSnapshot`, or `None` when the entry has no machine side.
+
+    `tier` absent or `null` reads as `None` — no tier was ever recorded (#639) — never as a guessed
+    integer. `rank_source`/`score_source` absent or empty read as `UNKNOWN_SOURCE`, the same
+    graceful posture `tier_scale` already holds: a row from the rendered CLI path, which does not
+    yet write these two fields, must stay readable rather than refused.
+    """
     if raw is None:
         return None
+    tier = raw.get("tier")
     return MachineSnapshot(
         score=float(raw["score"]),
         rank=int(raw["rank"]),
-        tier=int(raw["tier"]),
         ranked_from=int(raw["ranked_from"]),
         model=str(raw["model"]),
         preferences=tuple(parse_mark(m) for m in raw.get("preferences", [])),
+        tier=int(tier) if tier is not None else None,
         tier_scale=str(raw.get("tier_scale") or UNLABELLED_TIER_SCALE),
+        score_source=str(raw.get("score_source") or UNKNOWN_SOURCE),
+        rank_source=str(raw.get("rank_source") or UNKNOWN_SOURCE),
     )
 
 

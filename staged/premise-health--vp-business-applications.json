@@ -1,0 +1,40 @@
+{
+  "id": "premise-health--vp-business-applications",
+  "title": "Business Applications Vice President",
+  "company": "Premise Health",
+  "mandate": "Own strategy, implementation and optimization of the enterprise business-application portfolio \u2014 ERP, HRIS and workforce platforms, ServiceNow/ITSM, CRM, legal and finance systems \u2014 for a 5,000+ employee, $1B+ revenue direct-healthcare operator. Year one centers on ERP strategy and standardization, HRIS and workforce-platform strategy for a large distributed clinical workforce with complex scheduling, credentialing and payroll, and building a 24x7-capable applications organization.",
+  "context": "Partners with the executive suite (CIO, CFO, CHRO, COO, CRO, CGO, GC) \u2014 a senior technology seat in the CIO org, explicitly chartered to build and lead a high-performing applications organization including operating-model design. OMERS Private Equity-owned. HIPAA-regulated; healthcare ERP plus EMR/RCM integration experience wanted. Posted 2026-06-17 on the employer site, Brentwood TN (Nashville metro).",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "established",
+  "sector": "healthcare",
+  "functional_focus": "enterprise_applications",
+  "seniority": "vp",
+  "remote_posture": "hybrid",
+  "location": "Brentwood, TN (Nashville metro)",
+  "comp_notes": null,
+  "source_url": "https://jobs.premisehealth.com/job/brentwood/business-applications-vice-president/1388/96565410016",
+  "requirements": [
+    {
+      "name": "bachelors_degree",
+      "field": "degrees",
+      "requires": [
+        "BS",
+        "BA",
+        "MS",
+        "MBA",
+        "PhD"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "url": "https://www.premisehealth.com/resources/news/omers-private-equity-completes-acquisition-of-premise-health/",
+      "note": "OMERS Private Equity owner"
+    },
+    {
+      "url": "https://jobs.premisehealth.com/job/brentwood/business-applications-vice-president/1388/96565410016",
+      "note": "record-verifier binding: employer career-site page (Radancy), structured job data, datePosted 2026-06-17"
+    }
+  ],
+  "retrieved": "2026-08-28"
+}

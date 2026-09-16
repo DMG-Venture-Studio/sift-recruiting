@@ -19,10 +19,12 @@ across the window's sweeps. Yield alone lies in a thin market: a source that nev
 cannot lose it. Thickness alone lies in a rich one: plenty exists and this source stopped finding
 it.
 
-Each slice gets one of four readings -- HEALTHY, SOURCE_EXHAUSTED, THIN_MARKET, NOTHING_POSTED --
-and the report states the thresholds every reading was decided against. **A reading is a named
-situation and nothing more.** What to do about one is your coverage skill's business, not this
-script's: it knows what your sources are and what a person can actually do about one.
+Each slice gets one of three readings -- HEALTHY, SOURCE_EXHAUSTED, NOTHING_POSTED -- computed from
+that slice's own numbers alone, never from the window's own thickness verdict
+(AS_EXPECTED_OR_THICKER or THINNER), which is a separate fact about the whole window and printed on
+its own line. The report states the thresholds every reading was decided against. **A reading is a
+named situation and nothing more.** What to do about one is your coverage skill's business, not
+this script's: it knows what your sources are and what a person can actually do about one.
 
 Usage:
     coverage.py record --ledger sourcing.jsonl --motion M --source S --query Q --returned N
@@ -59,6 +61,7 @@ SCOPE_KEY = 'scope'
 COUNT_KEYS = ('returned', 'new_to_pool', 'dead_on_verify', 'excluded')  # the four dispositions of what came back
 SOURCE_GROUPING = 'source'
 MOTION_GROUPING = 'motion'
+WINDOW_LEVEL = 'window'  # what the window's own thickness verdict is about
 COLLAPSE_FRACTION = 0.5  # a collapse, named once (#508)
 MIN_SWEEPS_FOR_TREND = 2
 MIN_ZERO_SWEEPS = 2
@@ -94,13 +97,14 @@ class ThicknessVerdict(StrEnum):
 class CoverageReading(StrEnum):
     """One slice's reading: a named situation, never a move.
 
-    Four words and no fifth. What to do about any of them is the generated repository's skill's
-    business — see this module's own docstring, and the check that keeps it that way.
+    Three words and no fourth (#729 dropped `THIN_MARKET`, unreachable the moment a slice's
+    reading stopped taking the window's thickness verdict as an input — see the module docstring).
+    What to do about any of them is the generated repository's skill's business — see this
+    module's own docstring, and the check that keeps it that way.
     """
 
     HEALTHY = "HEALTHY"
     SOURCE_EXHAUSTED = "SOURCE_EXHAUSTED"
-    THIN_MARKET = "THIN_MARKET"
     NOTHING_POSTED = "NOTHING_POSTED"
 
 
@@ -296,13 +300,17 @@ class CoverageReport:
     """One window's coverage: its thickness verdict once, and a slice per source and per motion.
 
     `rows_outside_window` counts what was read and not used, so a report over an empty window says
-    "forty rows, none inside thirty days" rather than looking like an empty ledger.
+    "forty rows, none inside thirty days" rather than looking like an empty ledger. `level` is
+    always `WINDOW_LEVEL` (#729) — a constant rather than something computed, since a report is
+    always about one window — carried as a field rather than left implicit so a reader (and a
+    served response) never has to infer from position which reading `thickness_verdict` is about.
     """
 
     window_days: int
     thickness: int
     expected_thickness: int
     thickness_verdict: ThicknessVerdict
+    level: str
     by_source: tuple[CoverageSlice, ...]
     by_motion: tuple[CoverageSlice, ...]
     rows_in_window: int
@@ -344,28 +352,29 @@ def _trend(rows: Sequence[SweepRow]) -> YieldTrend:
     return YieldTrend.RISING if later > earlier else YieldTrend.FLAT
 
 
-def reading_for(verdict: ThicknessVerdict, trend: YieldTrend) -> CoverageReading:
-    """The one reading a thickness verdict and a yield trend produce — see the module's own table.
+def slice_reading_for(rows: Sequence[SweepRow], trend: YieldTrend) -> CoverageReading:
+    """The one reading a slice's own numbers produce — see the module's own table (#729).
 
-    A named function rather than a table literal inside the report builder, so the classifier can
-    be called with a crafted pair and checked directly. It returns a situation and nothing else:
-    what to do about one is the generated repository's skill's business.
+    Never a `ThicknessVerdict`: a slice has no honest thickness comparison of its own (the module
+    docstring says why), so this takes only what the slice itself can answer — whether it ever
+    returned anything, and its own yield trend. A named function rather than a table literal
+    inside the report builder, so the classifier can be called with a crafted pair and checked
+    directly. It returns a situation and nothing else: what to do about one is the generated
+    repository's skill's business.
     """
-    if verdict is ThicknessVerdict.THINNER:
-        return (
-            CoverageReading.NOTHING_POSTED
-            if trend is YieldTrend.ZERO
-            else CoverageReading.THIN_MARKET
-        )
+    if not any(row.returned for row in rows):
+        return CoverageReading.NOTHING_POSTED
     if trend in (YieldTrend.COLLAPSING, YieldTrend.ZERO):
         return CoverageReading.SOURCE_EXHAUSTED
     return CoverageReading.HEALTHY
 
 
-def _slice_for(
-    grouped_by: str, name: str, rows: Sequence[SweepRow], verdict: ThicknessVerdict
-) -> CoverageSlice:
-    """One grouping's rows as a slice: its counts, its trend, and the reading they produce."""
+def _slice_for(grouped_by: str, name: str, rows: Sequence[SweepRow]) -> CoverageSlice:
+    """One grouping's rows as a slice: its counts, its trend, and the reading they alone produce.
+
+    Never takes the window's `ThicknessVerdict` (#729): a slice's reading has to be answerable from
+    that slice's own rows, so a caller cannot even pass one in by mistake.
+    """
     trend = _trend(rows)
     return CoverageSlice(
         grouped_by=grouped_by,
@@ -375,18 +384,16 @@ def _slice_for(
         new_to_pool=sum(row.new_to_pool for row in rows),
         yield_rate=round(_yield_of(rows), 4),
         yield_trend=trend,
-        reading=reading_for(verdict, trend),
+        reading=slice_reading_for(rows, trend),
     )
 
 
-def _grouped(
-    rows: Sequence[SweepRow], grouped_by: str, verdict: ThicknessVerdict
-) -> tuple[CoverageSlice, ...]:
+def _grouped(rows: Sequence[SweepRow], grouped_by: str) -> tuple[CoverageSlice, ...]:
     """Every slice of `rows` under one grouping, named in a stable order."""
     buckets: dict[str, list[SweepRow]] = {}
     for row in rows:
         buckets.setdefault(getattr(row, grouped_by), []).append(row)
-    return tuple(_slice_for(grouped_by, name, buckets[name], verdict) for name in sorted(buckets))
+    return tuple(_slice_for(grouped_by, name, buckets[name]) for name in sorted(buckets))
 
 
 def _thresholds_sentence() -> str:
@@ -413,8 +420,8 @@ def coverage_report(
 
     Thickness is the distinct seats the window found — the sum of `new_to_pool`, which is distinct
     by construction, since a record already in the pool cannot be new to it a second time. It is
-    one number for the whole window and every slice's reading is that one verdict crossed with that
-    slice's own yield trend.
+    one number for the whole window, carrying `level: "window"`; every slice's reading is computed
+    from that slice's own rows alone, never crossed with the window's thickness verdict (#729).
 
     Raises:
         CoverageContractError: `window_days` or `expected_thickness` is not a positive number. A
@@ -444,8 +451,9 @@ def coverage_report(
         thickness=thickness,
         expected_thickness=expected_thickness,
         thickness_verdict=verdict,
-        by_source=_grouped(inside, SOURCE_GROUPING, verdict),
-        by_motion=_grouped(inside, MOTION_GROUPING, verdict),
+        level=WINDOW_LEVEL,
+        by_source=_grouped(inside, SOURCE_GROUPING),
+        by_motion=_grouped(inside, MOTION_GROUPING),
         rows_in_window=len(inside),
         rows_outside_window=len(rows) - len(inside),
         thresholds=_thresholds_sentence(),
@@ -477,6 +485,7 @@ def coverage_report_dict(report: CoverageReport) -> dict[str, object]:
         "thickness": report.thickness,
         "expected_thickness": report.expected_thickness,
         "thickness_verdict": report.thickness_verdict.value,
+        "level": report.level,
         "by_source": [_slice_dict(one) for one in report.by_source],
         "by_motion": [_slice_dict(one) for one in report.by_motion],
         "rows_in_window": report.rows_in_window,

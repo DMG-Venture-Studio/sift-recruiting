@@ -1,0 +1,36 @@
+{
+  "id": "medidata--vp-professional-services-data",
+  "title": "VP Professional Services, Data Experience",
+  "company": "Medidata (Dassault Systemes)",
+  "mandate": "Lead and scale Medidata's data consulting practice \u2014 the professional-services arm of its Data Experience business \u2014 with full P&L accountability. The VP sets the practice's strategic vision, builds and manages customer-facing delivery teams, owns executive-level client relationships, optimizes delivery and operational metrics, and feeds customer insight back into the data product roadmap. Requires hands-on fluency in cloud data platforms, BI tooling, data strategy and governance.",
+  "context": "Medidata, acquired by Dassault Systemes in 2019, runs one of the dominant clinical-trial data platforms for life-sciences sponsors. The posting is live with an active apply link and carries five geo-differentiated US salary bands. Explicitly hybrid with on-site days at Iselin, NJ. Requires a bachelor's degree in a technical or business field and 15+ years in technology, data or analytics.",
+  "company_type": "corporate",
+  "company_stage": "established",
+  "sector": "life_sciences",
+  "functional_focus": "data_consulting_services",
+  "seniority": "vp",
+  "remote_posture": "hybrid",
+  "location": "Iselin, NJ (hybrid, on-site days required)",
+  "comp_notes": "Geo-banded: NYC Metro $216,000-$288,000; CA Bay Area $227,250-$303,000; Boston $212,250-$283,000; TX/OH $189,750-$253,000; other US $193,500-$258,000",
+  "source_url": "https://www.medidata.com/en/careers/vp-professional-services-data-experience-546647/job/",
+  "requirements": [
+    {
+      "name": "bachelors_degree",
+      "field": "degrees",
+      "requires": [
+        "BS",
+        "BA",
+        "MS",
+        "MBA",
+        "PhD"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "url": "https://www.medidata.com/en/careers/vp-professional-services-data-experience-546647/job/",
+      "note": "Fetched 2026-08-28, apply button present."
+    }
+  ],
+  "retrieved": "2026-08-28"
+}

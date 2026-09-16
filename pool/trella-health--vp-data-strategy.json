@@ -1,0 +1,40 @@
+{
+  "id": "trella-health--vp-data-strategy",
+  "title": "Vice President, Data Strategy",
+  "company": "Trella Health",
+  "mandate": "Trella wants one executive to own the entire data and AI agenda for a company whose product is post-acute and community-care claims intelligence. Year one is producing a multi-year data and AI roadmap with real KPIs and ROI milestones attached, then standing up the lakehouse architecture, ELT and orchestration to deliver it, while shipping AI/ML capability spanning traditional ML, NLP and generative applications. Because the product is the data, this person owns both the internal analytics estate and the customer-facing embedded analytics that get sold. A governance mandate rides alongside: HIPAA, SOC 2, state privacy law, de-identification and explicit PHI policy for AI training and vendor integrations. In practice this is a builder's mandate \u2014 assemble a multi-disciplinary org rather than inherit one.",
+  "context": "The role reports to the Chief Technology Officer and is scoped to build and mentor teams across data engineering, analytics engineering, data science, ML engineering, BI and data governance \u2014 six sub-disciplines, implying these functions are today scattered or thin rather than consolidated. Current team size is not stated. Trella has grown by acquisition (PlayMaker Health, Repisodic), a common trigger for consolidating data leadership. Requirements are 10+ years in data and analytics leadership including 5+ years managing multi-disciplinary teams, with claims, EHR, clinical coding and HL7/FHIR depth.",
+  "company_type": "pe_vc_portfolio",
+  "company_stage": "growth",
+  "sector": "healthcare",
+  "functional_focus": "data_platform",
+  "seniority": "vp",
+  "remote_posture": "hybrid",
+  "location": "Hybrid - Atlanta or Philadelphia, Wednesdays in office; posting states remote may be considered for other U.S. locations",
+  "comp_notes": null,
+  "source_url": "https://job-boards.greenhouse.io/trellahealth/jobs/5994327004",
+  "evidence": [
+    {
+      "url": "https://www.cresseyco.com/news/cressey-company-makes-significant-growth-investment-in-trella-health",
+      "note": "Cressey & Company growth investment establishes PE ownership."
+    },
+    {
+      "url": "https://www.trellahealth.com/newsroom/press-release/trella-health-receives-significant-growth-investment-from-cressey-company/",
+      "note": "Company's own announcement of the round."
+    },
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/trellahealth/jobs",
+      "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://boards-api.greenhouse.io/v1/boards/trellahealth/jobs \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own greenhouse API for 5994327004. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    }
+  ],
+  "retrieved": "2026-08-28",
+  "narrative": "Vice President, Data Strategy. Trella wants one executive to own the entire data and AI agenda for a company whose product is post-acute and community-care claims intelligence. Year one is producing a multi-year data and AI roadmap with real KPIs and ROI milestones attached, then standing up the lakehouse architecture, ELT and orchestration to deliver it, while shipping AI/ML capability spanning traditional ML, NLP and generative applications. Because the product is the data, this person owns both the internal analytics estate and the customer-facing embedded analytics that get sold. A governance mandate rides alongside: HIPAA, SOC 2, state privacy law, de-identification and explicit PHI policy for AI training and vendor integrations. In practice this is a builder's mandate \u2014 assemble a multi-disciplinary org rather than inherit one. The role reports to the Chief Technology Officer and is scoped to build and mentor teams across data engineering, analytics engineering, data science, ML engineering, BI and data governance \u2014 six sub-disciplines, implying these functions are today scattered or thin rather than consolidated. Current team size is not stated. Trella has grown by acquisition (PlayMaker Health, Repisodic), a common trigger for consolidating data leadership. Requirements are 10+ years in data and analytics leadership including 5+ years managing multi-disciplinary teams, with claims, EHR, clinical coding and HL7/FHIR depth.",
+  "first_seen": "2026-05-19",
+  "poster": "employer",
+  "verifier": {
+    "endpoint": "https://boards-api.greenhouse.io/v1/boards/trellahealth/jobs",
+    "locator": "5994327004"
+  },
+  "closes": null,
+  "requirements": []
+}
