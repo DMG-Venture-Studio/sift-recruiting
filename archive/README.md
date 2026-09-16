@@ -19,13 +19,23 @@ were never re-fetchable — and `retrieved` records the day the last copy was ta
 
 ## What is here now
 
-Four closures dated 2026-08-28, found by the field run that seeded this directory, and two dated
-2026-09-15, found by the migration of that run's pool onto the v2 record contract
+Seven closures. Four dated 2026-08-28, found by the field run that seeded this directory. Two
+dated 2026-09-15, found while migrating that run's pool onto the v2 record contract
 (`pointclickcare--svp-gm-acute-payer`, absent from Lever; `unlearn--vp-product`, absent from Ashby).
 
-**Read the current measured cadence with care.** Four of the six closures carry a `closure_date`
-equal to their own `retrieved` date, because the 2026-08-28 run captured and buried them in the
-same session. That makes the measured median time-to-close 0 days and the suggested cadence 1 day,
-which is a true statement about six rows and a misleading one about the market. The number becomes
-meaningful once closures are found by a `verify` run that post-dates the capture — the two from
-2026-09-15 are the first of that kind.
+And one that is different in kind: `clover-health--head-of-engineering-data-platform`, found the
+same day by a `verify` run over a pool that was already live — the board answered with 65 other
+openings and simply no longer carried posting 7983258. **This is the first closure this practice
+caught by watching rather than by importing**, which is the whole behaviour the directory exists to
+support. It is also the record whose board-stated `first_seen` of 2026-06-04 independently
+confirmed the migration's method that morning, so it went from evidence to archive inside a day —
+a fair illustration of why `retrieved` dates every cached field.
+
+**Read the current measured cadence with care.** Four of the seven closures carry a
+`closure_date` equal to their own `retrieved` date, because the 2026-08-28 run captured and buried
+them in the same session. That drags the measured median time-to-close to 0 days and the suggested
+cadence to 1 day — a true statement about seven rows and a misleading one about the market, since
+the median is still being set by the four same-day rows. The number becomes meaningful as closures
+accumulate that were found by `verify` runs post-dating their capture; there are three of those
+now, and the Clover one above is the first found by watching a live pool rather than by importing
+an old one.
