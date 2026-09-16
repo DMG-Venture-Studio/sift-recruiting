@@ -29,6 +29,12 @@
       "field": "functional_focus",
       "kind": "membership",
       "weight": "want"
+    },
+    {
+      "name": "vertical",
+      "field": "vertical",
+      "kind": "membership",
+      "weight": "want"
     }
   ],
   "query_fields": {
@@ -187,6 +193,23 @@
         "professional_services_consulting",
         "sales_engineering_solutions",
         "sales_leadership"
+      ]
+    },
+    "vertical": {
+      "required": false,
+      "vocabulary": [
+        "care_delivery_value_based",
+        "clinical_research_cro",
+        "digital_health",
+        "health_services_consulting",
+        "health_tech_saas",
+        "medtech_devices",
+        "payer",
+        "pharma_biotech",
+        "pharmacy_pbm",
+        "provider",
+        "rwd_data_analytics",
+        "serves_healthcare"
       ]
     }
   }

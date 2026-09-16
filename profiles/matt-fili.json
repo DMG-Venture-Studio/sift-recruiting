@@ -23,21 +23,22 @@
       "dimension": "functional_focus",
       "kind": "membership",
       "value": [
-        "ai_engineering",
-        "analytics_bi",
-        "clinical_informatics",
-        "data_platform_engineering",
-        "data_products",
-        "data_science_ml",
-        "enterprise_it_applications",
-        "general_management",
-        "product_management",
-        "professional_services_consulting",
         "sales_engineering_solutions",
-        "sales_leadership"
+        "ai_engineering",
+        "data_science_ml"
       ],
       "weight": "want",
-      "answer_literal": "data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded Carried onto the 14-value vocabulary mechanically on 2026-09-16 (docs/decisions/2026-09-16-functional-focus-vocabulary.md): the 26 old values map onto 12 of the 14, excluding exactly the two this statement excludes. NOT re-elicited \u2014 the old list was built by enumerating the corpus rather than by asking, so 12-of-14 is still satisfied by nearly every record. Re-ask alongside the industry/vertical/company_size questions already owed."
+      "answer_literal": "\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `sales_engineering_solutions` and `ai_engineering` are his two words; `data_science_ml` is included as the modelling half of \"applied AI\" and is the one value here he did not say outright \u2014 drop it if that reads wrong."
+    },
+    {
+      "dimension": "vertical",
+      "kind": "membership",
+      "value": [
+        "rwd_data_analytics",
+        "health_tech_saas"
+      ],
+      "weight": "want",
+      "answer_literal": "\"Analytics, SaaS\" (stated 2026-09-16). Asked as: which part of healthcare \u2014 payers, providers, pharma, pharmacy, health-tech software, real-world data, clinical trials, digital health. Payers were not named and are therefore not included; that is his answer, not an omission, and it is checkable against the six payer records in the pool."
     }
   ],
   "sector": [
@@ -47,18 +48,9 @@
   ],
   "remote_posture": "remote_friendly",
   "functional_focus": [
-    "ai_engineering",
-    "analytics_bi",
-    "clinical_informatics",
-    "data_platform_engineering",
-    "data_products",
-    "data_science_ml",
-    "enterprise_it_applications",
-    "general_management",
-    "product_management",
-    "professional_services_consulting",
     "sales_engineering_solutions",
-    "sales_leadership"
+    "ai_engineering",
+    "data_science_ml"
   ],
   "category": [
     "functional_leader",
@@ -75,7 +67,15 @@
     "Chief Analytics Officer",
     "VP Sales Engineering",
     "VP Solutions Engineering",
-    "Head of Sales Engineering"
+    "Head of Sales Engineering",
+    "Founding Head of Data",
+    "First Data Hire",
+    "Head of AI",
+    "VP AI",
+    "Head of Applied AI",
+    "VP Solutions Architecture",
+    "Head of Solutions Engineering",
+    "VP Sales Engineering & Solutions"
   ],
   "stack": null,
   "elicitation_notes": {
@@ -90,7 +90,7 @@
       "answer_literal": "Derived 2026-09-11 by the Tower session from the candidate's own recorded statements of 2026-08-28 \u2014 seniority: 'VP/SVP and founding/first-exec both live, ranked together'; soft signal: 'Lead something' \u2014 read as functional_leader and executive together. Not over_market: the stated $250-350k base sits inside what posted VP/SVP data seats state. The playbook's three step-0 questions were not asked as such; the candidate is the operator and corrects this in one line."
     },
     "titles": {
-      "answer_literal": "Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct."
+      "answer_literal": "Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct. Widened 2026-09-16 on the operator's ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks \u2014 a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list."
     },
     "comp_structure": {
       "cash_floor_stated": true,
@@ -230,5 +230,9 @@
         "judged_note": "derived_from quotes the operator's own 2026-08-28 functional_focus statement naming both this lane's titles and the other lane's in one sentence; every title in this lane is a seat name the operator actually gave, so kept as its own lane rather than merged or dropped."
       }
     ]
-  }
+  },
+  "vertical": [
+    "rwd_data_analytics",
+    "health_tech_saas"
+  ]
 }
