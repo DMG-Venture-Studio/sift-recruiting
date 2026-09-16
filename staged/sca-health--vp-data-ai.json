@@ -22,5 +22,9 @@
       "note": "Employer posting; site API carries posted_date 2026-08-26, location Remote, pay range."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "provider"
+  ]
 }

@@ -36,5 +36,10 @@
     "locator": "4306326009"
   },
   "closes": null,
-  "requirements": []
+  "requirements": [],
+  "industry": "life_sciences",
+  "vertical": [
+    "rwd_data_analytics",
+    "medtech_devices"
+  ]
 }

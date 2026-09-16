@@ -22,5 +22,9 @@
       "note": "Oracle Recruiting API: organization GuideWell Mutual Holding Corp, WorkplaceType Hybrid."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "health_insurance",
+  "vertical": [
+    "payer"
+  ]
 }

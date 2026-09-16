@@ -22,5 +22,10 @@
       "note": "Nation-scale e-prescribing network utility; posting fetched from Workday."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "pharmacy_pbm"
+  ]
 }

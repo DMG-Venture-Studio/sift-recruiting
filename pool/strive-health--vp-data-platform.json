@@ -38,5 +38,10 @@
       "url": "https://job-boards.greenhouse.io/strivehealth/jobs/4710930006",
       "note": "`company_type` and `company_stage` are null: the posting states neither ownership nor stage; filling them is a research task, not a guess. `sector: healthcare` from the posting's own description of the business (chronic-condition and kidney care, value-based care, health-plan claims). No credential gate is stated, so `requirements` is empty."
     }
+  ],
+  "industry": "healthcare",
+  "vertical": [
+    "care_delivery_value_based",
+    "provider"
   ]
 }

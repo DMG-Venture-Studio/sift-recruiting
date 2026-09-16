@@ -34,5 +34,10 @@
     "locator": "a4fe5f84-3caa-463b-9de8-36905b3d944f"
   },
   "closes": null,
-  "requirements": []
+  "requirements": [],
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "provider"
+  ]
 }

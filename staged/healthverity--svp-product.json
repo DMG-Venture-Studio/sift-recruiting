@@ -52,5 +52,9 @@
     "PA",
     "TN",
     "VA"
+  ],
+  "industry": "healthcare",
+  "vertical": [
+    "rwd_data_analytics"
   ]
 }

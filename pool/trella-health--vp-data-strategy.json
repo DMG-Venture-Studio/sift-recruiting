@@ -39,5 +39,10 @@
     "locator": "5994327004"
   },
   "closes": null,
-  "requirements": []
+  "requirements": [],
+  "industry": "healthcare",
+  "vertical": [
+    "rwd_data_analytics",
+    "health_tech_saas"
+  ]
 }

@@ -35,5 +35,10 @@
     "locator": "a558c207-8fe9-46ea-970c-456921de823b"
   },
   "closes": null,
-  "requirements": []
+  "requirements": [],
+  "industry": "life_sciences",
+  "vertical": [
+    "health_tech_saas",
+    "pharma_biotech"
+  ]
 }

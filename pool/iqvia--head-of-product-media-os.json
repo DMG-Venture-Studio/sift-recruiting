@@ -35,5 +35,10 @@
     "locator": "Product---Strategy-Director--IQVIA-Digital_R1552632"
   },
   "closes": null,
-  "requirements": []
+  "requirements": [],
+  "industry": "life_sciences",
+  "vertical": [
+    "rwd_data_analytics",
+    "clinical_research_cro"
+  ]
 }

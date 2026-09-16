@@ -25,5 +25,10 @@
       "note": "Brand structure and scale."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "life_sciences",
+  "vertical": [
+    "rwd_data_analytics",
+    "pharma_biotech"
+  ]
 }

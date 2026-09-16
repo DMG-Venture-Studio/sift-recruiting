@@ -35,5 +35,9 @@
     "locator": "Chief-Information-and-Digital-Officer--CIDO-_R1017333-1"
   },
   "closes": "2026-09-21",
-  "requirements": []
+  "requirements": [],
+  "industry": "healthcare",
+  "vertical": [
+    "pharmacy_pbm"
+  ]
 }

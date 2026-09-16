@@ -25,5 +25,10 @@
       "note": "CTO hire that frames the engineering org this role joins."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "payer",
+    "rwd_data_analytics"
+  ]
 }

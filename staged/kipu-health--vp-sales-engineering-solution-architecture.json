@@ -25,5 +25,10 @@
       "note": "record-verifier binding: ADP career-center API, req live 2026-08-28"
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "provider"
+  ]
 }

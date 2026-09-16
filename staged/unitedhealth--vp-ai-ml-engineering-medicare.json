@@ -22,5 +22,9 @@
       "note": "Posting identifies Optum Tech within UnitedHealth Group."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "health_insurance",
+  "vertical": [
+    "payer"
+  ]
 }

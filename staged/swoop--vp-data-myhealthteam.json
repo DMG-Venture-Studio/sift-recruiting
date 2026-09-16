@@ -26,5 +26,10 @@
       "note": "MyHealthTeam acquisition explains why this role exists as a consolidation mandate."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "digital_health",
+    "rwd_data_analytics"
+  ]
 }

@@ -42,5 +42,10 @@
     "endpoint": "https://api.ashbyhq.com/posting-api/job-board/pivotal-health",
     "locator": "35c406ea-10d3-4399-97c9-3098b14d3579"
   },
-  "closes": null
+  "closes": null,
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "provider"
+  ]
 }

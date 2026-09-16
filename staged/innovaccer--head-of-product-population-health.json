@@ -22,5 +22,10 @@
       "note": "$275M Series F confirming venture-backed growth stage."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "care_delivery_value_based"
+  ]
 }

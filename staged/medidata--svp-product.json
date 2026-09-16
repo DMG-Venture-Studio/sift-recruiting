@@ -33,5 +33,10 @@
       "note": "Fetched 2026-08-28, apply button present."
     }
   ],
-  "retrieved": "2026-08-28"
+  "retrieved": "2026-08-28",
+  "industry": "life_sciences",
+  "vertical": [
+    "clinical_research_cro",
+    "health_tech_saas"
+  ]
 }

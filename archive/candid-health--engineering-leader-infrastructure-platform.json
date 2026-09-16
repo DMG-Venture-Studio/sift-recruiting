@@ -27,5 +27,10 @@
   ],
   "retrieved": "2026-08-28",
   "closure_evidence": "absent from Candid Health's Ashby posting-api board on 2026-08-28; no engineering-leadership role among ~12 live jobs",
-  "closure_date": "2026-08-28"
+  "closure_date": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "provider"
+  ]
 }

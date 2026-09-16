@@ -23,5 +23,10 @@
   ],
   "retrieved": "2026-08-28",
   "closure_evidence": "absent from Overjet's Ashby posting-api board on 2026-08-28; stale HTML still served \u2014 the board API was the authoritative signal",
-  "closure_date": "2026-08-28"
+  "closure_date": "2026-08-28",
+  "industry": "healthcare",
+  "vertical": [
+    "health_tech_saas",
+    "provider"
+  ]
 }

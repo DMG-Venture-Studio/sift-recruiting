@@ -35,5 +35,10 @@
     "locator": "Head-of-R-D--AI-Integrations_R17462-1"
   },
   "closes": null,
-  "requirements": []
+  "requirements": [],
+  "industry": "life_sciences",
+  "vertical": [
+    "clinical_research_cro",
+    "health_tech_saas"
+  ]
 }
