@@ -1,8 +1,10 @@
 {
   "model": "sentence-transformers/all-MiniLM-L6-v2",
   "query_prefix": "",
-  "decided": "2026-08-28",
-  "decided_by": "field-reports/2026-08-28-cowork-field-run-4.md",
-  "provenance": "The bake-off that chose this ran on the operator's connected copy, not in this checkout: a stratified 15-of-35 subset of the operator's own pool, because the full grid could not finish inside that machine's 180s shell ceiling (field report 4, Finding 13). On that subset all-MiniLM-L6-v2 with no query instruction cleared every pathology the calibration machinery exists to catch, and the ablation, tie and tier numbers in the report are its evidence. This repository has run no bake-off of its own; the full-pool re-run under the resumable mode (#426) is field test 5's first item, and its decision record supersedes this file when it lands.",
-  "query_prefix_note": "Empty means the query side is embedded bare. The BGE family wants an instruction prefix and this model does not; the field is present and empty rather than absent so the policy is stated rather than defaulted."
+  "decided": "2026-09-15",
+  "decision_record": "field-reports/2026-09-15-embedding-bakeoff-full-pool.md",
+  "provenance": "Chosen by a full-pool bake-off run in this checkout on 2026-09-15 over all 18 records in pool/ against profiles/matt-fili.json, closing #408. It beat both BAAI/bge-base-en-v1.5 configurations on the script's own rule -- highest separation_above_floor, the real query's best match minus an off-domain null probe's best match -- by 0.4743 to 0.2130 and 0.2121. This supersedes the 2026-08-28 decision, which picked the same winner from a stratified 15-of-35 subset because the full grid could not finish inside that machine's 180-second shell ceiling; the re-run under the resumable mode (#426) is what field report 4 asked for and what this file previously said it was still waiting on.",
+  "query_prefix_note": "Empty means the query side is embedded bare. The BGE family wants an instruction prefix and this model does not; the field is present and empty rather than absent so the policy is stated rather than defaulted. Measured again on 2026-09-15: bare and instructed were within 0.001 of each other on bge and the question does not arise for the winner.",
+  "hybrid": false,
+  "hybrid_note": "The BM25 lexical channel was measured on the same pool and refused, closing #410. Fusing it by reciprocal rank fusion drove separation_above_floor NEGATIVE (-0.0004): the off-domain null probe outscored the real query. RRF keeps ranks and discards scores, so 18 records compress into a 0.005-wide band with 0.0001 between neighbours, ties in the top 10 go 6 to 9, and the dense channel's real spread is spent buying word overlap on prose that is all one register. Revisit past a few hundred records or if the corpus mixes registers. The comparison table is in the decision record."
 }

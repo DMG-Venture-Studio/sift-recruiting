@@ -8,8 +8,13 @@ The generator's own lock discipline (sift.skills.lock: a sha256 per skill direct
 it was last verified), hand-adopted per #405's ruling so the hand-written references rot visibly
 instead of silently. Run after any deliberate skill edit:
 
-    uv run --script tools/relock.py            # verify: exits 2 naming any drifted skill
-    uv run --script tools/relock.py --refresh  # re-stamp only the entries that drifted
+    uv run --script tools/relock.py                             # verify: exits 2 naming any drifted skill
+    uv run --script tools/relock.py --refresh                   # re-stamp every drifted entry
+    uv run --script tools/relock.py --refresh skills/so-what    # re-stamp only what you re-read
+
+A stamp is a claim that a person re-read that content, so the scoped form is the honest one when
+several entries have drifted and you have reviewed one: a bare `--refresh` makes that claim about
+all of them. Names that are not locked paths are refused rather than ignored.
 
 **It is also this repository's one gate, so it runs five checks that are not about the lock at
 all**, and a reader of the name alone would not expect any of them: `check_targets.main()`, the
@@ -269,9 +274,33 @@ def check_registration_order() -> int:
     return 0
 
 
+def _refresh_scope(argv: list[str]) -> tuple[bool, frozenset[str]]:
+    """Whether `--refresh` was asked for, and which paths it was scoped to (#166).
+
+    Bare `--refresh` re-stamps every drifted entry, unchanged. `--refresh <path>...` re-stamps only
+    the named ones and leaves every other drifted entry failing by name.
+
+    The scope exists because a stamp is a claim that a person re-read that content, and a bulk
+    refresh makes the same claim about everything that happens to have drifted — laundering the
+    ones nobody read. Without a per-path scope the only way to record one real re-review was to
+    forge the rest, which is why the drifted entries this repository carried sat un-refreshed
+    rather than being cleared wrongly.
+    """
+    if "--refresh" not in argv:
+        return False, frozenset()
+    after = argv[argv.index("--refresh") + 1 :]
+    named = [arg.rstrip("/") for arg in after if not arg.startswith("-")]
+    return True, frozenset(named)
+
+
 def main() -> int:
     """Verify (default) or refresh the lock; a directory with no declared window reds by name."""
-    refresh = "--refresh" in sys.argv
+    refresh, scope = _refresh_scope(sys.argv[1:])
+    lockable = {*discovered_skills(), *STANDALONE}
+    if unknown := sorted(scope - lockable):
+        for rel in unknown:
+            print(f"refused: --refresh {rel} names no locked path — this lock covers {', '.join(sorted(lockable))}")
+        return 2
     today = datetime.now(timezone.utc).date()
     recorded = json.loads(LOCK.read_text()) if LOCK.exists() else {}
     failed = False
@@ -296,7 +325,9 @@ def main() -> int:
         # so `directory_hash` hashes nothing and returns sha256 of the empty string — indistinguishable
         # from a genuinely empty, committed skill — and used to be stamped on sight as if that
         # untracked content had been reviewed (#87).
-        about_to_stamp = entry is None or (refresh and entry["sha256"] != current)
+        # Scoped `--refresh` (#166): bare refreshes everything drifted, named refreshes only those.
+        may_refresh = refresh and (not scope or rel in scope)
+        about_to_stamp = entry is None or (may_refresh and entry["sha256"] != current)
         if about_to_stamp:
             dirty = _dirty_files(rel)
             if dirty:
@@ -314,7 +345,7 @@ def main() -> int:
             out[rel] = {"sha256": current, "verified": today.isoformat(), "stale_after_days": window}
             print(f"{rel}: stamped")
         elif entry["sha256"] != current:
-            if refresh:
+            if may_refresh:
                 out[rel] = {"sha256": current, "verified": today.isoformat(), "stale_after_days": window}
                 print(f"{rel}: stamped")
             else:
