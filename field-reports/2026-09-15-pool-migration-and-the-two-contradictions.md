@@ -8,10 +8,11 @@ concluded the machinery was sound while the practice it serves was almost empty.
 
 ## The one-line version
 
-The pool went from 3 records to 18, every one re-verified on the employer's own board that morning;
-sixteen more are held out of it by name rather than carried in on an invented date; and two
-rendered scripts that disagreed with contracts this repository itself publishes were fixed in the
-generator and re-rendered.
+The pool went from 3 records to 18, every one re-verified on the employer's own board that morning
+— and to 17 by evening, when a `verify` run caught Clover Health's posting leaving its board.
+Sixteen more records are held out of the pool by name rather than carried in on an invented date,
+and two rendered scripts that disagreed with contracts this repository itself publishes were fixed
+in the generator and re-rendered.
 
 ## What the handoff got wrong, and it mattered
 
@@ -67,6 +68,14 @@ says why, and it says what would move one into the pool.
 independently, from the same board, four days later. HEAD's newer capture was kept and the migrated
 duplicate dropped.
 
+**And then that same record closed, the same day.** A `verify` run hours later found posting
+7983258 absent from Clover's Greenhouse listing while the board answered normally with 65 other
+openings; it is now in `archive/` with that evidence, and the pool stands at 17. This is the first
+closure the practice has caught by *watching* a live pool rather than by importing an old one —
+the behaviour the whole living-corpus apparatus exists for, demonstrated on the very record that
+had validated the migration that morning. A good argument for `retrieved` dating every cached
+field: the copy in the archive is now the only one that will ever exist.
+
 Two roles turned out to be closing within six days — CVS Omnicare's CIDO and RayzeBio's VP Data,
 both stating 2026-09-21. That came from Workday's `endDate`, corroborated on the CVS record by the
 board's own `timeLeftToApply: "5 days left to apply"`, and Clario correctly got `closes: null`
@@ -90,6 +99,15 @@ about the scope: a record can fail its field contract *and* carry no text, and r
 would hide the reasons the operator needs. `--text-field` now moves both verbs together so they
 cannot be aimed at different keys.
 
+**The first version of this fix wrote the rule twice and generator review caught it.** It retyped
+the predicate and the message `read_record` already owned, and the two had *already* drifted by a
+clause in the retyping — the exact failure the duplication invites, arriving immediately. The rule
+now has one home, `unrankable_reason` in `match.py`, raised by `read_record` and listed by
+`validate`. Worse, the first version added its new function to the generator's `_MATCH_HAND_WRITTEN`
+set, which exists precisely to fail when a rule is hand-copied into that layer: registering the
+function there turned the check off instead of satisfying it. Both corrections are upstream in
+dmg-sift PR #743 and are what this repository now renders.
+
 **`verify.py` fetched boards without naming its caller.** `urllib` sends no `User-Agent`, and
 Ashby answers 403 to exactly that — a lesson already written down in this repository's own
 `connectors/boards.declaration.json` from #150, which the rendered script did not follow. Every
@@ -100,9 +118,21 @@ verifier rung took the 403, fell through to the URL-fetch floor, and the floor t
     after    18 records: 18 open, 0 closed, 0 unverifiable
 
 The default `User-Agent` is deliberately generic and deliberately not this repository's name, which
-would put every operator's traffic behind one identity; `RECRUITING_USER_AGENT` is how an operator
-says who they are. That is the declaration's own attribution rule, now obeyed by the code as well
-as the prose.
+would put every operator's traffic behind one identity; `SIFT_USER_AGENT` is how an operator says
+who they are. That is the declaration's own attribution rule, now obeyed by the code as well as the
+prose.
+
+**That variable was called `RECRUITING_USER_AGENT` when this was written, and generator review was
+right to reject the name.** The reasoning had stopped one level too shallow: correct that no single
+*repository's* name belongs in a generated artifact, but `RECRUITING_` is a single *domain's* name,
+and the generator renders grants and supplier-dedup practices from the same module. Those operators
+would have been told to set a recruiting variable. It is neutral `SIFT_USER_AGENT` on the generator
+side now, with an instance's own name arriving through `render_verify_script(user_agent_env=...)` —
+the keyword seam `record_url_paths` and the staleness windows already use. This repository passes
+nothing and takes the neutral default on purpose: per-repository derivation from the slug is
+dmg-sift #740, which will route it through the same `naming.py` the bearer-token and URL variable
+names come from, and inventing a local override first is how one repository ends up with three
+naming conventions.
 
 **The re-render was larger than the two fixes, and that was chosen.** The scripts had fallen a full
 generator cycle behind, so `render_scripts.py --write` rewrote nine of ten — 528 insertions. The
@@ -155,11 +185,16 @@ runs that post-date the capture, and the two from today are the first of that ki
 
 ## Green, at the close
 
-Ten test suites in this repository and 696 render tests in the generator. `relock.py` — this
+Ten test suites in this repository and 699 render tests in the generator (696 plus the three that now red if a rendered script ships missing a header import). `relock.py` — this
 repository's one gate, which also runs the target contract, the served-registration order, the
 relative-link check, the conventions-citation check and the plugin manifest — exits 0 with every
-lock entry clean. All ten scripts match their render. All 18 pool records pass `check_targets.py`, the served `validate_record`, and the
-now-stricter CLI `validate`; `rank` returns 18 rows across 11 tiers with zero unreadable notes;
-`verify` settles all 18 against live boards. The working tree is clean at `origin/main` plus this
-work, and the 339-commit-behind clone that held the only copy of the corpus no longer exists as a
-trap.
+lock entry clean. All ten scripts match their render, now against the reviewed generator branch
+rather than this session's first draft of it. All 17 pool records pass `check_targets.py`, the
+served `validate_record`, and the now-stricter CLI `validate`; `rank` returns 17 rows with zero
+unreadable notes; `verify` settles all 17 against live boards. The working tree is clean at
+`origin/main` plus this work, and the 339-commit-behind clone that held the only copy of the
+corpus no longer exists as a trap.
+
+The 18-record figures elsewhere in this report, and in the bake-off decision record beside it, are
+left as measured. They were true of the pool the measurements ran against, and rewriting a
+measurement to match a later pool is how a number stops meaning anything.

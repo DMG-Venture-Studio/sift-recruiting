@@ -66,8 +66,8 @@ DECAYING_SOON_STATUS = 'decaying_soon'  # spliced in (#72)
 DECAY_NEXT_STEP = 're-confirm the trigger or retire the target'  # spliced in (#72, interim text)
 RECORD_VERIFIER_KEY = 'verifier'  # spliced in (#425)
 RECORD_URL_PATHS = ('source_url',)  # spliced in (#728)
-USER_AGENT_ENV = 'RECRUITING_USER_AGENT'  # spliced in (#512)
-DEFAULT_USER_AGENT = 'sift-verify/1.0 (posting liveness check; set RECRUITING_USER_AGENT to name yourself)'  # spliced in (#512)
+USER_AGENT_ENV = 'SIFT_USER_AGENT'  # spliced in (#737)
+DEFAULT_USER_AGENT = 'sift-verify/1.0 (record liveness check; set SIFT_USER_AGENT to name yourself)'  # spliced in (#737)
 MIN_CHURN_SAMPLE = 3  # spliced in (#412)
 CADENCE_FRACTION_OF_MEDIAN = 0.5  # spliced in (#412 AC-3)
 STALE_AFTER_DAYS = 60  # this corpus's own corpus.stale_after_days
@@ -140,7 +140,13 @@ class PoolRecord:
 
 
 def _user_agent() -> str:
-    """The caller's own name for an outbound fetch — the operator's if they set one."""
+    """The caller's own name for an outbound fetch — the operator's if they set one.
+
+    Reads the module-level `USER_AGENT_ENV` rather than taking it as a parameter, and that is
+    correct in both places this function lives: the rendered script assigns its own spliced
+    `USER_AGENT_ENV` and `DEFAULT_USER_AGENT` ABOVE this definition, so the same two names resolve
+    to the instance's values there and to the generator's neutral ones here.
+    """
     return os.environ.get(USER_AGENT_ENV, "").strip() or DEFAULT_USER_AGENT
 
 

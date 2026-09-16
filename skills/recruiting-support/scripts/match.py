@@ -35,6 +35,12 @@ each one may take. `validate` checks records against them and exits non-zero if 
 what a sweep runs before a record enters the pool. A rank reports a record that reads fine and does
 not conform, with its reasons, rather than ranking it as though nobody had noticed.
 
+`validate` also reports a record no ranking could read at all — one carrying no prose in the field
+named by `--text-field` — as one more violation beside the field ones. It is the same rule `rank`
+itself applies, so the two verbs cannot disagree about which records are usable; before they shared
+it, a whole pool could pass `validate` and be refused by `rank`, one record at a time, in notes
+nothing stopped on.
+
 Field rules come in two blocks, one per record class. `fields` governs a record in the pool;
 `query_fields` governs the record a pool is ranked FOR, and `validate --query FILE` checks against
 that one. The two classes are different shapes, so checking either against the other's rules would
@@ -54,7 +60,7 @@ Usage:
                   [--no-embed-cache] [--top N] [--json]
     match.py rank --query record.json --pool DIR --contract contract.json --snapshot RECORD_ID
     match.py validate --contract contract.json (--pool DIR | --record FILE [--record FILE ...]
-                      | --query FILE [--query FILE ...])
+                      | --query FILE [--query FILE ...]) [--text-field FIELD] [--json]
 
 --snapshot prints one ranked record as the machine's side of a judgment, the exact object
 record.py reads: `match.py rank ... --snapshot r-9 | record.py record --machine - ...`.
@@ -1090,6 +1096,33 @@ class MatchRecord:
     fields: Mapping[str, Any]
 
 
+def unrankable_reason(raw: Mapping, text_field: str = TEXT_FIELD) -> str | None:
+    """Why a ranking would refuse this record, or `None` if it would not — the ONE home of the rule.
+
+    A record is rankable when the field the ranking reads holds non-blank prose, and that is the
+    whole of it. `read_record` raises this reason (prefixed with the file it came from) and
+    `match.py validate` lists it beside the field-contract violations, so the two verbs cannot
+    disagree about which records are usable.
+
+    They used to. Measured on a real 35-record corpus (#736): every record passed `validate` and
+    every record was refused by `rank`, because the field contract governs the structured fields
+    and this rule governs the prose, and nothing made the two verbs consult the same predicate. The
+    first fix wrote the rule a second time inside the validate verb; two texts that happen to agree
+    re-open the identical defect the next time either moves, so the rule lives here once instead.
+
+    Returns the reason WITHOUT a path prefix, because the two callers have different subjects: one
+    is reporting on a file it just opened, the other on a record inside a verdict that already says
+    which file it is.
+    """
+    text = raw.get(text_field)
+    if isinstance(text, str) and text.strip():
+        return None
+    return (
+        f"carries no {text_field!r} text to rank on — name the field that does with "
+        "--text-field, or add it to the record"
+    )
+
+
 def read_record(path: Path, text_field: str = TEXT_FIELD) -> MatchRecord:
     """One JSON record file, parsed — `id` falls back to the filename stem, `corpus_ids`'s rule."""
     try:
@@ -1098,13 +1131,10 @@ def read_record(path: Path, text_field: str = TEXT_FIELD) -> MatchRecord:
         raise MatchContractError(f"{path} is not a readable JSON record: {exc}") from exc
     if not isinstance(raw, dict):
         raise MatchContractError(f"{path} holds a {type(raw).__name__}, not a record object")
-    text = raw.get(text_field)
-    if not isinstance(text, str) or not text.strip():
-        raise MatchContractError(
-            f"{path} carries no {text_field!r} text to rank on — name the field that does with "
-            "--text-field, or add it to the record"
-        )
-    return MatchRecord(id=str(raw.get("id", path.stem)), text=text, fields=raw)
+    reason = unrankable_reason(raw, text_field)
+    if reason is not None:
+        raise MatchContractError(f"{path} {reason}")
+    return MatchRecord(id=str(raw.get("id", path.stem)), text=raw[text_field], fields=raw)
 
 
 def read_pool(pool_dir: Path, text_field: str = TEXT_FIELD) -> tuple[list[MatchRecord], list[str]]:
@@ -2194,11 +2224,22 @@ def cmd_validate(args: argparse.Namespace) -> int:
     its fields block: the two record classes are different shapes, and checking either against the
     other's rules would refuse it for not carrying fields it was never meant to have.
 
-    Rankability is checked too, against the same `--text-field` `rank` reads (#511). Those two
-    checks answer different questions — the contract governs the structured fields, the ranking
-    reads one key off every record — and a record can pass one while failing the other. When it
-    does, this verb is the surface that has to say so: a record it calls `conforms` and a ranking
-    then drops is named only in a note nobody gates on.
+    Rankability is checked too, through `unrankable_reason` — the same predicate `read_record`
+    raises on, not a second copy of it (#736). The two checks answer different questions: the
+    contract governs the structured fields, the ranking reads one key off every record, and a
+    record can pass one while failing the other. When it does, this verb is the surface that has to
+    say so, because a record it calls `conforms` and a ranking then drops is named only in a note
+    nobody gates on.
+
+    The reason is appended to the SAME violation list rather than short-circuiting it, and never as
+    an early return: a record can fail its field contract AND carry no prose, and refusing it for
+    the missing prose would hide the field violations the operator actually needs.
+
+    This applies to a `--query` record too, which widens the verb past #736's measured example of a
+    pool: `cmd_rank` reads the query record through the same `read_record` with the same
+    `--text-field`, so a query record with no prose is one no ranking could use either. The cost,
+    stated rather than left to be discovered: a sweep that validated a query record's structure
+    before its prose was written now fails instead of passing.
     """
     try:
         raw_contract = _read_contract(args.contract)
@@ -2225,29 +2266,6 @@ def cmd_validate(args: argparse.Namespace) -> int:
                 print(f"{result['record']}: conforms")
         print(f"{len(results)} record(s) checked, {len(failed)} refused")
     return 2 if failed else 0
-
-
-def _rankability_violations(raw: Mapping, text_field: str) -> list:
-    """Why `rank` would refuse this record, even if every field rule passed (#511).
-
-    The field contract governs the structured fields; the ranking reads exactly one key off every
-    record and refuses anything without it (`read_record`). A record that satisfies the first and
-    fails the second is the gap this closes — it passes a sweep's gate, enters the pool, and is
-    then dropped from every ranking with a note, which is not a gate.
-
-    Reported ALONGSIDE the field violations rather than instead of them, and never as an early
-    return: a record can fail its field contract while carrying no text at all, and refusing it for
-    the missing text would hide the reasons the operator actually needs. Worded as `read_record`
-    words it, because a reader who meets this message here and there should not have to work out
-    that they are the same finding.
-    """
-    text = raw.get(text_field)
-    if isinstance(text, str) and text.strip():
-        return []
-    return [
-        f"carries no {text_field!r} text to rank on — `rank` refuses it; name the field "
-        "that does with --text-field, or add it to the record"
-    ]
 
 
 def _validate_one(
@@ -2278,7 +2296,7 @@ def _validate_one(
         "checked_against": block,
         "violations": [
             *record_violations(raw, rules),
-            *_rankability_violations(raw, text_field),
+            *([reason] if (reason := unrankable_reason(raw, text_field)) else []),
         ],
     }
 
