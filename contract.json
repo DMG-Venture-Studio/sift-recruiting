@@ -23,6 +23,12 @@
           "value": "remote_friendly"
         }
       ]
+    },
+    {
+      "name": "functional_focus",
+      "field": "functional_focus",
+      "kind": "membership",
+      "weight": "want"
     }
   ],
   "query_fields": {
@@ -161,6 +167,27 @@
           "required": true
         }
       }
+    }
+  },
+  "fields": {
+    "functional_focus": {
+      "required": false,
+      "vocabulary": [
+        "actuarial_finance_analytics",
+        "ai_engineering",
+        "analytics_bi",
+        "clinical_informatics",
+        "data_platform_engineering",
+        "data_products",
+        "data_science_ml",
+        "enterprise_it_applications",
+        "general_management",
+        "people_analytics",
+        "product_management",
+        "professional_services_consulting",
+        "sales_engineering_solutions",
+        "sales_leadership"
+      ]
     }
   }
 }
