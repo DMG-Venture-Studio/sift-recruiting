@@ -120,9 +120,22 @@ because the five general questions are the same for everyone and these are not �
   operating executive get different buyer lists and different briefs.
 - **Founder ambitions.** Asked directly, because it is the most common unstated reason a strong
   candidate goes quiet three weeks in.
-- **What they are running *from*.** As load-bearing as what they are running toward, and usually
-  more specific. Two months later "he said the last board treated the CIO seat as a cost centre"
-  will explain a decline that no enum could.
+- **What's pushing, what's pulling.** Ask what would make the move worth it and, if they want to
+  say, what isn't working where they are. Offer it as two sides, not an interrogation. Plenty of
+  people aren't leaving anything; they'd just go for the right seat, and "nothing, I'd be pulled"
+  is a complete answer. Don't press if they pass. Written down in their words it still explains a
+  decline months later that no field could, so record what they offer and nothing more.
+- **Company shape: which part, how big, how far along — asked separately.** "Startup" is not one
+  answer. Ask which *part* of the market (payer, provider, pharma, pharmacy, health-tech software,
+  real-world data, clinical trials, digital health), how big in people, and how far along. Each is
+  its own `membership` preference, and "early stage, any ownership" leaves ownership unstated on
+  purpose rather than unasked.
+- **Stage as appetite, never as a survival audit.** Ask which stages they *want* next, and let
+  experience be offered rather than extracted. "Which stages have you survived" is the same defect
+  as the probe retired above: it presumes damage, and it invites a person to justify their history
+  instead of describing their appetite. If they volunteer what a stage was like, that is worth more
+  than the answer you would have pulled — record it in their words. (Ruled by the operator,
+  2026-09-16.)
 
 ## Recording it
 
