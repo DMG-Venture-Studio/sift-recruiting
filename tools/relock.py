@@ -104,6 +104,32 @@ WINDOWS = {
 # the generator's `EXEMPTIONS.md`, never a silent skip.
 EXCLUDED: dict[str, str] = {}
 
+# Subtrees a locked entry deliberately does NOT hash, per subtree: {"skills/<name>": ("sub", ...)}.
+#
+# A stamp in this lock means "a person re-read this content". That claim cannot be made about
+# generated output and should not be asked for: `skills/recruiting-support/scripts/` is rendered by
+# `tools/render_scripts.py` from the sift generator's own tested modules, so it changes on every
+# re-render, drifts this entry every time, and nobody reads the diff — on 2026-09-15 that produced
+# two re-stamps in one day, neither of which meant what a stamp is supposed to mean. Spending the
+# lock's one signal there is what makes it stop being read at all.
+#
+# The shape is the generator's own: `sift/skills/lock.py`'s `content_hash` takes `exclude_subtree`
+# and its docstring names `{"scripts"}` for exactly this case — a skill whose named subtree is
+# rendered rather than authored (dmg-sift #744, which also covers the half that is not fixable from
+# here: the lock records a `source` field distinguishing generated entries from hand-written ones,
+# and the staleness walk throws it away, so a generated entry ages on a human's clock).
+#
+# WHAT STILL CHECKS THE EXCLUDED CONTENT, because a gate that drops something silently is worse
+# than one that never had it: `tools/render_scripts.py`, run bare, rebuilds every script from the
+# generator and reds on any that differs from its render. That is a stronger guarantee than this
+# lock ever gave — byte-identical output rather than "somebody says they looked" — but it is a
+# SEPARATE command needing `$SIFT_GENERATOR`, and this repository has no CI to run either. So the
+# exclusion is printed on the entry's own line, naming the checker, rather than left for a reader
+# to infer from a hash that quietly covers less than its name suggests.
+GENERATED_SUBTREES: dict[str, tuple[str, ...]] = {
+    "skills/recruiting-support": ("scripts",),
+}
+
 # Lockable paths outside skills/ — declared explicitly rather than discovered by a walk, because
 # there are only two today and no directory to iterate them from. `directory_hash`/`_dirty_files`
 # already work on a single file or a whole directory alike (both run through `git ls-files`), so
@@ -135,12 +161,23 @@ def _git(*args: str) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
 
 
+def _is_excluded(git_path: str, rel: str) -> bool:
+    """Whether `git_path` sits under one of `rel`'s declared generated subtrees."""
+    return any(
+        git_path.startswith(f"{rel}/{sub}/") for sub in GENERATED_SUBTREES.get(rel, ())
+    )
+
+
 def _tracked_files(rel: str) -> list[str] | None:
-    """Git-relative paths tracked under `rel`, or None when ROOT is not a git checkout."""
+    """Git-relative paths tracked under `rel`, or None when ROOT is not a git checkout.
+
+    Paths under a `GENERATED_SUBTREES` entry are dropped here rather than at each call site, so the
+    hash and the uncommitted-change refusal cannot disagree about what this entry covers.
+    """
     result = _git("ls-files", "-z", "--", rel)
     if result.returncode != 0:
         return None
-    return [p for p in result.stdout.decode().split("\0") if p]
+    return [p for p in result.stdout.decode().split("\0") if p and not _is_excluded(p, rel)]
 
 
 def _directory_hash_on_disk(path: Path) -> str:
@@ -174,7 +211,11 @@ def directory_hash(rel: str) -> str:
 def _dirty_files(rel: str) -> list[str]:
     """Paths under `rel` with uncommitted changes, per `git status --porcelain`."""
     result = _git("status", "--porcelain", "--", rel)
-    return [line[3:] for line in result.stdout.decode().splitlines() if line]
+    return [
+        line[3:]
+        for line in result.stdout.decode().splitlines()
+        if line and not _is_excluded(line[3:], rel)
+    ]
 
 
 def discovered_skills() -> list[str]:
@@ -274,6 +315,20 @@ def check_registration_order() -> int:
     return 0
 
 
+def _exclusion_note(rel: str) -> str:
+    """What this entry's hash deliberately does not cover, and what covers it instead.
+
+    Printed on the clean line rather than documented only in `GENERATED_SUBTREES`, because a hash
+    that covers less than its entry name suggests is exactly the kind of thing a reader should not
+    have to go and discover.
+    """
+    subtrees = GENERATED_SUBTREES.get(rel, ())
+    if not subtrees:
+        return ""
+    named = ", ".join(f"{sub}/" for sub in subtrees)
+    return f" — not hashing {named} (generated; `tools/render_scripts.py` checks it)"
+
+
 def _refresh_scope(argv: list[str]) -> tuple[bool, frozenset[str]]:
     """Whether `--refresh` was asked for, and which paths it was scoped to (#166).
 
@@ -358,7 +413,7 @@ def main() -> int:
             if age > entry.get("stale_after_days", window):
                 print(f"{rel}: stale — unchanged but {age}d old against a {window}d window; re-verify its facts")
             else:
-                print(f"{rel}: clean ({age}d old)")
+                print(f"{rel}: clean ({age}d old){_exclusion_note(rel)}")
 
     LOCK.write_text(json.dumps(out, indent=2) + "\n")
 
