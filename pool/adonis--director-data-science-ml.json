@@ -7,7 +7,9 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "healthcare",
-  "functional_focus": "applied_ai",
+  "functional_focus": [
+    "data_science_ml"
+  ],
   "seniority": "vp",
   "remote_posture": "hybrid",
   "location": "New York City, New York (Ashby workplace type hybrid)",

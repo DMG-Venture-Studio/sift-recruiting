@@ -7,7 +7,10 @@
   "company_type": "corporate",
   "company_stage": "turnaround",
   "sector": "healthcare",
-  "functional_focus": "digital_data_ai_transformation",
+  "functional_focus": [
+    "general_management",
+    "enterprise_it_applications"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "Work from home (posting anchored OH); described as remote",

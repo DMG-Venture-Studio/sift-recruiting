@@ -7,7 +7,10 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "healthcare_adjacent",
-  "functional_focus": "analytics_product",
+  "functional_focus": [
+    "data_products",
+    "clinical_informatics"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "Minneapolis, Minnesota, with 'United States' as an additional posting location; flexible-hybrid, virtual work allowed",

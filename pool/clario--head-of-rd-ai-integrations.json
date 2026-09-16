@@ -7,7 +7,10 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "life_sciences",
-  "functional_focus": "ai_ml_platform",
+  "functional_focus": [
+    "ai_engineering",
+    "data_platform_engineering"
+  ],
   "seniority": "evp_svp",
   "remote_posture": "remote_friendly",
   "location": "Remote - US / Canada / UK",

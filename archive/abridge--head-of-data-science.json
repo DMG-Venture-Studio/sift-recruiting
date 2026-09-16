@@ -7,7 +7,9 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "hypergrowth",
   "sector": "healthcare",
-  "functional_focus": "data_science",
+  "functional_focus": [
+    "data_science_ml"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "SF Office listed; Ashby posting API reports isRemote true. Abridge has offices in San Francisco, New York and Pittsburgh.",

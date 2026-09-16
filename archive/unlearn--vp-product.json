@@ -7,7 +7,10 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "life_sciences",
-  "functional_focus": "ai_product",
+  "functional_focus": [
+    "product_management",
+    "ai_engineering"
+  ],
   "seniority": "vp",
   "remote_posture": "hybrid",
   "location": "San Francisco, California (Ashby workplace type hybrid)",

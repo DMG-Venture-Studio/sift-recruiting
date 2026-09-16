@@ -7,7 +7,11 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "life_sciences",
-  "functional_focus": "ai_imaging_data_products",
+  "functional_focus": [
+    "data_products",
+    "ai_engineering",
+    "clinical_informatics"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "East Coast - United States (region-limited; customer-facing with travel)",

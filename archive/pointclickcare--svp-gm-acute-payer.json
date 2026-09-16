@@ -7,7 +7,10 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "healthcare_adjacent",
-  "functional_focus": "data_products_general_management",
+  "functional_focus": [
+    "general_management",
+    "data_products"
+  ],
   "seniority": "evp_svp",
   "remote_posture": "remote_friendly",
   "location": "Remote, USA (travel to Mississauga / Salt Lake City for onboarding and events)",

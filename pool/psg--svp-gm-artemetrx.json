@@ -7,7 +7,10 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "healthcare",
-  "functional_focus": "analytics",
+  "functional_focus": [
+    "general_management",
+    "analytics_bi"
+  ],
   "seniority": "evp_svp",
   "remote_posture": "remote_friendly",
   "location": "Remote - US based",

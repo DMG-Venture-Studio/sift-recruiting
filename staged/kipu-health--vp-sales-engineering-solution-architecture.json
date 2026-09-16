@@ -7,7 +7,9 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "healthcare",
-  "functional_focus": "sales_engineering",
+  "functional_focus": [
+    "sales_engineering_solutions"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "United States (remote)",

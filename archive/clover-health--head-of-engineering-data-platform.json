@@ -17,7 +17,9 @@
   "company_type": null,
   "company_stage": null,
   "sector": "healthcare",
-  "functional_focus": "data_platform_engineering",
+  "functional_focus": [
+    "data_platform_engineering"
+  ],
   "seniority": null,
   "remote_posture": "remote_friendly",
   "location": "Remote - USA",

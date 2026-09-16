@@ -7,7 +7,9 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "distribution",
-  "functional_focus": "enterprise_it",
+  "functional_focus": [
+    "enterprise_it_applications"
+  ],
   "seniority": "vp",
   "remote_posture": "onsite",
   "location": "1 Ingram Blvd, La Vergne, TN 37086 (greater Nashville)",

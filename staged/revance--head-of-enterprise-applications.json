@@ -7,7 +7,9 @@
   "company_type": "corporate",
   "company_stage": null,
   "sector": "life_sciences",
-  "functional_focus": "enterprise_applications",
+  "functional_focus": [
+    "enterprise_it_applications"
+  ],
   "seniority": "vp",
   "remote_posture": "hybrid",
   "location": "Nashville TN / Johnson City TN / Dallas TX / Los Angeles CA / San Francisco CA (hybrid)",

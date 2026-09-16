@@ -7,7 +7,11 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "healthcare",
-  "functional_focus": "analytics_product",
+  "functional_focus": [
+    "data_products",
+    "analytics_bi",
+    "clinical_informatics"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "Eden Prairie, Minnesota (remote-eligible anywhere in the U.S.)",

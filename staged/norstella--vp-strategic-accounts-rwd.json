@@ -7,7 +7,9 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "established",
   "sector": "life_sciences",
-  "functional_focus": "commercial_technology",
+  "functional_focus": [
+    "sales_leadership"
+  ],
   "seniority": "vp",
   "remote_posture": "remote_friendly",
   "location": "Remote, United States",

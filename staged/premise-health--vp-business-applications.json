@@ -7,7 +7,9 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "established",
   "sector": "healthcare",
-  "functional_focus": "enterprise_applications",
+  "functional_focus": [
+    "enterprise_it_applications"
+  ],
   "seniority": "vp",
   "remote_posture": "hybrid",
   "location": "Brentwood, TN (Nashville metro)",

@@ -7,7 +7,9 @@
   "company_type": "corporate",
   "company_stage": "established",
   "sector": "life_sciences",
-  "functional_focus": "data_consulting_services",
+  "functional_focus": [
+    "professional_services_consulting"
+  ],
   "seniority": "vp",
   "remote_posture": "hybrid",
   "location": "Iselin, NJ (hybrid, on-site days required)",

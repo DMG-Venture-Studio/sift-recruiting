@@ -7,7 +7,9 @@
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
   "sector": "healthcare",
-  "functional_focus": "product_leadership",
+  "functional_focus": [
+    "product_management"
+  ],
   "seniority": "vp",
   "remote_posture": "hybrid",
   "location": "San Mateo, California. Posting describes geo-hubs in San Mateo, New York City, Boston, Salt Lake City and Lahore with Tuesday and Wednesday office days.",
