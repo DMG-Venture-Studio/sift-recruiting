@@ -40,5 +40,7 @@
   "vertical": [
     "clinical_research_cro",
     "health_tech_saas"
-  ]
+  ],
+  "closure_evidence": "absent from Clario's own Workday CXS board listing on 2026-09-16: the listing answered HTTP 200 with all 79 of its open postings across four pages and carried no 'Head-of-R-D--AI-Integrations_R17462-1', and a narrowed query for requisition 'R17462' returned total=0. The tenant was serving other postings normally in the same pass (Data-Manager-I_R18012, Logistics-Warehouse-Representative_R17551), so the board was healthy and simply no longer lists this role. Its per-job CXS detail route returns HTTP 403 for this requisition specifically while a known-live sibling on the same tenant returns 200 with identical headers, so the detail route could not settle it and verify.py reported UNVERIFIABLE; the closure is asserted from the board's own listing, which is the authoritative source this corpus has always archived on. Note the posting URL still answers HTTP 200 and serves the advert, which is why it is not evidence.",
+  "closure_date": "2026-09-16"
 }

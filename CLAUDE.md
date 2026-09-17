@@ -1,0 +1,108 @@
+# sift-recruiting — working agreement
+
+A **rendered sift practice**: one candidate's recruiting corpus, the contract that shapes it, and
+the skills that direct an agent through it. The scripts under `skills/recruiting-support/scripts/`
+are **generated** from `~/Dev/dmg-sift` — never hand-edit them.
+
+## What this repo is responsible for, and what it is not
+
+It holds **as little state as possible** and is **not responsible for egress**. What it owns:
+
+- **I/O contracts.** The shape of a record, a query, a verifier; what a field means, and what
+  counts as evidence for it.
+- **Order of operations.** Which rung is consulted before which, and what each may conclude.
+- **Direction, through skills.** Skills carry the subject-matter expertise — how to do the thing,
+  what good looks like, which move comes next. Prose, not plumbing.
+- **Suggested tooling, through bindings.** Capabilities declared so a caller resolves them against
+  whatever it actually has.
+
+In one line: *"here is how YOU should structure things to support my matching engine."*
+
+**The agent connecting over MCP owns the egress**, exactly as it already does for Apollo. A script
+here that reaches the network to decide something is doing the caller's job, and will be wrong
+about rate limits, credentials and retries because it cannot see any of them.
+
+The test: if a function fetches something in order to reach a verdict, ask whether the verdict is
+this repo's to reach. Usually the practice should state what *would* settle the question and let
+the caller settle it. Operator's ruling 2026-09-16; the same text is in `~/Dev/dmg-sift/CLAUDE.md`
+under Standing orders, with the worked example.
+
+## Liveness: what may assert a role is open
+
+**Only a record's declared `verifier`** — the board's own listing API. Never a posting URL.
+
+Measured 2026-09-16 across this repo's own archive, every entry confirmed closed by its board's
+listing: **seven of eight still answered HTTP 200 at their posting URL, and three still served the
+complete, unmodified advert.** None carried closure wording. A posting page is a static document
+that outlives the role it advertises, and reading it harder does not help — nothing about those
+pages changed when the roles closed. This is why every `closure_evidence` field here cites a
+listing ("absent from Abridge's Ashby posting-api board"), never a page fetch.
+
+Board hosts differ in whether they even 404 a fabricated id — Workday, Greenhouse and Ashby return
+200; only Lever refuses — so host behaviour is not a usable shortcut either.
+
+## Rules learned the hard way — still in force
+
+1. **Contract vocabulary + records + profile land in ONE commit.** Once a vocabulary is declared,
+   `match.py validate` **refuses** (not warns) any record holding a retired value.
+2. **A new top-level record key goes into `mcp/state_contract.json`'s pool block in the same
+   change**, and into `references/jd-input-contract.md`; `tools/check_targets.py` enforces it.
+3. **Never narrow a query-side value set by inference.** Enumerating the corpus to build a
+   preference list produces a list that matches everything and discriminates nothing. The repair is
+   asking the person.
+4. **Breadth is free on the sourcing side, expensive on the marking side.** `titles` drive sweeps —
+   more is better. `preferences` drive marks — more destroys discrimination.
+5. **`tools/relock.py` hashes committed content**, so it cannot see an edit until you commit. It
+   deliberately does **not** hash `skills/recruiting-support/scripts/` — those are under render
+   parity instead. An artifact is under *either* the lock *or* render parity, never both.
+6. **Use `tools/field_spread.py` before declaring a dimension** — it answers "can this field
+   separate rows" with no query needed.
+7. **Never hand-edit `search_plan`** — re-derive it through `search-init` (`plan.py derive`).
+
+## Commands
+
+```bash
+# the gate — targets, registration order, links, citations, manifest
+uv run --script tools/relock.py
+
+# render parity (nine of ten scripts should match; any drift means re-render, never hand-edit)
+SIFT_GENERATOR=/Users/fili/Dev/dmg-sift uv run --python 3.13 --no-project \
+    --with-editable /Users/fili/Dev/dmg-sift python tools/render_scripts.py [--write]
+
+# every suite
+for t in mcp/*_test.py tools/*_test.py; do uv run --python 3.13 --script "$t" | tail -1; done
+
+# liveness, staleness, churn, cadence
+uv run --python 3.13 --script skills/recruiting-support/scripts/verify.py \
+    verify --pool pool/ --archive archive/
+
+# every record against both validators
+uv run --python 3.13 --script skills/recruiting-support/scripts/match.py \
+    validate --pool pool/ --contract contract.json
+```
+
+**Python 3.14 breaks everything here** (`onnxruntime` has no 3.14 wheel). Always
+`uv run --python 3.13`.
+
+**Do not run bare `uv run` in `~/Dev/dmg-sift`** — it destroys that venv (no x86_64 macOS wheels
+for torch/llvmlite). Use the `uvx --python 3.13 --with-editable .` form; see `docs/handoff.md`.
+
+## Where to look
+
+| What | Where |
+|---|---|
+| **Current state, open decisions, what's next** | `docs/handoff.md` (overwritten each session) |
+| Per-field migration reasoning | `docs/decisions/` |
+| Measurements, with their evidence | `field-reports/` |
+| Canon and review history | `docs/canon/`, `docs/adr/` |
+
+`docs/handoff.md` is the single current handoff — one path, overwritten, with `git log` holding the
+previous ones. Write it before ending a session.
+
+## Working posture
+
+Measure before acting. The expensive mistakes in this repo have all come from reasoning about
+behaviour that one command would have settled — including a feature built, reviewed and deleted in
+a single session because nobody asked first whether this repo should own it at all.
+
+Do **not** reach for `/loop`, workflows, or subagent fan-out here. The work is sequential.
