@@ -45,11 +45,9 @@ import datetime as dt
 import json
 import math
 import os
-import re
 import statistics
 import sys
 import urllib.error
-import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
@@ -68,7 +66,6 @@ DECAYING_SOON_STATUS = 'decaying_soon'  # spliced in (#72)
 DECAY_NEXT_STEP = 're-confirm the trigger or retire the target'  # spliced in (#72, interim text)
 RECORD_VERIFIER_KEY = 'verifier'  # spliced in (#425)
 RECORD_URL_PATHS = ('source_url',)  # spliced in (#728)
-CANARY_MARKER = '-liveness-canary'  # spliced in (#1.2c, host canary)
 USER_AGENT_ENV = 'SIFT_USER_AGENT'  # spliced in (#737)
 DEFAULT_USER_AGENT = 'sift-verify/1.0 (record liveness check; set SIFT_USER_AGENT to name yourself)'  # spliced in (#737)
 MIN_CHURN_SAMPLE = 3  # spliced in (#412)
@@ -129,7 +126,7 @@ class PoolRecord:
     `closes` is `None` whenever the posting does not state one — never inferred (#431), and
     `decays` is `None` on the same terms (#509). A verifiable URL is deliberately not one of this
     dataclass's own fields (#728): `RECORD_URL_PATHS` names a *list* of possible locations, not one
-    flat key, so `url_fetch_liveness_check` resolves it straight out of `raw` at check time instead
+    flat key, so `liveness_floor` resolves it straight out of `raw` at check time instead
     of this constructor guessing which path (if any) applies.
     """
 
@@ -207,93 +204,39 @@ def _resolve_record_url(raw: Mapping[str, object]) -> tuple[str, str] | None:
     return None
 
 
-def _known_bad_sibling(url: str) -> str:
-    """`url` rewritten into one that cannot name a real record, for the host canary.
+def liveness_floor(record: PoolRecord) -> LivenessResult:
+    """The floor when no verifier settles a record: always UNVERIFIABLE, never OPEN, never CLOSED.
 
-    Only the FINAL path segment is touched — its digits flattened and `CANARY_MARKER` appended —
-    so the probe stays on the same host, the same board and the same route shape, and differs
-    only in the identifier. That restraint is the whole design. Measured 2026-09-16: a fabricated
-    Workday *tenant* path answers 404 while a fabricated *posting id* under a real tenant answers
-    200, so a canary that mutated anything above the id would read that 404 as "this host tells
-    the truth" and go on to trust the 200 that means nothing.
-    """
-    head, _, last = url.rstrip("/").rpartition("/")
-    if not head:
-        return f"{url}{CANARY_MARKER}"
-    return f"{head}/{re.sub(r'[0-9]', '0', last)}{CANARY_MARKER}"
+    **A posting URL is not evidence of liveness, in either direction, so this rung no longer
+    fetches one.** A job page is a static document and nobody is obliged to take it down when the
+    role goes. Measured 2026-09-16 over the eight closures in the recruiting corpus's own archive
+    — every one of them confirmed closed by its board's listing API — seven still answered HTTP
+    200 at their own URL, and three still served the complete, unmodified advert, title and all.
+    Not one carried any closure wording. Reading the page harder would not have helped: nothing
+    about those pages changed when the roles closed.
 
+    So the only rung that may assert a role is live is `verifier_liveness_check`, which asks the
+    board's own listing for the record's `locator` — a different system from the page, and the one
+    that actually caught all eight of those closures. This function exists to say *why* a record
+    could not be settled, in the record's own terms, rather than to guess from a fetch.
 
-def _host_is_informative(
-    url: str, *, get: Getter, canary: dict[str, tuple[bool, str]]
-) -> tuple[bool, str]:
-    """Whether `url`'s host distinguishes a real record from an invented one, and the evidence.
-
-    Fetches one known-bad sibling per HOST per run and remembers the answer in `canary`, so a pool
-    of forty records on four boards costs four probes, not forty. A host that answers 200 for a
-    URL that cannot exist has told us its 200 carries no information.
-
-    Preferred to a hand-maintained list of trusted hosts: a check that PROVES the property beats a
-    list somebody has to keep current, which is the same argument `sift/checks/single_parser.py`
-    already makes ("an allowlist wearing a gate's clothes").
-    """
-    host = urllib.parse.urlsplit(url).netloc
-    if host not in canary:
-        probe = _known_bad_sibling(url)
-        status, _ = get(probe)
-        canary[host] = (status != 200, f"canary {probe} answered HTTP {status}")
-    return canary[host]
-
-
-def url_fetch_liveness_check(
-    record: PoolRecord,
-    *,
-    get: Getter | None = None,
-    canary: dict[str, tuple[bool, str]] | None = None,
-) -> LivenessResult:
-    """The floor: OPEN on a 200 **from a host that has proved it can say no** — never CLOSED.
-
-    See the module docstring's slot-resolution section for why. Tries every path in
-    `RECORD_URL_PATHS`, in declared order, and fetches the first URL any of them resolves — naming
-    which path resolved it (#728). A record with no URL on any declared path is UNVERIFIABLE,
-    naming every path looked at, so the reason is the record and not the script.
-
-    A bare 200 is not enough (#1.2c). Many boards serve a client-rendered shell for any URL under
-    a valid path, so a posting that was withdrawn months ago answers exactly like a live one —
-    measured 2026-09-16 on Workday, Greenhouse AND Ashby, where an invented id was byte-identical
-    to the real posting. Before the 200 is believed, `_host_is_informative` asks the host about a
-    URL that cannot exist; if that also answers 200 the result is UNVERIFIABLE, naming both
-    responses so the reader can see the comparison rather than take the conclusion on trust.
-
-    `canary` is the run's own host cache; passing `None` gives this call a private one, which is
-    correct for a single check and wasteful across a pool — `liveness_checker` is the seam that
-    shares one cache over a whole run.
+    It also holds no state and performs no I/O, which is this package's posture: the generator
+    states the contract and the order of operations, and the caller that holds the live connection
+    owns the egress (see `CheckLiveness`).
     """
     resolved = _resolve_record_url(record.raw)
     if resolved is None:
         searched = ", ".join(RECORD_URL_PATHS)
         return LivenessResult(
-            LivenessStatus.UNVERIFIABLE, f"record has no URL on any declared path: {searched}"
+            LivenessStatus.UNVERIFIABLE,
+            f"no verifier settled this record, and it declares no URL on any declared path: "
+            f"{searched}",
         )
     url, path = resolved
-    getter = _default_get if get is None else get
-    status, _ = getter(url)
-    if status == 200:
-        informative, probe_evidence = _host_is_informative(
-            url, get=getter, canary={} if canary is None else canary
-        )
-        if not informative:
-            return LivenessResult(
-                LivenessStatus.UNVERIFIABLE,
-                f"HTTP 200 from {url} (via {path}), but {probe_evidence} \N{EM DASH} this host "
-                "answers 200 for a URL that cannot exist, so its 200 is not evidence this record "
-                "is live",
-            )
-        return LivenessResult(LivenessStatus.OPEN, f"HTTP 200 from {url} (via {path})")
-    reported = "no response (network refused)" if status == 0 else f"HTTP {status}"
     return LivenessResult(
         LivenessStatus.UNVERIFIABLE,
-        f"{reported} from {url} (via {path}) \N{EM DASH} not enough information to call this "
-        "closed",
+        f"no verifier settled this record; {url} (via {path}) is a posting page, and a posting "
+        "page outlives the role it advertises \N{EM DASH} it is not evidence either way",
     )
 
 
@@ -343,34 +286,14 @@ def verifier_liveness_check(
     )
 
 
-def verify_liveness(
-    record: PoolRecord,
-    *,
-    get: Getter | None = None,
-    canary: dict[str, tuple[bool, str]] | None = None,
-) -> LivenessResult:
+def verify_liveness(record: PoolRecord, *, get: Getter | None = None) -> LivenessResult:
     """The rendered script's actual `CheckLiveness` (#425).
 
-    The record's own verifier first, the URL-fetch floor after — see the module docstring's
-    slot-resolution section. `canary` is handed to the floor; see `liveness_checker` for the
-    run-scoped version the CLI wires.
+    The record's own verifier, then the floor — see the module docstring's slot-resolution
+    section. Only the verifier rung fetches anything, and only it can settle OPEN or CLOSED.
     """
     settled = verifier_liveness_check(record, get=get)
-    if settled is not None:
-        return settled
-    return url_fetch_liveness_check(record, get=get, canary=canary)
-
-
-def liveness_checker(*, get: Getter | None = None) -> CheckLiveness:
-    """One `CheckLiveness` for one run, carrying that run's host-canary cache (#1.2c).
-
-    The cache belongs to a run, not to the module: a host's willingness to answer 200 for a
-    nonexistent URL is a fact about right now, and caching it process-wide would carry one run's
-    answer into the next. Binding it here keeps `verify_liveness` free of module-level state while
-    still costing one probe per host for a whole pool.
-    """
-    canary: dict[str, tuple[bool, str]] = {}
-    return lambda record: verify_liveness(record, get=get, canary=canary)
+    return settled if settled is not None else liveness_floor(record)
 
 
 def _parse_date(value: object, *, key: str, record_id: str) -> dt.date | None:
@@ -1115,7 +1038,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     report = build_verify_report(
         pool_dir,
         archive_dir,
-        liveness_checker(),
+        verify_liveness,
         stale_after_days=args.stale_after_days,
         closing_soon_within_days=args.closing_soon_within_days,
         decaying_soon_within_days=args.decaying_soon_within_days,

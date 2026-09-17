@@ -76,6 +76,16 @@ observed four are now `9amhealth--vp-data`, `clover-health--head-of-engineering-
 `pointclickcare--svp-gm-acute-payer` and `unlearn--vp-product`; the imported four are the
 2026-08-28 cohort (`abridge`, `candid-health`, `komodo-health`, `overjet`).
 
+**And the sharper finding this directory produced, 2026-09-16.** Asked what these eight closed
+postings serve at their own URLs *today*, seven answered HTTP 200 and three served the complete,
+unmodified advert — `abridge--head-of-data-science` still returns 66 KB titled "Head of Data
+Science @ Abridge". None of the eight carries any closure wording anywhere on the page.
+
+That is the argument for why liveness is settled by a board's listing API and never by fetching
+the posting URL, and it is exactly what every `closure_evidence` field here already says: "absent
+from Abridge's Ashby posting-api board", not "the page returned 404". A posting page is a static
+document that outlives the role it advertises. `verify.py`'s floor no longer fetches one.
+
 Three of the four observed closures share an 18–19 day time-to-close and one is 4 days, which is
 what a median of 18.0 is describing. Four rows is over `MIN_CHURN_SAMPLE` and still a small number:
 the cadence is now derived from something real, not that it is precise.
