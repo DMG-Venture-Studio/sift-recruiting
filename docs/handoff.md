@@ -71,6 +71,17 @@ seniority          wanted null — exempt (no preference, no claim about the poo
    unstated preference.
 3. **Record-side nulls count against the share and are named.** "3 of 15 (12 state no value)" and
    "3 of 15, 12 miss" call for different next moves — enrich vs. re-source — so the clause says which.
+4. **A floor clause names its cause** (review note from `dmg-sift-6a`, applied): when the shortfall
+   is mostly records that missed, "this pool is the wrong shape for that preference"; when it is
+   mostly records that state no value, "the shortfall is mostly records that state no value, so the
+   order below cannot show what the records do not carry". Same threshold, same firing; the sentence
+   and the count now agree about what went wrong.
+
+`dmg-sift-6a` reviewed #761 on the branch at its boundaries: **no blocks.** One gap it will note on
+#749 when it closes, not a ticket: the ticket asked for a second, query-free measure (modal share —
+how much of the corpus sits on a field's most common value, computable when the contract is
+written). Not built; the two ends catch most of what it would, and what they lose is the *cause* of
+a uniform field. Worth building the day a practice needs it, not before.
 
 `dmg-sift-6a`'s note that an exclusion over a wide vocabulary satisfies most rows by construction is
 covered by the ceiling end, which applies to every kind; no kind-specific rule.
