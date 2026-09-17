@@ -5,7 +5,7 @@
   "mandate": "Trella wants one executive to own the entire data and AI agenda for a company whose product is post-acute and community-care claims intelligence. Year one is producing a multi-year data and AI roadmap with real KPIs and ROI milestones attached, then standing up the lakehouse architecture, ELT and orchestration to deliver it, while shipping AI/ML capability spanning traditional ML, NLP and generative applications. Because the product is the data, this person owns both the internal analytics estate and the customer-facing embedded analytics that get sold. A governance mandate rides alongside: HIPAA, SOC 2, state privacy law, de-identification and explicit PHI policy for AI training and vendor integrations. In practice this is a builder's mandate \u2014 assemble a multi-disciplinary org rather than inherit one.",
   "context": "The role reports to the Chief Technology Officer and is scoped to build and mentor teams across data engineering, analytics engineering, data science, ML engineering, BI and data governance \u2014 six sub-disciplines, implying these functions are today scattered or thin rather than consolidated. Current team size is not stated. Trella has grown by acquisition (PlayMaker Health, Repisodic), a common trigger for consolidating data leadership. Requirements are 10+ years in data and analytics leadership including 5+ years managing multi-disciplinary teams, with claims, EHR, clinical coding and HL7/FHIR depth.",
   "company_type": "pe_vc_portfolio",
-  "company_stage": "growth",
+  "company_stage": null,
   "sector": "healthcare",
   "functional_focus": [
     "data_platform_engineering",

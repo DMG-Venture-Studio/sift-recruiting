@@ -2,6 +2,91 @@
 
 > **Proprietary — all rights reserved.** See `LICENSE`. Access — including to the served MCP endpoint — conveys no rights beyond limited evaluation; outputs (rankings, marks, briefs) are for internal evaluation only.
 
+## What this is
+
+**A matching engine for one recruiting practice, plus the domain judgment that tells an agent how
+to use it.**
+
+Give it a corpus of job postings and one candidate's stated preferences. It returns an ordering
+**and**, for every role, a per-dimension verdict against what that person actually said:
+`satisfied`, `missed`, or `cannot_check`. The verdicts are the point. An ordering on its own cannot
+tell you whether the top row matches on the things the candidate named or merely *reads* similarly
+to them — and on this corpus those two answers have disagreed. The marks say which, dimension by
+dimension, and `cannot_check` says plainly when nobody knows rather than guessing.
+
+It also keeps the corpus honest as it ages: which postings are still open, which are going stale,
+and how fast roles in this market actually close. Liveness is asked of each board's own listing
+API, never of the posting page — measured here, seven of eight roles confirmed closed still
+answered HTTP 200 at their own URL and three still served the complete advert, because nobody is
+obliged to take a page down.
+
+**It is generated, not authored.** sift (`~/Dev/dmg-sift`) is a factory that renders matching
+middleware; this repository is one *practice* it rendered, scoped for niche-executive recruiting.
+A different practice — supplier deduplication, grant matching — is the same machinery with a
+different contract, vocabulary and skills.
+
+### The shape of the whole thing: widen, annotate, never narrow
+
+The practice is built end to end to **widen the field and then make it legible** — narrowing is
+something the candidate does, not something the machinery does.
+
+- **Sourcing widens from three angles.** `posted-demand` sweeps postings that exist.
+  `hiring-triggers` turns a funding round, a CEO change, a carve-out or a PE deal into a target
+  **where no posting exists yet**. `company-discovery` starts from a stack and finds the companies
+  running it. Trigger-based sourcing exists precisely because a practice that waits for perfect,
+  posted fits surfaces almost nothing most weeks.
+- **Marking annotates and never filters.** Every row stays in the output carrying its per-dimension
+  reasons, including the ones that miss.
+- **Presentation shows the whole slate**, because **the fifteen contains the two.** The marks have
+  already identified which rows satisfy everything, inside the list, row by row. Cutting down to
+  those rows deletes the rest and adds no information that was not already on the page. The choice
+  is never "fifteen or two" — it is "fifteen, or two and the loss of thirteen."
+
+A stated preference is an input to a conversation, not a filter: people revise what they want once
+they see real roles against it. So a run where nothing satisfies every preference is the normal
+case, and a low satisfaction rate is a **fact to state**, never a reason to show less.
+`skills/recruiting-support/references/reading-a-ranking.md` rule 6 is the operating version.
+
+Presenting the slate and sourcing more are **not alternatives** — do both, and let the human
+choose. Widening is worth offering whatever the slate looks like: ten strong options can still be
+worth adding to, because the next trigger-sourced company may beat all ten and nothing inside the
+current pool can reveal that. No threshold decides it; any verdict about the pool's shape informs
+the decision and switches nothing.
+
+### Three layers, and who may change each
+
+| layer | what it is | who changes it |
+|---|---|---|
+| **scripts** (`skills/recruiting-support/scripts/`) | the computation — embeddings, similarity, marks, liveness, churn | **nobody by hand.** Rendered from the generator; `tools/render_scripts.py` is the only place a knob is set |
+| **skills** (`skills/`) | the domain judgment — how to elicit preferences, hunt postings, read a ranking, write a brief | hand-written here, in prose |
+| **corpus** (`pool/`, `staged/`, `archive/`, `profiles/`, `targets/`) | the data this practice has gathered | the operator and the agent, through the contracts below |
+
+### The words this repository uses
+
+- **record** — one JSON file describing one job posting. **pool/** holds live ones, **staged/**
+  holds candidates not yet admitted, **archive/** holds closed ones with the evidence that closed
+  them. A record never moves backwards and is never deleted.
+- **profile** — the candidate side of the match: stated preferences, each with the person's own
+  words kept beside the structured value, so a later reader can see what was said versus what was
+  encoded.
+- **contract.json** — which record fields become marks, and with what vocabulary. Declaring a
+  field here is what makes it checked; `validate` then *refuses* any record holding a retired
+  value, which is why vocabulary, records and profile must always land in one commit.
+- **mark** — one dimension's verdict on one role. Marks never filter silently: a role that misses
+  still appears, carrying the reason.
+- **judgment ledger** (`judgments.jsonl`) — every float, pass, place and decline, recorded the day
+  it happens. It is the ground truth later improvements are measured against, and nothing may
+  claim a ranking improvement until it holds thirty rows.
+
+### What it deliberately does not do
+
+It holds as little state as it can, and **it does no network egress** — the agent connecting over
+MCP owns that, exactly as it already does for Apollo. That boundary is a decision made for *this*
+practice at scoping, not a universal rule of sift's; a practice that ingests records from an HTTP
+endpoint would draw it elsewhere. Inside this repository it is absolute. See `CLAUDE.md`.
+
+---
+
 Niche-executive recruiting support, built to the sift scoping interview's own verdict
 (`no-infra.md`): at hundreds of roles and a few queries a day, embeddings match in-process —
 no store, no service, no bill.

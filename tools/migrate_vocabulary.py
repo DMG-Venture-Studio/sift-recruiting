@@ -20,6 +20,13 @@ revenue-analytics seat. A value->value table would have mislabelled one silently
 here is per record, and the decision record carries the reasoning for the rows where the obvious
 reading is wrong.
 
+A TARGET MAY BE NULL, AND THAT IS A RESULT. Some migrations are "sourced or null": `company_stage`
+becomes a funding stage only where the record cites a round, and null everywhere else rather than a
+guess. A `null` in the target cell clears the field. Null is not a value in the vocabulary and must
+not be -- a record holding it marks `cannot_check`, which says "unknown", where any real value would
+assert something. Writing `growth` for "venture-backed, rung unknown" would instead assert NOT early
+stage, which is the false claim this spelling avoids.
+
 A TABLE MAY BE PARTIAL. `functional_focus` renamed all 41 records; `seniority` changes 13 and leaves
 28 alone. Both are legitimate, so this reports how many records the table did not name, with their
 current values, rather than assuming the table is exhaustive -- an omission is then visible instead
@@ -86,6 +93,11 @@ def read_mapping(text: str) -> dict[str, tuple[str, list[str]]]:
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if len(cells) != 3:
             continue
+        target = cells[2].strip().strip("`")
+        if target.lower() in {"null", "none"}:
+            # An explicit clear, distinct from a record the table simply does not name.
+            mapping[cells[0].strip("`")] = (cells[1].strip("`"), None)
+            continue
         new = [value.strip().strip("`") for value in cells[2].split(",")]
         mapping[cells[0].strip("`")] = (cells[1].strip("`"), new)
     return mapping
@@ -115,6 +127,14 @@ def violations(mapping: dict, corpus: dict, vocabulary: frozenset[str], field: s
         if record_id not in corpus:
             continue
         on_disk = json.loads(corpus[record_id].read_text(encoding="utf-8")).get(field)
+        if new is None:
+            # Clearing to null: the only check that applies is that the table knows the old value.
+            if _stated_old(on_disk) != old and on_disk is not None:
+                problems.append(
+                    f"{record_id}: the table says {field} was {old!r}, the record carries "
+                    f"{on_disk!r} — the table was written against a different corpus"
+                )
+            continue
         # A record already holding exactly its target is migrated, not mismatched -- without this,
         # the second run of a one-shot tool reports every record as evidence the table was written
         # against a different corpus, which sends a reader hunting a defect that does not exist.
@@ -188,7 +208,7 @@ def main() -> int:
     for record_id, (old, new) in sorted(mapping.items()):
         path = corpus[record_id]
         record = json.loads(path.read_text(encoding="utf-8"))
-        value = new[0] if args.scalar else new
+        value = None if new is None else (new[0] if args.scalar else new)
         if record.get(args.field) == value:
             already += 1
             continue

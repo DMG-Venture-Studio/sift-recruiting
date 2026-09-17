@@ -1,8 +1,72 @@
 # sift-recruiting — working agreement
 
-A **rendered sift practice**: one candidate's recruiting corpus, the contract that shapes it, and
-the skills that direct an agent through it. The scripts under `skills/recruiting-support/scripts/`
-are **generated** from `~/Dev/dmg-sift` — never hand-edit them.
+## What this repository is
+
+**Matching middleware for one recruiting practice, plus the domain judgment that drives it.**
+
+It takes a corpus of job postings and one candidate's stated preferences, and returns an ordering
+**plus a per-dimension verdict on every role** — `satisfied`, `missed`, or `cannot_check` — against
+what that person actually said. The verdicts are the product. An ordering alone cannot distinguish
+"matches what he asked for" from "reads like what he asked for", and on this corpus those disagree
+openly: measured 2026-09-17 across five declared dimensions and fifteen live roles, **not one row
+satisfies every stated dimension**, the #1 row misses two, and the only two rows that miss nothing
+sit at rank 5 and rank 11.
+
+It also keeps the corpus honest as it ages — what is still open, what is going stale, how fast
+roles here actually close.
+
+**It is generated, not authored.** sift (`~/Dev/dmg-sift`) is a factory that renders matching
+middleware; this is one *practice* it rendered. A supplier-deduplication or grant-matching practice
+is the same machinery with a different contract, vocabulary and skills — which is why nothing here
+may assume recruiting, and why the generated scripts carry no domain nouns.
+
+### The shape of the whole thing: widen, annotate, never narrow
+
+The practice is built end to end to **widen the field and then make it legible** — narrowing is
+something the candidate does, not something the machinery does.
+
+- **Sourcing widens from three angles.** `posted-demand` sweeps postings that exist.
+  `hiring-triggers` turns a funding round, a CEO change, a carve-out or a PE deal into a target
+  **where no posting exists yet**. `company-discovery` starts from a stack and finds the companies
+  running it. Trigger-based sourcing exists precisely because a practice that waits for perfect,
+  posted fits surfaces almost nothing most weeks.
+- **Marking annotates and never filters.** Every row stays in the output carrying its per-dimension
+  reasons, including the ones that miss.
+- **Presentation shows the whole slate**, because **the fifteen contains the two.** The marks have
+  already identified which rows satisfy everything, inside the list, row by row. Cutting down to
+  those rows deletes the rest and adds no information that was not already on the page. The choice
+  is never "fifteen or two" — it is "fifteen, or two and the loss of thirteen."
+
+A stated preference is an input to a conversation, not a filter: people revise what they want once
+they see real roles against it. So a run where nothing satisfies every preference is the normal
+case, and a low satisfaction rate is a **fact to state**, never a reason to show less.
+`skills/recruiting-support/references/reading-a-ranking.md` rule 6 is the operating version.
+
+Presenting the slate and sourcing more are **not alternatives** — do both, and let the human
+choose. Widening is worth offering whatever the slate looks like: ten strong options can still be
+worth adding to, because the next trigger-sourced company may beat all ten and nothing inside the
+current pool can reveal that. No threshold decides it; any verdict about the pool's shape informs
+the decision and switches nothing.
+
+### Three layers, and who may change each
+
+| layer | what | who changes it |
+|---|---|---|
+| **scripts** — `skills/recruiting-support/scripts/` | embeddings, similarity, marks, liveness, churn | **nobody by hand.** Rendered from the generator; drift is a bug. See Commands. |
+| **skills** — `skills/` | domain judgment, in prose: elicitation, sourcing, how to read a ranking | hand-written here |
+| **corpus** — `pool/`, `staged/`, `archive/`, `profiles/`, `targets/` | the gathered data | operator and agent, through the contracts |
+
+### The words used here
+
+- **record** — one JSON file, one posting. `pool/` live · `staged/` not yet admitted · `archive/`
+  closed, with the evidence that closed it. Records move forward only and are never deleted.
+- **profile** — the candidate side, each preference keeping the person's own words beside the
+  structured value.
+- **contract.json** — which fields become marks, with what vocabulary. Declaring a field is what
+  makes it checked.
+- **mark** — one dimension's verdict on one role. Marks never filter silently.
+- **judgment ledger** — `judgments.jsonl`; nothing may claim a ranking improvement until it holds
+  thirty rows.
 
 ## What this repo is responsible for, and what it is not
 
@@ -50,14 +114,33 @@ Board hosts differ in whether they even 404 a fabricated id — Workday, Greenho
 3. **Never narrow a query-side value set by inference.** Enumerating the corpus to build a
    preference list produces a list that matches everything and discriminates nothing. The repair is
    asking the person.
-4. **Breadth is free on the sourcing side, expensive on the marking side.** `titles` drive sweeps —
-   more is better. `preferences` drive marks — more destroys discrimination.
+4. **Breadth of ROWS is always free; breadth of *invented* preferences is not.** `titles` drive
+   sweeps — more is better, and more rows is better all the way through to presentation (see
+   "widen, annotate, never narrow" above). The expensive kind is different and worth stating
+   precisely: a **preference the candidate did not actually state** produces a mark that reads as
+   a finding about a company while being a fact about our own guesswork. Every *genuinely stated*
+   preference adds justification, which is the product. Every inferred one adds noise wearing the
+   same clothes. The count is not the problem; the provenance is — which is rule 3, one field over.
 5. **`tools/relock.py` hashes committed content**, so it cannot see an edit until you commit. It
    deliberately does **not** hash `skills/recruiting-support/scripts/` — those are under render
    parity instead. An artifact is under *either* the lock *or* render parity, never both.
 6. **Use `tools/field_spread.py` before declaring a dimension** — it answers "can this field
    separate rows" with no query needed.
 7. **Never hand-edit `search_plan`** — re-derive it through `search-init` (`plan.py derive`).
+8. **Null is a result, not a gap.** A field is written only where the record's own text sources it;
+   everywhere else it is null. This matters because **a value asserts and an absence does not**: a
+   null marks `cannot_check` ("unknown"), while any real value marks satisfied or missed — a claim
+   about the company. Carrying a vague old label forward to avoid an empty cell manufactures the
+   claim. Worked example, `company_stage` 2026-09-17: keeping `growth` for "venture-backed, rung
+   unknown" would have marked **unsatisfied** against a stated preference for early-stage — telling
+   the operator *this company is not early stage* on the strength of a record that says nothing of
+   the kind. Eleven records went null instead.
+   The same rule decides what counts as a source: **a round with no letter is not a rung.** "A
+   funding round led by General Atlantic" and "TCV strategic investment" name a round and not its
+   rung, so both are null rather than a guess dressed as a measurement. An ambiguous source is not
+   a source.
+   Nulls are then what enrichment targets — they are the visible, countable work, which a
+   plausible-looking wrong value never is.
 
 ## Commands
 
