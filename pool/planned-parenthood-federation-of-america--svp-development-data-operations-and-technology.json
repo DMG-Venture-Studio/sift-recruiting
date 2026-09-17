@@ -14,7 +14,7 @@
     "locator": "2bba59ee-9575-49d5-a4d8-1a11e9766879"
   },
   "closes": null,
-  "company_type": "other",
+  "company_type": "nonprofit",
   "company_stage": "established",
   "sector": "healthcare",
   "functional_focus": [
@@ -38,10 +38,19 @@
     {
       "url": "https://jobs.lever.co/ppfa/2bba59ee-9575-49d5-a4d8-1a11e9766879",
       "note": "Pooled on the strength of the title's content \u2014 a Senior Vice President over data, analytics, operations and technology at a healthcare organization \u2014 not on string equality with the plan's 'SVP Data & Analytics'; the function is fundraising (development) operations, and the posting's 20-year fundraising-operations ask is an experience claim, not a credential, so `requirements` is empty and a reader must weigh it. `functional_focus: development_data_operations` names that function honestly rather than the candidate's own vocabulary."
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "estimated_num_employees=6600 \u2014 Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.plannedparenthood.org",
+      "note": "ownership: nonprofit \u2014 501(c)(3), 49 independent affiliates; Apollo organizations/enrich, 2026-09-17"
     }
   ],
   "industry": "healthcare",
   "vertical": [
     "provider"
-  ]
+  ],
+  "company_size": "5001_10000"
 }

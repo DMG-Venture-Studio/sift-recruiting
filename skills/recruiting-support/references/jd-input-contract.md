@@ -64,7 +64,8 @@ Two families of fields, and the split is the design:
 
 | Field | Values | Notes |
 |---|---|---|
-| `company_type` | `pe_vc_portfolio` \| `corporate` \| `consulting` \| `other` | The ownership/operating shape, not the industry. |
+| `company_type` | `public_company` \| `private_company` \| `pe_backed` \| `vc_backed` \| `bootstrapped` \| `nonprofit` \| `government` \| `academic_research_lab` \| `corporate_research_lab` \| `consulting_firm` \| `other` \| null | Who owns it. **Only where the record's evidence says** — a subsidiary takes its listed parent's value; null otherwise. See `docs/decisions/2026-09-17-company-type-vocabulary.md`. |
+| `company_size` | `1_50` \| `51_200` \| `201_1000` \| `1001_5000` \| `5001_10000` \| `10001_plus` \| null | Headcount band, the `search_plan` bands. Sourced (Apollo, board page, LinkedIn) and cited in `evidence`; null otherwise. |
 | `company_stage` | `pre_seed_seed` \| `series_a` \| `series_b_c` \| `late_stage_private` \| `established` \| null | **A rung only where the record cites a round.** A round with no letter ("a round led by General Atlantic") is not a rung — write null. `established` means not on the venture ladder at all: public, PE-controlled, a subsidiary, or a nonprofit. **Null is a result, not a gap** — it marks `cannot_check`, where any real value would assert a stage the record does not support. See `docs/decisions/2026-09-17-company-stage-vocabulary.md`. |
 | `sector` | string \| null | **Superseded by `industry` + `vertical` (2026-09-16); kept readable for one cycle, then removed.** It marked satisfied on 17 of 17 pool records — every sweep pulled healthcare — so it carried no information. |
 | `industry` | enum \| null | The broad market: `healthcare`, `life_sciences`, `health_insurance`, `fintech`, `insurance`, `industrial`, `energy`, `retail_consumer`, `media`, `public_sector`, `technology`, `professional_services`, `other`. `docs/decisions/2026-09-16-industry-vocabulary.md`. |

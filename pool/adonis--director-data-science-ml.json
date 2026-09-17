@@ -4,7 +4,7 @@
   "company": "Adonis",
   "mandate": "Adonis is hiring its first dedicated AI/ML leader to own artificial intelligence strategy across the whole company, not to run a project. The posting frames it as establishing an org-wide vision that positions AI as the engine of Adonis's revenue-cycle-management product, defining how AI lets healthcare providers recover more revenue and cut manual effort. Concretely, year one means developing and executing the AI/ML strategy, leading and mentoring the existing data science and ML teams, and standing up an AI governance framework satisfying HIPAA and FDA requirements. The role also owns solution architecture for production-grade ML, MLOps practice for deployment and monitoring, and externally quantifying and communicating the value of Adonis's AI to customers and partners. They are asked to balance long-horizon strategic bets against quick wins with immediate business impact.",
   "context": "The posting says plainly that Adonis is adding a new AI/ML lead \u2014 a newly created seat, not a backfill. It sits in the Engineering department and is described as at the intersection of data science, engineering, product development and healthcare industry expertise, with named partners in Product, Engineering, Sales and Customer Success. There are existing Data Science and Machine Learning teams to lead and mentor, and the board shows adjacent open roles including a Senior Data Scientist and a Senior Software Engineer for Data Platform, so the function is being built out around this hire. Adonis is headquartered in New York City and has raised over $95M including a recent $40M Series C.",
-  "company_type": "pe_vc_portfolio",
+  "company_type": "vc_backed",
   "company_stage": "series_b_c",
   "sector": "healthcare",
   "functional_focus": [
@@ -23,6 +23,18 @@
     {
       "url": "https://api.ashbyhq.com/posting-api/job-board/adonis",
       "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://api.ashbyhq.com/posting-api/job-board/adonis \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own ashby API for a4fe5f84-3caa-463b-9de8-36905b3d944f. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "estimated_num_employees=170 \u2014 Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/adonis-raises-40m-series-c-to-equip-healthcare-providers-with-aidriven-revenue-cycle-operations-302722199.html",
+      "note": "Series C, 2026-03 \u2014 the latest NAMED round on file; Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "ownership: vc \u2014 General Catalyst, Quadrille Capital, Bling Capital led the Series C; Apollo organizations/enrich, 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -39,5 +51,6 @@
   "vertical": [
     "health_tech_saas",
     "provider"
-  ]
+  ],
+  "company_size": "51_200"
 }

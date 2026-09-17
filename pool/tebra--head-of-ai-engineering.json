@@ -4,7 +4,7 @@
   "company": "Tebra",
   "mandate": "Build Tebra's internal AI function from scratch so the company can decouple growth from headcount as it scales toward $300M+ ARR. Year one is strategy plus shipping: run use-case discovery across departments, personally build high-impact workflows using multi-agent systems, RAG pipelines and MCP servers, and stand up governance frameworks appropriate for a HIPAA-regulated EHR company. The endgame is enablement \u2014 teaching other functions to adopt and extend AI on their own rather than routing everything through a central team.",
   "context": "A new internal-operations seat (not product AI) working directly with the CEO, CFO and CPO per the posting, with a small team of one to two engineers. Requires hands-on production coding ability alongside the leadership scope. The posting states a strong preference for West Coast / Pacific Time candidates.",
-  "company_type": "pe_vc_portfolio",
+  "company_type": "vc_backed",
   "company_stage": null,
   "sector": "healthcare_adjacent",
   "functional_focus": [
@@ -23,6 +23,14 @@
     {
       "url": "https://boards-api.greenhouse.io/v1/boards/tebra/jobs",
       "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://boards-api.greenhouse.io/v1/boards/tebra/jobs \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own greenhouse API for 4713311005. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "estimated_num_employees=760 \u2014 Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "ownership: vc \u2014 $125M unnamed round 2025-12 (HLM, Toba, Transformation Capital); the only NAMED round is a 2021 'Series A' from Golub Capital, a credit fund, for a company formed that year by merging Kareo and PatientPop \u2014 treated as a mislabel, not a rung; Apollo organizations/enrich, 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -39,5 +47,6 @@
   "vertical": [
     "health_tech_saas",
     "provider"
-  ]
+  ],
+  "company_size": "201_1000"
 }

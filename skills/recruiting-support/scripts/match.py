@@ -107,7 +107,7 @@ MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
 UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
 UNKNOWN_SOURCE = ''  # a row from before #640's rank/score source
 DimensionMark = Literal['satisfied', 'missed', 'gated_out', 'cannot_check']  # one vocabulary in this script, spliced from MARK_STATUSES (#448)
-MARK_KINDS = ('gate', 'equality', 'membership', 'ordinal_within', 'monotone')  # the dimension kinds a contract may declare
+MARK_KINDS = ('gate', 'equality', 'membership', 'exclusion', 'ordinal_within', 'monotone')  # the dimension kinds a contract may declare
 MONOTONE_DIRECTIONS = ('more_is_better', 'less_is_better')  # which way a monotone kind runs (#493)
 MONOTONE_KIND = 'monotone'  # the one kind that orders rather than verdicts
 _KIND = 'kind'
@@ -515,20 +515,57 @@ class MarkOutcome(NamedTuple):
 def equality_mark(record_value: Any, query_value: Any) -> tuple[DimensionMark, str]:
     """`satisfied`/`missed` on exact match, `cannot_check` when either side has nothing."""
     if record_value is None or query_value is None:
-        return "cannot_check", "record or query value is missing for this dimension"
+        return "cannot_check", _missing_side(record_value, query_value)
     if _norm(record_value) == _norm(query_value):
         return "satisfied", f"{record_value!r} equals {query_value!r}"
     return "missed", f"{record_value!r} does not equal {query_value!r}"
+
+
+def _missing_side(record_value: Any, query_value: Any) -> str:
+    """Which side of a `cannot_check` is empty — because the two mean opposite things.
+
+    The record having no value is genuinely unknown: nobody can say. The QUERY having no value is
+    "no preference stated": the record's value is known and is worth showing, and no verdict is
+    owed. One detail string for both told a reader the data was missing when only the preference
+    was, so this says which, and states the record's value when it has one. That is the honest
+    shape of "I don't care about this yet — show me the level, apply no rank."
+    """
+    record_set, query_set = _as_set(record_value), _as_set(query_value)
+    if record_set is None and query_set is None:
+        return "neither the record nor the query states a value for this dimension"
+    if record_set is None:
+        return "the record states no value for this dimension"
+    stated = sorted(record_set) if len(record_set) > 1 else next(iter(record_set))
+    return f"no preference stated; the record is {stated!r} \N{EM DASH} shown, not judged"
 
 
 def membership_mark(record_value: Any, query_value: Any) -> tuple[DimensionMark, str]:
     """`satisfied` on any overlap between the two sides' (possibly single-valued) sets."""
     record_set, query_set = _as_set(record_value), _as_set(query_value)
     if record_set is None or query_set is None:
-        return "cannot_check", "record or query value is missing for this dimension"
+        return "cannot_check", _missing_side(record_value, query_value)
     if record_set & query_set:
         return "satisfied", f"{sorted(record_set)} intersects {sorted(query_set)}"
     return "missed", f"{sorted(record_set)} does not intersect {sorted(query_set)}"
+
+
+def exclusion_mark(record_value: Any, query_value: Any) -> tuple[DimensionMark, str]:
+    """`satisfied` on NO overlap between the record's set and the excluded set.
+
+    `membership_mark`'s mirror, reading a scalar or a list on either side the same way.
+
+    Any overlap is `missed`: the record holds something the candidate said no to. Either side
+    missing is `cannot_check`, never `satisfied` — a record that states no value has not been shown
+    to avoid the excluded ones, and reading silence as a pass would be the same defect as reading a
+    gate's null as cleared.
+    """
+    record_set, query_set = _as_set(record_value), _as_set(query_value)
+    if record_set is None or query_set is None:
+        return "cannot_check", _missing_side(record_value, query_value)
+    overlap = record_set & query_set
+    if overlap:
+        return "missed", f"{sorted(record_set)} holds excluded {sorted(overlap)}"
+    return "satisfied", f"{sorted(record_set)} holds none of the excluded {sorted(query_set)}"
 
 
 def gate_mark(record_value: Any, query_value: Any) -> tuple[DimensionMark, str]:
@@ -570,6 +607,10 @@ def ordinal_within_mark(
     A band with an edge that is not on the scale is `cannot_check`, not a narrower band: a
     preference this cannot place is not a preference of width one.
     """
+    # A missing side is "unknown" or "no preference" — never "not on the scale", which is what
+    # the position lookup below would have called it. Say which, and show the record's level.
+    if record_value is None or query_value is None:
+        return "cannot_check", None, _missing_side(record_value, query_value)
     record_pos = _ordinal_position(levels, record_value)
     stated = (
         list(query_value)
@@ -694,6 +735,9 @@ def mark_for(  # noqa: PLR0913
         return MarkOutcome(mark, None, None, detail)
     if kind == "membership":
         mark, detail = membership_mark(record_value, query_value)
+        return MarkOutcome(mark, None, None, detail)
+    if kind == "exclusion":
+        mark, detail = exclusion_mark(record_value, query_value)
         return MarkOutcome(mark, None, None, detail)
     if kind == "gate":
         mark, detail = gate_mark(record_value, query_value)

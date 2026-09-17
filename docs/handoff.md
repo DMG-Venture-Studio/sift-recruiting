@@ -5,38 +5,114 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 
 ---
 
-## 2026-09-17
+## 2026-09-17, end of session — READ THIS FIRST
 
-**Phase 1 of the live-run plan is complete, merged and deployed.**
+**Stopped mid-merge on purpose (operator's call, context exhausted). Generator `main` is red on
+four tests I caused. Fix that before anything else.**
 
-| repo | main | what landed |
+| repo | main | state |
 |---|---|---|
-| `dmg-sift` | `8dee2db` | PR #752 (4 commits) |
-| `sift-recruiting` | `ca65c70` | PR #170 (8 commits) |
+| `dmg-sift` | `298592d` | #756 + #757 **merged** — but **4 new test failures**, see below |
+| `sift-recruiting` | `08f327e` | #171 **merged**; **#172 HELD** — `MERGEABLE CLEAN`, 10/10 parity vs `298592d` |
+| Fly | still Phase-1 scripts | **not redeployed** |
 
-**Fly is redeployed from `main` `ca65c70`** — build, rolling update and machine health all passed.
-**The one check still owed is the operator's:** `skills/deployment-audit/scripts/served-sha.sh`
-refuses without `$SIFT_RECRUITING_MCP_TOKEN`, which this session cannot read, so nobody has yet
-confirmed `/health` reports `ca65c70`. Run it to close the loop.
-
-**After-merge verification on the combined tree** (the check dmg-sift's standing order says is the
-one that actually catches things, since "each change was fine alone" and "they are fine together"
-have differed before):
+**The four failures, one cause, all mine.** #757 added `exclusion` to the dimension-kind enum, which
+changes the exported contract shape. The generator keeps two **committed shape records** that must
+be byte-identical to a fresh export — a config schema export and an MCP shape record — and I never
+regenerated them, because the suite I ran for the PR (`tests/matching`, `tests/render`,
+`tests/test_package_surface.py`) does not include `tests/mcp/`, `tests/config/` or `tests/checks/`.
+The after-merge diff (90 → 94, parent vs merged, both in worktrees) caught it:
 
 ```
-premerge  (3368ba9):  90 failed, 4011 passed
-postmerge (8dee2db):  90 failed, 4022 passed
-failures present AFTER but not BEFORE:  none
+tests/config/test_schema_export.py::test_ac1_committed_schema_is_present_and_current
+tests/mcp/test_versioning.py::test_ac5_the_committed_record_is_byte_identical_to_a_fresh_export
+tests/mcp/test_versioning.py::test_ac8_the_committed_shape_record_is_current_and_correctly_versioned
+tests/checks/test_dependency_groups.py::…[mcp shape check]
 ```
 
-The 90 are pre-existing environment failures on this Intel Mac (`huggingface_hub` and friends have
-no wheels here) — **identical sets before and after**, and +11 passing, which are the new tests. Do
-not read a red full-suite run here as a regression without diffing against the parent commit first;
-both this session and `dmg-sift-6a` nearly did.
+**The fix, in order:** branch off `298592d` in a worktree (never the shared checkout); regenerate
+both records — `sift.mcp.versioning.export_shape(<dir>)` for the MCP one, and whatever
+`tests/config/test_schema_export.py` calls for the schema; **adding a kind is additive, so expect a
+minor bump** and let `test_ac8` tell you if it wants otherwise; run `tests/mcp tests/config
+tests/checks tests/matching`; PR; merge; re-diff. Then merge **#172**, verify practice `main`
+(relock, all ten suites, parity vs the fixed generator `main`, `validate`), **redeploy Fly** with
+the resulting SHA, and ping `dmg-sift-6a` with that SHA — it is authorised to run the served-SHA
+check and has said it will.
 
-On `sift-recruiting` `main`: relock exit 0, all ten `mcp/`+`tools/` suites pass, **10/10 scripts at
-render parity** against the merged generator, 15 records conform to both validators, and `verify`
-reports 15 open / 0 unverifiable with a 9-day cadence.
+**Also on the record: #757 was merged unreviewed.** I told the generator session it had "grown two
+commits since you last saw it"; it had never seen it. Merged on the operator's instruction, so it
+stands. It was reviewed post-merge: no blocks, null-on-either-side semantics verified end to end,
+one observation filed to #749 (an exclusion over a wide vocabulary marks satisfied on nearly
+everything by construction — the same class as `sector` marking 15/15).
+
+**Rule for next time, in CLAUDE.md terms:** a generator PR's suite is *the whole suite minus the
+two hf-dependent modules*, diffed against the parent — not the subset that looks relevant. The
+shape records are the reason.
+
+---
+
+## 2026-09-17, late
+
+**Phase 2 is most of the way through, on three open PRs.** Merge order matters.
+
+| # | repo | what | merge |
+|---|---|---|---|
+| dmg-sift **#756** | generator | the egress standing order is a per-practice judgement, not a rule | any time — text only |
+| dmg-sift **#757** | generator | new `exclusion` kind, and `cannot_check` says which side is missing | **first** — #172 renders from it |
+| sift-recruiting **#171** | practice | `company_stage` + the widen/annotate/never-narrow spine | second |
+| sift-recruiting **#172** | practice | stacked on #171: `sector` retired, negations declared, `company_type`/`company_size` sourced, 14 Apollo enrichments | **last** — `match.py` in it is rendered from #757, so parity against `main` drifts until #757 lands |
+
+Both practice PRs are green at their heads (relock exit 0, all ten suites, 15/15 conform, 10/10
+parity against the exclusion branch). #172's first push over-claimed that; the gate refused
+`company_size` as an undeclared top-level key (rule 2) and it was fixed and recorded in the body.
+
+After merging: **redeploy Fly** (served surface still runs the Phase-1 scripts).
+
+## Both operator decisions are in
+
+1. **The SaaS-for-providers boundary — leave it.** The exclusion is on the *segment*; Adonis,
+   Pivotal and Tebra miss `vertical` and stay in the list with the mark saying why.
+2. **`seniority` — declared with a null preference, the "I don't care yet" coalesce.** Every row
+   reads `cannot_check — no preference stated; the record is 'vp' — shown, not judged`. The level
+   is surfaced, no verdict applied. This needed a generator fix (on #757): every mark had used one
+   detail string for "the record didn't say" and "you didn't say", and `ordinal_within` called a
+   null band "not one of (levels)" — naming a level that plainly is. To turn it into a verdict,
+   state a `[low, high]` band on `director → senior_director → head_of → vp → evp_svp → c_suite`.
+
+## What the ranking says now — five dimensions, fifteen rows
+
+`stated_weights_ignored: []`. No row satisfies everything, no row misses nothing — **the normal
+case, not a defect** (rule 6). **ConcertAI (rank 5)** is the cleanest: one miss (`industry:
+life_sciences`, the operator's "LS"), zero unknowns, satisfies `company_stage`. **Tebra (rank 11)**:
+one miss (`vertical: provider`, the boundary above), one unknown.
+
+`company_stage` on the pool: 2 satisfied · 10 missed · 3 `cannot_check` — **80% non-unknown, over
+the 70% AC**, after enrichment filled 3 of 6 nulls with cited rounds. Two stay null on purpose:
+Tebra's only *named* round is a credit fund's mislabelled "Series A"; Trella's is a 2017 seed with
+unnamed rounds since. A round with no letter is not a rung. Pivotal was not enriched — no domain in
+its evidence, and a guessed domain enriches the wrong company.
+
+## Not yet declared, deliberately
+
+`company_type` (14 vc_backed · 4 pe_backed · 12 public_company incl. subsidiaries of listed parents
+· 2 nonprofit · 1 private_company · 8 null) and `company_size` (14 pool bands, 27 null) are
+migrated from evidence only and **not declared as dimensions**: no preference is stated for either,
+and a dimension with no query-side value marks `cannot_check` on every row. The directive itself
+says a candidate who wants "any ownership" leaves `company_type` unstated on purpose.
+
+## Spend
+
+14 Apollo `organizations/enrich` credits on the operator's $5 approval, pool companies only. Balance
+was 2,952 of 3,230 plan-included lead credits before; cycle resets 2026-10-01. Every fact is cited
+into the record's `evidence`, with the announcement URL where one exists.
+
+## Shared-checkout hazard — read before working in `~/Dev/dmg-sift`
+
+`dmg-sift-6a` works in the same checkout. This session did all generator work in worktrees under
+its scratchpad (`git worktree add -b <branch> <path> origin/main`) and never touched the shared
+tree. **Never `git add -A` in a shared tree — stage by path.** Commit before handing a branch over.
+Two zsh traps cost three rounds this session: an unquoted `$VAR` holding a command is not
+word-split, and neither is `set -- $spec`. Write commands out.
 
 ## The ruling that matters more than the code — and its 2026-09-17 correction
 

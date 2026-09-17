@@ -4,7 +4,7 @@
   "company": "Swoop",
   "mandate": "Swoop is consolidating data engineering, analytics, governance and AI readiness for its MyHealthTeam business under one executive. The first-year job is structural: build a multiyear data architecture roadmap explicitly aligned to AI capability, then systematize ingestion across product databases, Google Analytics and media platforms so the sources stop being handled one-off. Alongside that, the posting wants analytics moved up from reporting to strategic insight generation, and clear patterns defined for putting AI and LLM tooling into everyday workflows. Governance, data quality standards and service-level improvement are named as the operational floor underneath all of it.",
   "context": "MyHealthTeam runs online communities for people living with chronic and rare conditions, reaching millions monthly; Swoop acquired it in January 2025 and monetizes that audience through pharma engagement, which is why the ingestion scope spans product data and media platforms together. The posting was reposted roughly three weeks before capture, so this is an active search rather than a dormant listing. Reporting line and team size are not stated, though the role spans both engineering and analytics teams.",
-  "company_type": "pe_vc_portfolio",
+  "company_type": "pe_backed",
   "company_stage": "established",
   "sector": "life_sciences",
   "functional_focus": [

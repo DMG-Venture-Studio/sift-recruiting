@@ -4,7 +4,7 @@
   "company": "CVS Health (Omnicare)",
   "mandate": "The top technology-and-data executive for Omnicare \u2014 a $2 billion, ~5,600-colleague long-term-care pharmacy business operating in 48 states \u2014 as it is separated from CVS Health into a standalone company. Year one centers on technology separation and standalone readiness, modernizing pharmacy operating systems, and deploying automation, analytics and AI-enabled use cases that strip out manual work. The posting explicitly asks this leader to create a governed enterprise data model and dashboards connecting operational performance, while establishing technology governance and cost discipline for the new entity.",
   "context": "Open because Omnicare is being carved out of CVS Health and needs its own technology chief; the role reports directly to the President of Omnicare. Application window closes 2026-09-21. Calls for 15+ years of progressive technology leadership and large-scale modernization in complex, multi-site healthcare or regulated environments. Security and technology certifications are listed as preferred only.",
-  "company_type": "corporate",
+  "company_type": "public_company",
   "company_stage": "established",
   "sector": "healthcare",
   "functional_focus": [
@@ -24,6 +24,14 @@
     {
       "url": "https://cvshealth.wd1.myworkdayjobs.com/wday/cxs/cvshealth/CVS_Health_Careers/job/OH---Work-from-hom/Chief-Information-and-Digital-Officer--CIDO-_R1017333-1",
       "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://cvshealth.wd1.myworkdayjobs.com/wday/cxs/cvshealth/CVS_Health_Careers/job/OH---Work-from-hom/Chief-Information-and-Digital-Officer--CIDO-_R1017333-1 \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own workday API for Chief-Information-and-Digital-Officer--CIDO-_R1017333-1. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "estimated_num_employees=260000 \u2014 Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.cvshealth.com",
+      "note": "ownership: public \u2014 CVS Health, NASDAQ: CVS; Apollo organizations/enrich, 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -39,5 +47,6 @@
   "industry": "healthcare",
   "vertical": [
     "pharmacy_pbm"
-  ]
+  ],
+  "company_size": "10001_plus"
 }
