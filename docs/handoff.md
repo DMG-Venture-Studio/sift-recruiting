@@ -5,6 +5,52 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 
 ---
 
+## 2026-09-17, end of session — READ THIS FIRST
+
+**Stopped mid-merge on purpose (operator's call, context exhausted). Generator `main` is red on
+four tests I caused. Fix that before anything else.**
+
+| repo | main | state |
+|---|---|---|
+| `dmg-sift` | `298592d` | #756 + #757 **merged** — but **4 new test failures**, see below |
+| `sift-recruiting` | `08f327e` | #171 **merged**; **#172 HELD** — `MERGEABLE CLEAN`, 10/10 parity vs `298592d` |
+| Fly | still Phase-1 scripts | **not redeployed** |
+
+**The four failures, one cause, all mine.** #757 added `exclusion` to the dimension-kind enum, which
+changes the exported contract shape. The generator keeps two **committed shape records** that must
+be byte-identical to a fresh export — a config schema export and an MCP shape record — and I never
+regenerated them, because the suite I ran for the PR (`tests/matching`, `tests/render`,
+`tests/test_package_surface.py`) does not include `tests/mcp/`, `tests/config/` or `tests/checks/`.
+The after-merge diff (90 → 94, parent vs merged, both in worktrees) caught it:
+
+```
+tests/config/test_schema_export.py::test_ac1_committed_schema_is_present_and_current
+tests/mcp/test_versioning.py::test_ac5_the_committed_record_is_byte_identical_to_a_fresh_export
+tests/mcp/test_versioning.py::test_ac8_the_committed_shape_record_is_current_and_correctly_versioned
+tests/checks/test_dependency_groups.py::…[mcp shape check]
+```
+
+**The fix, in order:** branch off `298592d` in a worktree (never the shared checkout); regenerate
+both records — `sift.mcp.versioning.export_shape(<dir>)` for the MCP one, and whatever
+`tests/config/test_schema_export.py` calls for the schema; **adding a kind is additive, so expect a
+minor bump** and let `test_ac8` tell you if it wants otherwise; run `tests/mcp tests/config
+tests/checks tests/matching`; PR; merge; re-diff. Then merge **#172**, verify practice `main`
+(relock, all ten suites, parity vs the fixed generator `main`, `validate`), **redeploy Fly** with
+the resulting SHA, and ping `dmg-sift-6a` with that SHA — it is authorised to run the served-SHA
+check and has said it will.
+
+**Also on the record: #757 was merged unreviewed.** I told the generator session it had "grown two
+commits since you last saw it"; it had never seen it. Merged on the operator's instruction, so it
+stands. It was reviewed post-merge: no blocks, null-on-either-side semantics verified end to end,
+one observation filed to #749 (an exclusion over a wide vocabulary marks satisfied on nearly
+everything by construction — the same class as `sector` marking 15/15).
+
+**Rule for next time, in CLAUDE.md terms:** a generator PR's suite is *the whole suite minus the
+two hf-dependent modules*, diffed against the parent — not the subset that looks relevant. The
+shape records are the reason.
+
+---
+
 ## 2026-09-17, late
 
 **Phase 2 is most of the way through, on three open PRs.** Merge order matters.
