@@ -71,6 +71,28 @@ checked against** (missing data). Seven rules:
    **Repeatedly coming back with nothing, or very little, is what does damage** — to the
    recruiter's standing, and to the flow of opportunities that standing produces.
 
+7. **State the pool's shape before any row, and never soften it.**
+
+   Every ranking now carries `pool_shape` — each declared dimension's marks counted across the
+   whole pool — and `pool_shape_verdict`, one clause per dimension whose satisfied share falls
+   below the floor or above the ceiling in `contract.json`'s `pool_shape` block (today 20% and
+   90%). Marks are per row and nothing else adds them up, so a dimension that marks the same status
+   on every row is invisible row by row; the verdict is the one place that can see it.
+
+   The two ends mean opposite things and the clause says which. **Below the floor** with mostly
+   misses: *the pool is the wrong shape for that preference* — the order below cannot show what is
+   not in it, and sourcing more (rule 6) is what changes that. **Below the floor** with mostly
+   records that state no value: *the records are what the order cannot show through* — enrichment
+   is the next move, not re-sourcing. **Above the ceiling**: *that preference separates almost
+   nothing here and is worth re-asking* — a query side built by enumerating the corpus matches
+   everything (rule 3), and this is how it shows.
+
+   Repeat the verdict to the operator in its own words before the first row, then show every row
+   exactly as rule 6 says. A dimension the candidate stated no value for is exempt and reads
+   "shown, not judged" (rule 5); a null verdict with thresholds declared means nothing fired, and
+   `pool_shape_thresholds: null` means nothing could have. **It informs and switches nothing**: it
+   may not suppress the ordering, trim the slate, or trigger sourcing on its own.
+
 Present results to the user as a short ranked list in plain language: role, company, score, which
 preferences hold, which miss, which are unknown — and your own one-line read of why each is or is
 not worth floating. Never paste raw JSON at a recruiter.
