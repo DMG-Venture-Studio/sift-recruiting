@@ -4,7 +4,7 @@
   "company": "Pivotal Health",
   "mandate": "Own and modernize the data platform of an AI-driven healthcare payments company \u2014 inheriting existing infrastructure and rebuilding it as a distributed, cloud-native, code-first platform with event streaming, distributed processing, a lakehouse, and containerized orchestration. The role hires, mentors and leads a dedicated data-systems software engineering team, establishes platform capabilities so product teams own their own data models, and carries security and compliance for sensitive healthcare data across the full lifecycle. The company's core product is data about underpaid claims.",
   "context": "Pivotal describes itself as the leading technology platform helping healthcare providers get paid fairly, automating disputes of underpaid insurance claims through the federal IDR process. Its Ashby board shows 25+ open roles with hubs in Santa Monica and Williamsburg. Posted 2026-08-19. Ashby flags the job remote, but the listed location is Williamsburg, NY and the posting says remote and hybrid flexibility varies by role and team \u2014 encoded as NYC-anchored hybrid. Requires 10+ years and US work authorization without sponsorship, encoded as a gate below.",
-  "company_type": "pe_vc_portfolio",
+  "company_type": null,
   "company_stage": null,
   "sector": "healthcare_adjacent",
   "functional_focus": [

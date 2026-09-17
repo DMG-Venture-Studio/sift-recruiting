@@ -14,8 +14,8 @@
     "locator": "4710930006"
   },
   "closes": null,
-  "company_type": null,
-  "company_stage": null,
+  "company_type": "vc_backed",
+  "company_stage": "late_stage_private",
   "sector": "healthcare",
   "functional_focus": [
     "data_platform_engineering"
@@ -37,11 +37,24 @@
     {
       "url": "https://job-boards.greenhouse.io/strivehealth/jobs/4710930006",
       "note": "`company_type` and `company_stage` are null: the posting states neither ownership nor stage; filling them is a research task, not a guess. `sector: healthcare` from the posting's own description of the business (chronic-condition and kidney care, value-based care, health-plan claims). No credential gate is stated, so `requirements` is empty."
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "estimated_num_employees=900 \u2014 Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20250909153045/en/Strive-Health-Raises-%24550-Million-in-Series-D-Funding",
+      "note": "Series D, 2025-09 \u2014 the latest NAMED round on file; Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "ownership: vc \u2014 Redpoint, NEA, BlackRock, CapitalG, CVS Health Ventures led the $300M Series D; Apollo organizations/enrich, 2026-09-17"
     }
   ],
   "industry": "healthcare",
   "vertical": [
     "care_delivery_value_based",
     "provider"
-  ]
+  ],
+  "company_size": "201_1000"
 }

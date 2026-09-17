@@ -107,7 +107,7 @@ MARK_STATUSES = ('satisfied', 'missed', 'gated_out', 'cannot_check')
 UNLABELLED_TIER_SCALE = ''  # a tier from before #468's label
 UNKNOWN_SOURCE = ''  # a row from before #640's rank/score source
 DimensionMark = Literal['satisfied', 'missed', 'gated_out', 'cannot_check']  # one vocabulary in this script, spliced from MARK_STATUSES (#448)
-MARK_KINDS = ('gate', 'equality', 'membership', 'ordinal_within', 'monotone')  # the dimension kinds a contract may declare
+MARK_KINDS = ('gate', 'equality', 'membership', 'exclusion', 'ordinal_within', 'monotone')  # the dimension kinds a contract may declare
 MONOTONE_DIRECTIONS = ('more_is_better', 'less_is_better')  # which way a monotone kind runs (#493)
 MONOTONE_KIND = 'monotone'  # the one kind that orders rather than verdicts
 _KIND = 'kind'
@@ -531,6 +531,25 @@ def membership_mark(record_value: Any, query_value: Any) -> tuple[DimensionMark,
     return "missed", f"{sorted(record_set)} does not intersect {sorted(query_set)}"
 
 
+def exclusion_mark(record_value: Any, query_value: Any) -> tuple[DimensionMark, str]:
+    """`satisfied` on NO overlap between the record's set and the excluded set.
+
+    `membership_mark`'s mirror, reading a scalar or a list on either side the same way.
+
+    Any overlap is `missed`: the record holds something the candidate said no to. Either side
+    missing is `cannot_check`, never `satisfied` — a record that states no value has not been shown
+    to avoid the excluded ones, and reading silence as a pass would be the same defect as reading a
+    gate's null as cleared.
+    """
+    record_set, query_set = _as_set(record_value), _as_set(query_value)
+    if record_set is None or query_set is None:
+        return "cannot_check", "record or query value is missing for this dimension"
+    overlap = record_set & query_set
+    if overlap:
+        return "missed", f"{sorted(record_set)} holds excluded {sorted(overlap)}"
+    return "satisfied", f"{sorted(record_set)} holds none of the excluded {sorted(query_set)}"
+
+
 def gate_mark(record_value: Any, query_value: Any) -> tuple[DimensionMark, str]:
     """`gated_out` on no overlap — disqualifying, not soft. `cannot_check` on missing data.
 
@@ -694,6 +713,9 @@ def mark_for(  # noqa: PLR0913
         return MarkOutcome(mark, None, None, detail)
     if kind == "membership":
         mark, detail = membership_mark(record_value, query_value)
+        return MarkOutcome(mark, None, None, detail)
+    if kind == "exclusion":
+        mark, detail = exclusion_mark(record_value, query_value)
         return MarkOutcome(mark, None, None, detail)
     if kind == "gate":
         mark, detail = gate_mark(record_value, query_value)

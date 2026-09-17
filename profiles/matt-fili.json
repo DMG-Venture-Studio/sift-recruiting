@@ -3,17 +3,6 @@
   "narrative": "A healthcare data and analytics leader who builds the thing and then builds the function around it. Fifteen years across every operating context: M&A consulting at PwC (carve-outs, PE due diligence for KKR), growing a 40-year family industrial business 4x through to acquisition, startup engineering leadership, then a decade in healthcare data \u2014 establishing the business intelligence department at a Series-B palliative care provider through its acquisition by Elevance, including patient-vector-embedding triage indicators live in clinician workflows, and most recently a founding staff-engineer/VP seat at a healthcare analytics provider, where he founded a product skunk works that launched multiple data assets to ~$500K ARR, led complex analytics across sales and consulting, built an LLM-aided OCR library that turns CMS's published PDFs into structured markdown, and stood up an internal Claude plugin marketplace \u2014 skills, subagents, hooks and MCP servers \u2014 that put AI to work across sales and marketing, from per-rep ICP targeting wired into HubSpot to individualized nurture campaigns. Published in the New York Times (January 2024) on pharmacy-claims patient centroiding and, through his employer (March 2025, picked up by STAT and Becker's), on a CMS HCC risk-adjustment scoring engine for population health. Wants to lead something \u2014 the mandate itself is open: build, scale, fix, or integrate are all live, and his history shows all four. He currently leads sales engineering at that healthcare analytics provider \u2014 a team of 6 sales executives and 13 account executives pitching, building, and provisioning complex analytics \u2014 so sales engineering and solutions leadership seats are squarely in scope alongside data leadership. The constant is healthcare or healthcare-adjacent (serving healthcare counts), a leadership seat, and remote.",
   "preferences": [
     {
-      "dimension": "sector",
-      "kind": "membership",
-      "value": [
-        "healthcare",
-        "healthcare_adjacent",
-        "life_sciences"
-      ],
-      "weight": "want",
-      "answer_literal": "Healthcare or healthcare adjacent (e.g., serving healthcare)"
-    },
-    {
       "dimension": "remote_posture",
       "value": "remote_friendly",
       "weight": "must",
@@ -30,16 +19,6 @@
       "answer_literal": "\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day \u2014 he did not say it, so it is not here."
     },
     {
-      "dimension": "vertical",
-      "kind": "membership",
-      "value": [
-        "rwd_data_analytics",
-        "health_tech_saas"
-      ],
-      "weight": "want",
-      "answer_literal": "\"Analytics, SaaS\" (stated 2026-09-16). Asked as: which part of healthcare \u2014 payers, providers, pharma, pharmacy, health-tech software, real-world data, clinical trials, digital health. Payers were not named and are therefore not included; that is his answer, not an omission, and it is checkable against the six payer records in the pool."
-    },
-    {
       "dimension": "company_stage",
       "kind": "membership",
       "value": [
@@ -49,6 +28,28 @@
       ],
       "weight": "want",
       "answer_literal": "\"Early stage through growth\" (stated 2026-09-16). Asked as appetite, not as a survival audit. `late_stage_private` (Series D+, pre-IPO) is deliberately OUT: its own name puts it past growth, and adding it would be widening an answer rather than recording one. If the boundary is wrong it is one value to add."
+    },
+    {
+      "dimension": "vertical",
+      "kind": "exclusion",
+      "value": [
+        "pharma_biotech",
+        "payer",
+        "provider"
+      ],
+      "weight": "want",
+      "answer_literal": "\"I don't want to work in biotech or LS or payer, or a health system. Everything else in healthcare is fair game.\" (stated 2026-09-17). Recorded as an EXCLUSION rather than a positive list: the positive list would be the complement enumerated from the corpus, and a value added later is allowed by default rather than silently shut out. The vertical half: biotech -> pharma_biotech, payer -> payer, health system -> provider."
+    },
+    {
+      "dimension": "industry",
+      "kind": "exclusion",
+      "value": [
+        "life_sciences",
+        "health_insurance",
+        "other"
+      ],
+      "weight": "want",
+      "answer_literal": "\"I don't want to work in biotech or LS or payer, or a health system. Everything else in healthcare is fair game.\" (stated 2026-09-17). Recorded as an EXCLUSION rather than a positive list: the positive list would be the complement enumerated from the corpus, and a value added later is allowed by default rather than silently shut out. The industry half: LS -> life_sciences, payer -> health_insurance, and 'in healthcare' rules out other."
     }
   ],
   "sector": [
@@ -246,12 +247,18 @@
     ]
   },
   "vertical": [
-    "rwd_data_analytics",
-    "health_tech_saas"
+    "pharma_biotech",
+    "payer",
+    "provider"
   ],
   "company_stage": [
     "pre_seed_seed",
     "series_a",
     "series_b_c"
+  ],
+  "industry": [
+    "life_sciences",
+    "health_insurance",
+    "other"
   ]
 }

@@ -4,8 +4,8 @@
   "company": "Gravie",
   "mandate": "A player-coach VP who takes over Gravie's existing data engineering, architecture and analytics organization and extends it with data governance, data science and data-product teams as the company scales. Sets the enterprise data strategy for a fast-growing health benefits platform whose product economics run on claims and benefits data, stands up governance, advances applied AI, and acts as the standing advisor to the CTO and executive leadership on data strategy and risk. The top data seat at the company.",
   "context": "Gravie builds health benefit plans (level-funded and ICHRA) for small and midsize employers, based in Minneapolis. On 2026-07-30 it announced a funding round led by General Atlantic and appointed a former Optum executive to its board; this data-leadership hire lands right after that raise. Posted 2026-08-24 on Gravie's Ashby board. Requirements are experiential: 10+ years across enterprise data, health plan or benefits data track record, HIPAA and HITRUST/SOC 2 familiarity.",
-  "company_type": "pe_vc_portfolio",
-  "company_stage": null,
+  "company_type": "vc_backed",
+  "company_stage": "late_stage_private",
   "sector": "healthcare",
   "functional_focus": [
     "data_platform_engineering",
@@ -28,6 +28,18 @@
     {
       "url": "https://api.ashbyhq.com/posting-api/job-board/gravie",
       "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://api.ashbyhq.com/posting-api/job-board/gravie \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own ashby API for d6cc761e-5bd4-424a-a1b3-5821571d8155. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "estimated_num_employees=300 \u2014 Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://coverager.com/employer-health-benefits-company-gravie-to-raise-179-million/",
+      "note": "Series F, 2023-03 \u2014 the latest NAMED round on file; Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "ownership: vc \u2014 FirstMark, General Atlantic led the $179M Series F; a further General Atlantic-led round of $463M in 2026-08 is unnamed; Apollo organizations/enrich, 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -43,5 +55,6 @@
   "industry": "health_insurance",
   "vertical": [
     "payer"
-  ]
+  ],
+  "company_size": "201_1000"
 }

@@ -4,8 +4,8 @@
   "company": "ConcertAI (TeraRecon)",
   "mandate": "A builder-operator seat owning vision, strategy, commercialization and full product P&L for a new AI-driven clinical-pathways product line inside TeraRecon, ConcertAI's advanced-imaging unit. The hire embeds clinical evidence, predictive imaging analytics, payer and authorization logic, and documentation automation into clinical and operational workflows, operationalizes predictive models within EHR-integrated environments, and leads India-based software development plus global AI and compliance teams. Heavy go-to-market component partnering with sales on lighthouse enterprise deals, but the core is productizing imaging AI, not carrying a quota.",
   "context": "ConcertAI is a venture and growth-backed oncology RWD and AI company; its portfolio includes TeraRecon (about 1,300 clinical sites) and CancerLinQ, the ASCO-originated oncology data platform. First published 2026-07-14, updated 2026-08-20, live on the Greenhouse board. Two capture caveats: the board title says Vice President while the description's inner header reads Product Lead, and the location is the region 'East Coast - United States' with no office named \u2014 the posting never uses the word remote, so the remote-friendly read is inferred from ConcertAI's regional-location convention. Tennessee's inclusion in 'East Coast' is not established.",
-  "company_type": "pe_vc_portfolio",
-  "company_stage": null,
+  "company_type": "vc_backed",
+  "company_stage": "series_b_c",
   "sector": "life_sciences",
   "functional_focus": [
     "data_products",
@@ -25,6 +25,18 @@
     {
       "url": "https://boards-api.greenhouse.io/v1/boards/concertai/jobs",
       "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://boards-api.greenhouse.io/v1/boards/concertai/jobs \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own greenhouse API for 4306326009. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "estimated_num_employees=1300 \u2014 Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.finsmes.com/2022/03/concertai-raises-150m-in-series-c-at-1-9-billion-valuation.html",
+      "note": "Series C, 2022-03 \u2014 the latest NAMED round on file; Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "ownership: vc \u2014 Sixth Street Growth led the $150M Series C at a $1.9B valuation; Apollo organizations/enrich, 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -41,5 +53,6 @@
   "vertical": [
     "rwd_data_analytics",
     "medtech_devices"
-  ]
+  ],
+  "company_size": "1001_5000"
 }

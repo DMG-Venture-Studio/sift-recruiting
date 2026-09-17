@@ -4,7 +4,7 @@
   "company": "RayzeBio (Bristol Myers Squibb)",
   "mandate": "Reports directly to the President of RayzeBio and owns the enterprise data and analytics strategy, AI/ML capabilities, and core technology platforms end to end \u2014 research through drug development, manufacturing and commercialization \u2014 for BMS's radiopharmaceuticals subsidiary. The role partners with BMS enterprise functions while building solutions tuned to a standalone biotech's pace; the posting asks for an entrepreneurial operator who pushes the organization on what is possible with data and AI.",
   "context": "RayzeBio, acquired by BMS in 2024, operates as a standalone entity focused on targeted radioisotope cancer therapeutics, with its lead asset in Phase 3. Posted 2026-08-26, dual-located San Diego (HQ) or Princeton, NJ, and tagged hybrid in the posting \u2014 not remote. Requires a bachelor's degree (advanced degree preferred) and 15+ years progressive leadership across data, analytics, digital, AI/ML and technology in regulated life-sciences environments; the degree requirement is encoded as a gate below.",
-  "company_type": "corporate",
+  "company_type": "public_company",
   "company_stage": "established",
   "sector": "life_sciences",
   "functional_focus": [
@@ -38,6 +38,14 @@
     {
       "url": "https://bristolmyerssquibb.wd5.myworkdayjobs.com/wday/cxs/bristolmyerssquibb/BMS/job/San-Diego---RayzeBio/Vice-President--Data--Analytics--AI---Technology_R1602812",
       "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://bristolmyerssquibb.wd5.myworkdayjobs.com/wday/cxs/bristolmyerssquibb/BMS/job/San-Diego---RayzeBio/Vice-President--Data--Analytics--AI---Technology_R1602812 \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own workday API for Vice-President--Data--Analytics--AI---Technology_R1602812. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "estimated_num_employees=230 \u2014 Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.bms.com",
+      "note": "ownership: subsidiary \u2014 wholly owned by Bristol Myers Squibb since 2024-02; operates independently; Apollo organizations/enrich, 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -52,5 +60,6 @@
   "industry": "life_sciences",
   "vertical": [
     "pharma_biotech"
-  ]
+  ],
+  "company_size": "201_1000"
 }

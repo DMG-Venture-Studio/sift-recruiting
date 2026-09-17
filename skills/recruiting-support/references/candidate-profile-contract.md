@@ -25,6 +25,11 @@ Each entry: `dimension` (one of the JD contract's structured fields — `company
 - **`membership`** — `value` is a list; the JD's value need only be in it. This is how "healthcare
   or healthcare-adjacent (serving healthcare counts)" is recorded *as stated* instead of being
   flattened to one term and mis-marked against the candidate's own words.
+- **`exclusion`** — `value` is a list of what the candidate does **not** want; a record is
+  satisfied when it holds none of them, missed when it holds any (the mark names which), and
+  `cannot_check` when it states no value. `membership`'s mirror, and the honest shape of "not X, not
+  Y — everything else is fine": the positive list would be the complement enumerated from the
+  corpus, which is the inference rule 3 forbids.
 - **`ordinal_within`** — `value` is a `[low, high]` band on an ordered scale (today: `seniority`,
   ordered vp → evp_svp → c_suite); the mark reports distance when outside the band.
 

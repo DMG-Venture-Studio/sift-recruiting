@@ -4,7 +4,7 @@
   "company": "Ingram Content Group",
   "mandate": "Provide executive-level product, technical and strategic leadership across Ingram Content Group's software engineering, software architecture, data engineering and AI functions. Year one: own operational excellence and on-time delivery of the applications portfolio through disciplined processes and accountable teams, set engineering standards for architecture and quality, and drive AI/ML initiatives into production \u2014 including scaling AI-assisted development tooling and platform engineering across 50+ engineers.",
   "context": "Sits on the IT senior leadership team at the La Vergne, TN headquarters (greater Nashville), leading diverse engineering teams in a matrix organization with scaled agile delivery. Ingram is the largest book distribution and content logistics company. SmartRecruiters API flags the role onsite (remote:false, hybrid:false). Released 2026-07-16.",
-  "company_type": "corporate",
+  "company_type": null,
   "company_stage": "established",
   "sector": "distribution",
   "functional_focus": [

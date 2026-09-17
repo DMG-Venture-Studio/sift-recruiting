@@ -76,7 +76,10 @@ def read_vocabulary(text: str) -> tuple[frozenset[str], int]:
                 continue
             body.append(following)
         words = " ".join(body).replace("·", " ").replace("`", " ").split()
-        return frozenset(w for w in words if re.fullmatch(r"[a-z][a-z0-9_]+", w)), int(match.group(1))
+        # A value may lead with a digit: `company_size`'s bands are `1_50`, `51_200`, … — the
+        # `search_plan` bands the directive reuses so the two agree. The paragraph is still bounded
+        # by the first blank line, so this admits no stray number from the prose below.
+        return frozenset(w for w in words if re.fullmatch(r"[a-z0-9][a-z0-9_]+", w)), int(match.group(1))
     return frozenset(), 0
 
 

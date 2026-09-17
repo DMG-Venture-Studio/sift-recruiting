@@ -18,6 +18,12 @@
       "weight": "want"
     },
     {
+      "name": "industry",
+      "field": "industry",
+      "kind": "exclusion",
+      "weight": "want"
+    },
+    {
       "name": "remote_posture",
       "field": "remote_posture",
       "kind": "equality",
@@ -31,15 +37,9 @@
       ]
     },
     {
-      "name": "sector",
-      "field": "sector",
-      "kind": "membership",
-      "weight": "want"
-    },
-    {
       "name": "vertical",
       "field": "vertical",
-      "kind": "membership",
+      "kind": "exclusion",
       "weight": "want"
     }
   ],
@@ -182,6 +182,17 @@
     }
   },
   "fields": {
+    "company_size": {
+      "required": false,
+      "vocabulary": [
+        "1_50",
+        "51_200",
+        "201_1000",
+        "1001_5000",
+        "5001_10000",
+        "10001_plus"
+      ]
+    },
     "company_stage": {
       "required": false,
       "vocabulary": [
@@ -190,6 +201,22 @@
         "series_b_c",
         "late_stage_private",
         "established"
+      ]
+    },
+    "company_type": {
+      "required": false,
+      "vocabulary": [
+        "public_company",
+        "private_company",
+        "pe_backed",
+        "vc_backed",
+        "bootstrapped",
+        "nonprofit",
+        "government",
+        "academic_research_lab",
+        "corporate_research_lab",
+        "consulting_firm",
+        "other"
       ]
     },
     "functional_focus": {
@@ -209,6 +236,15 @@
         "professional_services_consulting",
         "sales_engineering_solutions",
         "sales_leadership"
+      ]
+    },
+    "industry": {
+      "required": false,
+      "vocabulary": [
+        "healthcare",
+        "life_sciences",
+        "health_insurance",
+        "other"
       ]
     },
     "vertical": {

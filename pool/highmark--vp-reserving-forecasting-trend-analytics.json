@@ -4,7 +4,7 @@
   "company": "Highmark Inc.",
   "mandate": "This executive owns the numbers Highmark's financial planning runs on \u2014 claims reserving, financial forecasting and trend analytics as a single combined portfolio. Day to day that means directing statutory and GAAP reserve calculations and leading the enterprise forecasting process, but the posting puts real weight on the trend analytics side as its own initiative rather than a byproduct of reserving. The stated through-line is translating complex actuarial and financial data into insights senior leadership can decide on, so the job is as much executive communication as computation. Talent development is called out explicitly, indicating the team is expected to grow in capability under this leader.",
   "context": "The role leads a team the posting describes as actuarial and analytics professionals; headcount and reporting line are not stated. Requirements are a minimum of 7 years progressive healthcare industry experience in actuarial and financial forecasting plus 5 years of leadership, with ASA designation and MAAA membership required \u2014 a credentialed actuarial seat, which narrows the candidate pool considerably versus a general analytics VP. Travel is listed at 25-50%. The posting appears across 51 locations with a Pennsylvania work-at-home base.",
-  "company_type": "corporate",
+  "company_type": "nonprofit",
   "company_stage": "established",
   "sector": "healthcare",
   "functional_focus": [
@@ -23,6 +23,14 @@
     {
       "url": "https://highmarkhealth.wd1.myworkdayjobs.com/wday/cxs/highmarkhealth/highmark/job/PA-Working-at-Home---Pennsylvania/VP-Reserving-Forecasting---Trend_J282083",
       "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://highmarkhealth.wd1.myworkdayjobs.com/wday/cxs/highmarkhealth/highmark/job/PA-Working-at-Home---Pennsylvania/VP-Reserving-Forecasting---Trend_J282083 \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own workday API for VP-Reserving-Forecasting---Trend_J282083. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "estimated_num_employees=44000 \u2014 Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.highmarkhealth.org",
+      "note": "ownership: nonprofit \u2014 Highmark Inc. is a nonprofit BCBS licensee, part of Highmark Health; Apollo organizations/enrich, 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -54,5 +62,6 @@
   "industry": "health_insurance",
   "vertical": [
     "payer"
-  ]
+  ],
+  "company_size": "10001_plus"
 }

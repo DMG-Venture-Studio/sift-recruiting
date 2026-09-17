@@ -4,7 +4,7 @@
   "company": "Pharmaceutical Strategies Group (PSG), an EPIC company",
   "mandate": "Artemetrx is PSG's healthcare analytics, technology and advisory business, and this SVP is hired to run it as a business rather than to run a data function inside one. The mandate bundles long-term strategy, the product and platform roadmap, commercial growth and market positioning, and full P&L accountability for revenue, profitability and operational performance. Year one therefore means owning both where the analytics platform goes technically and whether it grows \u2014 the posting is explicit that this person becomes the primary business leader for Artemetrx and a key contributor to PSG's broader growth. Building out the leadership team beneath them is called out as its own responsibility.",
   "context": "Artemetrx is the drug-spend analytics platform underneath PSG's pharmacy benefits consulting work, with modules aimed at specialty and gene therapy cost management. PSG serves employers, health plans, health systems and labor unions, and claims $6.7B+ in drug cost savings in 2024 across roughly 16 million lives. The posting does not state a reporting line or team size. PSG is running six open roles including a Healthcare Data Scientist, suggesting the analytics side is being staffed up around this hire.",
-  "company_type": "corporate",
+  "company_type": "private_company",
   "company_stage": "established",
   "sector": "healthcare",
   "functional_focus": [
@@ -24,6 +24,14 @@
     {
       "url": "https://boards-api.greenhouse.io/v1/boards/psgconsults/jobs",
       "note": "Migrated to the v2 record contract on 2026-09-15. `first_seen` is this board's own first-published date, read from https://boards-api.greenhouse.io/v1/boards/psgconsults/jobs \u2014 the only honest source for a capture that never wrote one. `poster: employer` BY CONSTRUCTION and `verifier` written in the same moment: the posting was re-verified OPEN through the employer's own greenhouse API for 8675719002. `narrative` is derived from title/mandate/context, not authored. Every other field is the 2026-08-28 capture carried across UNCHANGED and NOT re-read \u2014 `retrieved` still dates that capture, which is what makes each cached field a dated claim."
+    },
+    {
+      "url": "https://www.apollo.io",
+      "note": "estimated_num_employees=240 \u2014 Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://www.epicbrokers.com",
+      "note": "ownership: subsidiary \u2014 owned by EPIC Insurance Brokers & Consultants (acquired 2021-02); ultimate parent Galway Holdings; Apollo organizations/enrich, 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -40,5 +48,6 @@
   "vertical": [
     "pharmacy_pbm",
     "health_services_consulting"
-  ]
+  ],
+  "company_size": "201_1000"
 }

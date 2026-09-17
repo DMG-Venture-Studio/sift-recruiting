@@ -4,7 +4,7 @@
   "company": "UnitedHealth Group",
   "mandate": "This executive is hired to make UnitedHealth's workforce data trustworthy and usable at enterprise scale, and specifically to get it ready for AI. The posting frames the job around establishing data stewardship frameworks and data quality standards while simultaneously delivering workforce insight to executives, so the person builds the plumbing and produces the output at the same time. AI data readiness and data semantics are named as distinct workstreams, suggesting the current people-data estate is not yet in a state where AI can be applied to it. Value measurement is also in scope, meaning the role must prove the analytics function's own return. Partnership with technology teams on enterprise data strategy extends the remit beyond HR into broader company data architecture.",
   "context": "The posting describes building and leading a team spanning workforce analytics, data semantics, stewardship, AI data readiness and value measurement \u2014 a five-pillar structure that reads as a newly defined or newly consolidated org. Reporting line is not stated. Travel is listed at 50%, which is high and implies significant stakeholder work across distributed business units. Requisition 2373465, posted 2026-07-14.",
-  "company_type": "corporate",
+  "company_type": "public_company",
   "company_stage": "established",
   "sector": "healthcare",
   "functional_focus": [
