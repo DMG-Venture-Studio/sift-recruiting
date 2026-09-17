@@ -10,10 +10,49 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 **Phase 1 of the live-run plan is complete and both PRs are open**, awaiting review by
 `dmg-sift-6a` and merge by their operators.
 
-| repo | PR | branch |
-|---|---|---|
-| `dmg-sift` | **#752** | `liveness-that-can-say-no-and-churn-that-was-observed` |
-| `sift-recruiting` | **#170** | `rendered-liveness-and-churn-fixes` |
+| repo | PR | branch | head |
+|---|---|---|---|
+| `dmg-sift` | **#752** | `liveness-that-can-say-no-and-churn-that-was-observed` | `4b83b41` |
+| `sift-recruiting` | **#170** | `rendered-liveness-and-churn-fixes` | `dd414fe` |
+
+**Two review Blocks from `dmg-sift-6a` are fixed** (both "the generated artifact is the
+contract", the hardest class to see from inside the change):
+
+1. **The rendered header described the deleted behaviour** — still promising "URL-fetch floor
+   ... HTTP 200 -> OPEN". Inverting that paragraph to say the opposite of the code changed no
+   test, because `compile()` reads no prose. Fixed as a **seam**: `LIVENESS_LADDER` in
+   `verify.py` is the single home, interpolated into the generated docstring, with three tests
+   pinning it. Verified by reintroducing the stale prose and watching all three go red.
+2. **Recruiting vocabulary was shipping into every rendered repository** (recruiting 0→3,
+   Workday 0→1, advert 0→2, requisition 0→1, role 0→4 against `main`) — worst of all in the
+   runtime evidence string, which told operators of any corpus their record was "a posting page
+   ... advertising a role". Every spliced string is now neutral; the measured narrative lives in
+   the module docstring, which is not spliced. Counts back to `main`'s.
+
+Plus a **404 blast-radius gate** its review asked for: the 404/410 branch now requires the
+locator to appear in the endpoint. Measured first — **all 5 Workday detail routes carry the
+locator in the URL; all 13 listing verifiers do not** — so it admits exactly the group the
+original measurement covered, and one retired listing API can no longer archive every record
+behind it in a single run. The `imported` field became `closed_on_capture_date`, named for the
+test applied rather than a provenance dates cannot establish.
+
+**Also filed by `dmg-sift-6a`, not ours to carry:** **#753** (the new standing order has no
+stated boundary or check — read literally it condemns `verifier_liveness_check`; partly the
+owner's, since whether it becomes an ADR is a decision-record question) and **#754** (a
+bot-blocked verifier and a record with no verifier produce the identical UNVERIFIABLE sentence,
+so an operator cannot tell which fix applies).
+
+## Shared-checkout hazard — read before working in `~/Dev/dmg-sift`
+
+**`dmg-sift-6a` works in the same checkout.** This session found HEAD **detached** after a
+`git stash` from that session, with 399 lines of *their* uncommitted review output sitting in
+`docs/` beside this session's source changes. Nothing was lost, but a habitual `git add -A`
+would have swept their work into this branch's commit unnoticed.
+
+Convention now agreed: **whoever is mid-edit owns the shared tree; the other verifies in a
+worktree** (`git worktree add --detach <path> <commit>`). And in a shared tree, **never
+`git add -A` or `git add .` — stage by path.** Also: commit before handing a branch over for
+review, even work-in-progress, or the reviewer reads a tree that no longer exists.
 
 **Merge #752 first**, so the rendered scripts in #170 match a commit that exists upstream. Redeploy
 Fly afterwards — the served surface runs the pre-Phase-1 scripts until then.
