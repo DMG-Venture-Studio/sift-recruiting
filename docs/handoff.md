@@ -5,81 +5,38 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 
 ---
 
-## 2026-09-16, late
+## 2026-09-17
 
-**Phase 1 of the live-run plan is complete and both PRs are open**, awaiting review by
-`dmg-sift-6a` and merge by their operators.
+**Phase 1 of the live-run plan is complete, merged and deployed.**
 
-| repo | PR | branch | head |
-|---|---|---|---|
-| `dmg-sift` | **#752** | `liveness-that-can-say-no-and-churn-that-was-observed` | `4b83b41` |
-| `sift-recruiting` | **#170** | `rendered-liveness-and-churn-fixes` | `dd414fe` |
+| repo | main | what landed |
+|---|---|---|
+| `dmg-sift` | `8dee2db` | PR #752 (4 commits) |
+| `sift-recruiting` | `ca65c70` | PR #170 (8 commits) |
 
-**Two review Blocks from `dmg-sift-6a` are fixed** (both "the generated artifact is the
-contract", the hardest class to see from inside the change):
+**Fly is redeployed from `main` `ca65c70`** — build, rolling update and machine health all passed.
+**The one check still owed is the operator's:** `skills/deployment-audit/scripts/served-sha.sh`
+refuses without `$SIFT_RECRUITING_MCP_TOKEN`, which this session cannot read, so nobody has yet
+confirmed `/health` reports `ca65c70`. Run it to close the loop.
 
-1. **The rendered header described the deleted behaviour** — still promising "URL-fetch floor
-   ... HTTP 200 -> OPEN". Inverting that paragraph to say the opposite of the code changed no
-   test, because `compile()` reads no prose. Fixed as a **seam**: `LIVENESS_LADDER` in
-   `verify.py` is the single home, interpolated into the generated docstring, with three tests
-   pinning it. Verified by reintroducing the stale prose and watching all three go red.
-2. **Recruiting vocabulary was shipping into every rendered repository** (recruiting 0→3,
-   Workday 0→1, advert 0→2, requisition 0→1, role 0→4 against `main`) — worst of all in the
-   runtime evidence string, which told operators of any corpus their record was "a posting page
-   ... advertising a role". Every spliced string is now neutral; the measured narrative lives in
-   the module docstring, which is not spliced. Counts back to `main`'s.
+**After-merge verification on the combined tree** (the check dmg-sift's standing order says is the
+one that actually catches things, since "each change was fine alone" and "they are fine together"
+have differed before):
 
-Plus a **404 blast-radius gate** its review asked for: the 404/410 branch now requires the
-locator to appear in the endpoint. Measured first — **all 5 Workday detail routes carry the
-locator in the URL; all 13 listing verifiers do not** — so it admits exactly the group the
-original measurement covered, and one retired listing API can no longer archive every record
-behind it in a single run. The `imported` field became `closed_on_capture_date`, named for the
-test applied rather than a provenance dates cannot establish.
+```
+premerge  (3368ba9):  90 failed, 4011 passed
+postmerge (8dee2db):  90 failed, 4022 passed
+failures present AFTER but not BEFORE:  none
+```
 
-**Known, documented, and deliberately NOT ticketed — decide if it should be.** The same-day
-collision: `verify_pool` stamps a closure with the run date, so a record captured and closed on
-the same day is excluded from the churn sample as though it were met already ended — the run
-excludes an ending it watched itself. The excluded population is the *fastest-moving* records,
-which biases the median up and the cadence slower, and too slow misses endings while too fast only
-costs requests. `dmg-sift-6a` rated this above both Blocks. Both limits and the bias direction are
-now stated in `ChurnEstimate`'s docstring and the field is named for the test applied
-(`closed_on_capture_date`), not for a provenance dates cannot establish — but the *behaviour* is
-unchanged and there is no ticket. Fixing it needs the corpus to record provenance explicitly,
-which is a schema question, not this PR's.
+The 90 are pre-existing environment failures on this Intel Mac (`huggingface_hub` and friends have
+no wheels here) — **identical sets before and after**, and +11 passing, which are the new tests. Do
+not read a red full-suite run here as a regression without diffing against the parent commit first;
+both this session and `dmg-sift-6a` nearly did.
 
-**Also filed by `dmg-sift-6a`, not ours to carry:** **#753** (the new standing order has no
-stated boundary or check — read literally it condemns `verifier_liveness_check`; partly the
-owner's, since whether it becomes an ADR is a decision-record question) and **#754** (a
-bot-blocked verifier and a record with no verifier produce the identical UNVERIFIABLE sentence,
-so an operator cannot tell which fix applies).
-
-## Shared-checkout hazard — read before working in `~/Dev/dmg-sift`
-
-**`dmg-sift-6a` works in the same checkout.** This session found HEAD **detached** after a
-`git stash` from that session, with 399 lines of *their* uncommitted review output sitting in
-`docs/` beside this session's source changes. Nothing was lost, but a habitual `git add -A`
-would have swept their work into this branch's commit unnoticed.
-
-Convention now agreed: **whoever is mid-edit owns the shared tree; the other verifies in a
-worktree** (`git worktree add --detach <path> <commit>`). And in a shared tree, **never
-`git add -A` or `git add .` — stage by path.** Also: commit before handing a branch over for
-review, even work-in-progress, or the reviewer reads a tree that no longer exists.
-
-**Merge #752 first**, so the rendered scripts in #170 match a commit that exists upstream. Redeploy
-Fly afterwards — the served surface runs the pre-Phase-1 scripts until then.
-
-**Clario is archived** (operator's call). Re-confirmed against the live board immediately before
-the write: listing answered HTTP 200 with all 79 postings, locator absent, `searchText='R17462'`
-returned total 0, tenant serving other roles normally. Recorded by hand because its detail route's
-403 meant `verify.py` could only reach UNVERIFIABLE honestly. **Pool 16 → 15, archive 8 → 9**; every
-remaining record settles OPEN through its own verifier, nothing unverifiable. Churn is now 5
-observed / 4 imported, median 18.0, cadence 9.
-
-**This repo now has a `CLAUDE.md`** — it had none, so a session working only here never loaded the
-posture ruling. Read it first.
-
-Green as of this session: 703 render tests, ruff clean, all ten `mcp/`+`tools/` suites,
-`relock.py` exit 0, all ten rendered scripts match their render.
+On `sift-recruiting` `main`: relock exit 0, all ten `mcp/`+`tools/` suites pass, **10/10 scripts at
+render parity** against the merged generator, 15 records conform to both validators, and `verify`
+reports 15 open / 0 unverifiable with a 9-day cadence.
 
 ## The ruling that matters more than the code
 
