@@ -113,6 +113,7 @@
           "narrative",
           "company_type",
           "company_stage",
+          "company_size",
           "sector",
           "industry",
           "vertical",
