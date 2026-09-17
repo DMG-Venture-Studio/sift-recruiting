@@ -58,6 +58,20 @@ Board hosts differ in whether they even 404 a fabricated id — Workday, Greenho
 6. **Use `tools/field_spread.py` before declaring a dimension** — it answers "can this field
    separate rows" with no query needed.
 7. **Never hand-edit `search_plan`** — re-derive it through `search-init` (`plan.py derive`).
+8. **Null is a result, not a gap.** A field is written only where the record's own text sources it;
+   everywhere else it is null. This matters because **a value asserts and an absence does not**: a
+   null marks `cannot_check` ("unknown"), while any real value marks satisfied or missed — a claim
+   about the company. Carrying a vague old label forward to avoid an empty cell manufactures the
+   claim. Worked example, `company_stage` 2026-09-17: keeping `growth` for "venture-backed, rung
+   unknown" would have marked **unsatisfied** against a stated preference for early-stage — telling
+   the operator *this company is not early stage* on the strength of a record that says nothing of
+   the kind. Eleven records went null instead.
+   The same rule decides what counts as a source: **a round with no letter is not a rung.** "A
+   funding round led by General Atlantic" and "TCV strategic investment" name a round and not its
+   rung, so both are null rather than a guess dressed as a measurement. An ambiguous source is not
+   a source.
+   Nulls are then what enrichment targets — they are the visible, countable work, which a
+   plausible-looking wrong value never is.
 
 ## Commands
 
