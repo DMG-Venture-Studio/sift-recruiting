@@ -126,6 +126,9 @@ RANKING_MODEL_KEY = 'model'
 RANKING_RANKED_FROM_KEY = 'ranked_from'
 RANKING_ROWS_KEY = 'rows'
 RANKING_REPORT_KEYS = ('query', 'model', 'ranked_from', 'rows')  # what a saved ranking must carry
+POOL_SHAPE_KEY = 'pool_shape'  # the contract's pool-shape thresholds (#749)
+POOL_SHAPE_FLOOR_KEY = 'floor'
+POOL_SHAPE_CEILING_KEY = 'ceiling'
 EMBEDDING_CACHE_SUFFIX = '.embeddings.json'  # a SIBLING of the pool, #469
 
 
@@ -763,16 +766,20 @@ def effective_record_value(
 
     Each override is a mapping of `query_field`/`membership_field`/`value` — the JSON shape
     `contract.QueryConditionedValue` validates on the served side and a rendered script reads
-    straight out of its contract file. Never writes to `record`: the override is computed fresh on
-    every call, so the same record can read differently for two different queries without one
-    query's answer leaking into another's.
+    straight out of its contract file. The override applies when any value the query states for
+    `query_field` (one, or a list) is among the record's `membership_field` members. Never writes
+    to `record`: the override is computed fresh on every call, so the same record can read
+    differently for two different queries without one query's answer leaking into another's.
     """
     for override in query_relative:
-        query_side = query.get(override["query_field"])
+        query_side = _as_set(query.get(override["query_field"]))
         record_members = _as_set(record.get(override["membership_field"]))
         if query_side is None or record_members is None:
             continue
-        if _norm(query_side) in record_members:
+        # Either side may state one value or several — the same coercion `membership` makes. The
+        # query side used to be normalised as a scalar, so a list stringified to "['nj', 'ct']" and
+        # could never be a member of anything: the override silently never fired for it.
+        if query_side & record_members:
             return override["value"]
     return record.get(field)
 
@@ -1413,6 +1420,47 @@ def _checked_dimension(dimension: object, index: int) -> dict[str, Any]:
     return dict(dimension)
 
 
+def read_pool_shape(raw: object) -> dict[str, float] | None:
+    """The contract's `pool_shape` thresholds, checked, or `None` when it declares none (#749).
+
+    A contract with no such block is a real state: the report still carries every dimension's
+    mark distribution, and its verdict is `None` with `pool_shape_thresholds` `None` beside it, so
+    a consumer can tell "nothing fired" from "nothing could". A block that is present and wrong is
+    refused by name rather than read as no block — a floor above its ceiling would fire
+    on every dimension at both ends, and a share outside [0, 1] could never fire at all.
+    """
+    if not isinstance(raw, dict) or raw.get(POOL_SHAPE_KEY) is None:
+        return None
+    block = raw[POOL_SHAPE_KEY]
+    if not isinstance(block, dict):
+        raise MatchContractError(
+            f"a contract's {POOL_SHAPE_KEY!r} is an object holding {POOL_SHAPE_FLOOR_KEY!r} and "
+            f"{POOL_SHAPE_CEILING_KEY!r}; this one is a {type(block).__name__}"
+        )
+    shares: dict[str, float] = {}
+    for key in (POOL_SHAPE_FLOOR_KEY, POOL_SHAPE_CEILING_KEY):
+        value = block.get(key)
+        if isinstance(value, bool) or not isinstance(value, int | float) or not 0 <= value <= 1:
+            raise MatchContractError(
+                f"{POOL_SHAPE_KEY}.{key} must be a share between 0 and 1; this contract declares "
+                f"{value!r}"
+            )
+        shares[key] = float(value)
+    if shares[POOL_SHAPE_FLOOR_KEY] >= shares[POOL_SHAPE_CEILING_KEY]:
+        raise MatchContractError(
+            f"{POOL_SHAPE_KEY} declares a floor of {shares[POOL_SHAPE_FLOOR_KEY]} at or above its "
+            f"ceiling of {shares[POOL_SHAPE_CEILING_KEY]}, so every dimension would fire at both "
+            f"ends"
+        )
+    unknown = sorted(set(block) - {POOL_SHAPE_FLOOR_KEY, POOL_SHAPE_CEILING_KEY})
+    if unknown:
+        raise MatchContractError(
+            f"{POOL_SHAPE_KEY} declares {unknown} that nothing reads; it holds "
+            f"{POOL_SHAPE_FLOOR_KEY!r} and {POOL_SHAPE_CEILING_KEY!r} only"
+        )
+    return shares
+
+
 class FieldContractError(ValueError):
     """A contract's field-rule half is not a shape this can check records against.
 
@@ -1747,6 +1795,10 @@ class RankingInputs:
     case for a repository that has declared none, and then the report's `nonconforming` list is
     empty too — never absent, so a consumer can always read it.
 
+    `pool_shape` is the contract's third block (#749): the floor and ceiling the report's verdict
+    reads, or `None` when the contract declares none — the distribution is reported either
+    way, the verdict only when there is something to measure it against.
+
     `model` is whichever model produced those vectors, carried so the report can name it (#428,
     #430). A ranking read back out of a file — which is how the board and `float` consume one —
     has to be self-describing: the alternative is a consumer being told the model out of band,
@@ -1763,6 +1815,7 @@ class RankingInputs:
     model: str = ""
     record_side: str = ""
     field_rules: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    pool_shape: Mapping[str, float] | None = None
 
 
 def rank_pool(
@@ -1939,6 +1992,86 @@ def _stated_weights_ignored(inputs: RankingInputs) -> list[str]:
     return sorted(name for name in stated_weights(inputs.query.fields) if name not in declared)
 
 
+def pool_shape_block(rows: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, object]]:
+    """Every declared dimension's marks, counted across the ranked pool (#749 AC-1).
+
+    Marks are per row, and nothing else aggregates them: a dimension that marks the same status on
+    every row looks, row by row, exactly like one that is working, so an operator reading
+    `satisfied` sixteen times has no reason to see a failure. This is the one aggregate view. Keyed
+    by dimension in contract order; `wanted` and `weight` are the query side as every row saw it,
+    `of` is the row count, and the four statuses are counted so that they sum to `of`. Empty when
+    the ranking carried no contract.
+    """
+    block: dict[str, dict[str, object]] = {}
+    for row in rows:
+        for mark in row["marks"]:
+            entry = block.setdefault(
+                str(mark["dimension"]),
+                {
+                    "kind": mark["kind"],
+                    "wanted": mark["wanted"],
+                    "weight": mark["weight"],
+                    "of": 0,
+                    **dict.fromkeys(MARK_STATUSES, 0),
+                },
+            )
+            entry["of"] = int(entry["of"]) + 1
+            entry[str(mark["status"])] = int(entry[str(mark["status"])]) + 1
+    return block
+
+
+def pool_shape_verdict(
+    block: Mapping[str, Mapping[str, object]], thresholds: Mapping[str, float] | None
+) -> str | None:
+    """One clause per dimension the pool's shape fails, joined; or `None` (#749 AC-2).
+
+    Follows `_self_similarity_verdict`'s shape: nothing when it does not fire, prose when it does,
+    and it switches nothing — every row is still in the report with its own marks (AC-3).
+    Fires at both ends because they mean opposite things: a satisfied share below the floor says
+    this pool is the wrong shape for that preference, and the order below cannot show what is not
+    in it; a share above the ceiling says the preference separates almost nothing here and is
+    worth re-asking — the sixteen-of-seventeen case that started #749, invisible row by
+    row. A dimension the query states no value for is exempt: no preference, no claim about the
+    pool's shape, and its marks already read "shown, not judged". Records that state no value
+    count against the share and are named, because "three of fifteen satisfy it (twelve state no
+    value)" and "three of fifteen, twelve miss" call for different next moves — so a floor
+    clause also says which of the two it is: when the shortfall is mostly records that missed,
+    the pool is the wrong shape; when it is mostly records that state no value, the records are
+    what the order cannot show through, and the sentence must not blame the pool.
+    """
+    if thresholds is None:
+        return None
+    floor, ceiling = thresholds[POOL_SHAPE_FLOOR_KEY], thresholds[POOL_SHAPE_CEILING_KEY]
+    clauses: list[str] = []
+    for name, entry in block.items():
+        if entry["wanted"] is None or not entry["of"]:
+            continue
+        of, satisfied = int(entry["of"]), int(entry["satisfied"])
+        unknown = int(entry["cannot_check"])
+        share = satisfied / of
+        unsaid = f" ({unknown} state no value)" if unknown else ""
+        weight = f" ({entry['weight']})" if entry["weight"] else ""
+        if share < floor:
+            cause = (
+                "so this pool is the wrong shape for that preference and the order below cannot "
+                "show what is not in it"
+                if int(entry["missed"]) >= unknown
+                else "and the shortfall is mostly records that state no value, so the order below "
+                "cannot show what the records do not carry"
+            )
+            clauses.append(
+                f"{name}{weight}: {satisfied} of {of} satisfy it{unsaid} — below the "
+                f"{floor:.0%} floor, {cause}"
+            )
+        elif share > ceiling:
+            clauses.append(
+                f"{name}{weight}: {satisfied} of {of} satisfy it{unsaid} — above the "
+                f"{ceiling:.0%} ceiling, so that preference separates almost nothing here and is "
+                f"worth re-asking"
+            )
+    return "; ".join(clauses) or None
+
+
 def _report(
     inputs: RankingInputs,
     plan: RankingPlan,
@@ -1963,9 +2096,17 @@ def _report(
     order, and is empty when the contract declared none (#493). It has to be in the report because
     once a declared preference orders a pool the `score` column no longer falls down the page — a
     reader seeing 0.71 above 0.83 with nothing explaining it reads that as a broken sort.
+
+    `pool_shape` is every declared dimension's marks counted across the whole pool, and
+    `pool_shape_verdict` is the one sentence those counts earn when a dimension separates too
+    little or too much of it (#749) — the only aggregate view of the marks, because a
+    dimension that marks the same status on every row is invisible row by row.
+    `pool_shape_thresholds` echoes the contract's floor and ceiling, or `None`, so a null verdict
+    reads as "nothing fired" only when something could have.
     """
     run = plan.stages
     declared = plan.declared or run
+    pool_shape = pool_shape_block(rows)
     return {
         RANKING_QUERY_KEY: inputs.query.id,
         RANKING_MODEL_KEY: inputs.model,
@@ -1985,6 +2126,9 @@ def _report(
         "tier_1_ordering_authority": "reranker_score" if plan.rerank_top_tier else "score",
         "reranker_model": reranker_model if plan.rerank_top_tier else None,
         "spread": spread,
+        "pool_shape": pool_shape,
+        "pool_shape_thresholds": dict(inputs.pool_shape) if inputs.pool_shape else None,
+        "pool_shape_verdict": pool_shape_verdict(pool_shape, inputs.pool_shape),
         RANKING_ROWS_KEY: rows,
     }
 
@@ -2087,10 +2231,11 @@ def _read_contract(path: str) -> dict:
 
 
 def _contract_from_args(args: argparse.Namespace) -> tuple:
-    """Both halves of the contract, read once: its dimensions and its field rules.
+    """The contract's three halves, read once: dimensions, field rules, and pool-shape thresholds.
 
     With no --contract this is a ranking with no marks and no conformance check, said out loud on
-    stderr rather than left for somebody to notice from an empty column.
+    stderr rather than left for somebody to notice from an empty column. The thresholds are the
+    one half a contract may leave out (#749): the report then carries the shape and no verdict.
     """
     if not args.contract:
         print(
@@ -2098,9 +2243,9 @@ def _contract_from_args(args: argparse.Namespace) -> tuple:
             "order with no reasons attached",
             file=sys.stderr,
         )
-        return (), {}
+        return (), {}, None
     raw = _read_contract(args.contract)
-    return read_dimensions(raw), read_field_rules(raw)
+    return read_dimensions(raw), read_field_rules(raw), read_pool_shape(raw)
 
 
 def _inputs_from_args(args: argparse.Namespace) -> RankingInputs:
@@ -2119,7 +2264,7 @@ def _inputs_from_args(args: argparse.Namespace) -> RankingInputs:
     if not records:
         raise MatchContractError(f"{pool_dir} holds no readable record to rank")
     query = read_record(Path(args.query), args.text_field)
-    dimensions, field_rules = _contract_from_args(args)
+    dimensions, field_rules, pool_shape = _contract_from_args(args)
     cached = embed_with_cache(
         [
             *[record.text for record in records],
@@ -2141,6 +2286,7 @@ def _inputs_from_args(args: argparse.Namespace) -> RankingInputs:
         null_vector=null_vector,
         dimensions=dimensions,
         field_rules=field_rules,
+        pool_shape=pool_shape,
         model=MODEL,
         record_side=args.pool_side or "",
     )
@@ -2366,13 +2512,20 @@ def _ordered_by(report: Mapping) -> str:
 
 
 def _print_match_report(report: Mapping, top: int | None) -> None:
-    """The ranking in prose: what ordered it, how far above the floor, then the rows."""
+    """The ranking in prose: what ordered it, how far above the floor, the pool's shape where it
+    fails, then the rows.
+
+    The shape verdict prints before any row (#749): a reader who stops after the first line still
+    knows whether the order below can show what they asked for.
+    """
     spread = report["spread"]
     print(
         f"{report['ranked_from']} record(s) ranked for {report['query']} by "
         f"{_ordered_by(report)}; best cosine {spread['score_max']} sits "
         f"{spread['separation_above_floor']} above the off-domain floor"
     )
+    if report.get("pool_shape_verdict"):
+        print(f"pool shape: {report['pool_shape_verdict']}")
     if report["stages_declared_not_run"]:
         print(
             "note: this repository declares "
