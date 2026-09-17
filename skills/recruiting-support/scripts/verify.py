@@ -45,9 +45,11 @@ import datetime as dt
 import json
 import math
 import os
+import re
 import statistics
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
@@ -66,6 +68,7 @@ DECAYING_SOON_STATUS = 'decaying_soon'  # spliced in (#72)
 DECAY_NEXT_STEP = 're-confirm the trigger or retire the target'  # spliced in (#72, interim text)
 RECORD_VERIFIER_KEY = 'verifier'  # spliced in (#425)
 RECORD_URL_PATHS = ('source_url',)  # spliced in (#728)
+CANARY_MARKER = '-liveness-canary'  # spliced in (#1.2c, host canary)
 USER_AGENT_ENV = 'SIFT_USER_AGENT'  # spliced in (#737)
 DEFAULT_USER_AGENT = 'sift-verify/1.0 (record liveness check; set SIFT_USER_AGENT to name yourself)'  # spliced in (#737)
 MIN_CHURN_SAMPLE = 3  # spliced in (#412)
@@ -204,13 +207,66 @@ def _resolve_record_url(raw: Mapping[str, object]) -> tuple[str, str] | None:
     return None
 
 
-def url_fetch_liveness_check(record: PoolRecord, *, get: Getter | None = None) -> LivenessResult:
-    """The floor: OPEN on a 200, UNVERIFIABLE on anything else — never CLOSED.
+def _known_bad_sibling(url: str) -> str:
+    """`url` rewritten into one that cannot name a real record, for the host canary.
+
+    Only the FINAL path segment is touched — its digits flattened and `CANARY_MARKER` appended —
+    so the probe stays on the same host, the same board and the same route shape, and differs
+    only in the identifier. That restraint is the whole design. Measured 2026-09-16: a fabricated
+    Workday *tenant* path answers 404 while a fabricated *posting id* under a real tenant answers
+    200, so a canary that mutated anything above the id would read that 404 as "this host tells
+    the truth" and go on to trust the 200 that means nothing.
+    """
+    head, _, last = url.rstrip("/").rpartition("/")
+    if not head:
+        return f"{url}{CANARY_MARKER}"
+    return f"{head}/{re.sub(r'[0-9]', '0', last)}{CANARY_MARKER}"
+
+
+def _host_is_informative(
+    url: str, *, get: Getter, canary: dict[str, tuple[bool, str]]
+) -> tuple[bool, str]:
+    """Whether `url`'s host distinguishes a real record from an invented one, and the evidence.
+
+    Fetches one known-bad sibling per HOST per run and remembers the answer in `canary`, so a pool
+    of forty records on four boards costs four probes, not forty. A host that answers 200 for a
+    URL that cannot exist has told us its 200 carries no information.
+
+    Preferred to a hand-maintained list of trusted hosts: a check that PROVES the property beats a
+    list somebody has to keep current, which is the same argument `sift/checks/single_parser.py`
+    already makes ("an allowlist wearing a gate's clothes").
+    """
+    host = urllib.parse.urlsplit(url).netloc
+    if host not in canary:
+        probe = _known_bad_sibling(url)
+        status, _ = get(probe)
+        canary[host] = (status != 200, f"canary {probe} answered HTTP {status}")
+    return canary[host]
+
+
+def url_fetch_liveness_check(
+    record: PoolRecord,
+    *,
+    get: Getter | None = None,
+    canary: dict[str, tuple[bool, str]] | None = None,
+) -> LivenessResult:
+    """The floor: OPEN on a 200 **from a host that has proved it can say no** — never CLOSED.
 
     See the module docstring's slot-resolution section for why. Tries every path in
     `RECORD_URL_PATHS`, in declared order, and fetches the first URL any of them resolves — naming
     which path resolved it (#728). A record with no URL on any declared path is UNVERIFIABLE,
     naming every path looked at, so the reason is the record and not the script.
+
+    A bare 200 is not enough (#1.2c). Many boards serve a client-rendered shell for any URL under
+    a valid path, so a posting that was withdrawn months ago answers exactly like a live one —
+    measured 2026-09-16 on Workday, Greenhouse AND Ashby, where an invented id was byte-identical
+    to the real posting. Before the 200 is believed, `_host_is_informative` asks the host about a
+    URL that cannot exist; if that also answers 200 the result is UNVERIFIABLE, naming both
+    responses so the reader can see the comparison rather than take the conclusion on trust.
+
+    `canary` is the run's own host cache; passing `None` gives this call a private one, which is
+    correct for a single check and wasteful across a pool — `liveness_checker` is the seam that
+    shares one cache over a whole run.
     """
     resolved = _resolve_record_url(record.raw)
     if resolved is None:
@@ -222,6 +278,16 @@ def url_fetch_liveness_check(record: PoolRecord, *, get: Getter | None = None) -
     getter = _default_get if get is None else get
     status, _ = getter(url)
     if status == 200:
+        informative, probe_evidence = _host_is_informative(
+            url, get=getter, canary={} if canary is None else canary
+        )
+        if not informative:
+            return LivenessResult(
+                LivenessStatus.UNVERIFIABLE,
+                f"HTTP 200 from {url} (via {path}), but {probe_evidence} \N{EM DASH} this host "
+                "answers 200 for a URL that cannot exist, so its 200 is not evidence this record "
+                "is live",
+            )
         return LivenessResult(LivenessStatus.OPEN, f"HTTP 200 from {url} (via {path})")
     reported = "no response (network refused)" if status == 0 else f"HTTP {status}"
     return LivenessResult(
@@ -236,16 +302,33 @@ def verifier_liveness_check(
 ) -> LivenessResult | None:
     """Settle liveness through `record`'s own declared verifier (#425), or `None` if it is silent.
 
-    `None` covers both "no verifier at all" and "the endpoint itself could not be reached" (any
-    non-200: a 403, a timeout, a wrong slug) — the caller (`verify_liveness`) falls through to the
-    URL-fetch floor exactly as if this rung did not exist. CLOSED is returned only when the
-    endpoint answered (HTTP 200) and `record.verifier.locator` is absent from what it returned:
-    the authoritative source's own statement, never a guess from a fetch failure.
+    Two of the endpoint's answers carry information and one does not:
+
+    - **HTTP 200** — the endpoint listed what it holds. OPEN when `record.verifier.locator` is in
+      that response, CLOSED when it is absent: the authoritative source's own statement.
+    - **HTTP 404** — the endpoint no longer serves this record at all, which is that same source
+      saying it is gone. Returned as CLOSED, and the evidence names the endpoint, because a 404
+      is only as authoritative as the declared endpoint is *correct*: a mistyped or retired
+      endpoint 404s exactly like a withdrawn record, and naming it is what lets a reader tell the
+      two apart.
+    - **anything else** (a 403, a timeout, a DNS failure) — evidence of nothing. `None`, and the
+      caller (`verify_liveness`) falls through to the URL-fetch floor as if this rung did not exist.
+
+    Splitting 404 out of that last group is what recovers the signal this rung used to discard.
+    Measured 2026-09-16 against the five Workday tenants in the recruiting corpus: a live
+    requisition id answers 200 on the CXS detail route and an invented one answers 404, so folding
+    404 in with 403 threw away the only statement those records' own boards were making.
     """
     if record.verifier is None:
         return None
     getter = _default_get if get is None else get
     status, body = getter(record.verifier.endpoint)
+    if status == 404:
+        return LivenessResult(
+            LivenessStatus.CLOSED,
+            f"HTTP 404 from {record.verifier.endpoint} \N{EM DASH} the authoritative source no "
+            "longer serves this record at the endpoint the record itself declares",
+        )
     if status != 200:
         return None
     text = body.decode("utf-8", errors="replace")
@@ -260,14 +343,34 @@ def verifier_liveness_check(
     )
 
 
-def verify_liveness(record: PoolRecord, *, get: Getter | None = None) -> LivenessResult:
+def verify_liveness(
+    record: PoolRecord,
+    *,
+    get: Getter | None = None,
+    canary: dict[str, tuple[bool, str]] | None = None,
+) -> LivenessResult:
     """The rendered script's actual `CheckLiveness` (#425).
 
     The record's own verifier first, the URL-fetch floor after — see the module docstring's
-    slot-resolution section.
+    slot-resolution section. `canary` is handed to the floor; see `liveness_checker` for the
+    run-scoped version the CLI wires.
     """
     settled = verifier_liveness_check(record, get=get)
-    return settled if settled is not None else url_fetch_liveness_check(record, get=get)
+    if settled is not None:
+        return settled
+    return url_fetch_liveness_check(record, get=get, canary=canary)
+
+
+def liveness_checker(*, get: Getter | None = None) -> CheckLiveness:
+    """One `CheckLiveness` for one run, carrying that run's host-canary cache (#1.2c).
+
+    The cache belongs to a run, not to the module: a host's willingness to answer 200 for a
+    nonexistent URL is a fact about right now, and caching it process-wide would carry one run's
+    answer into the next. Binding it here keeps `verify_liveness` free of module-level state while
+    still costing one probe per host for a whole pool.
+    """
+    canary: dict[str, tuple[bool, str]] = {}
+    return lambda record: verify_liveness(record, get=get, canary=canary)
 
 
 def _parse_date(value: object, *, key: str, record_id: str) -> dt.date | None:
@@ -562,14 +665,22 @@ def decaying_soon(
 
 @dataclass(frozen=True)
 class ChurnEstimate:
-    """The measured days-to-close distribution over `archive_dir`'s own dated closures."""
+    """The measured days-to-close distribution over `archive_dir`'s own OBSERVED closures.
+
+    `sample_size` counts observed closures alone — ones this corpus watched go from live to gone.
+    `imported` names the records excluded for having closed on the same day they were captured
+    (see `measured_churn`), so the exclusion is auditable rather than silent. The two medians are
+    `None`, never `0.0`, when nothing was observed: a zero here would be read as "closes same
+    day", which is precisely the false reading this split exists to remove.
+    """
 
     sample_size: int
-    median_days_to_close: float
-    mean_days_to_close: float
+    median_days_to_close: float | None
+    mean_days_to_close: float | None
     trustworthy: bool
     undated: tuple[str, ...]
     note: str
+    imported: tuple[str, ...] = ()
 
 
 def _try_parse_date(value: object) -> dt.date | None:
@@ -586,10 +697,43 @@ def _try_parse_date(value: object) -> dt.date | None:
         return None
 
 
-def measured_churn(archive_dir: Path, *, today: dt.date | None = None) -> ChurnEstimate | None:
-    """The measured days-to-close distribution over `archive_dir`, or `None` when there is nothing.
+def _churn_note(observed: int, imported: int, *, trustworthy: bool) -> str:
+    """The churn sentence: the observed/imported split, then what that sample is good for.
 
-    "Nothing" is no directory yet, or no closure dated on both ends (see `ChurnEstimate.undated`).
+    The split leads because the count on its own cannot be audited — "4 closures" reads the same
+    whether the corpus watched them close or imported them already dead (#1.3).
+    """
+    split = f"{observed} observed closure(s)" + (
+        f", {imported} imported and excluded" if imported else ""
+    )
+    if trustworthy:
+        return f"{split}; large enough to trust as a rate."
+    if observed == 0:
+        return f"{split}; no observed closure yet \N{EM DASH} no rate can be derived."
+    return (
+        f"{split}; below MIN_CHURN_SAMPLE={MIN_CHURN_SAMPLE} \N{EM DASH} treat as anecdote, "
+        "not a rate."
+    )
+
+
+def measured_churn(archive_dir: Path, *, today: dt.date | None = None) -> ChurnEstimate | None:
+    """The OBSERVED days-to-close distribution over `archive_dir`, or `None` with nothing at all.
+
+    "Nothing at all" is no directory yet, or no closure dated on both ends (see
+    `ChurnEstimate.undated`). An archive holding only *imported* closures is emphatically not
+    nothing, and comes back as a `ChurnEstimate` with `sample_size` 0 — see below.
+
+    **Imported closures are excluded from the sample (#1.3).** A record whose closure date equals
+    its own capture date was never watched closing: the corpus met a posting that was already
+    gone and recorded both facts in the same breath. Counting it contributes a 0-day time-to-close
+    that nothing ever measured, and 0s are the majority of a young archive, so they drag the
+    median toward zero and the cadence derived from it toward "re-check daily".
+
+    Measured on the recruiting corpus 2026-09-16 — 8 closures, 4 of them imported on 2026-08-28:
+    including them gave a 2.0-day median, reported as "large enough to trust as a rate" and
+    yielding a 1-day cadence. The 4 observed closures alone give an 18.0-day median and a 9-day
+    cadence. The excluded ids are returned in `imported` so the reader can check the split.
+
     `today` is accepted for signature symmetry with the other date-aware functions in this module;
     a days-to-close computation never actually needs "now" (both dates it subtracts are historical).
     """
@@ -599,28 +743,28 @@ def measured_churn(archive_dir: Path, *, today: dt.date | None = None) -> ChurnE
     records, _ = read_pool(archive_dir)
     days: list[int] = []
     undated: list[str] = []
+    imported: list[str] = []
     for record in records:
         closed = _try_parse_date(record.raw.get(CLOSURE_DATE_KEY))
         if record.recorded is None or closed is None:
             undated.append(record.id)
-            continue
-        days.append((closed - record.recorded).days)
-    if not days:
+        elif closed == record.recorded:
+            # Captured and closed on one date: learned about, never watched closing.
+            imported.append(record.id)
+        else:
+            days.append((closed - record.recorded).days)
+    if not days and not imported:
         return None
     sample_size = len(days)
     trustworthy = sample_size >= MIN_CHURN_SAMPLE
-    note = f"{sample_size} dated closure(s); " + (
-        "large enough to trust as a rate."
-        if trustworthy
-        else f"below MIN_CHURN_SAMPLE={MIN_CHURN_SAMPLE} \N{EM DASH} treat as anecdote, not a rate."
-    )
     return ChurnEstimate(
         sample_size=sample_size,
-        median_days_to_close=float(statistics.median(days)),
-        mean_days_to_close=round(statistics.fmean(days), 2),
+        median_days_to_close=float(statistics.median(days)) if days else None,
+        mean_days_to_close=round(statistics.fmean(days), 2) if days else None,
         trustworthy=trustworthy,
         undated=tuple(undated),
-        note=note,
+        note=_churn_note(sample_size, len(imported), trustworthy=trustworthy),
+        imported=tuple(imported),
     )
 
 
@@ -638,7 +782,7 @@ def suggested_cadence_days(
         reason = (
             "no archive yet"
             if churn is None
-            else f"only {churn.sample_size} dated closure(s) on file (below "
+            else f"only {churn.sample_size} observed closure(s) on file (below "
             f"MIN_CHURN_SAMPLE={MIN_CHURN_SAMPLE})"
         )
         note = (
@@ -649,7 +793,7 @@ def suggested_cadence_days(
     cadence = max(1, math.floor(churn.median_days_to_close * CADENCE_FRACTION_OF_MEDIAN))
     note = (
         f"{cadence} day(s) \N{EM DASH} half the measured median time-to-close "
-        f"({churn.median_days_to_close} day(s) over {churn.sample_size} dated closure(s))"
+        f"({churn.median_days_to_close} day(s) over {churn.sample_size} observed closure(s))"
     )
     return cadence, note
 
@@ -733,6 +877,7 @@ def build_verify_report(  # noqa: PLR0913
             "mean_days_to_close": churn.mean_days_to_close,
             "trustworthy": churn.trustworthy,
             "undated": list(churn.undated),
+            "imported": list(churn.imported),
             "note": churn.note,
         },
         "suggested_cadence_days": cadence_days,
@@ -970,7 +1115,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     report = build_verify_report(
         pool_dir,
         archive_dir,
-        verify_liveness,
+        liveness_checker(),
         stale_after_days=args.stale_after_days,
         closing_soon_within_days=args.closing_soon_within_days,
         decaying_soon_within_days=args.decaying_soon_within_days,
