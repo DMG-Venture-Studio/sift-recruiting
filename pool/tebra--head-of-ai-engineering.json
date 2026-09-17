@@ -5,7 +5,7 @@
   "mandate": "Build Tebra's internal AI function from scratch so the company can decouple growth from headcount as it scales toward $300M+ ARR. Year one is strategy plus shipping: run use-case discovery across departments, personally build high-impact workflows using multi-agent systems, RAG pipelines and MCP servers, and stand up governance frameworks appropriate for a HIPAA-regulated EHR company. The endgame is enablement \u2014 teaching other functions to adopt and extend AI on their own rather than routing everything through a central team.",
   "context": "A new internal-operations seat (not product AI) working directly with the CEO, CFO and CPO per the posting, with a small team of one to two engineers. Requires hands-on production coding ability alongside the leadership scope. The posting states a strong preference for West Coast / Pacific Time candidates.",
   "company_type": "pe_vc_portfolio",
-  "company_stage": "growth",
+  "company_stage": null,
   "sector": "healthcare_adjacent",
   "functional_focus": [
     "ai_engineering"

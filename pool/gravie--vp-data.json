@@ -5,7 +5,7 @@
   "mandate": "A player-coach VP who takes over Gravie's existing data engineering, architecture and analytics organization and extends it with data governance, data science and data-product teams as the company scales. Sets the enterprise data strategy for a fast-growing health benefits platform whose product economics run on claims and benefits data, stands up governance, advances applied AI, and acts as the standing advisor to the CTO and executive leadership on data strategy and risk. The top data seat at the company.",
   "context": "Gravie builds health benefit plans (level-funded and ICHRA) for small and midsize employers, based in Minneapolis. On 2026-07-30 it announced a funding round led by General Atlantic and appointed a former Optum executive to its board; this data-leadership hire lands right after that raise. Posted 2026-08-24 on Gravie's Ashby board. Requirements are experiential: 10+ years across enterprise data, health plan or benefits data track record, HIPAA and HITRUST/SOC 2 familiarity.",
   "company_type": "pe_vc_portfolio",
-  "company_stage": "hypergrowth",
+  "company_stage": null,
   "sector": "healthcare",
   "functional_focus": [
     "data_platform_engineering",

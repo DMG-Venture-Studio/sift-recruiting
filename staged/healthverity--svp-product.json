@@ -5,7 +5,7 @@
   "mandate": "This is a post-merger integration mandate dressed as a product role. HealthVerity has closed its acquisition of Symphony Health, and this executive is hired to set a single product vision across the combined asset base \u2014 closed claims, open claims, EMR, labs, sell-in and wholesale, consumer, SDOH and tokenized linkage \u2014 rather than run two catalogs in parallel. Year one means merging Symphony's commercial analytics products onto HealthVerity's data infrastructure, defining the AI strategy for the combined portfolio, and building a product management organization with a real operating model and leveling scheme where one does not yet exist at that scale. The role carries product P&L: revenue, margin and adoption all sit on this person.",
   "context": "The posting states the role reports directly to the CEO. It exists because of the Symphony Health acquisition, which the posting names explicitly and which closed in 2026. The mandate includes building the product organization from its current state, and the preferred list asks for product integration experience from mergers and board engagement, signalling an executive-team seat with board exposure. Bar is 18+ years of product leadership including 5+ as a senior product leader, with hands-on depth across multiple healthcare data types and delivery to both life sciences and payer clients.",
   "company_type": "pe_vc_portfolio",
-  "company_stage": "growth",
+  "company_stage": null,
   "sector": "healthcare",
   "functional_focus": [
     "data_products"

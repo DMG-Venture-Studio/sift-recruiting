@@ -15,7 +15,7 @@
   },
   "closes": null,
   "company_type": "other",
-  "company_stage": null,
+  "company_stage": "established",
   "sector": "healthcare",
   "functional_focus": [
     "analytics_bi",

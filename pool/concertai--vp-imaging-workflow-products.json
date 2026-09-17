@@ -5,7 +5,7 @@
   "mandate": "A builder-operator seat owning vision, strategy, commercialization and full product P&L for a new AI-driven clinical-pathways product line inside TeraRecon, ConcertAI's advanced-imaging unit. The hire embeds clinical evidence, predictive imaging analytics, payer and authorization logic, and documentation automation into clinical and operational workflows, operationalizes predictive models within EHR-integrated environments, and leads India-based software development plus global AI and compliance teams. Heavy go-to-market component partnering with sales on lighthouse enterprise deals, but the core is productizing imaging AI, not carrying a quota.",
   "context": "ConcertAI is a venture and growth-backed oncology RWD and AI company; its portfolio includes TeraRecon (about 1,300 clinical sites) and CancerLinQ, the ASCO-originated oncology data platform. First published 2026-07-14, updated 2026-08-20, live on the Greenhouse board. Two capture caveats: the board title says Vice President while the description's inner header reads Product Lead, and the location is the region 'East Coast - United States' with no office named \u2014 the posting never uses the word remote, so the remote-friendly read is inferred from ConcertAI's regional-location convention. Tennessee's inclusion in 'East Coast' is not established.",
   "company_type": "pe_vc_portfolio",
-  "company_stage": "growth",
+  "company_stage": null,
   "sector": "life_sciences",
   "functional_focus": [
     "data_products",
