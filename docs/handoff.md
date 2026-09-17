@@ -36,6 +36,17 @@ original measurement covered, and one retired listing API can no longer archive 
 behind it in a single run. The `imported` field became `closed_on_capture_date`, named for the
 test applied rather than a provenance dates cannot establish.
 
+**Known, documented, and deliberately NOT ticketed — decide if it should be.** The same-day
+collision: `verify_pool` stamps a closure with the run date, so a record captured and closed on
+the same day is excluded from the churn sample as though it were met already ended — the run
+excludes an ending it watched itself. The excluded population is the *fastest-moving* records,
+which biases the median up and the cadence slower, and too slow misses endings while too fast only
+costs requests. `dmg-sift-6a` rated this above both Blocks. Both limits and the bias direction are
+now stated in `ChurnEstimate`'s docstring and the field is named for the test applied
+(`closed_on_capture_date`), not for a provenance dates cannot establish — but the *behaviour* is
+unchanged and there is no ticket. Fixing it needs the corpus to record provenance explicitly,
+which is a schema question, not this PR's.
+
 **Also filed by `dmg-sift-6a`, not ours to carry:** **#753** (the new standing order has no
 stated boundary or check — read literally it condemns `verifier_liveness_check`; partly the
 owner's, since whether it becomes an ADR is a decision-record question) and **#754** (a
