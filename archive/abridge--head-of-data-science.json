@@ -23,6 +23,10 @@
     {
       "url": "https://www.fiercehealthcare.com/ai-and-machine-learning/ambient-ai-startup-abridge-scores-300m-series-e-backed-a16z-and-khosla",
       "note": "Trade press confirming the round at a $5.3B valuation, supporting hypergrowth."
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/abridge/c1bfc262-9232-49b8-96ea-a5d7de260775",
+      "note": "first_of_function: true \u2014 the record's mandate states \"This leader is hired to stand up Abridge's data science function as a company-wide central resource rather than a product sub-team\"; the mandate and context are this capture's account of the posting at source_url, read 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -32,5 +36,6 @@
   "vertical": [
     "health_tech_saas",
     "provider"
-  ]
+  ],
+  "first_of_function": true
 }

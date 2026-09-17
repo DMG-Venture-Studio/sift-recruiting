@@ -17,11 +17,14 @@ eye**. The elicitation playbook is the authority on how the *content* gets fille
 ## Preferences (optional, but validated when present)
 
 Each entry: `dimension` (one of the JD contract's structured fields — `company_type`,
-`company_stage`, `sector`, `functional_focus`, `seniority`, `remote_posture`, `location`),
+`company_stage`, `company_size`, `first_of_function`, `sector`, `industry`, `vertical`,
+`functional_focus`, `seniority`, `remote_posture`, `location`),
 `value`, `weight` (`must` or `want`), `answer_literal` (the candidate's actual words), and a
 `kind` — the annotation vocabulary hand-adopted from sift's matching contract (dmg-sift #394):
 
-- **`equality`** (the default) — one stated value, exact match.
+- **`equality`** (the default) — one stated value, exact match. A boolean field is an equality
+  preference (`first_of_function: true`); a record whose value is null marks `cannot_check`, never
+  `missed`.
 - **`membership`** — `value` is a list; the JD's value need only be in it. This is how "healthcare
   or healthcare-adjacent (serving healthcare counts)" is recorded *as stated* instead of being
   flattened to one term and mis-marked against the candidate's own words.

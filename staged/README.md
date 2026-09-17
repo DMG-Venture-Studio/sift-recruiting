@@ -29,8 +29,9 @@ the posting through that board's API, and re-run the migration with the recovere
 Whatever cannot be sourced that way stays here, or is dropped with a reason. Filling a field from
 memory is the one move the contract rules out everywhere, and a migration is not an exception.
 
-One record needs a rename it never got: `healthverity--svp-product` carries `remote_states`, while
-the contract's query-relative section names the sibling list field `remote_from_states` — an
-undeclared top-level key that `check_pool_record` refuses by name. The migration tool renames it
-(and the `membership_field` that points at it) on the way through; it is called out here because
-that record will hit the rule the moment anyone tries to pool it by hand.
+One record carried a rename it never got until 2026-09-17: `healthverity--svp-product` held
+`remote_states`, while the contract's query-relative section names the sibling list field
+`remote_from_states` — an undeclared top-level key that `check_pool_record` refuses by name, and
+one the query-relative override would silently never have fired for. Renamed in place (the key
+and the `membership_field` that points at it), so the migration tool's own rename is now a no-op
+for it; its `remote_posture` is still the pre-v2 object shape the migration flattens.

@@ -42,5 +42,6 @@
     "care_delivery_value_based"
   ],
   "closure_evidence": "'26aec47e-d471-41ce-95d7-177c19cf63b4' absent from https://api.ashbyhq.com/posting-api/job-board/join9am \u2014 the authoritative source's own listing no longer carries it",
-  "closure_date": "2026-09-16"
+  "closure_date": "2026-09-16",
+  "first_of_function": null
 }

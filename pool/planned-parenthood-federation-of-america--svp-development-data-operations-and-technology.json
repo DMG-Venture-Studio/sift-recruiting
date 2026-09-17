@@ -46,11 +46,16 @@
     {
       "url": "https://www.plannedparenthood.org",
       "note": "ownership: nonprofit \u2014 501(c)(3), 49 independent affiliates; Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://jobs.lever.co/ppfa/2bba59ee-9575-49d5-a4d8-1a11e9766879",
+      "note": "first_of_function: true \u2014 the record's context states \"A newly created seat reflecting the prioritization of development data, operations and technology as strategic functions\" and its mandate states \"build one cohesive development-operations function in service of the National Office and Federation fundraising goals\"; the mandate and context are this capture's account of the posting at source_url, read 2026-09-17"
     }
   ],
   "industry": "healthcare",
   "vertical": [
     "provider"
   ],
-  "company_size": "5001_10000"
+  "company_size": "5001_10000",
+  "first_of_function": true
 }
