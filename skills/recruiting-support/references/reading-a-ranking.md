@@ -34,23 +34,34 @@ checked against** (missing data). Seven rules:
 5. **"Cannot be checked" is a finding, not a blank.** It means the file lacks that structured
    field — go enrich it (see `company-research-moves.md`) rather than guessing.
 
-6. **"No perfect fit" is the normal case, and it is not a reason to present less.** Expect rows
-   that satisfy some dimensions and miss others; expect runs where **no row satisfies every stated
-   preference**. That is what a real market looks like against real preferences, and the marks
-   exist to make it legible — *here is why this one, here is what it misses, there is no perfect
-   fit, you pick* is a complete and useful answer. It is usually the honest one.
+6. **Show the whole slate. The fifteen contains the two.**
 
-   **More options is the right default.** Fifteen annotated opportunities beat two clean ones: the
-   candidate sees the shape of what is actually out there, and a stated preference is an input to
-   a conversation rather than a filter — people revise what they want once they see real roles
-   against it. Presenting a wider slate with honest annotations costs nothing. **Repeatedly coming
-   back with nothing, or with very little, is what does damage** — to the recruiter's standing and
-   to the flow of opportunities that standing produces.
+   Expect runs where no row satisfies every stated preference — that is what a real market looks
+   like against real preferences, and it is the normal case rather than a defect.
 
-   So a low satisfaction rate across the whole pool is a **fact to state**, never a reason to
-   withhold the list. Say it plainly — "none of the fifteen matches everything you named; here is
-   how each one differs" — and then show the fifteen. Narrow only when the candidate asks you to,
-   and say what narrowing cost them.
+   **Narrowing to the "perfect fits" is pure loss, not a trade-off.** The marks have already
+   identified which rows satisfy everything — *inside* the ranked list, row by row, with reasons.
+   Cutting the list down to those rows deletes the other thirteen and adds no information that was
+   not already on the page. The fifteen contains the two. So the question is never "fifteen or
+   two", it is "fifteen, or two and the loss of thirteen".
+
+   That is why the deliverable is *here is why this one, here is what it misses, there is no
+   perfect fit, you pick* — and why a low satisfaction rate is a fact to state, never a reason to
+   show less. Say it plainly ("none of the fifteen matches everything you named; here is how each
+   differs"), then show the fifteen.
+
+   **This is the same argument the sourcing skills are built on, at the other end of the pipe.**
+   `posted-demand` sweeps postings that exist; `hiring-triggers` writes a target from a funding
+   round, a CEO change or a carve-out **where no posting exists yet**; `company-discovery` starts
+   from a stack and finds companies running it. All three widen the field from different angles,
+   for the same reason: a practice that only surfaces perfect, posted fits surfaces almost nothing
+   most weeks. Widen at sourcing, annotate at marking, show everything at presentation — narrowing
+   never happens in the machinery, only in the candidate's own head, which is where it belongs.
+
+   A stated preference is an input to a conversation, not a filter; people revise what they want
+   once they see real roles against it. Presenting a wide, honestly annotated slate costs nothing.
+   **Repeatedly coming back with nothing, or very little, is what does damage** — to the
+   recruiter's standing, and to the flow of opportunities that standing produces.
 
 Present results to the user as a short ranked list in plain language: role, company, score, which
 preferences hold, which miss, which are unknown — and your own one-line read of why each is or is

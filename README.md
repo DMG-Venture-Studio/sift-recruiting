@@ -25,6 +25,28 @@ middleware; this repository is one *practice* it rendered, scoped for niche-exec
 A different practice — supplier deduplication, grant matching — is the same machinery with a
 different contract, vocabulary and skills.
 
+### The shape of the whole thing: widen, annotate, never narrow
+
+The practice is built end to end to **widen the field and then make it legible** — narrowing is
+something the candidate does, not something the machinery does.
+
+- **Sourcing widens from three angles.** `posted-demand` sweeps postings that exist.
+  `hiring-triggers` turns a funding round, a CEO change, a carve-out or a PE deal into a target
+  **where no posting exists yet**. `company-discovery` starts from a stack and finds the companies
+  running it. Trigger-based sourcing exists precisely because a practice that waits for perfect,
+  posted fits surfaces almost nothing most weeks.
+- **Marking annotates and never filters.** Every row stays in the output carrying its per-dimension
+  reasons, including the ones that miss.
+- **Presentation shows the whole slate**, because **the fifteen contains the two.** The marks have
+  already identified which rows satisfy everything, inside the list, row by row. Cutting down to
+  those rows deletes the rest and adds no information that was not already on the page. The choice
+  is never "fifteen or two" — it is "fifteen, or two and the loss of thirteen."
+
+A stated preference is an input to a conversation, not a filter: people revise what they want once
+they see real roles against it. So a run where nothing satisfies every preference is the normal
+case, and a low satisfaction rate is a **fact to state**, never a reason to show less.
+`skills/recruiting-support/references/reading-a-ranking.md` rule 6 is the operating version.
+
 ### Three layers, and who may change each
 
 | layer | what it is | who changes it |

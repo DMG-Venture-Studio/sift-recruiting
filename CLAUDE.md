@@ -8,22 +8,9 @@ It takes a corpus of job postings and one candidate's stated preferences, and re
 **plus a per-dimension verdict on every role** — `satisfied`, `missed`, or `cannot_check` — against
 what that person actually said. The verdicts are the product. An ordering alone cannot distinguish
 "matches what he asked for" from "reads like what he asked for", and on this corpus those disagree
-openly. Measured 2026-09-17 across five declared dimensions and fifteen live roles:
-
-- **Not one row satisfies every stated dimension.**
-- The **#1 row misses two**, including the candidate's largest stated preference.
-- The only two rows that miss **nothing** sit at **rank 5 and rank 11**, and both are unknown on
-  `company_stage` rather than matching it.
-
-**Read that as the system working, and as the normal case — not as a defect to fix.** "No perfect
-fit" is what a real market looks like against real preferences. The deliverable is not a shortlist
-that satisfies everything; it is *here is why this one, here is what it misses, there is no perfect
-fit, you pick*. Fifteen annotated opportunities beat two clean ones — a stated preference is an
-input to a conversation rather than a filter, and people revise what they want once they see real
-roles against it. Presenting a wider slate with honest annotations costs nothing; **repeatedly
-coming back with nothing, or very little, is what does damage.** A low satisfaction rate is a fact
-to state, never a reason to show less. `references/reading-a-ranking.md` rule 6 is the operating
-version of this.
+openly: measured 2026-09-17 across five declared dimensions and fifteen live roles, **not one row
+satisfies every stated dimension**, the #1 row misses two, and the only two rows that miss nothing
+sit at rank 5 and rank 11.
 
 It also keeps the corpus honest as it ages — what is still open, what is going stale, how fast
 roles here actually close.
@@ -32,6 +19,28 @@ roles here actually close.
 middleware; this is one *practice* it rendered. A supplier-deduplication or grant-matching practice
 is the same machinery with a different contract, vocabulary and skills — which is why nothing here
 may assume recruiting, and why the generated scripts carry no domain nouns.
+
+### The shape of the whole thing: widen, annotate, never narrow
+
+The practice is built end to end to **widen the field and then make it legible** — narrowing is
+something the candidate does, not something the machinery does.
+
+- **Sourcing widens from three angles.** `posted-demand` sweeps postings that exist.
+  `hiring-triggers` turns a funding round, a CEO change, a carve-out or a PE deal into a target
+  **where no posting exists yet**. `company-discovery` starts from a stack and finds the companies
+  running it. Trigger-based sourcing exists precisely because a practice that waits for perfect,
+  posted fits surfaces almost nothing most weeks.
+- **Marking annotates and never filters.** Every row stays in the output carrying its per-dimension
+  reasons, including the ones that miss.
+- **Presentation shows the whole slate**, because **the fifteen contains the two.** The marks have
+  already identified which rows satisfy everything, inside the list, row by row. Cutting down to
+  those rows deletes the rest and adds no information that was not already on the page. The choice
+  is never "fifteen or two" — it is "fifteen, or two and the loss of thirteen."
+
+A stated preference is an input to a conversation, not a filter: people revise what they want once
+they see real roles against it. So a run where nothing satisfies every preference is the normal
+case, and a low satisfaction rate is a **fact to state**, never a reason to show less.
+`skills/recruiting-support/references/reading-a-ranking.md` rule 6 is the operating version.
 
 ### Three layers, and who may change each
 
@@ -99,8 +108,13 @@ Board hosts differ in whether they even 404 a fabricated id — Workday, Greenho
 3. **Never narrow a query-side value set by inference.** Enumerating the corpus to build a
    preference list produces a list that matches everything and discriminates nothing. The repair is
    asking the person.
-4. **Breadth is free on the sourcing side, expensive on the marking side.** `titles` drive sweeps —
-   more is better. `preferences` drive marks — more destroys discrimination.
+4. **Breadth of ROWS is always free; breadth of *invented* preferences is not.** `titles` drive
+   sweeps — more is better, and more rows is better all the way through to presentation (see
+   "widen, annotate, never narrow" above). The expensive kind is different and worth stating
+   precisely: a **preference the candidate did not actually state** produces a mark that reads as
+   a finding about a company while being a fact about our own guesswork. Every *genuinely stated*
+   preference adds justification, which is the product. Every inferred one adds noise wearing the
+   same clothes. The count is not the problem; the provenance is — which is rule 3, one field over.
 5. **`tools/relock.py` hashes committed content**, so it cannot see an edit until you commit. It
    deliberately does **not** hash `skills/recruiting-support/scripts/` — those are under render
    parity instead. An artifact is under *either* the lock *or* render parity, never both.
