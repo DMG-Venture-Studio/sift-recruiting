@@ -88,3 +88,11 @@ ready; the mark waits for a stated preference.
 | `unitedhealth--vp-product-clinical-analytics` | corporate | public_company |
 | `unlearn--vp-product` | pe_vc_portfolio | vc_backed |
 | `veeva--senior-director-data-cloud-solution-consulting` | corporate | public_company |
+
+## Related ruling, same day — the `vertical` exclusion boundary
+
+Declaring `vertical` as an exclusion of `[pharma_biotech, payer, provider]` makes Adonis, Pivotal
+and Tebra miss: they carry `provider` because they sell to health systems. **Operator's ruling,
+2026-09-17: leave it.** The exclusion is on the segment, not on the employer's legal form — a SaaS
+company in the provider segment is in the provider segment. The three rows stay in the ranking with
+the mark naming why (rule 6), and the labels are not touched.

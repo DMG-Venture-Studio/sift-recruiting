@@ -28,7 +28,9 @@ After merging: **redeploy Fly** (served surface still runs the Phase-1 scripts).
    makes **Adonis, Pivotal and Tebra miss** — they carry `provider` in their vertical list because
    they *sell to* health systems. Either "not a health system" means *not employed by one* (then the
    three records' `vertical` labels are wrong under the vertical contract's "stated for the company"
-   rule — fix the data) or it means *not in the provider segment* (leave as is). Not decided.
+   rule — fix the data) or it means *not in the provider segment* (leave as is).
+   **Decided 2026-09-17: leave it.** The exclusion is on the segment; a SaaS company selling to
+   providers is in the provider segment and misses. The marks say why, and the rows stay.
 2. **A `seniority` band** on `vp → evp_svp → c_suite`. The profile states none; declaring the
    dimension without one marks every row `cannot_check`. Everything else for it is ready.
 
