@@ -5,38 +5,67 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 
 ---
 
-## 2026-09-17
+## 2026-09-17, late
 
-**Phase 1 of the live-run plan is complete, merged and deployed.**
+**Phase 2 is most of the way through, on three open PRs.** Merge order matters.
 
-| repo | main | what landed |
-|---|---|---|
-| `dmg-sift` | `8dee2db` | PR #752 (4 commits) |
-| `sift-recruiting` | `ca65c70` | PR #170 (8 commits) |
+| # | repo | what | merge |
+|---|---|---|---|
+| dmg-sift **#756** | generator | the egress standing order is a per-practice judgement, not a rule | any time — text only |
+| dmg-sift **#757** | generator | new `exclusion` mark kind (membership's mirror) | **first** — #172 renders from it |
+| sift-recruiting **#171** | practice | `company_stage` + the widen/annotate/never-narrow spine | second |
+| sift-recruiting **#172** | practice | stacked on #171: `sector` retired, negations declared, `company_type`/`company_size` sourced, 14 Apollo enrichments | **last** — `match.py` in it is rendered from #757, so parity against `main` drifts until #757 lands |
 
-**Fly is redeployed from `main` `ca65c70`** — build, rolling update and machine health all passed.
-**The one check still owed is the operator's:** `skills/deployment-audit/scripts/served-sha.sh`
-refuses without `$SIFT_RECRUITING_MCP_TOKEN`, which this session cannot read, so nobody has yet
-confirmed `/health` reports `ca65c70`. Run it to close the loop.
+Both practice PRs are green at their heads (relock exit 0, all ten suites, 15/15 conform, 10/10
+parity against the exclusion branch). #172's first push over-claimed that; the gate refused
+`company_size` as an undeclared top-level key (rule 2) and it was fixed and recorded in the body.
 
-**After-merge verification on the combined tree** (the check dmg-sift's standing order says is the
-one that actually catches things, since "each change was fine alone" and "they are fine together"
-have differed before):
+After merging: **redeploy Fly** (served surface still runs the Phase-1 scripts).
 
-```
-premerge  (3368ba9):  90 failed, 4011 passed
-postmerge (8dee2db):  90 failed, 4022 passed
-failures present AFTER but not BEFORE:  none
-```
+## Two decisions only the operator can make
 
-The 90 are pre-existing environment failures on this Intel Mac (`huggingface_hub` and friends have
-no wheels here) — **identical sets before and after**, and +11 passing, which are the new tests. Do
-not read a red full-suite run here as a regression without diffing against the parent commit first;
-both this session and `dmg-sift-6a` nearly did.
+1. **The SaaS-for-providers boundary.** The `vertical` exclusion `[pharma_biotech, payer, provider]`
+   makes **Adonis, Pivotal and Tebra miss** — they carry `provider` in their vertical list because
+   they *sell to* health systems. Either "not a health system" means *not employed by one* (then the
+   three records' `vertical` labels are wrong under the vertical contract's "stated for the company"
+   rule — fix the data) or it means *not in the provider segment* (leave as is). Not decided.
+2. **A `seniority` band** on `vp → evp_svp → c_suite`. The profile states none; declaring the
+   dimension without one marks every row `cannot_check`. Everything else for it is ready.
 
-On `sift-recruiting` `main`: relock exit 0, all ten `mcp/`+`tools/` suites pass, **10/10 scripts at
-render parity** against the merged generator, 15 records conform to both validators, and `verify`
-reports 15 open / 0 unverifiable with a 9-day cadence.
+## What the ranking says now — five dimensions, fifteen rows
+
+`stated_weights_ignored: []`. No row satisfies everything, no row misses nothing — **the normal
+case, not a defect** (rule 6). **ConcertAI (rank 5)** is the cleanest: one miss (`industry:
+life_sciences`, the operator's "LS"), zero unknowns, satisfies `company_stage`. **Tebra (rank 11)**:
+one miss (`vertical: provider`, the boundary above), one unknown.
+
+`company_stage` on the pool: 2 satisfied · 10 missed · 3 `cannot_check` — **80% non-unknown, over
+the 70% AC**, after enrichment filled 3 of 6 nulls with cited rounds. Two stay null on purpose:
+Tebra's only *named* round is a credit fund's mislabelled "Series A"; Trella's is a 2017 seed with
+unnamed rounds since. A round with no letter is not a rung. Pivotal was not enriched — no domain in
+its evidence, and a guessed domain enriches the wrong company.
+
+## Not yet declared, deliberately
+
+`company_type` (14 vc_backed · 4 pe_backed · 12 public_company incl. subsidiaries of listed parents
+· 2 nonprofit · 1 private_company · 8 null) and `company_size` (14 pool bands, 27 null) are
+migrated from evidence only and **not declared as dimensions**: no preference is stated for either,
+and a dimension with no query-side value marks `cannot_check` on every row. The directive itself
+says a candidate who wants "any ownership" leaves `company_type` unstated on purpose.
+
+## Spend
+
+14 Apollo `organizations/enrich` credits on the operator's $5 approval, pool companies only. Balance
+was 2,952 of 3,230 plan-included lead credits before; cycle resets 2026-10-01. Every fact is cited
+into the record's `evidence`, with the announcement URL where one exists.
+
+## Shared-checkout hazard — read before working in `~/Dev/dmg-sift`
+
+`dmg-sift-6a` works in the same checkout. This session did all generator work in worktrees under
+its scratchpad (`git worktree add -b <branch> <path> origin/main`) and never touched the shared
+tree. **Never `git add -A` in a shared tree — stage by path.** Commit before handing a branch over.
+Two zsh traps cost three rounds this session: an unquoted `$VAR` holding a command is not
+word-split, and neither is `set -- $spec`. Write commands out.
 
 ## The ruling that matters more than the code — and its 2026-09-17 correction
 
