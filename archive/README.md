@@ -47,3 +47,45 @@ the median is still being set by the four same-day rows. The number becomes mean
 accumulate that were found by `verify` runs post-dating their capture; there are three of those
 now, and the Clover one above is the first found by watching a live pool rather than by importing
 an old one.
+
+---
+
+**Addendum, 2026-09-16.** The paragraph above ("Read the current measured cadence with care") was
+right about the defect and is now out of date about the remedy: `verify.py` no longer counts
+imported closures at all, so the reader no longer has to hold the caveat in their head.
+
+A closure whose `closure_date` equals its own `retrieved` date was never watched closing — the
+practice met a posting that was already dead and recorded both facts in one breath. `measured_churn`
+now excludes those from the sample, names the excluded ids, and applies `MIN_CHURN_SAMPLE` to the
+observed count alone. What the same command prints today:
+
+```
+measured churn: 4 observed closure(s), 4 imported and excluded; large enough to trust as a rate.
+suggested verify cadence: 9 day(s) — half the measured median time-to-close
+                          (18.0 day(s) over 4 observed closure(s))
+```
+
+Against the "1 day, large enough to trust as a rate" this directory used to produce. Nothing about
+the archive changed; the eight records are the same eight. Only the arithmetic stopped treating an
+import as an observation.
+
+**The count in "What is here now" has moved on too: eight closures, not seven.**
+`9amhealth--vp-data` closed on 2026-09-16 — and it is the row the ranking had placed **first**,
+which is the sharpest possible argument for checking liveness before reading an ordering. The
+observed four are now `9amhealth--vp-data`, `clover-health--head-of-engineering-data-platform`,
+`pointclickcare--svp-gm-acute-payer` and `unlearn--vp-product`; the imported four are the
+2026-08-28 cohort (`abridge`, `candid-health`, `komodo-health`, `overjet`).
+
+**And the sharper finding this directory produced, 2026-09-16.** Asked what these eight closed
+postings serve at their own URLs *today*, seven answered HTTP 200 and three served the complete,
+unmodified advert — `abridge--head-of-data-science` still returns 66 KB titled "Head of Data
+Science @ Abridge". None of the eight carries any closure wording anywhere on the page.
+
+That is the argument for why liveness is settled by a board's listing API and never by fetching
+the posting URL, and it is exactly what every `closure_evidence` field here already says: "absent
+from Abridge's Ashby posting-api board", not "the page returned 404". A posting page is a static
+document that outlives the role it advertises. `verify.py`'s floor no longer fetches one.
+
+Three of the four observed closures share an 18–19 day time-to-close and one is 4 days, which is
+what a median of 18.0 is describing. Four rows is over `MIN_CHURN_SAMPLE` and still a small number:
+the cadence is now derived from something real, not that it is precise.

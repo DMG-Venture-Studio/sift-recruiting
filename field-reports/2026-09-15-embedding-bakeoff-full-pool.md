@@ -110,3 +110,45 @@ an off-domain probe, and nothing about whether row 3 belongs above row 4. That q
 judgment ledger, which holds three rows against the thirty `train.py` requires. Re-run this
 bake-off when the pool has grown substantially or the corpus changes character; the numbers above
 describe this pool on this day.
+
+---
+
+## Addendum, 2026-09-16 — the fused separation was noise, and "read the sign" was wrong
+
+**The measured table above stands exactly as measured. One sentence of its interpretation does
+not.** "Read the sign, not the size" is backwards: on a fused score the sign is the part that
+carries no information, and the −0.0004 never showed that BM25 hurts.
+
+Reciprocal rank fusion discards scores and keeps ranks, so a fused score cannot exceed
+`sum(weights) / (k + 1)` — here `2 / 61 = 0.03279` — no matter what the query says or how good the
+match is. Both the real query's best fused score (0.0309) and the null probe's (0.0312) are pinned
+just under that same ceiling, because both are "something ranked at or near the top of both
+channels". Their difference is not a measurement of relevance; it is a measurement of which of two
+arbitrary items happened to land at rank 1 in both channels.
+
+Simulated against the shipped `weighted_reciprocal_rank_fusion` formula, 400 trials per pool size,
+random scores in both channels — so any separation is noise by construction:
+
+| pool size | mean fused separation | sd | range | sign |
+|---|---|---|---|---|
+| 12 | −0.000021 | 0.00059 | −0.0015 … +0.0015 | 42% positive |
+| **18** (this pool) | **−0.000022** | **0.00074** | −0.0020 … +0.0018 | **45% positive** |
+| 40 | +0.000070 | 0.00116 | −0.0030 … +0.0036 | 52% positive |
+| 100 | +0.000124 | 0.00173 | −0.0044 … +0.0048 | 50% positive |
+
+At this pool's own size the separation is zero-mean with a standard deviation of 0.00074. **The
+−0.0004 reported above is roughly half of one standard deviation from zero** — indistinguishable
+from a coin flip, and a rerun could as easily have produced +0.0004 and "proved" the opposite.
+
+**The decision does not change; the argument for it does.** The lexical channel stays off, on the
+mechanism this report already described correctly in its next paragraph: RRF throws away the dense
+channel's real 0.25-wide spread and collapses all 18 records into a band 0.005 wide, tripling ties
+in the top 10 to buy word overlap on prose that is uniformly the same register. That is a real,
+reproducible property of fusing two channels over a corpus this small. The null-probe comparison
+simply never added anything to it.
+
+**Owed, and deliberately not done here.** `separation_above_floor` should not be reported for a
+fused run at all, or should carry `"comparable": false` with a reason, so no future reader repeats
+this mistake — the two channels' scores are not the same kind of number. That is a generator
+change and is queued behind the rerun, because a change to ranking behaviour may not claim an
+improvement until the judgment ledger holds 30 rows (it holds 3).
