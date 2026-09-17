@@ -19,14 +19,12 @@ then continue Phase 2. Everything is committed and pushed; nothing is half-appli
 | Per-field migration reasoning (4 files) | `~/Dev/sift-recruiting/docs/decisions/2026-09-16-*.md` |
 | What the round already shipped | `git log origin/main..contract-dimensions-that-discriminate` |
 
-**The directive is still untracked** — the only copy in the repo, backed up to this session's
-scratchpad. There is precedent for committing it (`field-reports/2026-08-28-cowork-round3-directive.md`).
-Ask the operator; don't commit it unilaterally.
+The directive is tracked at `field-reports/2026-09-16-live-run-directive.md` (operator's call,
+2026-09-16), beside the round-3 directive it follows.
 
 ## State
 
-- `sift-recruiting` `main` = `d77cc35` (PR #167 merged). Working branch
-  **`contract-dimensions-that-discriminate`**, 10 commits ahead, pushed, clean, **no PR yet**.
+- `sift-recruiting` `main` = PR #168 merged. No open branch — start fresh off `main`.
 - `dmg-sift` `main` = `3368ba9`. PR #743 merged at `748f6f2`. **`main` has moved since** — re-verify
   render parity before assuming anything.
 - Fly: deployed from `main` `d77cc35`, verified as far as possible without the bearer token.
@@ -94,8 +92,19 @@ order now openly disagree — top 3 by cosine all miss `functional_focus`; the r
 stated dimension sit at 4, 6, 11, 13. Then the #1 row (9amHealth) closed. Two independent ways of
 being wrong about one row, neither visible from the score.
 
-**Left:** `company_type`, `company_stage`, `company_size`, `first_of_function` migrations; declaring
-`seniority`/`industry`; §2.3 `pool_shape` (generator); retiring `sector`, which still marks 17/17.
+**Left, and `company_stage` is now the front of the queue.** `rank` reports
+`stated_weights_ignored: ['company_stage']` — the operator has stated the preference and the records
+still carry the OLD vocabulary (`growth` 15, `established` 18, `hypergrowth` 3, `turnaround` 1,
+null 4 across 41), so nothing checks it. That is the machine correctly naming an unfinished
+migration, not a regression.
+
+Migrating it needs a funding stage per record, sourced or null: `hypergrowth`/`growth` become a real
+stage **only where a round is cited**, `established`/`turnaround` carry over. **Apollo is now a
+proven source** — one enrich returned `latest_funding_stage`, the full `funding_events` history and
+`estimated_num_employees` for 1 credit (see below), which also fills `company_size`.
+
+Then: `company_type`, `first_of_function`; declaring `seniority`/`industry`; §2.3 `pool_shape`
+(generator); retiring `sector`, which still marks satisfied on every row.
 
 ## Rules this round learned the hard way
 
@@ -142,11 +151,13 @@ closely and has caught two real errors (see below).
 
 ## Owed by the operator
 
-1. **Stage appetite** — the last of four. Reworded: ask appetite, not "which stages have you
-   survived". Blocks declaring `company_stage`.
-2. **`data_science_ml`** — I added it as the modelling half of "applied AI"; he didn't say it
-   outright. Flagged on the profile record; one word drops it.
-3. Whether to commit the directive (above).
+**Nothing.** All four answers are in as of 2026-09-16: `functional_focus` "Sales Engineering,
+Applied AI" (with `data_science_ml` clipped — he did not say it), `vertical` "Analytics, SaaS",
+titles widened, and `company_stage` "Early stage through growth".
+
+**One boundary call to sanity-check, not a blocker.** "Early stage through growth" is recorded as
+`pre_seed_seed, series_a, series_b_c`. `late_stage_private` (Series D+, pre-IPO) is deliberately out
+— its own name puts it past growth — but it is one value to add if that reads wrong.
 
 ## Things I got wrong — don't repeat them
 
