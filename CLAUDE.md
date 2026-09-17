@@ -1,8 +1,51 @@
 # sift-recruiting — working agreement
 
-A **rendered sift practice**: one candidate's recruiting corpus, the contract that shapes it, and
-the skills that direct an agent through it. The scripts under `skills/recruiting-support/scripts/`
-are **generated** from `~/Dev/dmg-sift` — never hand-edit them.
+## What this repository is
+
+**Matching middleware for one recruiting practice, plus the domain judgment that drives it.**
+
+It takes a corpus of job postings and one candidate's stated preferences, and returns an ordering
+**plus a per-dimension verdict on every role** — `satisfied`, `missed`, or `cannot_check` — against
+what that person actually said. The verdicts are the product. An ordering alone cannot distinguish
+"matches what he asked for" from "reads like what he asked for", and on this corpus those disagree
+openly. Measured 2026-09-17 across five declared dimensions and fifteen live roles:
+
+- **Not one row satisfies every stated dimension.**
+- The **#1 row misses two**, including the candidate's largest stated preference.
+- The only two rows that miss **nothing** sit at **rank 5 and rank 11**, and both are unknown on
+  `company_stage` rather than matching it.
+
+Read that as the system working. The pool was swept before the preferences were stated, so it is
+the corpus that is the wrong shape — and the marks are the only thing that can say so, because
+nothing anywhere aggregates them and a score cannot.
+
+It also keeps the corpus honest as it ages — what is still open, what is going stale, how fast
+roles here actually close.
+
+**It is generated, not authored.** sift (`~/Dev/dmg-sift`) is a factory that renders matching
+middleware; this is one *practice* it rendered. A supplier-deduplication or grant-matching practice
+is the same machinery with a different contract, vocabulary and skills — which is why nothing here
+may assume recruiting, and why the generated scripts carry no domain nouns.
+
+### Three layers, and who may change each
+
+| layer | what | who changes it |
+|---|---|---|
+| **scripts** — `skills/recruiting-support/scripts/` | embeddings, similarity, marks, liveness, churn | **nobody by hand.** Rendered from the generator; drift is a bug. See Commands. |
+| **skills** — `skills/` | domain judgment, in prose: elicitation, sourcing, how to read a ranking | hand-written here |
+| **corpus** — `pool/`, `staged/`, `archive/`, `profiles/`, `targets/` | the gathered data | operator and agent, through the contracts |
+
+### The words used here
+
+- **record** — one JSON file, one posting. `pool/` live · `staged/` not yet admitted · `archive/`
+  closed, with the evidence that closed it. Records move forward only and are never deleted.
+- **profile** — the candidate side, each preference keeping the person's own words beside the
+  structured value.
+- **contract.json** — which fields become marks, with what vocabulary. Declaring a field is what
+  makes it checked.
+- **mark** — one dimension's verdict on one role. Marks never filter silently.
+- **judgment ledger** — `judgments.jsonl`; nothing may claim a ranking improvement until it holds
+  thirty rows.
 
 ## What this repo is responsible for, and what it is not
 
