@@ -47,6 +47,12 @@ they see real roles against it. So a run where nothing satisfies every preferenc
 case, and a low satisfaction rate is a **fact to state**, never a reason to show less.
 `skills/recruiting-support/references/reading-a-ranking.md` rule 6 is the operating version.
 
+Presenting the slate and sourcing more are **not alternatives** — do both, and let the human
+choose. Widening is worth offering whatever the slate looks like: ten strong options can still be
+worth adding to, because the next trigger-sourced company may beat all ten and nothing inside the
+current pool can reveal that. No threshold decides it; any verdict about the pool's shape informs
+the decision and switches nothing.
+
 ### Three layers, and who may change each
 
 | layer | what it is | who changes it |

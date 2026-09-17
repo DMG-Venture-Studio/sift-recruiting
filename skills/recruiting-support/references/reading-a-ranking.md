@@ -50,6 +50,14 @@ checked against** (missing data). Seven rules:
    show less. Say it plainly ("none of the fifteen matches everything you named; here is how each
    differs"), then show the fifteen.
 
+   **Presenting the slate and sourcing more are not alternatives — do both, and let the human
+   choose.** Offering to widen is worth doing regardless of how the slate marks: ten strong,
+   well-marked options can still be worth adding to, because the next trigger-sourced company may
+   beat all ten and nobody can know that from inside the current pool. So "should we source more?"
+   is a standing question with a human answer, never a consequence of a count or a threshold. Any
+   verdict about the pool's shape is **one more input to that decision** — it informs, it switches
+   nothing, and it may not suppress the ordering or trigger sourcing on its own.
+
    **This is the same argument the sourcing skills are built on, at the other end of the pipe.**
    `posted-demand` sweeps postings that exist; `hiring-triggers` writes a target from a funding
    round, a CEO change or a carve-out **where no posting exists yet**; `company-discovery` starts

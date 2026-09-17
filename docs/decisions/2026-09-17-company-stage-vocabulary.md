@@ -74,14 +74,21 @@ It also means `pool_shape`, once built, will fire on `company_stage` at ~7% sati
 20% floor. **Two notes on how that should read, because the obvious reading is wrong.**
 
 The pool was swept before this preference was stated, so a low rate is expected rather than
-alarming. More importantly: a low satisfaction rate is **a fact to state, not a reason to present
-fewer roles.** The plan's §2.3 says that when `pool_shape` fires the ordering should not be
-presented as recommendations and company-first sourcing should run instead. Sourcing more is right;
-**withholding the ordering is not.** Fifteen annotated opportunities with honest reasons beat two
-clean ones — a stated preference is an input to a conversation, not a filter, and repeatedly
-returning little or nothing is what damages a recruiting relationship. Whoever builds `pool_shape`
-should make it *inform* the presentation, never suppress it. Recorded as operator guidance,
-2026-09-17; `references/reading-a-ranking.md` rule 6 carries the operating version.
+alarming. But the important correction is to the plan, not to the number.
+
+**Plan §2.3 says that when `pool_shape` fires, the ordering should not be presented as
+recommendations and company-first sourcing should run instead. That is an either/or, and it should
+be a both-and decided by a human.** Present the slate *and* offer to source more — and offer to
+source more **regardless of how the slate marks**, because ten strong options can still be worth
+adding to when the next trigger-sourced company might beat all ten, which nothing inside the
+current pool can reveal.
+
+So `pool_shape` must **switch nothing**. It may not suppress the ordering and it may not trigger
+sourcing on its own; it is one more input to a standing human question. Withholding the ordering is
+the specific failure the operator named: a verdict meant to help would make the practice return
+less exactly when the market is thin, which is when returning something matters most. Whoever
+builds it should read this before writing it. Operator guidance, 2026-09-17;
+`references/reading-a-ranking.md` rule 6 carries the operating version.
 
 ## `contract.json`'s `version` is deliberately not bumped
 
