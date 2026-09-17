@@ -2,7 +2,7 @@
 
 `rank` returns the pool ordered by embedding similarity of the narrative field, and for each row
 an **annotation of which of the candidate's stated preferences it satisfies, misses, or cannot be
-checked against** (missing data). Six rules:
+checked against** (missing data). Seven rules:
 
 0. **Ties are ties, and tier 1 is the only tie group the output names.** A tier integer here is
    two-valued (dmg-sift #468): tier 1 is the top group whose adjacent gaps are under `TIE_GAP`, and tier 2 is
@@ -33,6 +33,24 @@ checked against** (missing data). Six rules:
    preference" is exactly the conversation worth having with the candidate.
 5. **"Cannot be checked" is a finding, not a blank.** It means the file lacks that structured
    field — go enrich it (see `company-research-moves.md`) rather than guessing.
+
+6. **"No perfect fit" is the normal case, and it is not a reason to present less.** Expect rows
+   that satisfy some dimensions and miss others; expect runs where **no row satisfies every stated
+   preference**. That is what a real market looks like against real preferences, and the marks
+   exist to make it legible — *here is why this one, here is what it misses, there is no perfect
+   fit, you pick* is a complete and useful answer. It is usually the honest one.
+
+   **More options is the right default.** Fifteen annotated opportunities beat two clean ones: the
+   candidate sees the shape of what is actually out there, and a stated preference is an input to
+   a conversation rather than a filter — people revise what they want once they see real roles
+   against it. Presenting a wider slate with honest annotations costs nothing. **Repeatedly coming
+   back with nothing, or with very little, is what does damage** — to the recruiter's standing and
+   to the flow of opportunities that standing produces.
+
+   So a low satisfaction rate across the whole pool is a **fact to state**, never a reason to
+   withhold the list. Say it plainly — "none of the fifteen matches everything you named; here is
+   how each one differs" — and then show the fifteen. Narrow only when the candidate asks you to,
+   and say what narrowing cost them.
 
 Present results to the user as a short ranked list in plain language: role, company, score, which
 preferences hold, which miss, which are unknown — and your own one-line read of why each is or is

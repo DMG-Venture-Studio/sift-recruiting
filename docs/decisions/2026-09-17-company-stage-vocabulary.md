@@ -71,8 +71,17 @@ Phase 4 acceptance criterion asks for** — which is the measurement saying the 
 is load-bearing for this dimension rather than an improvement to it.
 
 It also means `pool_shape`, once built, will fire on `company_stage` at ~7% satisfied against its
-20% floor: *this pool holds the wrong kind of company for this candidate*. That is the verdict
-working, not a regression. The pool was swept before the preference was stated.
+20% floor. **Two notes on how that should read, because the obvious reading is wrong.**
+
+The pool was swept before this preference was stated, so a low rate is expected rather than
+alarming. More importantly: a low satisfaction rate is **a fact to state, not a reason to present
+fewer roles.** The plan's §2.3 says that when `pool_shape` fires the ordering should not be
+presented as recommendations and company-first sourcing should run instead. Sourcing more is right;
+**withholding the ordering is not.** Fifteen annotated opportunities with honest reasons beat two
+clean ones — a stated preference is an input to a conversation, not a filter, and repeatedly
+returning little or nothing is what damages a recruiting relationship. Whoever builds `pool_shape`
+should make it *inform* the presentation, never suppress it. Recorded as operator guidance,
+2026-09-17; `references/reading-a-ranking.md` rule 6 carries the operating version.
 
 ## `contract.json`'s `version` is deliberately not bumped
 

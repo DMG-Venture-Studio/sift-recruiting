@@ -15,9 +15,15 @@ openly. Measured 2026-09-17 across five declared dimensions and fifteen live rol
 - The only two rows that miss **nothing** sit at **rank 5 and rank 11**, and both are unknown on
   `company_stage` rather than matching it.
 
-Read that as the system working. The pool was swept before the preferences were stated, so it is
-the corpus that is the wrong shape — and the marks are the only thing that can say so, because
-nothing anywhere aggregates them and a score cannot.
+**Read that as the system working, and as the normal case — not as a defect to fix.** "No perfect
+fit" is what a real market looks like against real preferences. The deliverable is not a shortlist
+that satisfies everything; it is *here is why this one, here is what it misses, there is no perfect
+fit, you pick*. Fifteen annotated opportunities beat two clean ones — a stated preference is an
+input to a conversation rather than a filter, and people revise what they want once they see real
+roles against it. Presenting a wider slate with honest annotations costs nothing; **repeatedly
+coming back with nothing, or very little, is what does damage.** A low satisfaction rate is a fact
+to state, never a reason to show less. `references/reading-a-ranking.md` rule 6 is the operating
+version of this.
 
 It also keeps the corpus honest as it ages — what is still open, what is going stale, how fast
 roles here actually close.
