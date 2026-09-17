@@ -24,11 +24,10 @@
       "kind": "membership",
       "value": [
         "sales_engineering_solutions",
-        "ai_engineering",
-        "data_science_ml"
+        "ai_engineering"
       ],
       "weight": "want",
-      "answer_literal": "\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `sales_engineering_solutions` and `ai_engineering` are his two words; `data_science_ml` is included as the modelling half of \"applied AI\" and is the one value here he did not say outright \u2014 drop it if that reads wrong."
+      "answer_literal": "\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day \u2014 he did not say it, so it is not here."
     },
     {
       "dimension": "vertical",
@@ -39,6 +38,17 @@
       ],
       "weight": "want",
       "answer_literal": "\"Analytics, SaaS\" (stated 2026-09-16). Asked as: which part of healthcare \u2014 payers, providers, pharma, pharmacy, health-tech software, real-world data, clinical trials, digital health. Payers were not named and are therefore not included; that is his answer, not an omission, and it is checkable against the six payer records in the pool."
+    },
+    {
+      "dimension": "company_stage",
+      "kind": "membership",
+      "value": [
+        "pre_seed_seed",
+        "series_a",
+        "series_b_c"
+      ],
+      "weight": "want",
+      "answer_literal": "\"Early stage through growth\" (stated 2026-09-16). Asked as appetite, not as a survival audit. `late_stage_private` (Series D+, pre-IPO) is deliberately OUT: its own name puts it past growth, and adding it would be widening an answer rather than recording one. If the boundary is wrong it is one value to add."
     }
   ],
   "sector": [
@@ -49,8 +59,7 @@
   "remote_posture": "remote_friendly",
   "functional_focus": [
     "sales_engineering_solutions",
-    "ai_engineering",
-    "data_science_ml"
+    "ai_engineering"
   ],
   "category": [
     "functional_leader",
@@ -95,6 +104,11 @@
     "comp_structure": {
       "cash_floor_stated": true,
       "answer_literal": "$250-350k base (stated 2026-08-28) \u2014 recorded 2026-09-11 under the key the derivation reads; the same statement sits under comp_floor"
+    },
+    "company_stage": {
+      "answer_literal": "Early stage through growth",
+      "asked": "2026-09-16",
+      "note": "Appetite only. Which stages he has been through was not extracted; the playbook now says to let that be offered rather than pulled."
     }
   },
   "elicited": "2026-08-27",
@@ -234,5 +248,10 @@
   "vertical": [
     "rwd_data_analytics",
     "health_tech_saas"
+  ],
+  "company_stage": [
+    "pre_seed_seed",
+    "series_a",
+    "series_b_c"
   ]
 }
