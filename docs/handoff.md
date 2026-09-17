@@ -11,7 +11,7 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 
 | repo | main | what landed |
 |---|---|---|
-| `sift-recruiting` | `0155b31` — **deployed to Fly** 2026-09-17T20:02Z, machine version 22, image `deployment-01M2RFB4KQE82XZXGNQ13HDMVG`; served-SHA check handed to `dmg-sift-6a` | #173 `first_of_function` + §5 answers + healthverity key; #174 the close-out: `match.py` re-rendered (10/10 parity vs `029156b`), `contract.json` `pool_shape` thresholds (0.2 / 0.9), `reading-a-ranking.md` rule 7 |
+| `sift-recruiting` | `0155b31` — **deployed to Fly** 2026-09-17T20:02Z, machine version 22, image `deployment-01M2RFB4KQE82XZXGNQ13HDMVG`; served-SHA check by `dmg-sift-6a`: **MATCH** (`0155b31a…`) | #173 `first_of_function` + §5 answers + healthverity key; #174 the close-out: `match.py` re-rendered (10/10 parity vs `029156b`), `contract.json` `pool_shape` thresholds (0.2 / 0.9), `reading-a-ranking.md` rule 7 |
 | `dmg-sift` | `029156b` | #760 list-valued query side fires the override; #761 `pool_shape` (closes #749) |
 
 **Standing order, 2026-09-17: merge on green, both repos, without asking.** Red or pending means do
@@ -158,7 +158,11 @@ reasoning.
 
 ## Coordination
 
-`dmg-sift-6a` owns the generator repo; it reviews and does not merge. It reviewed #760 on the branch,
+`dmg-sift-6a` owns the generator repo. It reviews, and **it merges there under its own operator's
+approval to coordinate merges** — it merged #760 and #761 itself after reviewing them (a
+correction to an earlier line here that said it does not merge). It has not been given the
+merge-on-green order and will not act on a report of it; that is correct, and nothing needs it
+to. It reviewed #760 on the branch,
 withdrew its parity note (my `1aa2f9d` already carried #759), ran the served-SHA check (MATCH), and
 cleared #749 for this session. Its own open work is #746 (script headers name a version; touches
 `splice.py` in a different region from #761 — shallow conflict at worst) and #742. It said it would
