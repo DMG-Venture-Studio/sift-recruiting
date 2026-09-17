@@ -7,14 +7,26 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 
 ## 2026-09-16, late
 
-**Phase 1 of the live-run plan is complete.** Both repos are committed and pushed on branches.
-**No PRs are open** — the operator has a sequencing call to make, and `dmg-sift-6a` has reviewed
-once and been told the branch changed underneath it.
+**Phase 1 of the live-run plan is complete and both PRs are open**, awaiting review by
+`dmg-sift-6a` and merge by their operators.
 
-| repo | branch | commits |
+| repo | PR | branch |
 |---|---|---|
-| `dmg-sift` | `liveness-that-can-say-no-and-churn-that-was-observed` | `23611aa`, `7120018` |
-| `sift-recruiting` | `rendered-liveness-and-churn-fixes` | `907e869`, `5826101` |
+| `dmg-sift` | **#752** | `liveness-that-can-say-no-and-churn-that-was-observed` |
+| `sift-recruiting` | **#170** | `rendered-liveness-and-churn-fixes` |
+
+**Merge #752 first**, so the rendered scripts in #170 match a commit that exists upstream. Redeploy
+Fly afterwards — the served surface runs the pre-Phase-1 scripts until then.
+
+**Clario is archived** (operator's call). Re-confirmed against the live board immediately before
+the write: listing answered HTTP 200 with all 79 postings, locator absent, `searchText='R17462'`
+returned total 0, tenant serving other roles normally. Recorded by hand because its detail route's
+403 meant `verify.py` could only reach UNVERIFIABLE honestly. **Pool 16 → 15, archive 8 → 9**; every
+remaining record settles OPEN through its own verifier, nothing unverifiable. Churn is now 5
+observed / 4 imported, median 18.0, cadence 9.
+
+**This repo now has a `CLAUDE.md`** — it had none, so a session working only here never loaded the
+posture ruling. Read it first.
 
 Green as of this session: 703 render tests, ruff clean, all ten `mcp/`+`tools/` suites,
 `relock.py` exit 0, all ten rendered scripts match their render.
@@ -120,7 +132,9 @@ changed when the roles closed.
    to the edit. Recommendation is the local guard, not splitting the type — the failure is a missing
    check. The optionality itself is correct: a `0.0` median reads as "closes same day", the exact
    false reading the observed/imported split removes.
-4. **Phase 2, front of the queue: `company_stage`.** `rank` reports
+4. **Phase 2, front of the queue: `company_stage`** — but see the groundwork below first; the
+   migration alone does not produce a working dimension.
+   Original framing: `rank` reports
    `stated_weights_ignored: ['company_stage']` — the operator has stated the preference and records
    still carry the OLD vocabulary (`growth` 15, `established` 18, `hypergrowth` 3, `turnaround` 1,
    null 4 across 41). Needs a funding stage per record, sourced or null: `hypergrowth`/`growth`
@@ -129,6 +143,42 @@ changed when the roles closed.
    and `estimated_num_employees` for 1 credit, which also fills `company_size`.
    Then: `company_type`, `first_of_function`; declaring `seniority`/`industry`; §2.3 `pool_shape`
    (generator); retiring `sector`, which still marks satisfied on every row.
+
+## Phase 2 groundwork, measured 2026-09-16 (read-only, no spend)
+
+`tools/field_spread.py` over all 41 records, before declaring anything (rule 6):
+
+```
+company_type   3 distinct, 95% stated, modal share 54%
+company_stage  4 distinct, 90% stated, modal share 49%
+company_size   0 distinct,  0% stated  -> CANNOT SEPARATE, every row would mark cannot_check
+first_of_function 0 distinct, 0% stated -> CANNOT SEPARATE
+```
+
+`company_stage` looks healthy **at today's vocabulary** and that is misleading. The migration keeps
+a real stage only where a round is cited. Scanning all 41 records for round-shaped strings:
+
+- **Only 7 of the 18 `growth`/`hypergrowth` records cite anything.** The other **11 become null**.
+- Of those 7, three cite **series E/F** — beyond the operator's stated ceiling, which is
+  "early stage through growth" = `pre_seed_seed, series_a, series_b_c`.
+- Projected onto the 15-record pool: roughly **1 row satisfies**, ~7 `cannot_check`, ~7 miss.
+
+**Two consequences the plan assumes rather than measures:**
+
+1. Phase 4's AC — ≥70% of rows carrying a non-`cannot_check` mark on `company_stage`,
+   `company_size` and `vertical` — **fails at about 53% without enrichment**. Apollo is
+   load-bearing for this dimension existing at all, not an enhancement.
+2. `pool_shape` (§2.3) would fire at ~7% satisfied against its 20% floor, correctly reporting
+   "this pool holds the wrong kind of company for this candidate". Expect it; do not read it as a
+   regression.
+
+*Caveat on the count:* the scan matches round-shaped strings anywhere in the record, so `acquired
+by` (rayzebio, medidata) is not a funding round, and a miss means the record **as captured** does
+not say — not that no round exists. It is a floor on how many are citable.
+
+**Sequencing note.** The `company_stage` migration rewrites records across `pool/`, `staged/` and
+`archive/`. PR #170 already modifies `pool/` and `archive/`. **Start Phase 2 from a `main` that has
+#170 merged**, or the conflict lands in exactly the data the round is about.
 
 ## Read these first, in this order
 
