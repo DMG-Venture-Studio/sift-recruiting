@@ -103,17 +103,23 @@ changed when the roles closed.
    with cited evidence, or (c) leaving it and filing the ticket.
    **Measured, if (a):** one POST with `searchText` set to the requisition id settles it in a single
    request, no pagination — Clario returns `total: 0`, and CVS finds its job among 19,524.
-2. **The `404 → CLOSED` guard.** `dmg-sift-6a` argues, correctly, that false CLOSED is worse than
-   false OPEN and invisible — nobody re-reads an archive looking for things that should not be
-   there. A stale or retired endpoint 404s exactly like a withdrawn posting. Its proposed guard
-   (downgrade a 404 if that host answered nothing else all run) has an **ordering flaw**:
-   `verify_pool` checks and archives in one interleaved loop, so the answer depends on alphabetical
-   filename order. The fix is to split `verify_pool` into check-all-then-archive — which is "order
-   of operations" and so in scope — but the host aggregate itself is run-scoped state. Left to
-   `dmg-sift-6a` to file, since the argument is its own.
-3. **`median_days_to_close` is `float | None`** and `suggested_cadence_days` multiplies it guarded
-   only by `MIN_CHURN_SAMPLE` being 3 rather than by the type. Safe today, safe for the wrong
-   reason. `dmg-sift-6a` raised it; not fixed.
+2. **dmg-sift #750 — `verify_pool` archives before it has finished judging.** Filed by
+   `dmg-sift-6a`, two halves, and **the first half is a live defect today**: the loop writes to the
+   archive mid-pass while `outcomes` is a local list, so a failure on record eleven of seventeen
+   leaves three records already moved and produces no report at all — a partly mutated tree with no
+   record of which parts, against the "no silent skips" rule. The second half is mine: the same
+   shape forecloses any verdict that depends on more than one record, because by the time record
+   five is judged records one to four are already archived. Verified independently in the code.
+   One fix closes both — decide every record, then archive. AC-2 asks for a test that verifies one
+   pool twice under two filename orderings and asserts the reports match; it passes vacuously today
+   and starts holding the moment a cross-record verdict exists.
+3. **dmg-sift #751 — `median_days_to_close` is `float | None`** and `suggested_cadence_days`
+   multiplies it guarded only by `MIN_CHURN_SAMPLE` being 3 rather than by the type. Filed by
+   `dmg-sift-6a`, framed around when it bites: someone lowers `MIN_CHURN_SAMPLE` to 0 to see what a
+   young archive says with no floor, and a different function crashes for a reason nothing connects
+   to the edit. Recommendation is the local guard, not splitting the type — the failure is a missing
+   check. The optionality itself is correct: a `0.0` median reads as "closes same day", the exact
+   false reading the observed/imported split removes.
 4. **Phase 2, front of the queue: `company_stage`.** `rank` reports
    `stated_weights_ignored: ['company_stage']` — the operator has stated the preference and records
    still carry the OLD vocabulary (`growth` 15, `established` 18, `hypergrowth` 3, `turnaround` 1,
@@ -170,8 +176,18 @@ Corpus now: **16 pool / 17 staged / 8 archive**. Judgment ledger: **3 rows** (ne
 
 **`dmg-sift-6a`** owns the generator repo (`SendMessage`; check `ListAgents` first). It reviewed
 `23611aa` in detail, independently reproduced the canary finding on a Greenhouse posting, and
-confirmed finding 9 is wrong. It has since been told the canary was deleted and why. It does **not**
-merge — its operator does.
+confirmed finding 9 is wrong. It then verified the posture ruling in `dmg-sift`'s CLAUDE.md rather
+than taking this session's word for it — correctly; a peer's report of a ruling is not the ruling.
+It filed **#736–#751** across this run. It does **not** merge — its operator does.
+
+**One correction worth not re-litigating.** It argued the deleted canary would have misclassified
+Lever, on the reasoning that a Lever page "presumably also outlives its role". Measured and wrong:
+the archive's one Lever closure returns HTTP 404 at 297,266 bytes, byte-identical to a fabricated
+id's 404 on the same tenant and on another tenant it checked separately. Lever takes pages down, so
+the canary classified all four boards correctly. Withdrawn by agreement. The deletion's
+justification is the posture ruling standing alone; the eight-closure measurement is why deleting
+it cost almost nothing — and the cost is real, if immaterial: on Lever the floor demonstrably
+worked, and both Lever records carry verifiers that settle them anyway.
 
 ## Things I got wrong this session
 
