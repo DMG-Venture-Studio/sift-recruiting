@@ -5,23 +5,38 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 
 ---
 
-## 2026-09-17, evening — READ THIS FIRST
+## 2026-09-17, night — READ THIS FIRST
 
-**Phase 2 is built end to end. Three PRs are open, none merged; nothing is blocked on a red test.**
+**Phase 2 is closed and deployed.** Every PR below is merged; nothing is open in either repo.
 
-| repo | main | open | state |
-|---|---|---|---|
-| `sift-recruiting` | `a0b3010` (#172 merged) — **deployed to Fly, served-SHA MATCH** | **#173** | green at head: relock 0, ten suites, `check_targets` clean, validate 15/15, parity 10/10 vs generator `1aa2f9d` |
-| `dmg-sift` | `1aa2f9d` (#757 shape records fixed by #758; #759 merged) | **#760**, **#761** | #760 reviewed by `dmg-sift-6a`, no blocks; #761 whole suite green (see below) |
+| repo | main | what landed |
+|---|---|---|
+| `sift-recruiting` | `0155b31` — **deployed to Fly** 2026-09-17T20:02Z, machine version 22, image `deployment-01M2RFB4KQE82XZXGNQ13HDMVG`; served-SHA check handed to `dmg-sift-6a` | #173 `first_of_function` + §5 answers + healthverity key; #174 the close-out: `match.py` re-rendered (10/10 parity vs `029156b`), `contract.json` `pool_shape` thresholds (0.2 / 0.9), `reading-a-ranking.md` rule 7 |
+| `dmg-sift` | `029156b` | #760 list-valued query side fires the override; #761 `pool_shape` (closes #749) |
 
-**Merge order:** #173 any time (practice only, no script touched). #760 then #761 in the generator
-(independent regions, both touch `match.py`'s render). **After both land:** re-render here
-(`match.py` drifts by exactly those two changes), add the thresholds block to `contract.json`, add
-rule 7 to `reading-a-ranking.md`, re-stamp the lock, redeploy Fly, ping `dmg-sift-6a` for the
-served-SHA check. That is the last practice PR of Phase 2. Then **Phase 3 (bindings resolve by
-capability) is the next real build** — nothing else in Phase 2 remains.
+**Standing order, 2026-09-17: merge on green, both repos, without asking.** Red or pending means do
+not, and say why. (In memory as well as here.)
 
-### What each PR is
+**What the served surface says now**, seven dimensions, 15 rows:
+
+```
+pool shape: company_stage (want): 2 of 15 satisfy it (3 state no value) — below the 20% floor,
+            so this pool is the wrong shape for that preference and the order below cannot show
+            what is not in it
+first_of_function  3 of 15 — exactly the floor, does not fire ("fewer than")
+seniority          wanted null — exempt (no preference, no claim about the pool's shape)
+stated_weights_ignored: []
+```
+
+That verdict is the honest state of this pool against this candidate: two early-stage companies
+in fifteen. It informs and switches nothing (rule 7) — the next move it points at is sourcing
+(rule 6), not trimming.
+
+**Next: Phase 3 — bindings resolve by capability (§9).** Nothing in Phase 2 remains. Before
+starting it, read the plan's Phase 3 section and the directive's §9; the Apollo enrichment in #172
+went through the connector directly, bypassing `bindings.json`, which is the defect Phase 3 names.
+
+### What each PR was (all merged 2026-09-17)
 
 **sift-recruiting #173 — `first_of_function`, the §5 answers, healthverity's key.**
 - The field read from all 41 records' own text, no spend: **6 true, 35 null, 0 false.** Adonis,
@@ -99,25 +114,25 @@ covered by the ceiling end, which applies to every kind; no kind-specific rule.
 
 ## Still open, carried forward (priority order)
 
-1. **The Phase 2 close-out practice PR** described above, after #760/#761 merge.
-2. **Clario is genuinely closed and still in the pool**, reported UNVERIFIABLE (CXS detail 403 for
+1. **Clario is genuinely closed and still in the pool**, reported UNVERIFIABLE (CXS detail 403 for
    that job only). Operator's choice unchanged: (a) `method`/`body` on the verifier shape,
    (b) archive by hand with cited evidence, (c) leave and file. Measured: one POST with
    `searchText` set to the requisition id settles it.
-3. **dmg-sift #750** (`verify_pool` archives mid-pass — live defect) and **#751**
+2. **dmg-sift #750** (`verify_pool` archives mid-pass — live defect) and **#751**
    (`median_days_to_close` guard). Filed by `dmg-sift-6a`, unchanged.
-4. **`search_plan.company_discovery.stage` still uses the old vocabulary** (`growth`, `hypergrowth`,
+3. **`search_plan.company_discovery.stage` still uses the old vocabulary** (`growth`, `hypergrowth`,
    `established`, `turnaround`) because `contract.json`'s `query_fields.search_plan.shape` still
    declares it. The re-derived plan carries it. One contract edit plus a re-derive; not done here
    because it is a query-side vocabulary and rule 3 says ask, not infer, what the candidate's stage
    appetite means for *discovery*.
-5. **`category`: whether `functional_leader` stays** — the operator's one-line call (directive §5).
-6. **Judgment ledger: 3 rows of 30.** Phase 5 onward may not claim a ranking improvement until it
+4. **`category`: whether `functional_leader` stays** — the operator's one-line call (directive §5).
+5. **Judgment ledger: 3 rows of 30.** Phase 5 onward may not claim a ranking improvement until it
    holds thirty. Only floating, passing, placing or declining real roles grows it.
-7. **Stale worktrees in the shared `~/Dev/dmg-sift` checkout** from the previous session's
-   scratchpad (`exclusion-wt`, `post2`, `pre2`, `scoping-wt` — all merged or superseded) and this
-   session's two (`qr-wt` for #760, `ps-wt` for #761). `git worktree list` shows them; remove after
-   the PRs merge. Never `git add -A` in the shared tree.
+6. **Stale worktrees in the shared `~/Dev/dmg-sift` checkout** from the previous session's
+   scratchpad (`exclusion-wt`, `post2`, `pre2`, `scoping-wt` — all merged or superseded). This
+   session's own three were removed after their PRs merged. `git worktree list` shows the rest;
+   `git worktree remove <path>` each. Never `git add -A` in the shared tree. Five merged local
+   branches also linger in this repo (`git branch --list`); `git branch -d` them at leisure.
 
 ## The rule this session confirmed
 
