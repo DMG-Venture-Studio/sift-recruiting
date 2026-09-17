@@ -49,5 +49,6 @@
     "health_tech_saas",
     "pharma_biotech"
   ],
-  "company_size": "5001_10000"
+  "company_size": "5001_10000",
+  "first_of_function": null
 }

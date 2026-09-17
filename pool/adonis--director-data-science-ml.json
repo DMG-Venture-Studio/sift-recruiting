@@ -35,6 +35,10 @@
     {
       "url": "https://www.apollo.io",
       "note": "ownership: vc \u2014 General Catalyst, Quadrille Capital, Bling Capital led the Series C; Apollo organizations/enrich, 2026-09-17"
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/adonis/a4fe5f84-3caa-463b-9de8-36905b3d944f",
+      "note": "first_of_function: true \u2014 the record's mandate states \"Adonis is hiring its first dedicated AI/ML leader to own artificial intelligence strategy across the whole company, not to run a project\" and its context states \"a newly created seat, not a backfill\"; the mandate and context are this capture's account of the posting at source_url, read 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -52,5 +56,6 @@
     "health_tech_saas",
     "provider"
   ],
-  "company_size": "51_200"
+  "company_size": "51_200",
+  "first_of_function": true
 }

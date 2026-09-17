@@ -1,6 +1,6 @@
 {
   "id": "matt-fili",
-  "narrative": "A healthcare data and analytics leader who builds the thing and then builds the function around it. Fifteen years across every operating context: M&A consulting at PwC (carve-outs, PE due diligence for KKR), growing a 40-year family industrial business 4x through to acquisition, startup engineering leadership, then a decade in healthcare data \u2014 establishing the business intelligence department at a Series-B palliative care provider through its acquisition by Elevance, including patient-vector-embedding triage indicators live in clinician workflows, and most recently a founding staff-engineer/VP seat at a healthcare analytics provider, where he founded a product skunk works that launched multiple data assets to ~$500K ARR, led complex analytics across sales and consulting, built an LLM-aided OCR library that turns CMS's published PDFs into structured markdown, and stood up an internal Claude plugin marketplace \u2014 skills, subagents, hooks and MCP servers \u2014 that put AI to work across sales and marketing, from per-rep ICP targeting wired into HubSpot to individualized nurture campaigns. Published in the New York Times (January 2024) on pharmacy-claims patient centroiding and, through his employer (March 2025, picked up by STAT and Becker's), on a CMS HCC risk-adjustment scoring engine for population health. Wants to lead something \u2014 the mandate itself is open: build, scale, fix, or integrate are all live, and his history shows all four. He currently leads sales engineering at that healthcare analytics provider \u2014 a team of 6 sales executives and 13 account executives pitching, building, and provisioning complex analytics \u2014 so sales engineering and solutions leadership seats are squarely in scope alongside data leadership. The constant is healthcare or healthcare-adjacent (serving healthcare counts), a leadership seat, and remote.",
+  "narrative": "A healthcare data and analytics leader who builds the thing and then builds the function around it. Fifteen years across every operating context: M&A consulting at PwC (carve-outs, PE due diligence for KKR), growing a 40-year family industrial business 4x through to acquisition, startup engineering leadership, then a decade in healthcare data — establishing the business intelligence department at a Series-B palliative care provider through its acquisition by Elevance, including patient-vector-embedding triage indicators live in clinician workflows, and most recently a founding staff-engineer/VP seat at a healthcare analytics provider, where he founded a product skunk works that launched multiple data assets to ~$500K ARR, led complex analytics across sales and consulting, built an LLM-aided OCR library that turns CMS's published PDFs into structured markdown, and stood up an internal Claude plugin marketplace — skills, subagents, hooks and MCP servers — that put AI to work across sales and marketing, from per-rep ICP targeting wired into HubSpot to individualized nurture campaigns. Published in the New York Times (January 2024) on pharmacy-claims patient centroiding and, through his employer (March 2025, picked up by STAT and Becker's), on a CMS HCC risk-adjustment scoring engine for population health. Wants to lead something — the mandate itself is open: build, scale, fix, or integrate are all live, and his history shows all four. He currently leads sales engineering at that healthcare analytics provider — a team of 6 sales executives and 13 account executives pitching, building, and provisioning complex analytics — so sales engineering and solutions leadership seats are squarely in scope alongside data leadership. The constant is healthcare or healthcare-adjacent (serving healthcare counts), a leadership seat, and remote.",
   "preferences": [
     {
       "dimension": "remote_posture",
@@ -16,7 +16,7 @@
         "ai_engineering"
       ],
       "weight": "want",
-      "answer_literal": "\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day \u2014 he did not say it, so it is not here."
+      "answer_literal": "\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day — he did not say it, so it is not here."
     },
     {
       "dimension": "company_stage",
@@ -57,6 +57,13 @@
       "value": null,
       "weight": "want",
       "answer_literal": "No band stated (2026-09-17). Declared as \"I don't care yet\": the mark shows each seat's level and applies no verdict. State a [low, high] band on director -> senior_director -> head_of -> vp -> evp_svp -> c_suite to turn it into one."
+    },
+    {
+      "dimension": "first_of_function",
+      "kind": "equality",
+      "value": true,
+      "weight": "want",
+      "answer_literal": "\"Build, then run\" (stated 2026-09-16) — founding/first exec: build it hands-on, then own it. Recorded from the operator's own directive of that date (field-reports/2026-09-16-live-run-directive.md §5), where the 2026-09-16 answers were written down. A record marks satisfied only where its own text states the seat is first/founding or builds the function; a record whose text does not say marks cannot_check, never missed."
     }
   ],
   "sector": [
@@ -96,7 +103,7 @@
   ],
   "stack": null,
   "elicitation_notes": {
-    "operating_context": "any and all \u2014 PE/VC portfolio, corporate, and consulting are all live; no context recorded as a preference on purpose",
+    "operating_context": "any and all — PE/VC portfolio, corporate, and consulting are all live; no context recorded as a preference on purpose",
     "mandate": "open",
     "soft_signal": "Lead something",
     "comp_floor": "$250-350k base (stated 2026-08-28); comp is NOT a checkable dimension in the contract, so this filtered sourcing, not annotation",
@@ -104,22 +111,41 @@
     "engagement_shape": "full-time employee and fractional/advisory both open (stated 2026-08-28)",
     "functional_focus": "sales engineering leadership folded into preferences (stated 2026-08-28)",
     "category": {
-      "answer_literal": "Derived 2026-09-11 by the Tower session from the candidate's own recorded statements of 2026-08-28 \u2014 seniority: 'VP/SVP and founding/first-exec both live, ranked together'; soft signal: 'Lead something' \u2014 read as functional_leader and executive together. Not over_market: the stated $250-350k base sits inside what posted VP/SVP data seats state. The playbook's three step-0 questions were not asked as such; the candidate is the operator and corrects this in one line."
+      "answer_literal": "\"Build, then run\" (stated 2026-09-16) — founding/first exec: build it hands-on, then own it. `executive` fits ownership of the function; whether `functional_leader` stays is the operator's one-line call at rerun and is not guessed here (field-reports/2026-09-16-live-run-directive.md §5, category note). Replaces the 2026-09-11 derivation, which was rendered from 2026-08-28 statements and never asked as such.",
+      "asked": "2026-09-16"
     },
     "titles": {
-      "answer_literal": "Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct. Widened 2026-09-16 on the operator's ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks \u2014 a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list."
+      "answer_literal": "Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct. Widened 2026-09-16 on the operator's ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list."
     },
     "comp_structure": {
       "cash_floor_stated": true,
-      "answer_literal": "$250-350k base (stated 2026-08-28) \u2014 recorded 2026-09-11 under the key the derivation reads; the same statement sits under comp_floor"
+      "equity_appetite_stated": true,
+      "answer_literal": "$250-350k base (stated 2026-08-28), now soft: \"Trade cash for equity\" (stated 2026-09-16) — would go below the floor for meaningful equity at the right stage. Recorded under the key the derivation reads; the same 2026-08-28 statement sits under comp_floor.",
+      "asked": "2026-09-16"
     },
     "company_stage": {
       "answer_literal": "Early stage through growth",
       "asked": "2026-09-16",
       "note": "Appetite only. Which stages he has been through was not extracted; the playbook now says to let that be offered rather than pulled."
+    },
+    "operate_vs_govern": {
+      "value": "operator",
+      "answer_literal": "\"Operator, founder itch\" (stated 2026-09-16)",
+      "asked": "2026-09-16"
+    },
+    "founder_ambitions": {
+      "value": "stated",
+      "answer_literal": "\"Operator, founder itch\" (stated 2026-09-16) — the founding pull is live",
+      "asked": "2026-09-16"
+    },
+    "push_pull": {
+      "push": "comp lag",
+      "pull": "mostly",
+      "answer_literal": "\"3 / 4\" (stated 2026-09-16) — comp lag is the push; not running from anything, pulled toward the right seat",
+      "asked": "2026-09-16"
     }
   },
-  "elicited": "2026-08-27",
+  "elicited": "2026-09-16",
   "elicitation_status": "elicited",
   "market": "healthcare data & analytics leadership",
   "resume_source": "Fili Resume - 2026.pdf (read 2026-09-11 by the Tower session; consistent with the 2026-08-28 review)",
@@ -129,7 +155,7 @@
   ],
   "credentials": [],
   "search_plan": {
-    "written": "2026-09-11",
+    "written": "2026-09-17",
     "demand_visibility": [
       "posted",
       "trigger_inferred"
@@ -152,7 +178,15 @@
         "Chief Analytics Officer",
         "VP Sales Engineering",
         "VP Solutions Engineering",
-        "Head of Sales Engineering"
+        "Head of Sales Engineering",
+        "Founding Head of Data",
+        "First Data Hire",
+        "Head of AI",
+        "VP AI",
+        "Head of Applied AI",
+        "VP Solutions Architecture",
+        "Head of Solutions Engineering",
+        "VP Sales Engineering & Solutions"
       ],
       "boards": "all"
     },
@@ -211,7 +245,7 @@
       {
         "id": "data-analytics",
         "label": "Data & Analytics",
-        "narrative": "Data & Analytics \u2014 data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct.",
+        "narrative": "Data & Analytics — \"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day — he did not say it, so it is not here. Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct. Widened 2026-09-16 on the operator's ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list.",
         "titles": [
           "VP Data & Analytics",
           "VP Analytics",
@@ -220,36 +254,60 @@
           "VP Data Products",
           "SVP Data & Analytics",
           "Chief Data Officer",
-          "Chief Analytics Officer"
+          "Chief Analytics Officer",
+          "Founding Head of Data",
+          "First Data Hire"
         ],
         "boards": "all",
         "expected_thickness": 1,
         "derived_from": [
-          "functional_focus: 'data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded'",
-          "titles: \"Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct.\""
+          "functional_focus: '\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day — he did not say it, so it is not here.'",
+          "titles: 'Seat names rendered 2026-09-11 from the candidate\\'s 2026-08-28 statement \\'data/analytics/AI leadership, product over data assets, and sales engineering leadership\\' at VP/SVP/first-exec level; not asked as the playbook\\'s question 4 — operator to correct. Widened 2026-09-16 on the operator\\'s ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list.'"
         ],
-        "status": "kept",
-        "judged": "2026-09-11",
-        "judged_note": "derived_from quotes the operator's own 2026-08-28 functional_focus statement naming both this lane's titles and the other lane's in one sentence; every title in this lane is a seat name the operator actually gave, so kept as its own lane rather than merged or dropped."
+        "status": "proposed",
+        "judged": null,
+        "judged_note": null
       },
       {
-        "id": "sales-engineering",
-        "label": "Sales & Engineering",
-        "narrative": "Sales & Engineering \u2014 data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct.",
+        "id": "sales-engineering-solutions",
+        "label": "Sales & Engineering & Solutions",
+        "narrative": "Sales & Engineering & Solutions — \"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day — he did not say it, so it is not here. Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct. Widened 2026-09-16 on the operator's ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list.",
         "titles": [
           "VP Sales Engineering",
           "VP Solutions Engineering",
-          "Head of Sales Engineering"
+          "Head of Sales Engineering",
+          "VP Solutions Architecture",
+          "Head of Solutions Engineering",
+          "VP Sales Engineering & Solutions"
         ],
         "boards": "all",
         "expected_thickness": 1,
         "derived_from": [
-          "functional_focus: 'data/analytics/AI leadership, product over data assets, and sales engineering leadership (stated 2026-08-28); people-analytics and credentialed-actuarial excluded'",
-          "titles: \"Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 \u2014 operator to correct.\""
+          "functional_focus: '\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day — he did not say it, so it is not here.'",
+          "titles: 'Seat names rendered 2026-09-11 from the candidate\\'s 2026-08-28 statement \\'data/analytics/AI leadership, product over data assets, and sales engineering leadership\\' at VP/SVP/first-exec level; not asked as the playbook\\'s question 4 — operator to correct. Widened 2026-09-16 on the operator\\'s ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list.'"
         ],
-        "status": "kept",
-        "judged": "2026-09-11",
-        "judged_note": "derived_from quotes the operator's own 2026-08-28 functional_focus statement naming both this lane's titles and the other lane's in one sentence; every title in this lane is a seat name the operator actually gave, so kept as its own lane rather than merged or dropped."
+        "status": "proposed",
+        "judged": null,
+        "judged_note": null
+      },
+      {
+        "id": "ai",
+        "label": "Ai",
+        "narrative": "Ai — \"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day — he did not say it, so it is not here. Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct. Widened 2026-09-16 on the operator's ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list.",
+        "titles": [
+          "Head of AI",
+          "VP AI",
+          "Head of Applied AI"
+        ],
+        "boards": "all",
+        "expected_thickness": 1,
+        "derived_from": [
+          "functional_focus: '\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day — he did not say it, so it is not here.'",
+          "titles: 'Seat names rendered 2026-09-11 from the candidate\\'s 2026-08-28 statement \\'data/analytics/AI leadership, product over data assets, and sales engineering leadership\\' at VP/SVP/first-exec level; not asked as the playbook\\'s question 4 — operator to correct. Widened 2026-09-16 on the operator\\'s ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list.'"
+        ],
+        "status": "proposed",
+        "judged": null,
+        "judged_note": null
       }
     ]
   },
@@ -268,5 +326,6 @@
     "health_insurance",
     "other"
   ],
-  "seniority": null
+  "seniority": null,
+  "first_of_function": true
 }

@@ -23,6 +23,10 @@
     {
       "url": "https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions?cid=254765ba-54c2-40a1-9a0f-8d338c4e4b28",
       "note": "record-verifier binding: ADP career-center API, req live 2026-08-28"
+    },
+    {
+      "url": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=254765ba-54c2-40a1-9a0f-8d338c4e4b28&ccId=19000101_000001&lang=en_US",
+      "note": "first_of_function: true \u2014 the record's mandate states \"Build Kipu's unified Solution Architect function by consolidating today's separate sales engineer and sales specialist roles into a single technical-sales organization\" and \"The posting frames it as a build role and a seat at the table\"; the mandate and context are this capture's account of the posting at source_url, read 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
@@ -30,5 +34,6 @@
   "vertical": [
     "health_tech_saas",
     "provider"
-  ]
+  ],
+  "first_of_function": true
 }

@@ -26,5 +26,6 @@
   "industry": "health_insurance",
   "vertical": [
     "payer"
-  ]
+  ],
+  "first_of_function": null
 }

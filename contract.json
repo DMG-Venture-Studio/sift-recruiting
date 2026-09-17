@@ -12,6 +12,12 @@
       "weight": "want"
     },
     {
+      "name": "first_of_function",
+      "field": "first_of_function",
+      "kind": "equality",
+      "weight": "want"
+    },
+    {
       "name": "functional_focus",
       "field": "functional_focus",
       "kind": "membership",
@@ -233,6 +239,9 @@
         "consulting_firm",
         "other"
       ]
+    },
+    "first_of_function": {
+      "required": false
     },
     "functional_focus": {
       "required": false,

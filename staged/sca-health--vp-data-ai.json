@@ -20,11 +20,16 @@
     {
       "url": "https://careers.sca.health/jobs/48822",
       "note": "Employer posting; site API carries posted_date 2026-08-26, location Remote, pay range."
+    },
+    {
+      "url": "https://careers.sca.health/jobs/48822",
+      "note": "first_of_function: true \u2014 the record's mandate states \"An explicitly greenfield executive seat owning enterprise data strategy, platform and governance plus the AI/ML capability\" and \"building the technical team from scratch to serve 300+ facilities\"; the mandate and context are this capture's account of the posting at source_url, read 2026-09-17"
     }
   ],
   "retrieved": "2026-08-28",
   "industry": "healthcare",
   "vertical": [
     "provider"
-  ]
+  ],
+  "first_of_function": true
 }

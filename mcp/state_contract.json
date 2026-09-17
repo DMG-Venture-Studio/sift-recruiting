@@ -114,6 +114,7 @@
           "company_type",
           "company_stage",
           "company_size",
+          "first_of_function",
           "sector",
           "industry",
           "vertical",
