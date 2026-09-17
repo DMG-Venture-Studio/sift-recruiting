@@ -25,6 +25,11 @@ Each entry: `dimension` (one of the JD contract's structured fields — `company
 - **`membership`** — `value` is a list; the JD's value need only be in it. This is how "healthcare
   or healthcare-adjacent (serving healthcare counts)" is recorded *as stated* instead of being
   flattened to one term and mis-marked against the candidate's own words.
+- **A null `value` is "I don't care yet", and it is honest.** A declared dimension whose
+  preference is null marks every row `cannot_check` with the detail *"no preference stated; the
+  record is 'vp' — shown, not judged"*: the record's level is stated and no rank is applied. It is
+  distinct from the record lacking a value ("the record states no value"), and the two are never
+  given the same words. Use it to surface a field before the candidate has decided about it.
 - **`exclusion`** — `value` is a list of what the candidate does **not** want; a record is
   satisfied when it holds none of them, missed when it holds any (the mark names which), and
   `cannot_check` when it states no value. `membership`'s mirror, and the honest shape of "not X, not

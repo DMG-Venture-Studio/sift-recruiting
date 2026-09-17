@@ -37,6 +37,21 @@
       ]
     },
     {
+      "name": "seniority",
+      "field": "seniority",
+      "kind": "ordinal_within",
+      "weight": "want",
+      "levels": [
+        "director",
+        "senior_director",
+        "head_of",
+        "vp",
+        "evp_svp",
+        "c_suite"
+      ],
+      "max_distance": 1
+    },
+    {
       "name": "vertical",
       "field": "vertical",
       "kind": "exclusion",
@@ -245,6 +260,17 @@
         "life_sciences",
         "health_insurance",
         "other"
+      ]
+    },
+    "seniority": {
+      "required": false,
+      "vocabulary": [
+        "director",
+        "senior_director",
+        "head_of",
+        "vp",
+        "evp_svp",
+        "c_suite"
       ]
     },
     "vertical": {

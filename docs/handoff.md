@@ -12,7 +12,7 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 | # | repo | what | merge |
 |---|---|---|---|
 | dmg-sift **#756** | generator | the egress standing order is a per-practice judgement, not a rule | any time — text only |
-| dmg-sift **#757** | generator | new `exclusion` mark kind (membership's mirror) | **first** — #172 renders from it |
+| dmg-sift **#757** | generator | new `exclusion` kind, and `cannot_check` says which side is missing | **first** — #172 renders from it |
 | sift-recruiting **#171** | practice | `company_stage` + the widen/annotate/never-narrow spine | second |
 | sift-recruiting **#172** | practice | stacked on #171: `sector` retired, negations declared, `company_type`/`company_size` sourced, 14 Apollo enrichments | **last** — `match.py` in it is rendered from #757, so parity against `main` drifts until #757 lands |
 
@@ -22,17 +22,16 @@ parity against the exclusion branch). #172's first push over-claimed that; the g
 
 After merging: **redeploy Fly** (served surface still runs the Phase-1 scripts).
 
-## Two decisions only the operator can make
+## Both operator decisions are in
 
-1. **The SaaS-for-providers boundary.** The `vertical` exclusion `[pharma_biotech, payer, provider]`
-   makes **Adonis, Pivotal and Tebra miss** — they carry `provider` in their vertical list because
-   they *sell to* health systems. Either "not a health system" means *not employed by one* (then the
-   three records' `vertical` labels are wrong under the vertical contract's "stated for the company"
-   rule — fix the data) or it means *not in the provider segment* (leave as is).
-   **Decided 2026-09-17: leave it.** The exclusion is on the segment; a SaaS company selling to
-   providers is in the provider segment and misses. The marks say why, and the rows stay.
-2. **A `seniority` band** on `vp → evp_svp → c_suite`. The profile states none; declaring the
-   dimension without one marks every row `cannot_check`. Everything else for it is ready.
+1. **The SaaS-for-providers boundary — leave it.** The exclusion is on the *segment*; Adonis,
+   Pivotal and Tebra miss `vertical` and stay in the list with the mark saying why.
+2. **`seniority` — declared with a null preference, the "I don't care yet" coalesce.** Every row
+   reads `cannot_check — no preference stated; the record is 'vp' — shown, not judged`. The level
+   is surfaced, no verdict applied. This needed a generator fix (on #757): every mark had used one
+   detail string for "the record didn't say" and "you didn't say", and `ordinal_within` called a
+   null band "not one of (levels)" — naming a level that plainly is. To turn it into a verdict,
+   state a `[low, high]` band on `director → senior_director → head_of → vp → evp_svp → c_suite`.
 
 ## What the ranking says now — five dimensions, fifteen rows
 

@@ -50,6 +50,13 @@
       ],
       "weight": "want",
       "answer_literal": "\"I don't want to work in biotech or LS or payer, or a health system. Everything else in healthcare is fair game.\" (stated 2026-09-17). Recorded as an EXCLUSION rather than a positive list: the positive list would be the complement enumerated from the corpus, and a value added later is allowed by default rather than silently shut out. The industry half: LS -> life_sciences, payer -> health_insurance, and 'in healthcare' rules out other."
+    },
+    {
+      "dimension": "seniority",
+      "kind": "ordinal_within",
+      "value": null,
+      "weight": "want",
+      "answer_literal": "No band stated (2026-09-17). Declared as \"I don't care yet\": the mark shows each seat's level and applies no verdict. State a [low, high] band on director -> senior_director -> head_of -> vp -> evp_svp -> c_suite to turn it into one."
     }
   ],
   "sector": [
@@ -260,5 +267,6 @@
     "life_sciences",
     "health_insurance",
     "other"
-  ]
+  ],
+  "seniority": null
 }
