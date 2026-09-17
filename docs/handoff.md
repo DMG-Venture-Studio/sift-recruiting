@@ -38,23 +38,30 @@ On `sift-recruiting` `main`: relock exit 0, all ten `mcp/`+`tools/` suites pass,
 render parity** against the merged generator, 15 records conform to both validators, and `verify`
 reports 15 open / 0 unverifiable with a 9-day cadence.
 
-## The ruling that matters more than the code
+## The ruling that matters more than the code — and its 2026-09-17 correction
 
-**A rendered practice holds as little state as possible and is not responsible for egress.** It
-owns I/O contracts, order of operations, direction through skills, and suggested tooling through
-bindings — *"here is how YOU should structure things to support my matching engine"*. The agent
-connecting over MCP does the fetching, exactly as it already does for Apollo.
+**Within THIS repo the line is absolute:** it holds as little state as possible and is **not
+responsible for egress**. An agent crawls the web on the consuming side, so fetching is not the
+served surface's job here. Apply that flatly; `CLAUDE.md` (new this round) states it.
 
-Operator's call, 2026-09-16. Now recorded in `~/Dev/dmg-sift/CLAUDE.md` under **Standing orders**,
-with this session's change as the worked example. **Read it before touching a rendered script.**
+It owns: **I/O contracts**, **order of operations**, **direction through skills**, and **suggested
+tooling through bindings**. In one line: *"here is how YOU should structure things to support my
+matching engine."*
 
-It killed a working feature mid-session: a per-host canary probe that detected job boards which
-answer HTTP 200 for a URL that cannot exist. It was correct and independently reproduced, and it
-was still wrong for this repo, because it bought its answer with egress and a per-run cache.
+**But that is a property of this generated practice, NOT a universal sift rule** — the correction
+the operator made on 2026-09-17. sift is a factory that generates matching middleware, and
+**deciding where the line falls between the middleware and the consuming agent, per practice, is
+the generator's job.** A practice ingesting records from an HTTP endpoint into a vector store for
+online matching has that fetching on the *middleware's* side; a blanket "never fetch" would gut it.
 
-**Direction for the follow-up:** liveness egress belongs to the MCP-connected agent; the practice
-should carry a **skill** giving the direction and the subject-matter expertise. The operator's note
-is that this one probably belongs in **sourcing**, not in `recruiting-support`.
+So: absolute *inside* a generated practice, never absolute *in the factory*. The first version of
+the standing order missed that and, read literally, condemned `verifier_liveness_check` — the last
+rung that can settle whether a record is live. That is **dmg-sift #753**. Corrected on branch
+`the-egress-line-is-a-scoping-judgement` (`9b89ab1`), **no PR yet**.
+
+It killed a working feature mid-round: a per-host canary probe that detected job boards answering
+HTTP 200 for a URL that cannot exist. It was correct and independently reproduced, and it was still
+wrong *for this practice*. A differently scoped practice would have kept it.
 
 ## What Phase 1 actually changed
 
