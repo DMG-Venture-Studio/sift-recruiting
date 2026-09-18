@@ -20,14 +20,12 @@
     },
     {
       "dimension": "company_stage",
-      "kind": "membership",
+      "kind": "exclusion",
       "value": [
-        "pre_seed_seed",
-        "series_a",
-        "series_b_c"
+        "established"
       ],
       "weight": "want",
-      "answer_literal": "\"Early stage through growth\" (stated 2026-09-16). Asked as appetite, not as a survival audit. `late_stage_private` (Series D+, pre-IPO) is deliberately OUT: its own name puts it past growth, and adding it would be widening an answer rather than recording one. If the boundary is wrong it is one value to add."
+      "answer_literal": "\"Don't over index on stage. Corporate vs startup is a miss, startups vary intensity and excitement at any stage.\" (stated 2026-09-17, correcting the 2026-09-16 \"early stage through growth\", which had been recorded as three funding rungs and marked Series D+ startups missed). Recorded as an EXCLUSION of `established` — the one value that means not on the venture ladder at all: public, PE-controlled, a subsidiary, a nonprofit — so any venture rung satisfies and corporate is the miss. A record whose rung is unsourced (null) marks cannot_check even when its ownership says venture-backed; switching this preference to `company_type` is the one-line alternative if that reads wrong."
     },
     {
       "dimension": "vertical",
@@ -124,9 +122,9 @@
       "asked": "2026-09-16"
     },
     "company_stage": {
-      "answer_literal": "Early stage through growth",
-      "asked": "2026-09-16",
-      "note": "Appetite only. Which stages he has been through was not extracted; the playbook now says to let that be offered rather than pulled."
+      "answer_literal": "Don't over index on stage. Corporate vs startup is a miss, startups vary intensity and excitement at any stage.",
+      "asked": "2026-09-17",
+      "note": "Replaces the 2026-09-16 'Early stage through growth' appetite reading. The distinction is corporate vs startup, not the round letter."
     },
     "operate_vs_govern": {
       "value": "operator",
@@ -317,9 +315,7 @@
     "provider"
   ],
   "company_stage": [
-    "pre_seed_seed",
-    "series_a",
-    "series_b_c"
+    "established"
   ],
   "industry": [
     "life_sciences",

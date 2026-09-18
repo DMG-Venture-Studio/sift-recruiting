@@ -12,7 +12,7 @@
     {
       "name": "company_stage",
       "field": "company_stage",
-      "kind": "membership",
+      "kind": "exclusion",
       "weight": "want"
     },
     {
