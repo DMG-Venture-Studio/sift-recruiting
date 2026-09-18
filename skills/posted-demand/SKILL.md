@@ -23,16 +23,11 @@ stale HTML.
 
 ## Step 0 — slot resolution, every sweep, in this order
 
-**Before any call that sources or enriches, resolve the bindings.** Call the served
-`resolve_bindings(tools=<the tool list your own host handed you>)` — or read
-`bindings.capabilities.json` by eye if you cannot — and put its `table` in front of the operator:
-slot → capability → the tool YOUR host actually has → confidence → spends → cost. It matches by
-the tool's own parameters first, then a name hint, then its description, and it never guesses
-between two fits: an `unresolved` row means this motion has no reachable tool for that step, and
-you say so rather than calling a name from a document. Confirm before any row whose `spends` is
-true, stating the estimated cost before and the actual cost after (§9, 2026-09-17: nine of nine
-names in `bindings.json` were Tower's, not the attached connector's, and a whole run routed
-nothing).
+**Before any call that sources or enriches, resolve the bindings.** Call
+`resolve_bindings(tools=<your host's own tool list>)`, show the operator its `table` (slot →
+capability → your tool → confidence → spends → cost), and confirm before any row that spends,
+estimated cost before and actual after. An `unresolved` row means no reachable tool for that
+step — say so; never call a name from a document.
 
 
 1. **Operator direction wins outright.** If the operator has said "source from Loxo" or "use
