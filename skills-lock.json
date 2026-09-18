@@ -27,6 +27,11 @@
     "verified": "2026-09-18",
     "stale_after_days": 14
   },
+  "skills/mcp-local-test": {
+    "sha256": "e96f958e6cf5ac0d0ed221a13e48267fdb6f3018d993c53838768a14fbcd5cef",
+    "verified": "2026-09-18",
+    "stale_after_days": 90
+  },
   "skills/posted-demand": {
     "sha256": "85838efb8405ed2281667046a88b57ff0bb3f5d35b216444a4d93fd9afd5462d",
     "verified": "2026-09-18",

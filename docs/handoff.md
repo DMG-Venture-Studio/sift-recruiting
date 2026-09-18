@@ -84,7 +84,9 @@ prompts, the pack, the plugin split — ~3× the directive's estimate).
 - `plan.py derive` re-derives only when the profile's `elicited` is newer than the plan's `written`.
 - Deploy: `fly deploy --build-arg GIT_SHA=$(git rev-parse HEAD) --build-arg GIT_BRANCH=main`; the
   served-SHA check needs the bearer, which `dmg-sift-6a` holds and runs on request.
-- The `sift-recruiting-live` MCP server fails to connect from this machine (HTTP 401): stale bearer.
+- `sift-recruiting-live` in `.mcp.json` is a stdio bridge started under `doppler run`
+  (`skills/mcp-local-test`), so the bearer resolves however Claude Code was launched; the probe
+  there is the check. A plain HTTP entry sent an empty bearer and got 401 (found 2026-09-18).
 - Do not reach for `/loop`, workflows or subagent fan-out here. The work is sequential.
 
 ## Read first
