@@ -1,5 +1,5 @@
 {
-  "$note": "Which capability each bindings.json slot needs, stated so a caller's OWN tool list can be resolved against it (directive §9, 2026-09-17). Kept beside bindings.json rather than inside it because the generator's registry closes a binding to tools/notes/cost/provided_by; nothing generator-side reads this file. `inputs_all` must all be parameters of the tool; `inputs_any` needs one. `name_hints` are substrings, never exact names. Cost lives on bindings.json's slot; spends/gated here say whether a call costs credits or is held for a human.",
+  "$note": "What each bindings.json slot needs, so a caller's own tool list resolves against it (resolve_bindings, directive §9). Kept beside bindings.json because the generator's registry closes a binding to four keys. inputs_all must all be present; inputs_any needs one; name_hints are substrings. Cost is on bindings.json's slot.",
   "record-enrichment": {
     "status_note": "Resolves against the attached Apollo connector's real names and against Tower's registered names; enrichment after the company is named, never before.",
     "capabilities": [
