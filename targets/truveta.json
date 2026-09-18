@@ -1,0 +1,313 @@
+{
+  "id": "truveta",
+  "company": "Truveta",
+  "domain": "truveta.com",
+  "origin": "trigger",
+  "events": [
+    {
+      "kind": "unruled",
+      "date": "2026-09-15",
+      "source": "globenewswire/86",
+      "url": "https://www.globenewswire.com/news-release/2026/09/15/3362606/0/en/truveta-ceo-terry-myerson-announces-retirement.html",
+      "summary": "CEO Terry Myerson announced his retirement; co-founders Jay Nanduri (CTO) and Ryan Ahern, MD (CMO) serve as interim co-CEOs while the board searches for the next CEO. A retirement with interim co-CEOs on globenewswire/86: source-rules.md's interim_in_seat row names 'Press' in prose but only edgar/8-k as a source id, so the checker places no row here.",
+      "confirmed_by": null
+    }
+  ],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "stack": null,
+  "sector": "healthcare",
+  "company_type": "private_company",
+  "company_stage": null,
+  "board": {
+    "kind": "greenhouse",
+    "slug": "truveta"
+  },
+  "postings_seen": [
+    {
+      "posting_id": "5990400004",
+      "title": "Clinical Terminologist",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6178138004",
+      "title": "Clinical Terminologist (Contract)",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6122414004",
+      "title": "Clinical Terminologist Lead (MBBS Required)",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6186935004",
+      "title": "Customer Facing Research Analyst",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6184481004",
+      "title": "Director Of Engineering - Platform Services",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6179686004",
+      "title": "Director of Life Science Business Development, Financial Services",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6119047004",
+      "title": "Director of Product Management - Evidence Platform",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6184187004",
+      "title": "HR Generalist",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6178427004",
+      "title": "IT Administrator",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5555763004",
+      "title": "Machine Learning Engineer - LLMs & Generative AI",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5712997004",
+      "title": "ML PhD Intern - LLMs & Generative AI",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5978375004",
+      "title": "ML Postdoc Researcher - Healthcare AI Innovation",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5424558004",
+      "title": "ML Postdoc Researcher - LLMs & Generative AI",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5980227004",
+      "title": "Principal Security Manager (India)",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6176598004",
+      "title": "Real World Data Analyst (Contractor)",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6139270004",
+      "title": "Revenue Accounting Manager",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5987344004",
+      "title": "Security Engineer - Cloud Infrastructure",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5987363004",
+      "title": "Security Engineer - Endpoint",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6196694004",
+      "title": "Senior Cloud Infrastructure Security Engineer",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6099607004",
+      "title": "Senior Director of Life Science Business Development",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6142227004",
+      "title": "Senior Enablement Analyst",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6176472004",
+      "title": "Senior Machine Learning (ML) Engineer",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6004780004",
+      "title": "Senior Product Manager - Data Onboarding",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5987366004",
+      "title": "Senior Security Engineer – Data Security & Security Reviews",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5982383004",
+      "title": "Senior Security Engineer - IAM",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5987374004",
+      "title": "Senior Security Engineer – Vulnerability Management & Penetration Testing",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6119397004",
+      "title": "Senior Software Engineer - AI",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6199656004",
+      "title": "Senior Software Engineer - Backend",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6105752004",
+      "title": "Senior Software Engineer - Backend Services",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5995853004",
+      "title": "Senior Software Engineer - Backend Services",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5979085004",
+      "title": "Senior Software Engineer (Full-Stack)",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6163468004",
+      "title": "Senior Software Engineer (Full Stack) – Clinical Intelligence",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6114475004",
+      "title": "Senior Software Engineer – Infrastructure Services",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6092032004",
+      "title": "Senior Software Engineer - ML Ops",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6193466004",
+      "title": "Software Engineer - Analytical Platform Services",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6002807004",
+      "title": "Software Engineer - Backend Services",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6105750004",
+      "title": "Software Engineer - Backend Services",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6128329004",
+      "title": "Software Engineer - Data Processing",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6015981004",
+      "title": "Software Engineer (Full Stack) – Clinical Intelligence",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6114473004",
+      "title": "Software Engineer – Infrastructure Services",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "5659745004",
+      "title": "Software Engineering Intern",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6150147004",
+      "title": "Success Manager - Partner Insights & Enablement",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    }
+  ],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/09/15/3362606/0/en/truveta-ceo-terry-myerson-announces-retirement.html",
+      "note": "the wire item: retirement announced 2026-09-15; interim co-CEOs named; board search announced"
+    },
+    {
+      "url": "https://www.truveta.com/blog/announcement/truveta-ceo-terry-myerson-announces-retirement/",
+      "note": "the same release on the company's own domain, 12 of 36 wire sentences verbatim (2026-09-18): one surface, not a confirmation"
+    },
+    {
+      "url": "https://www.truveta.com/leadership/",
+      "note": "the row's confirmation move is this page reading 'interim'; on 2026-09-18 it still lists Myerson and does not read 'interim'. Re-check."
+    },
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/truveta/jobs",
+      "note": "42 open roles on 2026-09-18 across engineering, ML, security, product, BD, HR and finance (Seattle and Hyderabad)"
+    },
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/09/15/3362606/0/en/truveta-ceo-terry-myerson-announces-retirement.html",
+      "note": "company_type: 'built with and owned by 30 leading US health systems' per the release; no round named, so company_stage is null"
+    },
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/09/15/3362606/0/en/truveta-ceo-terry-myerson-announces-retirement.html",
+      "note": "unruled on 2026-09-18: the interim_in_seat row's source column reads 'Press' in prose and names only edgar/8-k as a source id, so no row applies to a wire feed; the seats the row would imply (the permanent CEO seat, on a clock) are withheld until the table gains the source"
+    }
+  ],
+  "retrieved": "2026-09-18"
+}

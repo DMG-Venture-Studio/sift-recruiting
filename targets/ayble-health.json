@@ -1,0 +1,92 @@
+{
+  "id": "ayble-health",
+  "company": "Ayble Health, Inc.",
+  "domain": "ayblehealth.com",
+  "origin": "trigger",
+  "events": [
+    {
+      "kind": "growth_round",
+      "date": "2026-09-16",
+      "source": "prn/vc",
+      "url": "https://www.prnewswire.com/news-releases/ayble-health-raises-16m-series-a-to-expand-the-nations-most-clinically-validated-virtual-digestive-health-clinic-302880020.html",
+      "summary": "$16M oversubscribed Series A led by Neon with Unum Ventures, Upfront Ventures, M13, Cleveland Clinic Ventures, DigiTx and Accomplice, to advance its AI-plus-clinician precision care model, deepen data-driven personalization, and expand beyond GI into autoimmune conditions.",
+      "confirmed_by": {
+        "url": "https://ayblehealth.com/press/ayble-and-series-a",
+        "note": "founder's post on the company's own domain; 0 of 38 wire sentences verbatim, an independent statement of the raise"
+      }
+    }
+  ],
+  "implied_seats": {
+    "ic": [
+      "headcount in the function the round names: AI and data-driven personalization; clinical expansion into autoimmune"
+    ],
+    "functional_leader": [
+      "first-time VP/Head of the function the round names (data/AI; clinical operations)"
+    ],
+    "executive": [
+      "C-level upgrade within 6-12 months"
+    ],
+    "over_market_executive": []
+  },
+  "stack": null,
+  "sector": "healthcare",
+  "company_type": "vc_backed",
+  "company_stage": "series_a",
+  "board": {
+    "kind": "ashby",
+    "slug": "ayblehealth"
+  },
+  "postings_seen": [
+    {
+      "posting_id": "4870781a-cee6-46cb-9b5d-40fda701f430",
+      "title": "Nurse Practitioner",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "c04e9296-120a-4566-ac4b-2bcfaa9cc996",
+      "title": "Physician (M.D. or D.O.)",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "70b9fa33-78bd-4adc-a9fd-bc519ddd8709",
+      "title": "Registered Dietician",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "ba7caaa6-eb19-4e5c-b267-ee032ac2364d",
+      "title": "Enterprise RVP of Sales",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8fd47c3f-f26c-4924-9c16-b0226419bf9d",
+      "title": "Senior Software Engineer",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    }
+  ],
+  "buyers": [],
+  "decays": "2027-03-15",
+  "evidence": [
+    {
+      "url": "https://www.prnewswire.com/news-releases/ayble-health-raises-16m-series-a-to-expand-the-nations-most-clinically-validated-virtual-digestive-health-clinic-302880020.html",
+      "note": "the wire item (captured through PR Newswire's 2026-09-17 correction notice; original release 2026-09-16), Boston dateline, CEO Sam Jactel"
+    },
+    {
+      "url": "https://api.ashbyhq.com/posting-api/job-board/ayblehealth",
+      "note": "5 postings on 2026-09-18: three clinicians, one enterprise sales RVP, one senior software engineer"
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/ayble-health-raises-16m-series-a-to-expand-the-nations-most-clinically-validated-virtual-digestive-health-clinic-302880020.html",
+      "note": "delivers clinical care itself (a virtual multidisciplinary GI clinic staffed with clinicians): a provider under the operator's 2026-09-18 segment rule, written and flagged rather than filtered"
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/ayble-health-raises-16m-series-a-to-expand-the-nations-most-clinically-validated-virtual-digestive-health-clinic-302880020.html",
+      "note": "company_stage series_a: the release names the letter"
+    }
+  ],
+  "retrieved": "2026-09-18"
+}
