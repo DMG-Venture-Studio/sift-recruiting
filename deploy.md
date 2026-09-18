@@ -279,8 +279,11 @@ call on an old session as the stop rather than as the service being slow. `fly l
 
 ## Redeploying
 
-**A redeploy is required after any change to `skills/` or `mcp/`** — the image is built once and
-served from what it baked; editing a file in this repository changes nothing already running
+**A redeploy is required after any change to `skills/`, `mcp/` or `contract.json`** — the image is
+built once and served from what it baked, and the contract ships inside it, so a threshold or a
+dimension kind changed in the repository does not reach the running service until `fly deploy`
+runs again (learned 2026-09-17: two deploys for one evening, the second because a contract-only
+change had been called "no redeploy needed"); editing a file in this repository changes nothing already running
 until `fly deploy` runs again. Repeat step 3 above with the new commit's SHA and branch, then
 check (d) — that is the whole redeploy.
 
