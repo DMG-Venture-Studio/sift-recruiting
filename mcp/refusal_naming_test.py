@@ -69,17 +69,14 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
         os.environ["RECRUITING_CORPUS_CACHE_DIR"] = str(tmp / "corpus")
-        os.environ["RECRUITING_RANKINGS_DIR"] = str(tmp / "rankings")
         import server as srv  # noqa: E402 -- deferred: env vars above must be set first
 
         _check("match_roles", srv.match_roles("no-such-digest", "{}"))
         _check("match_bench", srv.match_bench("no-such-digest", "{}"))
-        _check("make_judgment", srv.make_judgment("0" * 16, "no-such-candidate", "no-such-role", "floated"))
         _check("validate_record", srv.validate_record("not json"))
         _check("coverage_report", srv.coverage_report(candidate_id="no-such-candidate", sourcing_jsonl="{}"))
         _check("search_plan", srv.search_plan("no-such-candidate"))
         _check("calibrate", srv.calibrate("no-such-digest", "{}"))
-        _check("gaps_report", srv.gaps_report(lane="no-such-lane"))
 
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nevery reachable refusal names an artefact")
     return 2 if FAILURES else 0

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render this repository's ten scripts from the generator's own render functions.
+"""Render this repository's four scripts from the generator's own render functions.
 
 `skills/recruiting-support/scripts/*.py` are not authored here and must never be edited by hand.
 They are emitted by `sift.render.tiny_corpus_artifact.splice`, parameterized by the knobs below —
@@ -16,7 +16,7 @@ installed package, not a directory on `sys.path`. The generator is found at $SIF
 defaulting to a sibling checkout at ../sift.
 
 The generator is a source dependency of this repository, never a runtime one: nothing under
-skills/ imports sift, and the ten scripts it emits stay standalone PEP-723 files that import
+skills/ imports sift, and the four scripts it emits stay standalone PEP-723 files that import
 neither sift nor anything else in this repository.
 
 WHAT THIS CHECK DOES NOT TELL YOU, and it caught nobody out until it cost a whole cycle
@@ -79,7 +79,6 @@ STANDING_MARKET = "healthcare data & analytics leadership"  # the practice's own
 STALE_AFTER_DAYS = 60  # unchanged: a domain judgment about executive JDs, argued in round 2
 CLOSING_SOON_WITHIN_DAYS = 14  # #431's default; two weeks is the lead time this practice acts on
 LEXICAL_ENABLED = False  # no scoping measurement recommended a lexical channel for this corpus
-BOARD_LABEL_FIELD = "title"  # what a person reads a role by, rather than its slug
 
 # The tenth script's own two report defaults (#25) — baked into coverage.py's `--window-days` /
 # `--expected-thickness` argparse defaults. Rarely load-bearing: every caller in this repository
@@ -97,7 +96,7 @@ COVERAGE_EXPECTED_THICKNESS = 1
 TEXT_FIELD = "narrative"
 
 # `standing_market`/`candidate_market_key` are read by the generator's sourcing pack renderer, not
-# by any of the nine scripts. They are declared here anyway so this repository states its contract
+# by any of the four scripts. They are declared here anyway so this repository states its contract
 # once: skills/sourcing-sweep/SKILL.md's segments section is their consumer today, by hand.
 
 
@@ -105,7 +104,7 @@ def _generator_config():
     """This repository's contract as the generator's own config objects."""
     import json
 
-    from sift.config.models import BoardSurface, Corpus, Embedding, Surfaces
+    from sift.config.models import Corpus, Embedding
 
     decision = json.loads(EMBEDDING_DECISION.read_text(encoding="utf-8"))
     embedding = Embedding(
@@ -124,8 +123,7 @@ def _generator_config():
         closing_soon_within_days=CLOSING_SOON_WITHIN_DAYS,
         null_probe=NULL_PROBE,
     )
-    surfaces = Surfaces(board=BoardSurface(enabled=True, candidates="all", label_field=BOARD_LABEL_FIELD))
-    return embedding, corpus, surfaces
+    return embedding, corpus
 
 
 class CannotCheck(Exception):
@@ -138,7 +136,14 @@ class CannotCheck(Exception):
 
 
 def rendered() -> dict[str, str]:
-    """The nine scripts, keyed by filename, exactly as the generator emits them.
+    """The four scripts this practice keeps, keyed by filename, exactly as the generator emits them.
+
+    The generator renders ten. Six of them — `record`, `float`, `track`, `board`, `gaps`, `train`
+    — exist to write, read and learn from a judgment ledger, and this practice retired that ledger
+    on 2026-09-17: a rank is inferred from the candidate's stated facets and never learns from past
+    passes, and what happened to a pair lives wherever the practice keeps its pipeline. Which
+    renders a practice keeps is the practice's call, made here and nowhere in the generator; the
+    six are simply not rendered, so they are under neither the lock nor parity.
 
     `match.py` is the one script rendered through the low-level entry point rather than the
     config-read one: `Corpus` has no field naming which key carries a record's prose, so
@@ -155,7 +160,7 @@ def rendered() -> dict[str, str]:
             "tools/render_scripts.py --write"
         ) from exc
 
-    embedding, corpus, surfaces = _generator_config()
+    embedding, corpus = _generator_config()
     channel = embedding.lexical_channel
     return {
         "calibrate.py": splice.render_calibrate_script_for_embedding(embedding, corpus),
@@ -168,12 +173,6 @@ def rendered() -> dict[str, str]:
             null_probe=corpus.null_probe,
             text_field=TEXT_FIELD,
         ),
-        "record.py": splice.render_record_script(),
-        "track.py": splice.render_track_script(),
-        "float.py": splice.render_float_script_for_corpus(corpus),
-        "board.py": splice.render_board_script_for_surfaces(surfaces),
-        "gaps.py": splice.render_gaps_script(),
-        "train.py": splice.render_train_script(),
         "verify.py": splice.render_verify_script_for_corpus(corpus),
         "coverage.py": splice.render_coverage_script(
             window_days=COVERAGE_WINDOW_DAYS, expected_thickness=COVERAGE_EXPECTED_THICKNESS

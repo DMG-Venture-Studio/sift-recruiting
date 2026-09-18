@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["fastmcp>=3,<4", "fastembed>=0.4,<1", "numpy>=1.26,<3", "starlette>=0.40,<2"]
 # ///
-"""A laned profile's `match_roles`, `coverage_report` and `make_judgment` — run with
+"""A laned profile's `match_roles` and `coverage_report` — run with
 `uv run --script mcp/lanes_test.py`.
 
 Ruled 2026-09-11 (#153): a generalist's plan carries lanes, so `match_roles` returns one ranking
@@ -123,37 +123,6 @@ def test_match_roles_laned_vs_unlaned(srv, corpus_digest: str) -> None:
         _ok("an unlaned profile's match_roles reply carries no `lanes` key at all")
 
 
-def test_make_judgment_carries_the_lane(srv, corpus_digest: str) -> None:
-    """A judgment made against a lane's own trace says so in `scope` and in the ledger `note`."""
-    laned = srv.match_roles(corpus_digest, json.dumps(LANED_PROFILE), k=10)
-    lane = next(lane for lane in laned["lanes"] if lane["lane_id"] == "sales-engineering")
-    judged = srv.make_judgment(
-        lane["trace_id"], LANED_PROFILE["id"], "sales-eng-role", "floated", note="strong fit"
-    )
-    if "refused" in judged:
-        _fail(f"make_judgment refused a lane trace: {judged['refused']}")
-        return
-    expected_scope = f"candidate:{LANED_PROFILE['id']}/lane:sales-engineering"
-    if judged["scope"] != expected_scope:
-        _fail(f"expected scope {expected_scope!r}, got {judged['scope']!r}")
-    else:
-        _ok(f"make_judgment's scope carries the lane: {judged['scope']}")
-    note = judged["record"]["note"]
-    if not note.startswith("[lane:sales-engineering]"):
-        _fail(f"the ledger row's own note should carry the lane, got {note!r}")
-    else:
-        _ok(f"the ledger row's note carries the lane: {note!r}")
-
-    unlaned = srv.match_roles(corpus_digest, json.dumps(UNLANED_PROFILE), k=10)
-    plain = srv.make_judgment(
-        unlaned["trace_id"], UNLANED_PROFILE["id"], "data-role", "passed"
-    )
-    if plain.get("scope") != f"candidate:{UNLANED_PROFILE['id']}":
-        _fail(f"an unlaned judgment's scope should be unchanged, got {plain.get('scope')!r}")
-    else:
-        _ok("an unlaned judgment's scope is unchanged: no `/lane:` suffix")
-
-
 def test_coverage_report_per_lane(srv) -> None:
     """A laned candidate's `coverage_report` carries one reading per kept lane, correctly scoped."""
     rows = [
@@ -200,14 +169,12 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
         os.environ["RECRUITING_CORPUS_CACHE_DIR"] = str(tmp / "corpus")
-        os.environ["RECRUITING_RANKINGS_DIR"] = str(tmp / "rankings")
         import server as srv  # noqa: E402 -- deferred: env vars above must be set first
 
         loaded = srv.load_corpus(list(POOL_RECORDS.values()))
         corpus_digest = loaded["corpus_digest"]
 
         test_match_roles_laned_vs_unlaned(srv, corpus_digest)
-        test_make_judgment_carries_the_lane(srv, corpus_digest)
         test_coverage_report_per_lane(srv)
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nall lane fixtures behaved as named")
     return 2 if FAILURES else 0

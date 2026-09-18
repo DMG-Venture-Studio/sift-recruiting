@@ -50,7 +50,7 @@
     "     they mean there, and owned and cached stay disjoint \u2014 so a reader written against the",
     "     generator's manifest reads this one correctly and simply sees less.",
     "  2. `schema` DIVERGES BY TYPE, and this is the one that can bite silently. The generator's",
-    "     `_schema_for` returns a LIST for `sourcing` and `judgments` (the row keys) and a dict with",
+    "     `_schema_for` returns a LIST for `sourcing` (the row keys) and a dict with",
     "     `required_fields`/`scope_key` or the four bench keys for `targets`/`bench`. Every `schema`",
     "     here is a dict. A generator-written reader doing `list(entry['schema'])` on `sourcing` gets",
     "     this file's own key names, not the nine row keys \u2014 read `row_keys` instead.",
@@ -287,48 +287,6 @@
       }
     },
     {
-      "block": "judgments",
-      "label": "surfaces.judgments.path",
-      "path": "judgments.jsonl",
-      "is_dir": false,
-      "schema": {
-        "document": "skills/recruiting-service/references/tool-contract.md",
-        "writer": "skills/recruiting-support/scripts/record.py (`build_row`)",
-        "row_keys": [
-          "candidate",
-          "role",
-          "judgment",
-          "note",
-          "recorded",
-          "machine"
-        ],
-        "optional_keys": [
-          "unlisted"
-        ],
-        "note": "`make_judgment` returns exactly this row, shaped by `record.py` itself against a scratch ledger, and YOU append it to your own `judgments.jsonl` and commit it \u2014 the served surface writes nothing (owner's ruling, 2026-09-07). `unlisted: true` and a non-null `machine` are mutually exclusive, and `unlisted` is reachable only from `record.py`'s CLI, where it is attributable to a person."
-      },
-      "fields": {
-        "rules_declared": true,
-        "owned": [
-          "candidate",
-          "role",
-          "judgment",
-          "note",
-          "recorded",
-          "machine",
-          "unlisted"
-        ],
-        "cached": [],
-        "read_never_stored": [],
-        "why": {
-          "owned": "A human's judgment on one pair on one day, against a ranking that no longer exists. `machine` is the snapshot of that ranking's own side \u2014 rank, score, model, marks as they were \u2014 and re-ranking tomorrow gives different numbers against a corpus that has changed, so it is a record of a moment, not a cache of one. `note` is the only place a reason is ever written down. A row you do not append is a row nobody recorded.",
-          "cached": "None. The trace `machine` was built from is a derived cache and is listed under `derived`; the snapshot copied out of it onto this row is not \u2014 it is the evidence the judgment was made against.",
-          "read_never_stored": "None declared for this block."
-        },
-        "rule": "Same C11 rule. `machine` is the interesting case and it lands owned: it is a copy, but a copy of something that cannot be re-taken."
-      }
-    },
-    {
       "block": "practice",
       "label": "the four act-on-it tiers' switches and the reveal's per-session cap \u2014 the agent's own file",
       "path": "practice.json",
@@ -355,7 +313,7 @@
           "cached": "None.",
           "read_never_stored": "None declared for this block."
         },
-        "rule": "Same C11 rule as `sourcing` and `judgments`: a switch nobody re-derives is owned outright."
+        "rule": "Same C11 rule as `sourcing`: a switch nobody re-derives is owned outright."
       }
     },
     {
@@ -435,11 +393,6 @@
       "item": "the in-memory pool index one ranking builds",
       "rebuild": "call match_roles or match_bench again",
       "reason": "This server holds nothing across calls by design \u2014 every tool re-reads its inputs fresh and forks a subprocess \u2014 so the index exists for the length of one call and there is nothing to carry."
-    },
-    {
-      "item": "ranking traces (`$RECRUITING_RANKINGS_DIR`, `/data/rankings` on the machine)",
-      "rebuild": "call match_roles or match_bench again and judge against the trace_id that call returns",
-      "reason": "One JSON file per ranking, written so `make_judgment` can validate a pair without ranking it again. Nothing about a trace outlives the ranking that produced it: rank again and an equivalent trace comes back under a new id. Delete the directory to reclaim space; the next ranking recreates what it needs. NOTE for an agent holding r\u00e9sum\u00e9s in mind: a `match_roles` trace holds a whole candidate profile, because that is what was ranked."
     }
   ]
 }

@@ -26,18 +26,17 @@ ARG GIT_BRANCH=unknown
 
 # What points into the volume, per the deployment plan's topology and the owner's 2026-09-07
 # ruling on state ownership: the corpus cache, and the derived caches beside it. There is no
-# RECRUITING_JUDGMENTS here any more (#61) — the served surface owns no durable state, so the
-# judgments ledger is the practice's own repository file, never read or written from here.
-# RECRUITING_CORPUS_CACHE_DIR is where `load_corpus` materializes whatever a caller pushes, keyed
-# by its own digest (#157: there is no clone and no RECRUITING_REPO_DIR/POOL_DIR/BENCH_DIR any
-# more — nothing on this machine resolves a pool or bench directory of its own). RECRUITING_RANKINGS_DIR
-# is where match_roles/match_bench cache the ranking a later make_judgment validates against:
-# derived, rebuildable by ranking again, and nothing prunes it yet — a retention window is a
-# decision, not a default. RECRUITING_CONTRACT is deliberately NOT set: contract.json is authored
+# RECRUITING_JUDGMENTS here any more (#61), and since 2026-09-17 no judgment ledger anywhere in
+# this practice — the served surface owns no durable state and records nothing about what a
+# caller did with a row. RECRUITING_CORPUS_CACHE_DIR is where `load_corpus` materializes whatever
+# a caller pushes, keyed by its own digest (#157: there is no clone and no
+# RECRUITING_REPO_DIR/POOL_DIR/BENCH_DIR any more — nothing on this machine resolves a pool or
+# bench directory of its own). There is no RECRUITING_RANKINGS_DIR either: the ranking trace it
+# named existed only so a judgment could be validated against it, and went with the ledger.
+# RECRUITING_CONTRACT is deliberately NOT set: contract.json is authored
 # practice knowledge that ships with the code, the same reason the skills are not on the volume,
 # so the server's own default finds it here.
 ENV RECRUITING_CORPUS_CACHE_DIR=/data/corpus \
-    RECRUITING_RANKINGS_DIR=/data/rankings \
     MCP_TRANSPORT=http \
     MCP_HOST=0.0.0.0 \
     MCP_PORT=8080 \
