@@ -15,6 +15,7 @@
     "./skills/coverage",
     "./skills/deployment-audit",
     "./skills/hiring-triggers",
+    "./skills/mcp-local-test",
     "./skills/posted-demand",
     "./skills/recruiting-service",
     "./skills/recruiting-support",

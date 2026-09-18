@@ -1,11 +1,24 @@
 {
   "mcpServers": {
     "sift-recruiting-live": {
-      "type": "http",
-      "url": "https://sift-recruiting.fly.dev/mcp",
-      "headers": {
-        "Authorization": "Bearer ${SIFT_RECRUITING_MCP_TOKEN}"
-      }
+      "type": "stdio",
+      "command": "doppler",
+      "args": [
+        "run",
+        "--project",
+        "sift-dev",
+        "--config",
+        "dev",
+        "--",
+        "uv",
+        "run",
+        "--python",
+        "3.13",
+        "--script",
+        "skills/mcp-local-test/scripts/bridge.py",
+        "serve",
+        "https://sift-recruiting.fly.dev/mcp"
+      ]
     }
   }
 }
