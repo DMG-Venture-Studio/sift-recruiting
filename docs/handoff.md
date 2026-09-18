@@ -7,11 +7,13 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 
 ## 2026-09-17, end of session — READ THIS FIRST
 
-**Phase 3 is built, merged and deployed (#181). Phases 1–3 are done; nothing is open.**
+**Phase 3 is built, merged and deployed (#181), the notes are shrunk (#183). Phases 1–3 are done; nothing is open.**
+
+**Standing preference, 2026-09-17: keep repo prose short** — notes, docstrings and skill steps in one to three sentences; history lives in the cited report, not inline. In memory as well as here.
 
 | repo | main | state |
 |---|---|---|
-| `sift-recruiting` | `a26795a` — **deployed to Fly** 2026-09-17, machine version 25, image `deployment-01M2S5EY7YFNN5YDS3WAYJVNAQ`; served-SHA check handed to `dmg-sift-6a` | contract **5.1.0** |
+| `sift-recruiting` | `8c00254` — **deployed to Fly** 2026-09-17, machine version 26; served-SHA check handed to `dmg-sift-6a` | contract **5.1.0**; #183 shrank the notes (bindings.json one sentence per slot, the resolution step five lines) |
 | `dmg-sift` | `029156b` | untouched tonight; parity 4/4 |
 
 **Standing order, 2026-09-17: merge on green, both repos, without asking.** `dmg-sift-6a` merges in
@@ -32,7 +34,7 @@ that spends, estimated cost before and actual after.
 
 **Built practice-first** (operator: practice-scoped choices stay here). Promoting the resolver
 and the capability ids into the generator is a follow-up with a working reference, not a
-prerequisite. Not done: shrinking `bindings.json`'s long `notes` (§9a's cosmetic half).
+prerequisite. §9a's notes are shrunk too (#183).
 
 **Next: run the sourcing the ranking has been asking for.** With bindings resolving against the
 attached connector, `hiring-triggers` and `company-discovery` can run for venture-backed
