@@ -1,6 +1,6 @@
 {
   "name": "sift-recruiting-support-edition",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "Niche-executive recruiting support: elicit candidate preferences, hunt and verify job descriptions on employers' own boards to a strict input contract, and match them against a candidate profile with in-process embeddings \u2014 in-process by default, and optionally served read-only over MCP for a headless consumer that cannot run the scripts itself. Version tracks contract.json.",
   "keywords": [
     "recruiting",

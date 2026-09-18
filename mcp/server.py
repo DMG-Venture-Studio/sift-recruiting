@@ -217,6 +217,12 @@ INSTRUCTIONS = (
     "every claim you are about to make: a ranking is 'closest of the N on file', never 'best in "
     "the market' — and it lists the ids you handed it, so you have a handle to call search_plan, "
     "match_roles or match_bench by name rather than guessing one.\n\n"
+    "BEFORE ANY SOURCING OR ENRICHMENT CALL, call resolve_bindings(tools=<your own tool list>): it "
+    "says which of YOUR tools serves each capability this practice needs (enrich an org by "
+    "domain, find who holds a title at a company, list an org's postings, reach out), which of "
+    "them spend, and which are held for a human — by schema fields first, then name hints, then "
+    "descriptions, never guessing between two. Show the operator its `table` and confirm before "
+    "any row that spends.\n\n"
     "This server does NOT source roles. There is no crawler and, since #156, no served fetch tool "
     "at all. A ranking runs against whatever corpus you pushed with load_corpus(); an unloaded "
     "or expired `corpus_digest` refuses by name rather than "
@@ -1302,6 +1308,114 @@ def calibrate(corpus_digest: str, profile_json: str, ablate_terms: str = "") -> 
             return {"refused": str(exc)}
 
 
+CAPABILITIES_FILE = ROOT / "bindings.capabilities.json"
+BINDINGS_FILE = ROOT / "bindings.json"
+RESOLUTION_RUNGS = ("schema", "name_hint", "description")
+
+
+def _tool_properties(tool: dict) -> set[str]:
+    """The parameter names a caller's tool declares, from whichever key its host used."""
+    schema = tool.get("input_schema") or tool.get("inputSchema") or tool.get("parameters") or {}
+    props = schema.get("properties") if isinstance(schema, dict) else None
+    return {str(k) for k in props} if isinstance(props, dict) else set()
+
+
+def _schema_matches(capability: dict, props: set[str]) -> bool:
+    """Every `inputs_all` field present, and at least one `inputs_any` field when any are named."""
+    need_all = capability.get("inputs_all") or []
+    need_any = capability.get("inputs_any") or []
+    if not need_all and not need_any:
+        return False
+    return all(f in props for f in need_all) and (not need_any or any(f in props for f in need_any))
+
+
+def _resolve_capability(capability: dict, tools: Sequence[dict]) -> dict:
+    """One capability against the caller's tools: schema fields, then name hints, then description words.
+
+    Ambiguity is returned with its candidates, never guessed: at whichever rung first finds
+    anything, more than one survivor — after preferring survivors that also carry a name hint —
+    is an `unresolved` answer that names them.
+    """
+    hints = [h.lower() for h in capability.get("name_hints") or []]
+    words = [w.lower() for w in capability.get("keywords") or []]
+    by_name = lambda tool: any(h in str(tool.get("name", "")).lower() for h in hints)  # noqa: E731
+    rungs = {
+        "schema": [tl for tl in tools if _schema_matches(capability, _tool_properties(tl))],
+        "name_hint": [tl for tl in tools if by_name(tl)],
+        "description": [
+            tl for tl in tools
+            if words and all(w in str(tl.get("description", "")).lower() for w in words)
+        ],
+    }
+    base = {"spends": bool(capability.get("spends")), "gated": bool(capability.get("gated"))}
+    for rung in RESOLUTION_RUNGS:
+        found = rungs[rung]
+        if not found:
+            continue
+        if len(found) > 1 and rung != "name_hint":
+            hinted = [tl for tl in found if by_name(tl)]
+            found = hinted or found
+        if len(found) == 1:
+            return {**base, "resolved_tool": str(found[0].get("name")), "confidence": rung}
+        return {
+            **base, "resolved_tool": None, "confidence": None,
+            "unresolved": f"ambiguous at the {rung} rung: {len(found)} tools fit and nothing here "
+                          f"chooses between them — pick one and pass only it",
+            "candidates": sorted(str(tl.get("name")) for tl in found),
+        }
+    return {
+        **base, "resolved_tool": None, "confidence": None,
+        "unresolved": "no tool in the list declares this capability's inputs, carries one of its "
+                      f"name hints ({', '.join(capability.get('name_hints') or [])}) or describes it",
+    }
+
+
+@served(annotations=READ_ONLY)
+def resolve_bindings(tools: list[dict] = []) -> dict:  # noqa: B006
+    """Which of YOUR tools serves each capability this practice's bindings declare — pure compute
+    over the tool list you pass (`[{name, description, input_schema}]`); nothing is called and
+    nothing is held. Per slot, per capability: the resolved tool with its confidence rung (schema
+    fields, then a name hint, then description words), whether it spends and whether it is held
+    for a human, or `unresolved` with the reason. Read `table` to the operator before any call
+    that spends. Full contract: skill://recruiting-service/references/tool-contract.md.
+    """
+    if not isinstance(tools, list) or not all(isinstance(tl, dict) and tl.get("name") for tl in tools):
+        return {"refused": "resolve_bindings takes `tools`, a list of objects each carrying at "
+                           "least a `name` (and ideally `description` and `input_schema`) — the "
+                           "tool list YOUR host handed you, passed through"}
+    try:
+        declared = json.loads(CAPABILITIES_FILE.read_text(encoding="utf-8"))
+        registry = json.loads(BINDINGS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"refused": f"cannot read this practice's bindings declarations: {exc}"}
+    slots: dict[str, dict] = {}
+    table: list[dict] = []
+    unresolved: list[str] = []
+    for slot, block in declared.items():
+        if slot.startswith("$"):
+            continue
+        cost = (registry.get(slot) or {}).get("cost") or {}
+        slots[slot] = {"status_note": block.get("status_note", ""), "capabilities": {}}
+        for capability in block.get("capabilities") or []:
+            answer = _resolve_capability(capability, tools)
+            slots[slot]["capabilities"][capability["id"]] = answer
+            if answer["resolved_tool"] is None:
+                unresolved.append(f"{slot}/{capability['id']}")
+            table.append({
+                "slot": slot, "capability": capability["id"],
+                "tool": answer["resolved_tool"] or "unresolved", "confidence": answer["confidence"],
+                "spends": answer["spends"], "gated": answer["gated"],
+                "cost": f"{cost.get('kind', 'unstated')}" + (f" ({cost.get('unit')})" if cost.get("unit") else ""),
+            })
+    return {
+        "slots": slots, "table": table, "unresolved": unresolved,
+        "tools_considered": len(tools),
+        "note": ("Confirm with the operator before any row whose `spends` is true, stating the "
+                 "estimated cost before and the actual cost after; a `gated` row is held for a "
+                 "human by the connector itself. This server calls none of these tools."),
+    }
+
+
 @served(annotations=READ_ONLY)
 def validate_record(record_json: str) -> dict:
     """Check one role record against what the rendered scripts require of it, and say what is left
@@ -1899,6 +2013,7 @@ REGISTRATION_ORDER = (
     coverage_report,
     search_plan,
     calibrate,
+    resolve_bindings,
     list_guidance,  # #155: what a tool-only caller cannot see the resource list to discover itself
     read_guidance,  # #155: what a tool-only caller cannot open any of those addresses to read
 )

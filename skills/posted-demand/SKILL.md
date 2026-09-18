@@ -23,6 +23,18 @@ stale HTML.
 
 ## Step 0 — slot resolution, every sweep, in this order
 
+**Before any call that sources or enriches, resolve the bindings.** Call the served
+`resolve_bindings(tools=<the tool list your own host handed you>)` — or read
+`bindings.capabilities.json` by eye if you cannot — and put its `table` in front of the operator:
+slot → capability → the tool YOUR host actually has → confidence → spends → cost. It matches by
+the tool's own parameters first, then a name hint, then its description, and it never guesses
+between two fits: an `unresolved` row means this motion has no reachable tool for that step, and
+you say so rather than calling a name from a document. Confirm before any row whose `spends` is
+true, stating the estimated cost before and the actual cost after (§9, 2026-09-17: nine of nine
+names in `bindings.json` were Tower's, not the attached connector's, and a whole run routed
+nothing).
+
+
 1. **Operator direction wins outright.** If the operator has said "source from Loxo" or "use
    this MCP for postings", that binding takes the `record-source` slot — no second-guessing.
 2. **A plausibly matching operator-attached MCP is offered, never adopted.** If the session has

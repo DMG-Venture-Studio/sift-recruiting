@@ -1,0 +1,218 @@
+{
+  "$note": "Which capability each bindings.json slot needs, stated so a caller's OWN tool list can be resolved against it (directive §9, 2026-09-17). Kept beside bindings.json rather than inside it because the generator's registry closes a binding to tools/notes/cost/provided_by; nothing generator-side reads this file. `inputs_all` must all be parameters of the tool; `inputs_any` needs one. `name_hints` are substrings, never exact names. Cost lives on bindings.json's slot; spends/gated here say whether a call costs credits or is held for a human.",
+  "record-enrichment": {
+    "status_note": "Resolves against the attached Apollo connector's real names and against Tower's registered names; enrichment after the company is named, never before.",
+    "capabilities": [
+      {
+        "id": "org.enrich_by_domain",
+        "inputs_all": [
+          "domain"
+        ],
+        "returns": [
+          "headcount",
+          "funding_stage",
+          "industry"
+        ],
+        "spends": true,
+        "gated": false,
+        "name_hints": [
+          "organizations_enrich",
+          "organization_enrich",
+          "apollo_enrich",
+          "org_enrich"
+        ],
+        "keywords": [
+          "enrich",
+          "organization"
+        ]
+      },
+      {
+        "id": "org.resolve_by_name",
+        "inputs_any": [
+          "q_organization_fuzzy_name",
+          "name",
+          "organization_name"
+        ],
+        "returns": [
+          "org_id",
+          "domain"
+        ],
+        "spends": false,
+        "gated": false,
+        "name_hints": [
+          "organizations_lookup",
+          "org_lookup",
+          "organization_lookup"
+        ],
+        "keywords": [
+          "organization",
+          "lookup"
+        ]
+      }
+    ]
+  },
+  "counterparty-source": {
+    "status_note": "Who holds a title at a named company, free; the reveal of a person's email or phone is the one step that spends and it is held for a human.",
+    "capabilities": [
+      {
+        "id": "person.search_by_title_at_domain",
+        "inputs_any": [
+          "person_titles",
+          "titles",
+          "q_organization_domains_list"
+        ],
+        "returns": [
+          "person_id",
+          "employer"
+        ],
+        "spends": false,
+        "gated": false,
+        "name_hints": [
+          "mixed_people_api_search",
+          "people_api_search",
+          "people_search"
+        ],
+        "keywords": [
+          "people",
+          "search"
+        ]
+      },
+      {
+        "id": "person.reveal_contact",
+        "inputs_any": [
+          "email",
+          "linkedin_url",
+          "first_name",
+          "hashed_email"
+        ],
+        "returns": [
+          "email",
+          "phone"
+        ],
+        "spends": true,
+        "gated": true,
+        "name_hints": [
+          "people_match",
+          "people_enrich",
+          "people_bulk_match"
+        ],
+        "keywords": [
+          "enrich",
+          "person"
+        ]
+      }
+    ]
+  },
+  "record-source": {
+    "status_note": "The boards, EDGAR and the wires are declarations the caller fetches itself; Apollo answers 'which companies run this stack' free and one named org's postings at a credit a page.",
+    "capabilities": [
+      {
+        "id": "org.search_by_stack",
+        "inputs_any": [
+          "currently_using_any_of_technology_uids",
+          "technologies",
+          "technology"
+        ],
+        "returns": [
+          "org_id",
+          "domain"
+        ],
+        "spends": false,
+        "gated": false,
+        "name_hints": [
+          "mixed_people_api_search",
+          "people_search",
+          "companies_search",
+          "organizations_lookup"
+        ],
+        "keywords": [
+          "technolog"
+        ]
+      },
+      {
+        "id": "posting.list_for_org",
+        "inputs_all": [
+          "id"
+        ],
+        "returns": [
+          "postings"
+        ],
+        "spends": true,
+        "gated": false,
+        "name_hints": [
+          "job_postings"
+        ],
+        "keywords": [
+          "job",
+          "posting"
+        ]
+      }
+    ]
+  },
+  "outreach-channel": {
+    "status_note": "Creating a sequence sends nothing; enrolling contacts and sending are held for a human each time, per connectors/apollo.connector.json.",
+    "capabilities": [
+      {
+        "id": "outreach.sequence_create",
+        "inputs_any": [
+          "name"
+        ],
+        "returns": [
+          "sequence_id"
+        ],
+        "spends": false,
+        "gated": true,
+        "name_hints": [
+          "sequences_create",
+          "sequence_create"
+        ],
+        "keywords": [
+          "sequence",
+          "create"
+        ]
+      },
+      {
+        "id": "outreach.sequence_add_contacts",
+        "inputs_any": [
+          "contact_ids",
+          "contact_id"
+        ],
+        "returns": [],
+        "spends": false,
+        "gated": true,
+        "name_hints": [
+          "add_contact_ids",
+          "add_contacts",
+          "sequence_add"
+        ],
+        "keywords": [
+          "sequence",
+          "contact"
+        ]
+      },
+      {
+        "id": "outreach.email_send",
+        "inputs_any": [
+          "to",
+          "subject",
+          "body",
+          "contact_id"
+        ],
+        "returns": [
+          "message_id"
+        ],
+        "spends": false,
+        "gated": true,
+        "name_hints": [
+          "messages_send_now",
+          "messages_create",
+          "email_send"
+        ],
+        "keywords": [
+          "email",
+          "send"
+        ]
+      }
+    ]
+  }
+}
