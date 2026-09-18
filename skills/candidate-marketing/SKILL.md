@@ -32,6 +32,18 @@ cover note.
 
 ## Step 0 — the entry condition, and what this motion spends
 
+**Before any call that sources or enriches, resolve the bindings.** Call the served
+`resolve_bindings(tools=<the tool list your own host handed you>)` — or read
+`bindings.capabilities.json` by eye if you cannot — and put its `table` in front of the operator:
+slot → capability → the tool YOUR host actually has → confidence → spends → cost. It matches by
+the tool's own parameters first, then a name hint, then its description, and it never guesses
+between two fits: an `unresolved` row means this motion has no reachable tool for that step, and
+you say so rather than calling a name from a document. Confirm before any row whose `spends` is
+true, stating the estimated cost before and the actual cost after (§9, 2026-09-17: nine of nine
+names in `bindings.json` were Tower's, not the attached connector's, and a whole run routed
+nothing).
+
+
 **Who this runs for.** A profile whose `category` contains `over_market_executive`, or any profile
 that **elicited as open to it** — recorded in `elicitation_notes` in the candidate's own words, never
 inferred from a title (`../recruiting-support/references/categories.md`). It also runs for the other
