@@ -1,0 +1,55 @@
+{
+  "id": "fize-medical",
+  "company": "FIZE Medical",
+  "domain": "fizemedical.com",
+  "origin": "trigger",
+  "events": [
+    {
+      "kind": "growth_round",
+      "date": "2026-09-17",
+      "source": "prn/vc",
+      "url": "https://www.prnewswire.com/news-releases/fize-medical-announces-first-close-of-20m-series-b-financing-co-led-by-asahi-kasei-medical-and-rapha-capital-302881840.html",
+      "summary": "First close of a $20M Series B co-led by Asahi Kasei Medical and Rapha Capital Management, to develop the FIZE Optima AI-driven prediction and treatment-guidance platform and strengthen commercial activity; distribution expands in Japan and Europe.",
+      "confirmed_by": null
+    }
+  ],
+  "implied_seats": {
+    "ic": [
+      "headcount in the function the round names: AI platform development (FIZE Optima); commercial in leading markets"
+    ],
+    "functional_leader": [
+      "first-time VP/Head of the function the round names (AI/data platform; commercial)"
+    ],
+    "executive": [
+      "C-level upgrade within 6-12 months"
+    ],
+    "over_market_executive": []
+  },
+  "stack": null,
+  "sector": "healthcare",
+  "company_type": "vc_backed",
+  "company_stage": "series_b_c",
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": "2027-03-16",
+  "evidence": [
+    {
+      "url": "https://www.prnewswire.com/news-releases/fize-medical-announces-first-close-of-20m-series-b-financing-co-led-by-asahi-kasei-medical-and-rapha-capital-302881840.html",
+      "note": "the wire item: Series B first close, $20M, Jericho NY dateline, CEO Dror Zerem; 'smart fluid management for critically ill patients'"
+    },
+    {
+      "url": "https://fizemedical.com/news/",
+      "note": "own newsroom on 2026-09-18 carries the earlier Series A warrant-exercise item (Series A total $36M), not the Series B; confirmation is a research task"
+    },
+    {
+      "url": "https://fizemedical.com/about-us/#s-positions",
+      "note": "no ATS; 'Open positions' section on the about page links only to LinkedIn; postings not read"
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/fize-medical-announces-first-close-of-20m-series-b-financing-co-led-by-asahi-kasei-medical-and-rapha-capital-302881840.html",
+      "note": "company_stage series_b_c: the release names the letter (Series B)"
+    }
+  ],
+  "retrieved": "2026-09-18"
+}

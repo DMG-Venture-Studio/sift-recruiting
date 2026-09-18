@@ -1,0 +1,59 @@
+{
+  "id": "veridian-healthcare",
+  "company": "Veridian Healthcare, LLC",
+  "domain": "veridianhealthcare.com",
+  "origin": "trigger",
+  "events": [
+    {
+      "kind": "pe_add_on",
+      "date": "2026-09-18",
+      "source": "prn/m&a",
+      "url": "https://www.prnewswire.com/news-releases/veridian-healthcare-completes-acquisition-of-scarscience-brand-from-mitchell-vance-laboratories-302883382.html",
+      "summary": "Veridian Healthcare, a portfolio company of HealthEdge Investment Partners and United Western Group, completed the acquisition of the ScarScience brand and related assets from Mitchell-Vance Laboratories; deal size not stated.",
+      "confirmed_by": null
+    }
+  ],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [
+      "an integration lead per shared service"
+    ],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "stack": null,
+  "sector": "healthcare",
+  "company_type": "pe_backed",
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": "2027-06-15",
+  "evidence": [
+    {
+      "url": "https://www.prnewswire.com/news-releases/veridian-healthcare-completes-acquisition-of-scarscience-brand-from-mitchell-vance-laboratories-302883382.html",
+      "note": "the wire item: Gurnee IL dateline, CEO Robert Friedberg; health, wellness and personal care products across retail, e-commerce and professional healthcare"
+    },
+    {
+      "url": "https://www.veridianhealthcare.com/",
+      "note": "the company's site carries no copy of the acquisition on 2026-09-18 (its /news redirects to a newsletter signup)"
+    },
+    {
+      "url": "https://healthedgepartners.com/news",
+      "note": "the sponsor's news page carries no copy on 2026-09-18; confirmation is a research task"
+    },
+    {
+      "url": "https://www.veridianhealthcare.com/careers/",
+      "note": "careers page lists no ATS and no postings; board null"
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/veridian-healthcare-completes-acquisition-of-scarscience-brand-from-mitchell-vance-laboratories-302883382.html",
+      "note": "executive seat left empty: the row implies one only when the add-on is large relative to the platform, and a single brand with no stated size is not that"
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/veridian-healthcare-completes-acquisition-of-scarscience-brand-from-mitchell-vance-laboratories-302883382.html",
+      "note": "ic left empty on 2026-09-18: the pe_add_on row in source-rules.md names 'data and systems integration' for ic, but categories.md does not trigger ic on pe_add_on and the category table is the one home (#51)"
+    }
+  ],
+  "retrieved": "2026-09-18"
+}

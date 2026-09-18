@@ -1,0 +1,104 @@
+{
+  "id": "avava",
+  "company": "AVAVA, Inc.",
+  "domain": "avavaskin.com",
+  "origin": "trigger",
+  "events": [
+    {
+      "kind": "growth_round",
+      "date": "2026-09-17",
+      "source": "globenewswire/financing",
+      "url": "https://www.globenewswire.com/news-release/2026/09/17/3364350/0/en/avava-announces-45-million-financing-led-by-catalio-capital-management-to-accelerate-next-phase-of-growth.html",
+      "summary": "$45M financing ($30M equity, $15M debt) led by Catalio Capital Management with new and existing investors, for commercial expansion, the innovation pipeline and global growth; no round letter stated.",
+      "confirmed_by": null
+    }
+  ],
+  "implied_seats": {
+    "ic": [
+      "headcount in the function the round names: commercial expansion, innovation pipeline, global growth"
+    ],
+    "functional_leader": [
+      "first-time VP/Head of the function the round names (commercial; international)"
+    ],
+    "executive": [
+      "C-level upgrade within 6-12 months"
+    ],
+    "over_market_executive": []
+  },
+  "stack": null,
+  "sector": "healthcare",
+  "company_type": "vc_backed",
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [
+    {
+      "posting_id": "https://avavaskin.com/jobs/area-sales-manager-chicago/",
+      "title": "area sales manager chicago",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "https://avavaskin.com/jobs/area-sales-manager-new-england/",
+      "title": "area sales manager new england",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "https://avavaskin.com/jobs/area-sales-manager-new-york-city/",
+      "title": "area sales manager new york city",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "https://avavaskin.com/jobs/area-sales-manager-north-florida/",
+      "title": "area sales manager north florida",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "https://avavaskin.com/jobs/area-sales-manager-south-california/",
+      "title": "area sales manager south california",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "https://avavaskin.com/jobs/area-sales-manager-westernpa-ohio-michigan-indiana/",
+      "title": "area sales manager westernpa ohio michigan indiana",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "https://avavaskin.com/jobs/field-service-engineer/",
+      "title": "field service engineer",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "https://avavaskin.com/jobs/manufacturing-technician-medical-device-aesthetic-lasers/",
+      "title": "manufacturing technician medical device aesthetic lasers",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    }
+  ],
+  "buyers": [],
+  "decays": "2027-03-16",
+  "evidence": [
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/09/17/3364350/0/en/avava-announces-45-million-financing-led-by-catalio-capital-management-to-accelerate-next-phase-of-growth.html",
+      "note": "the wire item: $45M led by Catalio, Boston dateline, CEO Clint Carnell; 'energy-based aesthetics' via Focal Point Technology"
+    },
+    {
+      "url": "https://avavaskin.com/about/news-events/",
+      "note": "the company's own news page carries no copy of the financing on 2026-09-18; confirmation is a research task"
+    },
+    {
+      "url": "https://avavaskin.com/careers/",
+      "note": "jobs are self-hosted pages under /jobs/, no ATS; 8 postings read on 2026-09-18, all field sales, service or manufacturing"
+    },
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/09/17/3364350/0/en/avava-announces-45-million-financing-led-by-catalio-capital-management-to-accelerate-next-phase-of-growth.html",
+      "note": "company_stage null: the release names no round letter (a round with no letter is not a rung); company_type vc_backed from 'led by Catalio Capital Management'"
+    }
+  ],
+  "retrieved": "2026-09-18"
+}

@@ -1,0 +1,55 @@
+{
+  "id": "imprimed",
+  "company": "ImpriMed, Inc.",
+  "domain": "imprimedicine.com",
+  "origin": "trigger",
+  "events": [
+    {
+      "kind": "growth_round",
+      "date": "2026-09-18",
+      "source": "prn/vc",
+      "url": "https://www.prnewswire.com/news-releases/naver-d2sf-invests-in-ai-driven-precision-medicine-company-imprimed-302883103.html",
+      "summary": "$10M Series A2 bridge round led by LB Investment with NAVER D2SF, Samsung Securities, Alois Ventures, BonAngels and Han River Partners, to advance US commercialization, expand into Asia and prepare FDA clearance and CLIA certification by Q1 2027.",
+      "confirmed_by": null
+    }
+  ],
+  "implied_seats": {
+    "ic": [
+      "headcount in the function the round names: US commercialization; regulatory (FDA clearance, CLIA certification)"
+    ],
+    "functional_leader": [
+      "first-time VP/Head of the function the round names (commercial; regulatory and clinical laboratory)"
+    ],
+    "executive": [
+      "C-level upgrade within 6-12 months"
+    ],
+    "over_market_executive": []
+  },
+  "stack": null,
+  "sector": "life_sciences",
+  "company_type": "vc_backed",
+  "company_stage": "series_a",
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": "2027-03-17",
+  "evidence": [
+    {
+      "url": "https://www.prnewswire.com/news-releases/naver-d2sf-invests-in-ai-driven-precision-medicine-company-imprimed-302883103.html",
+      "note": "the wire item: NAVER D2SF joins a $10M Series A2 bridge led by LB Investment; CEO Sungwon Lim; ex vivo functional testing plus multimodal AI for cancer treatment decisions"
+    },
+    {
+      "url": "https://www.imprimedicine.com/press",
+      "note": "domain resolved by the free Apollo organization lookup (org id 5b86412df874f7525a962265, 0 credits); the press page carries no copy of the round on 2026-09-18; confirmation is a research task"
+    },
+    {
+      "url": "https://www.imprimedicine.com/careers",
+      "note": "no ATS; careers page links to LinkedIn jobs only; postings not read"
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/naver-d2sf-invests-in-ai-driven-precision-medicine-company-imprimed-302883103.html",
+      "note": "company_stage series_a: the release names the letter (Series A2 bridge, an extension of the A)"
+    }
+  ],
+  "retrieved": "2026-09-18"
+}

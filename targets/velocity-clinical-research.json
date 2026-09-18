@@ -1,0 +1,49 @@
+{
+  "id": "velocity-clinical-research",
+  "company": "Velocity Clinical Research",
+  "domain": "velocityclinical.com",
+  "origin": "trigger",
+  "events": [
+    {
+      "kind": "unruled",
+      "date": "2026-09-18",
+      "source": "globenewswire/11",
+      "url": "https://www.globenewswire.com/news-release/2026/09/18/3364661/0/en/velocity-clinical-research-appoints-justin-starzyk-as-chief-executive-officer.html",
+      "summary": "Justin Starzyk appointed Chief Executive Officer; Paul Evans, PhD, continues as Chair of the Board; sponsor GHO Capital speaks in the release. A CEO appointment on globenewswire/11, a feed source-rules.md places only on the exec_departure row.",
+      "confirmed_by": null
+    }
+  ],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "stack": null,
+  "sector": "life_sciences",
+  "company_type": "pe_backed",
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/09/18/3364661/0/en/velocity-clinical-research-appoints-justin-starzyk-as-chief-executive-officer.html",
+      "note": "the wire item: Durham NC dateline; 'the world's largest organization of fully-owned and integrated clinical research sites'; GHO Capital partners quoted"
+    },
+    {
+      "url": "https://velocityclinical.com/velocity-clinical-research-appoints-justin-starzyk-as-chief-executive-officer/",
+      "note": "the same release on the company's own domain, 12 of 23 wire sentences verbatim (2026-09-18): one surface, not a confirmation"
+    },
+    {
+      "url": "https://velocityclinical.com/leadership",
+      "note": "leadership page does not yet name Starzyk on 2026-09-18; re-check"
+    },
+    {
+      "url": "https://careers-velocityclinical.icims.com/",
+      "note": "board is iCIMS, a kind the target contract does not declare and the board declaration cannot read; postings not read"
+    }
+  ],
+  "retrieved": "2026-09-18"
+}
