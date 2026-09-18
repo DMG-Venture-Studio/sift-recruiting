@@ -28,17 +28,20 @@ generator's own tested modules. `references/verb-index.md`.
 |---|---|
 | To place a candidate / "here's a resume" | Build the candidate profile: read the resume yourself, then **elicit preferences** — read `references/elicitation-playbook.md` first, every time. Shape per `references/candidate-profile-contract.md`. |
 | Job descriptions gathered or added | Read `references/jd-input-contract.md`, format each JD to it (one JSON file per role), check it against the contract **by reading it** — see `references/what-nothing-checks.md` — then place it in the pool directory. |
-| "Which roles fit this candidate?" | `scripts/match.py rank --query profiles/<id>.json --pool pool/ --contract contract.json` — add `--json > rankings/<id>.json` when a float or a board will consume it. Then interpret: see `references/reading-a-ranking.md`. |
+| "Which roles fit this candidate?" | `scripts/match.py rank --query profiles/<id>.json --pool pool/ --contract contract.json` — add `--json` when another tool will consume it. Then interpret: see `references/reading-a-ranking.md`. |
 | A role opened — "who's worth floating?" | `scripts/match.py rank --query pool/<role>.json --pool profiles/ --contract contract.json`. Same reading rules, **plus one caveat**: marks are computed record-against-query, so a role's query-relative remote eligibility (the remote-from-states override) cannot fire in this direction (dmg-sift #466). Read remote posture off the candidate direction, or off the record. |
-| To act on one pair | `scripts/float.py float --ledger judgments.jsonl --candidates profiles/ --roles pool/ --ranking rankings/<id>.json --candidate <id> --role <id> [--dry-run]` — one reviewable package (the role's record, the fit as the ranking read it, contact, warmth) and then the judgment, recorded. `--dry-run` writes nothing. |
-| The whole bench at a glance | `scripts/board.py build --candidates profiles/ --roles pool/ --rankings rankings/ --ledger judgments.jsonl --json` — per person, the roles nobody has judged them on in best-fit order beside the pairs already settled. It emits data; you draw the page. Actions a surface captured go back through `scripts/board.py sync --actions <file>`. |
-| A float, pass, placement, or decline happened outside a float or board | `scripts/record.py record --ledger judgments.jsonl --candidates profiles/ --roles pool/ --candidate <id> --role <id> --judgment floated\|passed\|placed\|declined --machine <snapshot>` — **the day it happens**; see `references/judgment-ledger.md`. |
-| To know where everything stands | `scripts/track.py track --ledger judgments.jsonl --current-roles pool/` |
 | The pool checked for life | `scripts/verify.py verify --pool pool/ --archive archive/` — settles each record through its own `verifier` endpoint first, the URL fetch after, and never calls a record closed on a fetch failure. Reports stale records against the 60-day window and roles closing within 14 days. |
 | "Which embedding setup should this pool use?" | `scripts/calibrate.py --query <text file> --pool <dir of text files> --bakeoff --decision-date YYYY-MM-DD` — compares model and query-instruction configurations label-free over the real pool; chunked and resumable. Write the winner to `embedding.json`, commit the comparison table, then re-render the scripts. |
-| A judgment disagrees with the marks | **Run `scripts/gaps.py gaps` before overriding either.** The report joins every judgment against its machine snapshot and proposes exactly one route per disagreement — re-elicit, add a dimension, or a finer annotation kind. It proposes; the human disposes. |
 | "Can I trust this ranking?" — or the pool changed materially | `scripts/calibrate.py --query <text> --pool <dir> --ablate <domain terms>` — **you choose the domain terms** (that is judgment); the script measures against `references/comparison-floor.md`'s passage. |
 | A JD's company vetted | Read `references/company-research-moves.md` and do the research yourself — the contract has fields for what you find. |
+
+**What you then do with a pair is not recorded here.** Floated, passed, placed — that lives in
+whatever the practice keeps its pipeline in (a CRM, or the operator's notes). The judgment ledger
+and the six scripts around it (`record`, `float`, `track`, `board`, `gaps`, `train`) were retired
+on 2026-09-17: a rank is inferred from the candidate's stated facets and never learns from what
+happened to earlier rows, because a pass/fail loop over-indexes on score decimals and compounds
+into fewer results. Categorical exclusion is stated once, at elicitation; the pool-shape verdict
+(`reading-a-ranking.md` rule 7) is the widening signal.
 
 Run scripts with `uv run --script` from the plugin root. The pool directory is `pool/` at the
 plugin root — pass `--pool <dir>` explicitly to point a script anywhere else; there is no
@@ -94,13 +97,8 @@ never from memory.
 | Script or contract | Called by | Moment |
 |---|---|---|
 | `scripts/match.py rank` | `../recruiting-service/SKILL.md` (`match_roles`/`match_bench`, served); `../role-brief/SKILL.md` (gather, Step 2) | ranking a candidate or a role |
-| `scripts/record.py record` | `recruiting-service` (`make_judgment`, served); `../so-what/SKILL.md` (the ledger, Step 4); `role-brief` (deliver, Step 5); `../candidate-marketing/SKILL.md` (after the buyer answers) | whenever a float, pass, placement, decline, reveal or draft happens |
-| `scripts/board.py build`/`sync` | `role-brief` (gather, Step 2) | the bench at a glance |
-| `scripts/track.py track` | `role-brief` (gather, Step 2) | where a pair already stands |
 | `scripts/verify.py verify`/`admit` | `role-brief` (gather, Step 2) | liveness and staleness before quoting a record |
 | `scripts/calibrate.py` | `recruiting-service` (`calibrate`, served) | before trusting a ranking |
-| `scripts/gaps.py gaps` | `recruiting-service` (`gaps_report`, served) | a judgment disagrees with its marks |
-| `scripts/float.py`, `scripts/train.py` | no served or skill caller yet — `float` is not exposed on the served surface (spec §3); `train` runs once the ledger clears 30 two-sided judgments | — |
 | `references/jd-input-contract.md` | `../posted-demand/SKILL.md` (format the survivors); `recruiting-service` (the input contract) | before a record touches `pool/` |
 | `references/candidate-profile-contract.md` | `../search-init/SKILL.md`, `candidate-marketing`, `../coverage/SKILL.md`, `../company-discovery/SKILL.md`, `recruiting-service` | building or reading a profile or a `search_plan` |
 | `references/categories.md` | `search-init` (derive), `candidate-marketing`, `../hiring-triggers/SKILL.md`, `so-what`, `coverage` | deriving or reading a candidate's category |
@@ -109,10 +107,9 @@ never from memory.
 
 ## Read next
 
-- **`references/verb-index.md`** — the nine verbs, three groups.
+- **`references/verb-index.md`** — the four verbs.
 - **`references/input-contract.md`**, **`references/what-nothing-checks.md`** — read before any JD
   touches the pool.
 - **`references/reading-a-ranking.md`**, **`references/comparison-floor.md`** — read before
   interpreting any `rank` output.
-- **`references/judgment-ledger.md`** — read before the first `record.py` call.
 - **`references/bound-tools-and-scope.md`** — read once, for the standing disclaimers.

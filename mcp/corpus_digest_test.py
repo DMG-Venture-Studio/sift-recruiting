@@ -134,7 +134,6 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
         os.environ["RECRUITING_CORPUS_CACHE_DIR"] = str(tmp / "corpus")
-        os.environ["RECRUITING_RANKINGS_DIR"] = str(tmp / "rankings")
         import server as srv  # noqa: E402 -- deferred: env vars above must be set first
 
         test_same_records_same_digest(srv)

@@ -151,8 +151,8 @@ sits in none of them.
 
 Established deliberately 2026-09-07 (`ticket/19`) rather than on three sightings, because the
 amended target contract forward-references this file for it. Instances already conforming: `pool/`
-(`retrieved` + `verifier` on every record), the append-only `judgments.jsonl`, `warmth`, and now
-`targets/`.
+(`retrieved` + `verifier` on every record), `warmth`, and now `targets/`. (The append-only
+`judgments.jsonl` conformed too, until the ledger was retired on 2026-09-17.)
 
 **Corollary, added 2026-09-08 (`ticket/62`): a store's contract includes its lifetime, and a store
 whose lifetime is shorter than the change it exists to detect is not a store.** The dated-cache half
@@ -167,10 +167,12 @@ both are one sentence at the store: **who owns the state** (one shared bearer to
 previous reading belongs to an anonymous other caller, and this caller's read destroys it), and
 **what the annotations then claim** — `idempotentHint: True` is false for any tool whose answer
 depends on whether it was called before. Sightings: the MCP session (designed away), `_rankings_dir()`
-(the good shape — a store whose docstring states how long a trace lives and on what medium), and
-`mcp/server.py`'s `_SNAPSHOTS` (the missing one). Where a caller can hold the previous reading
+(the good shape while it existed — a store whose docstring stated how long a trace lived and on
+what medium; retired with the judgment ledger, 2026-09-17), and `mcp/server.py`'s `_SNAPSHOTS`
+(the missing one). Where a caller can hold the previous reading
 itself, that is the deeper seam and this repository already has it under its own heading:
-`exclude` and `trace_id`, "the two halves of a session you carry yourself."
+`exclude`, "the session you carry yourself" (it read `exclude` and `trace_id` until the ranking
+trace went with the judgment ledger, 2026-09-17).
 
 ## C12 — A citation across skill directories is a dependency the lock cannot see; state the edge, never copy across it
 

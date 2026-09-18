@@ -285,7 +285,7 @@ until `fly deploy` runs again. Repeat step 3 above with the new commit's SHA and
 check (d) — that is the whole redeploy.
 
 **A redeploy is NOT how a corpus reaches the machine, and never has been since #157.**
-`targets/`, `profiles/`, `pool/`, `sourcing.jsonl`, `judgments.jsonl`, `relationships.jsonl` and
+`targets/`, `profiles/`, `pool/`, `sourcing.jsonl`, `relationships.jsonl` and
 `scoping/session.json` are the practice's own working files, in its own repository, and none of
 them lives on this volume at all — the pool and bench a ranking runs against arrive by
 `load_corpus(records)`, pushed BY VALUE on the call that needs them, no deploy, no operator, no
@@ -339,7 +339,7 @@ There is no `reload_inputs` any more and nothing to carry as a baseline between 
 - **It does not reach back to you.** There is still no push tool and no served write; a cached
   corpus is a copy of records the caller already owns, re-fetchable by calling `load_corpus`
   again.
-- **`.dockerignore` is unchanged in spirit.** `pool/`, `profiles/` and `judgments.jsonl` still stay
+- **`.dockerignore` is unchanged in spirit.** `pool/` and `profiles/` still stay
   out of the image — the reason was always the published-registry audience, never the transport
   this section used to describe.
 - **What `targets/` holds, said plainly (ruled 2026-09-09, #131, dissolving #55).** A company, the
@@ -367,23 +367,20 @@ operator step, no scratch deployment special-case, and no restore path that seed
 because the corpus was never this volume's to hold in the first place.
 
 **What the volume holds instead:** `/data/corpus` (whatever `load_corpus` has cached, keyed by
-digest, `CORPUS_TTL_HOURS` old at most) and its embedding caches, and `/data/rankings` — one JSON
-file per ranking, written by `match_roles` and `match_bench` so a later `make_judgment` can
-validate a pair without ranking it again. Since #82 a ranking trace carries the query record's
-`id` and a hash of it, never the record's own body. Every one of these is derived and rebuildable
-by calling the tool that made it again; nothing enforces `CORPUS_TTL_HOURS` beyond
-`load_corpus`'s own best-effort sweep and nothing prunes `/data/rankings` at all, so **how to
-prune either by hand**: `rm -rf /data/corpus /data/rankings` (or, to keep recent ones, `find
-/data/rankings -name '*.json' -mtime +N -delete` for whatever `N` days an operator picks)
-reclaims the space, and the next `load_corpus` or ranking call recreates what it needs — there is
-no state to lose.
+digest, `CORPUS_TTL_HOURS` old at most) and its embedding caches. Derived and rebuildable by
+calling `load_corpus` again; nothing enforces `CORPUS_TTL_HOURS` beyond `load_corpus`'s own
+best-effort sweep, so **how to prune by hand**: `rm -rf /data/corpus` reclaims the space, and the
+next `load_corpus` recreates what it needs — there is no state to lose. (`/data/rankings`, one
+trace per ranking so a judgment could be validated against it, went with the judgment ledger on
+2026-09-17; an old directory left on the volume is dead weight, safe to delete.)
 
-**The judgments ledger was never on this volume, and #61 is why.** The owner ruled on 2026-09-07
-that the served surface owns no durable state: `make_judgment` validates a judgment against the
-ranking that produced it and *returns* the row, and the practice appends it wherever it keeps its
-own `judgments.jsonl`. Nothing served reads or writes `/data/judgments.jsonl`, and neither
-`Dockerfile` nor `fly.toml` sets `RECRUITING_JUDGMENTS` any more — it does not exist as a variable
-at all since #157, the same as every other per-input variable the clone used to need.
+**There is no judgments ledger anywhere in this practice (retired 2026-09-17), and there was never
+one on this volume (#61).** The owner ruled on 2026-09-07 that the served surface owns no durable
+state; on 2026-09-17 the operator retired the ledger itself — a rank is inferred from the
+candidate's stated facets and never learns from what happened to earlier rows, and where a pair
+stands lives wherever the practice keeps its pipeline. Nothing served records or reads what a
+caller did with a row, and neither `Dockerfile` nor `fly.toml` sets `RECRUITING_JUDGMENTS` or
+`RECRUITING_RANKINGS_DIR` — neither exists as a variable any more.
 
 ---
 
@@ -406,11 +403,9 @@ reports what you expect. Take a manual snapshot before any restore, so the state
 abandoning is still recoverable if the restore turns out to be the wrong one.
 
 **These snapshots are worth almost nothing now, and that is progress.** The judgments ledger used
-to be ground truth that existed nowhere else; since #61 it lives in the practice's own repository
-under version control, which is a better home than a nightly volume snapshot (`train.py` still
-unlocks at thirty two-sided rows, but on the copy the practice committed). Since #157 the same is
-true of everything else this volume holds: `/data/corpus` and `/data/rankings` are both derived
-caches a caller rebuilds by calling `load_corpus` or a ranking tool again, and there is no
+to be ground truth that existed nowhere else; #61 moved it off the volume and 2026-09-17 retired
+it altogether. Since #157 the same is true of everything else this volume holds: `/data/corpus`
+is a derived cache a caller rebuilds by calling `load_corpus` again, and there is no
 `/data/repo` and no `/data/.ssh` left to restore at all. What a restore buys back is a warm cache
 — nothing a fresh call would not recreate on its own, just slower the first time after.
 
@@ -493,14 +488,10 @@ own Dockerfile — no Fly, no secret, no deploy):
 - **The two-machine split** — a zero-egress matcher and a boards-only sourcer on a private
   network. This round is one machine by the owner's decision.
 - **Running as a non-root user.** The container runs as root, which matches the ownership of a
-  Fly volume mount and keeps the volume's derived caches — `/data/rankings` and the embedding
-  caches beside the corpus — writable without a chown dance at boot. (It used to say "the ledger";
-  since #61 there is no ledger on the volume, and the smaller claim is the true one.) Worth doing
+  Fly volume mount and keeps the volume's derived caches — the embedding caches beside the corpus
+  — writable without a chown dance at boot. (It used to say "the ledger"; since #61 there is no
+  ledger on the volume, and since 2026-09-17 none anywhere.) Worth doing
   properly when the split above happens.
-- **A retention or size policy for `/data/rankings`.** Nothing prunes it: a window is a decision
-  nobody has made. `/data/corpus` no longer carries this deferral (#157) — `load_corpus` states a
-  TTL (`CORPUS_TTL_HOURS`) and sweeps stale digests on every call — but the ranking-trace directory
-  still has no retention policy at all.
 - **Factory-side provisioning.** `fly.toml` and the `Dockerfile` live here, in the generated
   repository. Scoping Fly as a target — "launch to infrastructure" as an aspect of the CLI — is
   filed separately in dmg-sift, with this deployment as its worked example.

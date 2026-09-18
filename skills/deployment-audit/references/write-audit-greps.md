@@ -5,9 +5,9 @@ What a tool *can* do bounds what any caller can have done.
 (`tools/list`) rather than trusting a number here. **Since #61 no served tool writes anything a
 caller owns**: not the ledger, not a pool record, not a bench record. The only durable writes
 the served surface makes are derived caches a caller can rebuild by calling the same tool
-again — the embedding cache `match.py` writes beside a materialized corpus directory, one
-ranking trace per ranking under `$RECRUITING_RANKINGS_DIR`, and, since #157, the corpus cache
-itself under `$RECRUITING_CORPUS_CACHE_DIR`: `load_corpus(records)` is the one tool whose whole
+again — the embedding cache `match.py` writes beside a materialized corpus directory and, since
+#157, the corpus cache itself under `$RECRUITING_CORPUS_CACHE_DIR` (until 2026-09-17 also one
+ranking trace per ranking under `$RECRUITING_RANKINGS_DIR`; that went with the judgment ledger): `load_corpus(records)` is the one tool whose whole
 job is to write durably, and it writes back exactly the records the caller just handed it, keyed
 by their own content digest — a cache of the call's own argument, not a file anyone owns.
 
@@ -39,6 +39,11 @@ handle. Of the rendered scripts, only `record.py record` writes, and it writes w
 points. That argument must be a path built inside a `TemporaryDirectory`
 (`_shaped_row`). `gaps.py gaps --ledger` reads and does not write — check the verb, not the
 flag.
+
+**Since 2026-09-17, (b) should find `_run(` hits and no `--ledger` at all.** The judgment ledger
+is retired, and `record.py` and `gaps.py` are no longer rendered into this practice — the four
+scripts it keeps (`match`, `calibrate`, `verify`, `coverage`) write only derived caches. A
+`--ledger` hit on a current tree means a write path came back; that is the finding.
 
 **The negative control, and it is why this check is worth running.** Run (b) against a pre-#61
 `mcp/server.py` (`git show <sha>:mcp/server.py | grep -n -- --ledger`) and it fires:

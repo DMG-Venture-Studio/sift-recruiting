@@ -68,8 +68,11 @@ as the absence, which is a research task and says so.
 3. **Acted upon: the tier** — which tiers are reachable is declared in
    `connectors/apollo.connector.json`; which are *chosen* is `practice.json`, read fresh, refused
    by name when either is missing or off. `references/the-tier.md`.
-4. **The ledger** — every reveal, draft and float is one row, the day it happens, through
-   `record.py` directly (`float.py` does not compose here). `references/the-ledger.md`.
+4. **The record of what you did** — every reveal, draft and float is stated in the run report
+   (`references/report.md`) the day it happens, with the reveal's estimated and actual credit
+   cost, and lands in whatever the practice keeps its pipeline in. Nothing in this repository
+   records it: the judgment ledger was retired on 2026-09-17, and the ranking never learns from
+   what happened to a row.
 
 ## Honesty rules
 
@@ -101,6 +104,5 @@ as the absence, which is a research task and says so.
 - **`references/the-fence.md`** — read at step 1, before writing a word.
 - **`references/card-shape.md`**, **`references/rendering-the-card.md`** — read at step 2.
 - **`references/the-tier.md`** — read at step 3, before drafting or opening a tier.
-- **`references/the-ledger.md`** — read at step 4, before the first `record.py` call.
 - **`references/report.md`** — what to say after the run, before handing off to `coverage` and
   `search-init`.

@@ -1,20 +1,13 @@
-# The nine verbs, three groups
-
-Everything in `scripts/` is rendered by sift from the generator's own tested modules
-(`tools/render_scripts.py` is the parameterization; run it with `--write` after a generator bump,
-never edit a script by hand — the tool's default mode names any that drifted).
+# The four verbs
 
 | Verb | What it does |
 |---|---|
-| `match.py rank` | orders a pool for one query record and says why: score, tier, and a mark per contract dimension |
-| `float.py float` | packages one pair for action and records the judgment, in one command |
-| `board.py build` / `sync` | the whole bench's state as data; `sync` writes captured actions to the ledger |
-| `record.py record` | the one validated write path into `judgments.jsonl` |
-| `track.py track` | where every judged pair stands: live vs settled, day counts |
+| `match.py rank` | orders a pool for one query record and says why: score, tier, a mark per contract dimension, and the pool-shape verdict before any row |
+| `match.py validate` | checks records against this repository's field contract, refusing a retired value by name |
 | `calibrate.py` | does this ranking mean anything? spread, ties, the off-domain floor, ablation, `--bakeoff` |
 | `verify.py verify` / `admit` | liveness, archiving, staleness, closing-soon, cadence |
-| `gaps.py gaps` | judgments that disagree with their marks, routed to a proposed edit |
-| `train.py train` | a learned ranker over the ledger, once there is enough of it |
+| `coverage.py record` / `report` | one validated row per sweep into the sourcing ledger; then, over a window: are we finding what exists? |
 
-See the "Who calls what" table on `../SKILL.md` for which served skills call which of these, and
-when in that skill's own order.
+Four scripts, six verbs. There used to be nine verbs across ten scripts; the six around the
+judgment ledger (`record`, `float`, `track`, `board`, `gaps`, `train`) were retired on 2026-09-17
+— the ranking never learns from what happened to a row, and where a pair stands is a CRM's job.

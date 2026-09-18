@@ -236,7 +236,7 @@ class PoolRecordRead:
     (`PoolRecordUnreadable`, raised before a `PoolRecordRead` exists). The role cell is `mandate`
     and `context`, verbatim, in place of an `implied_seats` cell; the company cell is this record's
     own structured fields — a cache as of `retrieved`, the same posture a target's company cell
-    holds. `id` is the pool id `the-ledger.md`'s role side reads for this pair (#74's AC-1).
+    holds. `id` is the pool id the run report's role side reads for this pair (#74's AC-1).
     """
 
     id: str

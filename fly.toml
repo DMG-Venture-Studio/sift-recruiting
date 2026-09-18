@@ -50,9 +50,10 @@ primary_region = "iad"
 # — there is no directory left for any of them to name and no deploy key left to authenticate a
 # pull that no longer happens. The volume holds only derived caches now:
 # RECRUITING_CORPUS_CACHE_DIR is where `load_corpus` materializes whatever a caller pushes,
-# keyed by its own digest, with a stated time to live and free to scrap at any time.
-# RECRUITING_RANKINGS_DIR is the ranking cache `make_judgment` validates against: also derived,
-# also rebuildable. Both survive a redeploy because they sit on the volume rather than the image.
+# keyed by its own digest, with a stated time to live and free to scrap at any time. It survives
+# a redeploy because it sits on the volume rather than the image. (RECRUITING_RANKINGS_DIR, the
+# ranking trace a judgment used to be validated against, went with the judgment ledger on
+# 2026-09-17; nothing served records or reads what a caller did with a row.)
 # RECRUITING_CONTRACT is deliberately absent: contract.json is authored practice knowledge that
 # ships with the code, not living state — the same reason the skills are not on the volume — so
 # the server's own in-image default finds it. The transport variables are already set in the
@@ -60,7 +61,6 @@ primary_region = "iad"
 # what this machine is.
 [env]
   RECRUITING_CORPUS_CACHE_DIR = "/data/corpus"
-  RECRUITING_RANKINGS_DIR = "/data/rankings"
   MCP_TRANSPORT = "http"
   MCP_HOST = "0.0.0.0"
   MCP_PORT = "8080"
@@ -69,8 +69,8 @@ primary_region = "iad"
 # secret (`fly secrets set`), and the server refuses to start without it rather than serving the
 # corpus through an open door. See deploy.md for issuing and rotating it.
 
-# One volume, mounted where the state trees above point: /data/corpus (a pushed corpus, cached by
-# digest) and /data/rankings (derived). There is no /data/repo and no /data/.ssh any more (#157) —
+# One volume, mounted where the state tree above points: /data/corpus (a pushed corpus, cached by
+# digest). There is no /data/rankings (2026-09-17), no /data/repo and no /data/.ssh (#157) —
 # the deploy key that authenticated the old clone's pull is retired; deploy.md names unsetting
 # $SIFT_RECRUITING_DEPLOY_KEY and removing it from the repository as the operator's own one-time
 # step. Fly snapshots volumes daily on its own and keeps them for `snapshot_retention` days; 7 is

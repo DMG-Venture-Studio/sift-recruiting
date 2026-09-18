@@ -1,9 +1,9 @@
 # `relationships.jsonl` — the warmth record's contract (#77)
 
 One JSON object per line, at the plugin root. `../SKILL.md`'s "The warmth record" states the shape
-in brief; this is the fuller contract two readers already act on and neither used to state:
-`skills/so-what/scripts/pairs.py`'s `read_warmth`, and `scripts/float.py`'s `read_warmth`
-(generated — its join is stated below, not changed). `mcp/state_contract.json`'s `relationships`
+in brief; this is the fuller contract its reader acts on and did not use to state:
+`skills/so-what/scripts/pairs.py`'s `read_warmth` (until 2026-09-17 the rendered `float.py` was a
+second reader; it went with the judgment ledger, and this contract is unchanged by that). `mcp/state_contract.json`'s `relationships`
 block scaffolds the same shape and named this ticket as where the rest lives; this file is that
 rest.
 
@@ -20,9 +20,8 @@ with no `basis` is the bare assertion this field exists to make impossible), `re
 ## Recency — later lines win
 
 The whole file is read, and the **last** line naming an entity is the answer, never the first: a
-re-stated relationship is the current one. Both readers already apply this identically
-(`pairs.py`'s `read_warmth`, `float.py`'s `read_warmth`); it is stated here so a third reader does
-not have to re-derive it from two implementations that happen to agree.
+re-stated relationship is the current one. `pairs.py`'s `read_warmth` applies this (the retired
+`float.py` did too, identically); it is stated here so a new reader does not have to re-derive it.
 
 ## An unreadable path refuses by name
 
@@ -30,8 +29,8 @@ A relationship record silently dropped is the case where the next step claims "n
 about a company somebody DID say something about — worse than being simply wrong, because it is
 confident. So a `--relationships` path that **does not exist** is a refusal, by name, exit 2 —
 never `cannot_check`, which is a claim about an entity that was checked and found unstated, not
-about a path that could not be read at all. `float.py`'s `read_warmth` already refuses this way
-(`FloatContractError`); `pairs.py`'s now does too (#77).
+about a path that could not be read at all. `pairs.py`'s `read_warmth` refuses this way (#77; the
+retired `float.py` did the same).
 
 An **empty** file at that path is the ordinary, expected state: `relationships.jsonl` is a
 committed input (`mcp/state_contract.json`) that starts empty, and every entity reads
@@ -51,13 +50,9 @@ states**: lowercase, drop one trailing legal suffix, hyphenate. `tools/check_tar
 company-slug rule a target's own filename already has to agree with, so a relationship's `entity`
 need only agree with the rule that already exists, not a second one invented for this file.
 
-**This join binds `pairs.py` only.** `float.py`'s `found_for` looks a warmth entry up by whatever
-id string a caller passes as `--candidate` or `--role` — in every caller today, a candidate or
-role record id, never a company name — so it never performs the entity ↔ company join this
-section states, and nothing here changes what it does (`float.py` is rendered; its join is stated,
-not changed — #77's own non-goal). Should a caller ever want a company-keyed warmth reading
-through `float.py`, that is a decision for whoever writes that caller, not for this file or for
-`float.py`'s own code.
+**This join binds `pairs.py` only.** (The retired `float.py` looked a warmth entry up by the
+record id a caller passed, never a company name, so it never performed the entity ↔ company join
+this section states — #77's own non-goal. With it gone, `pairs.py` is the one reader.)
 
 ## Where a buyer's warmth is read the same way
 

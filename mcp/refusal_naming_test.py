@@ -7,7 +7,7 @@
 #160's done-means, mechanized: `contract.json`'s `refusal` requirement says a refusal is a value
 under `refused` that names what was missing or wrong in the caller's own terms. This walks the
 refusal path of every served tool that can be triggered without a network call or a durable write
-(a `$RECRUITING_CORPUS_CACHE_DIR`/`$RECRUITING_RANKINGS_DIR` scoped to a temp directory, #157 —
+(a `$RECRUITING_CORPUS_CACHE_DIR` scoped to a temp directory, #157 —
 there is no pool/bench directory of this server's own any more), and reds on any `refused` string
 that names nothing a caller could act on.
 
@@ -69,17 +69,14 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
         os.environ["RECRUITING_CORPUS_CACHE_DIR"] = str(tmp / "corpus")
-        os.environ["RECRUITING_RANKINGS_DIR"] = str(tmp / "rankings")
         import server as srv  # noqa: E402 -- deferred: env vars above must be set first
 
         _check("match_roles", srv.match_roles("no-such-digest", "{}"))
         _check("match_bench", srv.match_bench("no-such-digest", "{}"))
-        _check("make_judgment", srv.make_judgment("0" * 16, "no-such-candidate", "no-such-role", "floated"))
         _check("validate_record", srv.validate_record("not json"))
         _check("coverage_report", srv.coverage_report(candidate_id="no-such-candidate", sourcing_jsonl="{}"))
         _check("search_plan", srv.search_plan("no-such-candidate"))
         _check("calibrate", srv.calibrate("no-such-digest", "{}"))
-        _check("gaps_report", srv.gaps_report(lane="no-such-lane"))
 
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nevery reachable refusal names an artefact")
     return 2 if FAILURES else 0

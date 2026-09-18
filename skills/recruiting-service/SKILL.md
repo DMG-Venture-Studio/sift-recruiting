@@ -12,14 +12,15 @@ you ask and it will not tell you what you should have asked instead.
 
 **The one failure this skill exists to stop.** On 2026-09-04 an agent recorded three judgments
 through this service. Every call returned a valid row. No profile for that candidate existed, no
-ranking backed any row, and all three are invisible to every downstream reader by design. Nothing
-in the response said so. That is not a bug in the service — each call did what it was told — it is
-what happens when a caller drives a write surface without its contract.
+ranking backed any row, and all three were invisible to every downstream reader by design. Nothing
+in the response said so. That was not a bug in the service — each call did what it was told — it
+is what happens when a caller drives a surface without its contract. (The judgment surface itself
+was retired on 2026-09-17; the lesson outlives it: read the contract before the first call.)
 
 ## Starting from empty
 
 **Your working files are yours, wherever you keep them** — profiles, roles, targets, sourcing
-rows, judgments. This server reads no repository of its own (#157: the clone and `reload_inputs`
+rows. This server reads no repository of its own (#157: the clone and `reload_inputs`
 are both gone) — you push a corpus by value with `load_corpus` and it hands back a digest. **On an
 empty practice the first act is one candidate or one role**: elicit a candidate with
 `../recruiting-support/references/elicitation-playbook.md` and keep the answers as a candidate
@@ -60,7 +61,7 @@ hold, and this skill will not guess.
 ## The contract, in one screen
 
 **Input.** Every tool takes plain JSON strings, scalars, or (`load_corpus`, the bulk-record
-arguments on `pool_stats`/`gaps_report`) a list of JSON objects. The two ranking tools take
+arguments on `pool_stats`) a list of JSON objects. The two ranking tools take
 `corpus_digest` — from `load_corpus`, naming the corpus this server cached — plus the whole query
 record as a JSON string (`profile_json`, `jd_json`); the record is *not* fetched from the corpus,
 it is the thing you hand in. Records must conform to
