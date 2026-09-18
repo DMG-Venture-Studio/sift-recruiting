@@ -5,19 +5,43 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 
 ---
 
-## 2026-09-17, late night — READ THIS FIRST
+## 2026-09-17, end of session — READ THIS FIRST
 
-**Two decisions landed after Phase 2 closed, both merged and deployed. Nothing is open.**
+**Phase 3 is built, merged and deployed (#181). Phases 1–3 are done; nothing is open.**
 
-| repo | main | what landed tonight |
+| repo | main | state |
 |---|---|---|
-| `sift-recruiting` | `33c8bd6` — **deployed to Fly** 2026-09-17, machine version 24, image `deployment-01M2S2334V4ZJ4MKQD4T4EXVY1` (two deploys tonight: bf6ece8 then 33c8bd6, because contract.json ships in the image); served-SHA check handed to `dmg-sift-6a` | #177 the judgment ledger retired (contract **5.0.0**); #178 `company_stage` is an exclusion of `established` |
-| `dmg-sift` | `029156b` | untouched tonight; nothing in flight that touches this practice |
+| `sift-recruiting` | `a26795a` — **deployed to Fly** 2026-09-17, machine version 25, image `deployment-01M2S5EY7YFNN5YDS3WAYJVNAQ`; served-SHA check handed to `dmg-sift-6a` | contract **5.1.0** |
+| `dmg-sift` | `029156b` | untouched tonight; parity 4/4 |
 
-**Standing order, 2026-09-17: merge on green, both repos, without asking.** Red or pending means do
-not, and say why. `dmg-sift-6a` merges in the generator under its own operator's approval.
+**Standing order, 2026-09-17: merge on green, both repos, without asking.** `dmg-sift-6a` merges in
+the generator under its own operator's approval.
 
-### Decision 1 — the judgment ledger is retired (#177)
+### Phase 3 — bindings resolve by capability (#181)
+
+`resolve_bindings(tools)` is served: pure compute over the tool list the caller passes, matching
+by the tool's own parameter names first, then a name hint, then description words, never guessing
+between two fits. `bindings.capabilities.json` declares, per slot, what each step needs
+(`org.enrich_by_domain`, `person.search_by_title_at_domain`, `person.reveal_contact`, …) with
+`spends`/`gated`; `bindings.json` keeps its generator-valid shape and its cost per slot. The
+directive's proof passes: the attached Apollo connector's real names (schemas read this session)
+and Tower's registered names both resolve `record-enrichment` and `counterparty-source`, all eight
+at the schema rung; a host with neither gets every capability named as unresolved. Every sourcing
+and enrichment document opens with: resolve, show the operator the table, confirm before any row
+that spends, estimated cost before and actual after.
+
+**Built practice-first** (operator: practice-scoped choices stay here). Promoting the resolver
+and the capability ids into the generator is a follow-up with a working reference, not a
+prerequisite. Not done: shrinking `bindings.json`'s long `notes` (§9a's cosmetic half).
+
+**Next: run the sourcing the ranking has been asking for.** With bindings resolving against the
+attached connector, `hiring-triggers` and `company-discovery` can run for venture-backed
+companies in the candidate's segment — the first output a headhunter would call a result. Open
+a Cowork session with the Apollo connector attached, call `resolve_bindings` with its tool list,
+put the table in front of the operator, and spend only on confirmation. Then Phase 5's two small
+defaults, then Phases 6–8 (the rewrite, ~3× the directive's estimate).
+
+### Earlier tonight — Decision 1: the judgment ledger is retired (#177)
 
 The operator's reasoning, in his words: a thumbs-up/thumbs-down loop over pass/fail "tightens a
 candidate's search over time, over-indexing on mathematical nuance rather than the human nuance of
