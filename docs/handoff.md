@@ -5,38 +5,85 @@ is current; `git log docs/handoff.md` has the previous ones. Standing order, 202
 
 ---
 
-## 2026-09-17, night — READ THIS FIRST
+## 2026-09-17, late night — READ THIS FIRST
 
-**Phase 2 is closed and deployed.** Every PR below is merged; nothing is open in either repo.
+**Two decisions landed after Phase 2 closed, both merged and deployed. Nothing is open.**
 
-| repo | main | what landed |
+| repo | main | what landed tonight |
 |---|---|---|
-| `sift-recruiting` | `0155b31` — **deployed to Fly** 2026-09-17T20:02Z, machine version 22, image `deployment-01M2RFB4KQE82XZXGNQ13HDMVG`; served-SHA check by `dmg-sift-6a`: **MATCH** (`0155b31a…`) | #173 `first_of_function` + §5 answers + healthverity key; #174 the close-out: `match.py` re-rendered (10/10 parity vs `029156b`), `contract.json` `pool_shape` thresholds (0.2 / 0.9), `reading-a-ranking.md` rule 7 |
-| `dmg-sift` | `029156b` | #760 list-valued query side fires the override; #761 `pool_shape` (closes #749) |
+| `sift-recruiting` | `33c8bd6` — **deployed to Fly** 2026-09-17, machine version 24, image `deployment-01M2S2334V4ZJ4MKQD4T4EXVY1` (two deploys tonight: bf6ece8 then 33c8bd6, because contract.json ships in the image); served-SHA check handed to `dmg-sift-6a` | #177 the judgment ledger retired (contract **5.0.0**); #178 `company_stage` is an exclusion of `established` |
+| `dmg-sift` | `029156b` | untouched tonight; nothing in flight that touches this practice |
 
 **Standing order, 2026-09-17: merge on green, both repos, without asking.** Red or pending means do
-not, and say why. (In memory as well as here.)
+not, and say why. `dmg-sift-6a` merges in the generator under its own operator's approval.
 
-**What the served surface says now**, seven dimensions, 15 rows:
+### Decision 1 — the judgment ledger is retired (#177)
+
+The operator's reasoning, in his words: a thumbs-up/thumbs-down loop over pass/fail "tightens a
+candidate's search over time, over-indexing on mathematical nuance rather than the human nuance of
+why someone would pick a role", and "compounds into fewer results / diminishing returns from a
+headhunter's perspective". Simple over stateful; more choices over fewer; widen over narrow.
+**A rank is inferred from the candidate's stated facets and never learns from what happened to
+earlier rows.** Categorical exclusion is stated once at elicitation; the pool-shape verdict is the
+widening signal; nothing narrows on history. Where a pair stands (floated, passed, placed) is a
+CRM's job — **Loxo is the purpose-fit tool and unexplored** — or the agent's own notes, and this
+practice never reads it back.
+
+What went: `make_judgment`, `gaps_report`, the ranking trace and `/data/rankings`, `trace_id` on
+ranking replies, `pool_stats(judgments_jsonl)`, the `judgments` block in the state contract, six
+rendered scripts (`record`, `float`, `track`, `board`, `gaps`, `train`) dropped from **this
+practice's render list** — the generator is untouched and still renders them; which renders a
+practice keeps is the practice's call (operator: "it's not a shared surface") — `judgments.jsonl`,
+the stateful-board demo, and every document that told a reader to record a judgment. Contract
+4.1.0 → **5.0.0** (two tools, a field and an argument gone). ~7,100 lines removed. Parity is 4/4.
+
+What this changes in the plan: **Phase 5's 30-row gate is gone**; ranking changes are argued from
+mechanism and measured by whether the marks are true. **Phase 4.2's last step ("record every
+judgment the same day") is gone.** so-what's reveal-cost accounting now lands in the run report,
+which is the proof; Apollo's own credit usage is the second copy.
+
+**The bridge not crossed yet, by agreement:** the corpus itself (pool, profiles, targets, sourcing
+rows) still lives in this repository. It is `expected_from_agent` by the state contract's own
+name, and the served side already takes it by value; moving the canonical copy out is a two-party
+migration discipline (contract vocab changes become version handshakes; validation moves to the
+boundary) that is not worth doing until a real store exists. When Loxo (or another store) can
+produce contract-shaped records, drop the directories and this repo becomes contracts, skills,
+scripts and bindings only. Until then, treat the directories as the agent's store that happens to
+be git.
+
+### Decision 2 — corporate is the miss, not the rung (#178)
+
+Operator: *"Don't over index on stage. Corporate vs startup is a miss, startups vary intensity and
+excitement at any stage."* `company_stage` is now an **exclusion of `established`** (the one value
+meaning not on the venture ladder: public, PE-controlled, subsidiary, nonprofit); the contract kind
+flipped `membership → exclusion` in the same commit (rule 1 — the contract kind decides the rule;
+the first measurement had the marks inverted for exactly that reason).
 
 ```
-pool shape: company_stage (want): 2 of 15 satisfy it (3 state no value) — below the 20% floor,
-            so this pool is the wrong shape for that preference and the order below cannot show
-            what is not in it
-first_of_function  3 of 15 — exactly the floor, does not fire ("fewer than")
-seniority          wanted null — exempt (no preference, no claim about the pool's shape)
-stated_weights_ignored: []
+company_stage   before: satisfied 2 · missed 10 · cannot_check 3   → verdict FIRED (2 of 15)
+                after:  satisfied 5 · missed 7  · cannot_check 3   → no verdict (33%)
 ```
 
-That verdict is the honest state of this pool against this candidate: two early-stage companies
-in fifteen. It informs and switches nothing (rule 7) — the next move it points at is sourcing
-(rule 6), not trimming.
+The "wrong shape" verdict from earlier tonight was an artefact of the three-rung reading. Tebra and
+Trella stay `cannot_check` (venture-backed by ownership, rung unsourced); the decision file names
+the two fixes — source a named round, or move the preference to `company_type` — and leaves the
+call to the operator. `docs/decisions/2026-09-17-company-stage-corporate-is-the-miss.md`.
 
-**Next: Phase 3 — bindings resolve by capability (§9).** Nothing in Phase 2 remains. Before
-starting it, read the plan's Phase 3 section and the directive's §9; the Apollo enrichment in #172
-went through the connector directly, bypassing `bindings.json`, which is the defect Phase 3 names.
+**Note for the next deploy:** `contract.json` ships inside the image, so a contract change IS a
+redeploy (profiles are not; they arrive by value). #178's PR body said otherwise; the second
+deploy tonight corrected it.
 
-### What each PR was (all merged 2026-09-17)
+### Where the served surface stands, seven dimensions, 15 rows
+
+`stated_weights_ignored: []`, no pool-shape verdict, no row satisfies everything and none misses
+nothing — the normal case. Sourcing more is still the right next act, now for the plain reason
+that fifteen is few, not because a verdict says the pool is the wrong shape.
+
+**Next: Phase 3 — bindings resolve by capability (§9).** Retiring the ledger did not touch it.
+Then run the sourcing (hiring-triggers, company-discovery) for venture-backed companies in the
+candidate's segment — the first output a headhunter would call a result.
+
+### Earlier tonight — Phase 2's PRs (all merged 2026-09-17)
 
 **sift-recruiting #173 — `first_of_function`, the §5 answers, healthverity's key.**
 - The field read from all 41 records' own text, no spend: **6 true, 35 null, 0 false.** Adonis,
@@ -126,8 +173,9 @@ covered by the ceiling end, which applies to every kind; no kind-specific rule.
    because it is a query-side vocabulary and rule 3 says ask, not infer, what the candidate's stage
    appetite means for *discovery*.
 4. **`category`: whether `functional_leader` stays** — the operator's one-line call (directive §5).
-5. **Judgment ledger: 3 rows of 30.** Phase 5 onward may not claim a ranking improvement until it
-   holds thirty. Only floating, passing, placing or declining real roles grows it.
+5. **Loxo, unexplored.** The purpose-fit home for pipeline state, and (later) possibly for the
+   corpus itself. Plugs in through Phase 3's bindings on the agent's side; this practice would
+   write nothing to it and read nothing from it.
 6. **Stale worktrees in the shared `~/Dev/dmg-sift` checkout** from the previous session's
    scratchpad (`exclusion-wt`, `post2`, `pre2`, `scoping-wt` — all merged or superseded). This
    session's own three were removed after their PRs merged. `git worktree list` shows the rest;
@@ -177,7 +225,7 @@ announce before picking #746 up.
 | The operator's directive | `field-reports/2026-09-16-live-run-directive.md` |
 | Per-field reasoning (5 files now) | `docs/decisions/2026-09-1*.md` |
 
-Corpus: **15 pool / 17 staged / 9 archive**. Judgment ledger: **3 rows** (needs 30).
+Corpus: **15 pool / 17 staged / 9 archive**. No judgment ledger (retired 2026-09-17).
 
 Do **not** reach for `/loop`, workflows, or subagent fan-out. This work is sequential and the
 expensive mistakes have all come from acting before measuring.
