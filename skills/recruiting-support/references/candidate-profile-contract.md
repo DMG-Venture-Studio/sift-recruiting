@@ -11,7 +11,7 @@ eye**. The elicitation playbook is the authority on how the *content* gets fille
 |---|---|
 | `id` | Stable slug, same as the file name without `.json`. |
 | `narrative` | Flowing prose: their history as it bears on what they want next, the mandate in their framing, the soft signals. The embedding's text for this candidate — on either direction of the match, and the same field name a role carries for the same reason. |
-| `elicitation_status` | `"elicited"` once the playbook has actually been run, anything else (or absent) until then. **`float.py` refuses to float a candidate this does not mark elicited**, by name; `--unelicited` lifts the refusal and writes the escape into the ledger row's own note. A resume-only profile is a real, useful state — it is just not one you may quietly float. |
+| `elicitation_status` | `"elicited"` once the playbook has actually been run, anything else (or absent) until then. **Do not float a candidate this does not mark elicited** — the served ranking warns by name, and the retired `float.py` used to refuse outright. A resume-only profile is a real, useful state — it is just not one you may quietly float. |
 | `market` | The market this person is in, in their own framing. The sourcing sweep's segments derive from the practice's standing market plus every value stated here, so a new candidate whose market is not in the sweep's list is what makes that list stale. |
 
 ## Preferences (optional, but validated when present)

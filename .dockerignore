@@ -6,11 +6,10 @@
 # repository is not a published image layer, and this server does not even clone it any more
 # (#157: a corpus arrives by `load_corpus(records)`, never by a repository this image reads). A
 # Docker build context is read off this filesystem regardless, so this list has to name
-# `profiles/`, `judgments.jsonl` and the `*.embeddings.json` caches itself. Résumés and job
+# `profiles/` and the `*.embeddings.json` caches itself. Résumés and job
 # descriptions do not belong in a registry, and neither do vectors computed from them.
 pool/
 profiles/
-judgments.jsonl
 *.embeddings.json
 rankings/
 # Run records carry the corpus by another route: a capture of `list_board_openings(content=true)`

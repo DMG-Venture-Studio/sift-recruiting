@@ -235,7 +235,8 @@ is read-only or pure compute* — so a deployment holding the résumés never be
 **This paragraph said "read-only apart from the ledger append" until #62, and it had been wrong
 since the day #61 landed.** That append became `make_judgment`, which returns the row for the
 practice to append in its own repository, so the count of served writes went from one to **zero**
-while this sentence went on claiming one. The trigger underneath it — *if `tool-contract.md` ever
+while this sentence went on claiming one (and on 2026-09-17 `make_judgment` itself was retired
+with the judgment ledger, so the served surface now shapes no row at all). The trigger underneath it — *if `tool-contract.md` ever
 lists a second write, this paragraph is the one that went stale* — could only fire upward, and the
 change that actually falsified the paragraph went the other way. **A trigger stated as a
 one-directional inequality is half a trigger.** So, as an equality: the number of writes

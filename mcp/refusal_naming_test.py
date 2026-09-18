@@ -7,7 +7,7 @@
 #160's done-means, mechanized: `contract.json`'s `refusal` requirement says a refusal is a value
 under `refused` that names what was missing or wrong in the caller's own terms. This walks the
 refusal path of every served tool that can be triggered without a network call or a durable write
-(a `$RECRUITING_CORPUS_CACHE_DIR`/`$RECRUITING_RANKINGS_DIR` scoped to a temp directory, #157 —
+(a `$RECRUITING_CORPUS_CACHE_DIR` scoped to a temp directory, #157 —
 there is no pool/bench directory of this server's own any more), and reds on any `refused` string
 that names nothing a caller could act on.
 

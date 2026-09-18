@@ -65,8 +65,11 @@ the decision and switches nothing.
 - **contract.json** — which fields become marks, with what vocabulary. Declaring a field is what
   makes it checked.
 - **mark** — one dimension's verdict on one role. Marks never filter silently.
-- **judgment ledger** — `judgments.jsonl`; nothing may claim a ranking improvement until it holds
-  thirty rows.
+- **no judgment ledger** — retired 2026-09-17 (operator's decision). A rank is inferred from the
+  candidate's stated facets and never learns from what happened to earlier rows: a pass/fail loop
+  over-indexes on score decimals and compounds into fewer results. Where a pair stands is a CRM's
+  job or the agent's notes; nothing here records or reads it. A ranking change is argued from
+  mechanism and measured by whether the marks are true, never by outcome rows.
 
 ## What this repo is responsible for, and what it is not
 
@@ -148,7 +151,7 @@ Board hosts differ in whether they even 404 a fabricated id — Workday, Greenho
 # the gate — targets, registration order, links, citations, manifest
 uv run --script tools/relock.py
 
-# render parity (nine of ten scripts should match; any drift means re-render, never hand-edit)
+# render parity (all four kept scripts should match; any drift means re-render, never hand-edit)
 SIFT_GENERATOR=/Users/fili/Dev/dmg-sift uv run --python 3.13 --no-project \
     --with-editable /Users/fili/Dev/dmg-sift python tools/render_scripts.py [--write]
 

@@ -139,16 +139,14 @@ none of it is optional:
 3. **The consumer's gate says go.** A reveal is never implied by the card being good, and it is
    never this practice's own call to make — Tower's part holds the tool and asks the person.
 4. **Measure the balance after** and write down what the meter did, not what you expected it to do.
-5. **The ledger row lands, and only then may the value appear in a card.** Row first, then value.
+5. **The reveal is written down, and only then may the value appear in a card.** The run report
+   (`report.md`) states, the day it happens and never reconstructed later: the person's Apollo id,
+   the domain, the estimated credit cost per `connectors/apollo.connector.json`, the actual cost
+   measured (balance before and after), and when the operator confirmed. It lands in whatever the
+   practice keeps its pipeline in; nothing in this repository records acts any more (the judgment
+   ledger was retired 2026-09-17), and Apollo's own credit usage is the second copy.
 
-```
-record.py record --ledger judgments.jsonl --candidate <id> --role <role side> \
-  --judgment floated --unlisted --recorded <today> \
-  --note "reveal: <person apollo_id> at <domain>. Estimated <n> credit(s) per connectors/apollo.connector.json; actual <n> measured (<before> -> <after> consumed). Operator confirmed <when>."
-```
-
-**No `reveal:` row means nothing was revealed** — that absence is the proof, which is why the row is
-written the day it happens and never reconstructed later.
+**No reveal in the report means nothing was revealed** — that absence is the proof.
 
 ## The self-review pass — over the actual card, out loud, in order
 

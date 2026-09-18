@@ -14,7 +14,7 @@ is left is a list with a header.
 
 **Format-agnostic on purpose.** These rules hold whether the output is a page, a PDF, a Slack
 message or an email. Layout, typography and rendering are not this skill's business — the
-practice's data-then-skill split applies (`board.py` emits data; the agent draws the page).
+practice's data-then-skill split applies (the scripts emit data; the agent draws the page).
 
 The single worked example is `assets/Scott_Greenhagen_Role_Brief_2026-09-01.pdf`: six PHP/Laravel
 roles prepared for one recruiter about one candidate. Every rule below is quoted from it. Read
@@ -44,7 +44,7 @@ Build the brief only from what the data carries. Each surface answers a differen
 | Liveness as of today, staleness against the 60-day window, roles closing within 14 days | `verify.py verify` |
 | The verification method, the board API that settled it, and the honest kills | the sweep's report, plus each record's `verifier` and `evidence` |
 | What a role demands of the candidate — the credential gates nothing marks | each record's `requirements`, read off the record |
-| Where a pair already stands: floated, passed, days live | `board.py build --json`, `track.py track` |
+| Where a pair already stands: floated, passed, days live | your own pipeline (a CRM, or your notes) — nothing in this repository records it since 2026-09-17 |
 | Comp, location, posting dates, stated deadline | the record's own fields — `closes` only when the posting stated one |
 
 Three standing rules over all of it:
@@ -82,8 +82,9 @@ rewrite, not a caveat.
 
 Hand over the brief plus one short line of what it rests on: how many records were ranked, the
 model that ranked them, the date and method of verification, and anything the reader was asked to
-settle themselves. Then record any float that follows through `record.py` — the brief is a
-document, not a judgment, and the ledger only accumulates if captured.
+settle themselves. Any float that follows is recorded wherever you keep your pipeline, never
+here — the brief is a document, not a judgment, and the ranking is not changed by what you do
+with it.
 
 ## Error handling — the refusals a caller meets
 
@@ -107,7 +108,7 @@ document, not a judgment, and the ledger only accumulates if captured.
 - **Layout and rendering.** Two-column, one-page, PDF, HTML, Slack — a separate concern, chosen per
   delivery. The worked example's format is one instance of these rules, not the rules.
 - **Finding and verifying postings** — `../posted-demand/SKILL.md`.
-- **Building the profile, ranking, marks, the ledger, outreach floors** —
+- **Building the profile, ranking, marks, outreach floors** —
   `../recruiting-support/SKILL.md`. This skill consumes their output and adds no verbs of its own.
 
 ## Read next

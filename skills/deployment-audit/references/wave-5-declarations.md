@@ -11,6 +11,12 @@ reversed** — the manifest declares what the AGENT owns and publishes no tool a
 tool list is the one that settles it, and `upsert_target` is not on it. See
 `../../recruiting-service/references/tool-contract.md`'s own wave-5 section for the full statement.
 
+**Since 2026-09-17 there is less still to audit.** The judgment ledger is retired: `make_judgment`
+and `gaps_report` are gone, the served surface shapes no row at all, and `/data/rankings` no
+longer exists — the volume holds the pushed corpus and its embedding caches, nothing else. The
+paragraph below describes the trace directory as it was; a `/data/rankings` found on a volume
+today is dead weight from before the retirement, evidence of nothing current, safe to delete.
+
 **What that changes for an audit of the volume.** The question "who wrote these rows" no longer has
 a version this deployment can even be suspected of: no served tool appends to a ledger, so a
 judgment row's provenance is a commit in the practice's own repository, where an author and a date

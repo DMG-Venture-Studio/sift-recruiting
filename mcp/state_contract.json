@@ -325,8 +325,7 @@
         "declared_by": "#77",
         "document": "skills/recruiting-support/SKILL.md (The warmth record)",
         "readers": [
-          "skills/so-what/scripts/pairs.py (`read_warmth`)",
-          "skills/recruiting-support/scripts/float.py (`read_warmth`)"
+          "skills/so-what/scripts/pairs.py (`read_warmth`)"
         ],
         "row_keys": [
           "entity",

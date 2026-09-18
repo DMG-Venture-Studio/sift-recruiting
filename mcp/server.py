@@ -570,7 +570,7 @@ def _profile_warnings(raw: object) -> list[str]:
     if str(raw.get("elicitation_status", "")) != "elicited":
         warnings.append(
             "this profile is not marked elicited, so its preferences were not gathered through the "
-            "playbook and float.py would refuse to float this candidate without --unelicited; the "
+            "playbook; do not float this candidate on the strength of them. The "
             "ranking still ran, and every preference on it is one nobody confirmed"
         )
     if not str(raw.get("resume_source", "")).strip():
@@ -655,8 +655,8 @@ def _rendered(name: str):
 def _id_of(path: Path) -> str:
     """The id one record file carries: its own `id`, else its filename stem.
 
-    `record.py`'s `corpus_ids` in the path-to-id direction, and one clause further on the one case
-    the two differ: a file that will not parse is *skipped* there (named in `skipped`, contributing
+    The generator's own id rule in the path-to-id direction, and one clause further on the one
+    case the two differ: a file that will not parse is *skipped* there (named in `skipped`, contributing
     no id) and gets its filename stem here. The clause is deliberate and it is the safer direction
     for this caller — an unreadable file keeps an id, so it stays in the pool where `match.py`
     reports it nonconforming, and a caller who names that stem in `exclude` gets what they asked

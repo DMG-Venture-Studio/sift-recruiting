@@ -1,5 +1,13 @@
 # The calls that succeed and produce nothing
 
+> **Retired surface, kept as an audit record (2026-09-17).** `make_judgment`, `record.py`,
+> `float.py`, `gaps.py` and `train.py` no longer exist in this practice: the judgment ledger was
+> retired, because a rank is inferred from the candidate's stated facets and never learns from what
+> happened to earlier rows. Sections 1–3 below describe how a judgment row could succeed silently
+> while that surface existed. The lesson — a call that succeeds and produces nothing any reader
+> can use is the failure to look for — outlives the surface, which is why this file stays.
+
+
 A refusal is easy to handle: it names itself. These are the opposite — a valid response, a real
 row, and nothing downstream will ever read it. Each one below is a **noop with a success receipt**:
 the same shape as a program whose import was never wired, which runs, returns, and quietly does

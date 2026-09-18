@@ -74,9 +74,11 @@ the decision and switches nothing.
   value, which is why vocabulary, records and profile must always land in one commit.
 - **mark** — one dimension's verdict on one role. Marks never filter silently: a role that misses
   still appears, carrying the reason.
-- **judgment ledger** (`judgments.jsonl`) — every float, pass, place and decline, recorded the day
-  it happens. It is the ground truth later improvements are measured against, and nothing may
-  claim a ranking improvement until it holds thirty rows.
+- **no judgment ledger** — retired 2026-09-17. A rank is inferred from the candidate's stated
+  facets and never learns from what happened to earlier rows; a pass/fail loop over-indexes on
+  score decimals and compounds into fewer results, which is the opposite of what a headhunter
+  needs. Where a pair stands (floated, passed, placed) lives wherever the practice keeps its
+  pipeline, and nothing here reads it back.
 
 ### What it deliberately does not do
 
@@ -97,8 +99,8 @@ first-time reader wants are `recruiting-support` (preference elicitation, the JD
 company research moves, how to read a ranking), `posted-demand` (how to hunt and verify postings
 on employers' own boards, and the agency rule that keeps a fishing trip out of the pool), and
 `role-brief` (turning the result into a brief prepared for one named reader making one decision).
-Ten scripts under `skills/recruiting-support/scripts/` compute what judgment cannot — embeddings,
-similarity, marks that never filter silently, and one validated path into the judgment ledger.
+Four scripts under `skills/recruiting-support/scripts/` compute what judgment cannot — embeddings,
+similarity, marks that never filter silently, liveness and churn, and sourcing coverage.
 `mcp/server.py` exposes the same work as MCP tools for an agent that speaks protocol, by driving
 those same scripts.
 
@@ -114,10 +116,9 @@ against it → drop in `pool/` → build the candidate profile via the elicitati
         --query profiles/<id>.json --pool pool/ --contract contract.json --json \
         > rankings/<id>.json
 
-Then act on a pair with `float.py` (which records the judgment through `record.py`), or build the
-whole bench's state with `board.py build`. Record every float/pass/place/decline the day it
-happens — `judgments.jsonl` is the ground truth every later improvement is built from, and
-`train.py` unlocks at thirty two-sided rows.
+Read the pool-shape verdict before the first row, then show the whole slate. What you then do
+with a pair — float it, pass, place — is recorded wherever you keep your pipeline, never here, and
+the next ranking is not changed by it.
 
 The other files at the root are decisions, not data: `embedding.json` (which model, and the
 measurement behind it), `contract.json` (which dimensions become marks, and — under `query_fields` — what a candidate profile's `category` and `search_plan` must look like), `bindings.json` (which of

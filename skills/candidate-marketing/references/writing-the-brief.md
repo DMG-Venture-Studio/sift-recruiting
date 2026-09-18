@@ -23,5 +23,6 @@ not the second. The four things it will not let you skip:
 
 **The brief is a document, not a record.** Nothing writes it into a store, the same way `role-brief`
 writes nothing: layout and delivery are a separate concern, chosen per hand-off. What persists from
-this motion is `buyers[]` on the target and, once the buyer answers, a row in the ledger through
-`record.py`.
+this motion is `buyers[]` on the target and, once the buyer answers, whatever the practice keeps
+its pipeline in (nothing in this repository records it; the judgment ledger was retired
+2026-09-17).

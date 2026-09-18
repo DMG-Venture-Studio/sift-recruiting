@@ -192,5 +192,5 @@ Named openly, so a second worked example knows what to look for:
 - **The large-set case.** Six entries fit one page and one reading. Whether verdict-per-entry
   survives twenty entries, or forces a tiered structure, is unknown.
 - **Warmth and pipeline state.** No entry here carried a relationship or a prior judgment. How
-  `relationships.jsonl` warmth and `track.py` state enter an entry without becoming clutter is
+  `relationships.jsonl` warmth and pipeline state (a CRM's, since 2026-09-17) enter an entry without becoming clutter is
   untested.
