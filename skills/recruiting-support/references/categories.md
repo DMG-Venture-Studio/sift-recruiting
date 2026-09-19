@@ -32,7 +32,7 @@ is the finding, not a wasted sweep. A motion skipped produces no rows, and no ro
 indistinguishable from a market nobody looked at; a motion run produces `NOTHING_POSTED` against a
 stated expectation, which is a sentence you can show the candidate. Same reason
 `candidate-marketing` runs for an `ic`: its buyer list is short and local (the hiring manager at a
-stack-matched discovery target), and running it is what makes "nobody is posting, and here is who
+key-matched discovery target), and running it is what makes "nobody is posting, and here is who
 to approach anyway" a result rather than an assumption.
 
 ## The three properties, and their closed vocabularies
