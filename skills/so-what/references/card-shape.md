@@ -60,8 +60,10 @@ Three clauses, and each one cites (rule 4 of both parent skills, and it does not
    `implied_seat` / `buyer_led`: the confirmed event, citing `events[].url` and its `confirmed_by`.
    On `posting`: **the live posting itself**, citing the req and the date you re-read the board —
    the posting *is* the evidence, which is why the branch needs no event. Where the target is
-   `origin: discovery`, `stack.evidence[].url` is what put it on file, and it supports the stack
-   claim only — never a claim about timing.
+   `origin: discovery`, `discovery_key.evidence[].url` is what put it on file, and it supports that
+   key's claim only — never a claim about timing. Name the `kind` in the sentence: "they run this
+   stack" and "they operate in this segment" are different strengths of claim, and a reader who is
+   not told which one cannot weigh it.
 2. **For this candidate** — cites `profiles/<id>.json#narrative`, a `preferences[n].answer_literal`
    (their own words), or `elicitation_notes.<key>`, with the `elicited` date.
 3. **Given this trigger** — what the event implies about *timing*. A round funds seats within

@@ -83,10 +83,19 @@ from a résumé, like every other field on this page:
   it (`categories.md`'s `posted-demand` column, every row: "from the profile"); `search-init`
   derives it into `search_plan.posted_demand.titles`.
 - **`stack`** — the named technologies, a list of strings, `null` for a category `categories.md`
-  marks with no stack (`executive`, `over_market_executive`), with
-  `elicitation_notes.stack.answer_literal` carrying what they actually said. `company-discovery`
-  reads it (`categories.md`'s `company-discovery` column); `search-init` derives it into
-  `search_plan.company_discovery.stack`, and it is the one cell the `ic` row marks **required**.
+  marks with no stack (`functional_leader`, `executive`, `over_market_executive`), with
+  `elicitation_notes.stack.answer_literal` carrying what they actually said. `search-init` derives
+  it into `search_plan.company_discovery.stack`, and it is the one cell the `ic` row marks
+  **required**.
+
+  **A null `stack` is an answer, not a gap** (2026-09-18,
+  `field-reports/2026-09-18-company-discovery-generalization-audit.md`). It is one of four
+  *discovery keys* — the company attribute `company-discovery` inverts from — and
+  `search_plan.company_discovery.keys` names which kinds a category uses. A leader's keys are
+  `segment` (from this profile's own `market` and `sector`) and `enterprise_system` (their own
+  words about the system of record they have run). Asking a leader for a technology stack to fill
+  the field manufactures a preference they do not hold, which is rule 4's inferred-preference
+  failure; the category table already answered it.
 
 Both are declared under `contract.json`'s `query_fields` beside `category`, so `validate_record`
 sees a wrong shape by name rather than silently accepting one. A profile with a `category` and no
@@ -106,7 +115,7 @@ motion asks for **this** person.
   "buyer": ["ceo_board", "investor"],
   "posted_demand":      {"titles": ["CIO", "Chief Information Officer", "SVP Technology"], "boards": "all"},
   "hiring_triggers":    {"kinds": ["new_ceo", "exec_departure", "pe_platform", "carve_out", "growth_round"], "sectors": ["healthcare", "healthcare_adjacent", "life_sciences"]},
-  "company_discovery":  {"stack": null, "stage": ["growth", "hypergrowth"], "headcount": ["200,1000", "1000,5000"]},
+  "company_discovery":  {"keys": ["segment", "enterprise_system"], "stack": null, "stage": ["growth", "hypergrowth"], "headcount": ["200,1000", "1000,5000"]},
   "candidate_marketing":{"buyers": ["pe_operating_partners", "vc_talent_partners", "post_round_ceos"], "comp_structure": {"cash_floor_stated": true}},
   "coverage":           {"window_days": 30, "expected_thickness": 1},
   "lanes": [

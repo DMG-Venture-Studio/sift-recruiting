@@ -1,5 +1,5 @@
 {
-  "version": "5.1.0",
+  "version": "5.2.0",
   "refusal": {
     "requirement": "Every refusal is a value on the reply under `refused`, never an exception, and names what was missing or wrong in the caller's own terms -- the file, the JSON path, the line, the id, or the field -- and where the next step is.",
     "enforced_by": "mcp/refusal_naming_test.py"
@@ -153,6 +153,15 @@
         "company_discovery": {
           "required": true,
           "shape": {
+            "keys": {
+              "required": true,
+              "vocabulary": [
+                "stack",
+                "enterprise_system",
+                "segment",
+                "ownership"
+              ]
+            },
             "stack": {},
             "stage": {
               "vocabulary": [

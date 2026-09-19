@@ -6,7 +6,7 @@ spec §8 fixes, each with the block it is handed:
 ```
 1. run   posted_demand        {"titles": [...], "boards": "all"}
 2. run   hiring_triggers      {"kinds": [...], "sectors": [...]}
-3. run   company_discovery    {"stack": [...], "stage": [...], "headcount": [...]}
+3. run   company_discovery    {"keys": [...], "stack": [...], "stage": [...], "headcount": [...]}
 4. run   candidate_marketing  {"buyers": [...], "comp_structure": {...}}
 5. read  coverage             — the reading per candidate, not a motion
 ```
@@ -27,7 +27,7 @@ move:
 ```
 priya-backend-ic.json:
   ...
-     coverage: [motion=posted-demand] SOURCE_EXHAUSTED — widen to company-discovery for this stack, add boards
+     coverage: [motion=posted-demand] SOURCE_EXHAUSTED — widen to company-discovery on this candidate's own keys, add boards
 dana-enterprise-cio.json:
      coverage: no sourcing.jsonl rows are scoped to dana-enterprise-cio — nothing has swept for them
                yet. Not the same thing as NOTHING_POSTED.

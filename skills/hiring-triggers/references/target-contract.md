@@ -37,7 +37,7 @@ is the evidence for why this company, and `so-what` reads it.
     "executive": ["CIO/CTO upgrade within 12 months"],
     "over_market_executive": ["COO/President if this is a platform play"]
   },
-  "stack": {"value": ["php", "laravel"], "evidence": [{"url": "https://engineering.acmehealth.com/…", "note": "engineering blog, 2025"}]},
+  "discovery_key": {"kind": "stack", "value": ["php", "laravel"], "evidence": [{"url": "https://engineering.acmehealth.com/…", "note": "engineering blog, 2025"}]},
   "sector": "healthcare",
   "company_type": "pe_vc_portfolio",
   "company_stage": "growth",
@@ -187,7 +187,7 @@ never disagree about what `growth` means:
 | `sector` | string \| null | Same vocabulary as the JD contract: `healthcare`, `life_sciences`, `industrial`, snake_case, consistent across the pool. |
 | `company_type` | `pe_vc_portfolio` \| `corporate` \| `consulting` \| `other` \| null | Ownership/operating shape, not industry. |
 | `company_stage` | `hypergrowth` \| `growth` \| `established` \| `turnaround` \| null | Two independent signals before `hypergrowth`; one signal is `growth` (`../../recruiting-support/references/company-research-moves.md`). |
-| `stack` | `{value: [...], evidence: [{url, note}]}` \| null | What this company actually runs. **The evidence is the field** — a stack claimed without it is the guess `company-discovery` exists to avoid, and it is the one thing an `ic` fan-out turns on. |
+| `discovery_key` | `{kind, value: [...], evidence: [{url, note}]}` \| null | **The company attribute this record was found by**, and the evidence for it. `kind` is `stack`, `enterprise_system`, `segment` or `ownership` (`../../company-discovery/SKILL.md`'s step 0). **The evidence is the field** — a key claimed without it is the guess `company-discovery` exists to avoid, and on `kind: stack` it is the one thing an `ic` fan-out turns on. Replaced the `stack`-only field on 2026-09-18 (`field-reports/2026-09-18-company-discovery-generalization-audit.md`): three of four categories state `stack: null`, so a stack-shaped field described one candidate shape and excluded three. |
 | `board` | `{kind, slug}` \| null | `kind` is `greenhouse` \| `ashby` \| `lever` \| `workday`; `slug` is what the ATS API takes. Null when the slug hunt failed — which is itself worth recording, because it means postings here will never be verifiable through an API. |
 | `evidence` | array of `{url, note}` | The research trail behind every structured claim above, exactly as a JD record carries it. |
 

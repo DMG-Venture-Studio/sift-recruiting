@@ -40,8 +40,9 @@ sources have run dry — a re-plan that reports a move and changes no parameter.
   left to lift, and saying "widened" would be a rewrite that changed nothing.
 - When every block a reading names is already at the union, the plan cannot be widened further.
   That is the honest end of this ladder: the next move is a conversation, not a parameter.
-- A block whose value is the candidate's own elicited answer — `company_discovery.stack`,
-  `posted_demand.titles`, `hiring_triggers.sectors` — is never widened, and naming one in the table
+- A block whose value is the candidate's own elicited answer — `company_discovery.stack` and the
+  values behind its other `keys`, `posted_demand.titles`, `hiring_triggers.sectors` — is never
+  widened, and naming one in the table
   above is refused by `plan.py` rather than applied. Widening one would replace what the person said
   with what the table permits, which is the elicited-not-inferred rule broken from the other end.
 

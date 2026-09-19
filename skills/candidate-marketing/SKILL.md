@@ -21,7 +21,7 @@ than a record, and the only one whose reader is outside this practice.
 
 **The motion runs for every category**, and the category configures who the buyers are
 (`../recruiting-support/references/categories.md`). For an `ic` the list is short and local — the
-hiring manager at a stack-matched discovery target. For an `over_market_executive` it is the whole
+hiring manager at a key-matched discovery target. For an `over_market_executive` it is the whole
 sponsor side, because their package is above what any posting will state and no posting will ever
 name the seat. Running it is what turns "nobody is posting" from an assumption into a result.
 

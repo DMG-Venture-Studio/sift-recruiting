@@ -61,7 +61,8 @@ checked against** (missing data). Seven rules:
    **This is the same argument the sourcing skills are built on, at the other end of the pipe.**
    `posted-demand` sweeps postings that exist; `hiring-triggers` writes a target from a funding
    round, a CEO change or a carve-out **where no posting exists yet**; `company-discovery` starts
-   from a stack and finds companies running it. All three widen the field from different angles,
+   from an attribute of the company — a stack, an enterprise system, a market segment or an
+   ownership shape — and finds the companies that carry it. All three widen the field from different angles,
    for the same reason: a practice that only surfaces perfect, posted fits surfaces almost nothing
    most weeks. Widen at sourcing, annotate at marking, show everything at presentation — narrowing
    never happens in the machinery, only in the candidate's own head, which is where it belongs.

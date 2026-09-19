@@ -18,8 +18,8 @@ illustration, is authoritative):
 | `sweep` | This sweep's own ISO timestamp — the same value on every row of one sweep. |
 | `motion` | Always `"posted-demand"` for this skill. |
 | `source` | What was actually asked: a board slug's own name (`greenhouse`, `ashby`, `lever`, `workday`) or `apollo-people-search` for the second rung. |
-| `query` | What was actually asked or matched — not a summary. A board slug hit is the title string or slug asked; a board read that matched on the plan's `company_discovery.stack` instead of a title is `stack:<the term>` (`what-to-sweep.md`), so a reader can tell the two apart without a tenth key. |
-| `returned` | How many of the records this source handed back matched **this row's one candidate** — their own titles or stack terms (`what-to-sweep.md`'s union rule). Never the read's raw total copied onto every candidate a shared read served. |
+| `query` | What was actually asked or matched — not a summary. A board slug hit is the title string or slug asked; a board read that matched on a term-shaped discovery key instead of a title is `<kind>:<the term>` (`what-to-sweep.md`), so a reader can tell the two apart without a tenth key. |
+| `returned` | How many of the records this source handed back matched **this row's one candidate** — their own titles or key terms (`what-to-sweep.md`'s union rule). Never the read's raw total copied onto every candidate a shared read served. |
 | `new_to_pool` | How many of that candidate's own matches were new to `pool/`. |
 | `dead_on_verify` | How many of that candidate's own matches were already closed when the ATS API was asked. |
 | `excluded` | How many of that candidate's own matches this sweep's own rules kept out — the agency diversions, both the ones written as `agency_posting` events and the ones dropped with a report line. |

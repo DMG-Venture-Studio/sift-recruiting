@@ -153,7 +153,7 @@
   ],
   "credentials": [],
   "search_plan": {
-    "written": "2026-09-17",
+    "written": "2026-09-18",
     "demand_visibility": [
       "posted",
       "trigger_inferred"
@@ -210,6 +210,10 @@
       ]
     },
     "company_discovery": {
+      "keys": [
+        "segment",
+        "enterprise_system"
+      ],
       "stack": null,
       "stage": [
         "growth",

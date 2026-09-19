@@ -48,11 +48,17 @@ profile" (`categories.md`'s table):
 
 4. **"What seat names would you want to be posted under?"** — `titles`, a list, in their words
    (`elicitation_notes.titles.answer_literal`). `posted-demand` reads this for every category.
-5. **"What named technologies?"** — asked only when the category has a stack at all
-   (`categories.md` marks `executive` and `over_market_executive` with none); `stack`, a list, or
-   `null` when the category carries none, with `elicitation_notes.stack.answer_literal`.
-   `company-discovery` reads this, and it is the one cell the `ic` row requires — an `ic` profile
-   with no `stack` is what makes `search-init` refuse rather than plan.
+5. **"What named technologies?"** — asked only of an `ic`, the one category `categories.md` gives a
+   stack; `stack`, a list, with `elicitation_notes.stack.answer_literal`. An `ic` profile with no
+   `stack` is what makes `search-init` refuse rather than plan.
+
+   **Ask a leader the other question instead, not this one.** `company-discovery` inverts from a
+   *discovery key*, and a leader's kinds are `segment` and `enterprise_system`
+   (`categories.md`'s `keys` cell). The segment is already answered by `market` and `sector`; the
+   system of record is the one thing left to ask — *"which systems have you run a function on?"* —
+   and it belongs in `elicitation_notes` in their own words. A leader answering "none" here is a
+   real answer, and it leaves the `segment` key doing the work. Never ask a leader for a
+   technology stack to fill the field: that manufactures a preference they do not hold (rule 4).
 
 **A category is not a filter.** Nothing is excluded from a ranking for being the wrong category; it
 configures what each sourcing motion asks and what counts as confirmation. Say that if the candidate
@@ -152,8 +158,10 @@ Fill `assets/candidate-profile.template.json`:
   a plan derived from a guessed category is wrong in a way that looks fine.
 - `titles` — the seat names, a list, with `elicitation_notes.titles.answer_literal`. Nothing
   downstream can recover a guess here either: `search-init` reads it for `posted_demand.titles`.
-- `stack` — the named technologies, a list, or `null` for a category with none, with
-  `elicitation_notes.stack.answer_literal`. `search-init` reads it for `company_discovery.stack`.
+- `stack` — the named technologies, a list, or `null` for a category with none (every category but
+  `ic`), with `elicitation_notes.stack.answer_literal`. `search-init` reads it for
+  `company_discovery.stack`; a null one is an answer, and the plan's `keys` names what that
+  candidate is discovered by instead.
 - `answer_literal` fields — where the template asks for them, keep the candidate's actual words.
   Two months later, "they said PE felt like a meat grinder" beats `company_type: corporate`.
 

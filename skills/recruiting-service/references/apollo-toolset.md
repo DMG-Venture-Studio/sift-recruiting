@@ -74,10 +74,11 @@ DETECTION, and detection is `connectors/edgar.openapi.json`'s `form_d` query and
 
 ## Per motion
 
-**`company-discovery`** (#20) calls `apollo_people_search`'s technology filter
-(`currently_using_any_of_technology_uids`, plus the domain once known) to *confirm* a company a
-public surface already named — free, and never the only evidence: `stack.evidence` still needs the
-surface citation. `apollo_enrich` is not in the consumer's part today; a stage or headcount fact
+**`company-discovery`** (#20) calls the free organization lookup to *confirm* a company a public
+surface already named — the attribute filters it takes are the four discovery-key kinds' own
+(`currently_using_any_of_technology_uids` for a stack, keyword tags and industry codes for a
+segment, plus headcount bands and the domain once known) — free, and never the only evidence:
+`discovery_key.evidence` still needs the surface citation. `apollo_enrich` is not in the consumer's part today; a stage or headcount fact
 this motion cannot get for free is left `null` or filled from public research and cited.
 
 **`candidate-marketing`** (#21) resolves a firm's domain from the release itself first — it is free

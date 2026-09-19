@@ -24,7 +24,7 @@
     "<seat names this person would be posted under, elicited, never lifted from a r\u00e9sum\u00e9>"
   ],
   "stack": [
-    "<named technologies, elicited; null for a category categories.md marks with no stack (executive, over_market_executive)>"
+    "<named technologies, elicited; null for every category but ic — categories.md gives only ic a stack, and a null here is an answer, not a gap: search_plan.company_discovery.keys names what that candidate is discovered by instead>"
   ],
   "elicitation_notes": {
     "category": {
@@ -34,7 +34,7 @@
       "answer_literal": "<what the candidate actually said when asked what seat names they'd want to be posted under>"
     },
     "stack": {
-      "answer_literal": "<what the candidate actually said when asked which named technologies; omit for a category with no stack>"
+      "answer_literal": "<what the candidate actually said when asked which named technologies; omit for a category with no stack, and record the systems-of-record answer here instead where one was given>"
     }
   },
   "elicited": "<ISO date of the elicitation conversation>",

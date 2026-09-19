@@ -36,13 +36,16 @@ derived by `search-init` from the candidate's category and elicited preferences:
   reflects what the candidate said.
 - **Sweeping for more than one profile at once unions their titles into one board fetch**, but the
   ledger still gets **one `sourcing.jsonl` row per candidate it served**, each scoped to that one
-  candidate id and stating only what matched *their own* titles or stack terms (`sourcing-jsonl.md`,
+  candidate id and stating only what matched *their own* titles or key terms (`sourcing-jsonl.md`,
   #105) — never one row whose `scope` lists several ids and whose counts get credited to every one
   of them, even the ones a returned record does not fit.
-- **A board read also matches on the plan's `company_discovery.stack` terms**, not titles alone: a
+- **A board read also matches on the plan's term-shaped discovery keys**, not titles alone: a
   posting whose title matches none of `posted_demand.titles` still counts if its body names one of
-  `company_discovery.stack`'s terms (case-insensitive substring; a null or empty `stack` matches
-  nothing extra). BetterHelp's *Full Stack Software Engineer* named "Laravel (PHP)" in its body and
-  nothing in its title — a title-only sweep misses it. Record which vocabulary matched, not a
-  blended string: `sourcing.jsonl`'s `query` value is `title:<the title>` for a title match or
-  `stack:<the term>` for a stack match (`sourcing-jsonl.md`).
+  the terms behind a `stack` or `enterprise_system` key (case-insensitive substring; an absent term
+  matches nothing extra). BetterHelp's *Full Stack Software Engineer* named "Laravel (PHP)" in its
+  body and nothing in its title — a title-only sweep misses it. **A `segment` or `ownership` key
+  does not feed this match**, ruled 2026-09-18 with the key's generalization: those name a market or
+  an owner, not words a posting body says, and matching on them would pass every posting at a
+  healthcare company. They widen the *company* list, which is `company-discovery`'s job, not this
+  one's. Record which vocabulary matched, not a blended string: `sourcing.jsonl`'s `query` value is
+  `title:<the title>` for a title match or `<kind>:<the term>` for a key match (`sourcing-jsonl.md`).

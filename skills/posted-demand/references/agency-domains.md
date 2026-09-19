@@ -65,8 +65,8 @@ nine keys, no others:
 | `sweep` | The sweep's own ISO timestamp. Every row of one sweep carries the same one — that is what makes a trend across sweeps computable. |
 | `motion` | The motion that produced the row, in this repository's words: `posted-demand`, `hiring-triggers`, `company-discovery`, `candidate-marketing`. |
 | `source` | The thing looked at: `greenhouse`, `ashby`, `lever`, `workday`, `hn-algolia`, `apollo-people-search`, `globenewswire/financing`, `edgar/8-k`. Whatever the report should be able to name when it says one went quiet. |
-| `query` | What was actually asked or matched — the title string, the board slug, the trigger brief. Not a summary of it. A `posted-demand` board read that matched on the plan's `company_discovery.stack` rather than a title records `stack:<the term>` instead (`what-to-sweep.md`). |
-| `returned` | How many of the source's records matched **this row's one candidate** — their own titles or stack terms. A read shared across several candidates writes one row per candidate, each with its own share, never the read's raw total on every row (#105). |
+| `query` | What was actually asked or matched — the title string, the board slug, the trigger brief. Not a summary of it. A `posted-demand` board read that matched on a term-shaped discovery key rather than a title records `<kind>:<the term>` instead (`what-to-sweep.md`). |
+| `returned` | How many of the source's records matched **this row's one candidate** — their own titles or key terms. A read shared across several candidates writes one row per candidate, each with its own share, never the read's raw total on every row (#105). |
 | `new_to_pool` | How many of that candidate's own matches were new. This is the numerator of yield and, summed across a window, the whole thickness number. |
 | `dead_on_verify` | How many of that candidate's own matches were already closed when the ATS API was asked. |
 | `excluded` | **How many of that candidate's own matches this repository's own rules kept out — which here means the agency diversions**, both the ones that became `agency_posting` events and the ones that were dropped with a line in the report. |
