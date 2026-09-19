@@ -21,7 +21,7 @@ does.
 
 **One thing worth saying that the column cannot**: the `ic` row names a single class, and that is the
 point rather than an oversight. For a working engineer the buyer is the hiring manager at a
-stack-matched discovery target — the list is short and local, and running the motion anyway is what
+key-matched discovery target — the list is short and local, and running the motion anyway is what
 makes "nobody is posting, and here is who to approach" a result rather than an assumption
 (`categories.md`).
 

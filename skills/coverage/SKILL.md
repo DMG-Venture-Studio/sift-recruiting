@@ -19,7 +19,7 @@ re-derives the arithmetic, only states what to do about what it already says.
 
 In one example: an IC's sweep found nine new records this month against an expected eight — enough
 — but the later half of the window yielded a fifth of the earlier half, so the reading is
-`SOURCE_EXHAUSTED` and the move is *widen to company-discovery for this stack, add boards*. The
+`SOURCE_EXHAUSTED` and the move is *widen to company-discovery on this candidate's own keys, add boards*. The
 same window, read for an over-market executive whose expected thickness is one, found nothing at
 all across two sweeps — `NOTHING_POSTED` — and the move is *say so to the recruiter plainly,
 propose the marketing motion*. Same ledger, same window, two candidates, two different readings —
@@ -95,7 +95,7 @@ machine-readable form `search-init` re-plans from. Two honesty cases, stated rat
 | reading | what it means | the move |
 |---|---|---|
 | `HEALTHY` | as expected or thicker, yield flat or rising | keep sweeping — this is finding what was expected |
-| `SOURCE_EXHAUSTED` | as expected or thicker, yield collapsing or zero | widen to `company-discovery` for this stack, add boards |
+| `SOURCE_EXHAUSTED` | as expected or thicker, yield collapsing or zero | widen to `company-discovery` on this candidate's own `keys`, add boards |
 | `THIN_MARKET` | thinner than expected, yield nonzero | confirm the plan's `expected_thickness`, raise the weight of `hiring-triggers` and `candidate-marketing` for this candidate |
 | `NOTHING_POSTED` | thinner than expected, yield zero across the window | say so to the recruiter plainly, propose the marketing motion |
 

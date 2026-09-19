@@ -27,8 +27,9 @@ something the candidate does, not something the machinery does.
 
 - **Sourcing widens from three angles.** `posted-demand` sweeps postings that exist.
   `hiring-triggers` turns a funding round, a CEO change, a carve-out or a PE deal into a target
-  **where no posting exists yet**. `company-discovery` starts from a stack and finds the companies
-  running it. Trigger-based sourcing exists precisely because a practice that waits for perfect,
+  **where no posting exists yet**. `company-discovery` starts from an attribute of the company — a
+  stack, an enterprise system, a market segment or an ownership shape — and finds the companies
+  that carry it. Trigger-based sourcing exists precisely because a practice that waits for perfect,
   posted fits surfaces almost nothing most weeks.
 - **Marking annotates and never filters.** Every row stays in the output carrying its per-dimension
   reasons, including the ones that miss.

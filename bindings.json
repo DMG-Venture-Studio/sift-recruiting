@@ -27,7 +27,7 @@
       "apollo_people_search",
       "apollo_organization_job_postings"
     ],
-    "notes": "The boards, EDGAR and the wires are declarations the consumer fetches itself (#156); Apollo answers 'which companies run this stack' free and one named org's postings at a credit a page. A raise is detected on EDGAR/the wires, never on Apollo.",
+    "notes": "The boards, EDGAR and the wires are declarations the consumer fetches itself (#156); Apollo answers 'which companies carry this attribute' free and one named org's postings at a credit a page. A raise is detected on EDGAR/the wires, never on Apollo.",
     "cost": {
       "kind": "variable",
       "unit": "credit",

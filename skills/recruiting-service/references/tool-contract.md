@@ -1,6 +1,6 @@
 # The served tools — input, output, refusal, and blind spot
 
-`contract.json` carries this practice's `version` — **`5.1.0` as of 2026-09-17** (minor: one tool
+`contract.json` carries this practice's `version` — **`5.2.0` as of 2026-09-18** (minor: one tool
 added, `resolve_bindings` — pure compute over the tool list YOU pass, saying which of your tools
 serves each capability this practice's bindings declare, by schema fields, then name hints, then
 descriptions, never guessing between two; directive §9. Every existing field means what it

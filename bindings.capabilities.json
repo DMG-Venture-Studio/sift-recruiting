@@ -1,5 +1,5 @@
 {
-  "$note": "What each bindings.json slot needs, so a caller's own tool list resolves against it (resolve_bindings, directive §9). Kept beside bindings.json because the generator's registry closes a binding to four keys. inputs_all must all be present; inputs_any needs one; name_hints are substrings. Cost is on bindings.json's slot.",
+  "$note": "What each bindings.json slot needs, so a caller's own tool list resolves against it (resolve_bindings, directive \u00a79). Kept beside bindings.json because the generator's registry closes a binding to four keys. inputs_all must all be present; inputs_any needs one; name_hints are substrings. Cost is on bindings.json's slot.",
   "record-enrichment": {
     "status_note": "Resolves against the attached Apollo connector's real names and against Tower's registered names; enrichment after the company is named, never before.",
     "capabilities": [
@@ -93,25 +93,30 @@
         "gated": true,
         "name_hints": [
           "people_match",
-          "people_enrich",
-          "people_bulk_match"
+          "people_enrich"
         ],
         "keywords": [
           "enrich",
           "person"
-        ]
+        ],
+        "$why": "Bulk match dropped from the hints 2026-09-18 (operator): both tools fit, and one person per call is what keeps each credit spend stated and confirmable."
       }
     ]
   },
   "record-source": {
-    "status_note": "The boards, EDGAR and the wires are declarations the caller fetches itself; Apollo answers 'which companies run this stack' free and one named org's postings at a credit a page.",
+    "status_note": "The boards, EDGAR and the wires are declarations the caller fetches itself; Apollo answers 'which companies carry this attribute' free and one named org's postings at a credit a page.",
     "capabilities": [
       {
-        "id": "org.search_by_stack",
+        "id": "org.search_by_attribute",
+        "$why": "Renamed off `org.search_by_stack` 2026-09-18 (field-reports/2026-09-18-company-discovery-generalization-audit.md). A stack is one of company-discovery's four discovery keys; naming the capability for it described one candidate shape and excluded three. One free tool takes every attribute form.",
         "inputs_any": [
           "currently_using_any_of_technology_uids",
           "technologies",
-          "technology"
+          "technology",
+          "q_organization_keyword_tags",
+          "organization_num_employees_ranges",
+          "organization_naics_codes",
+          "q_organization_fuzzy_name"
         ],
         "returns": [
           "org_id",
@@ -120,13 +125,13 @@
         "spends": false,
         "gated": false,
         "name_hints": [
-          "mixed_people_api_search",
-          "people_search",
-          "companies_search",
-          "organizations_lookup"
+          "organizations_lookup",
+          "org_lookup",
+          "organization_lookup"
         ],
         "keywords": [
-          "technolog"
+          "organization",
+          "lookup"
         ]
       },
       {
@@ -204,14 +209,13 @@
         "spends": false,
         "gated": true,
         "name_hints": [
-          "messages_send_now",
-          "messages_create",
-          "email_send"
+          "messages_send_now"
         ],
         "keywords": [
           "email",
           "send"
-        ]
+        ],
+        "$why": "Reduced to the one send verb 2026-09-18 (operator). `messages_create` is the draft before it and `messages_email_send_status` the report after \u2014 and that last one also matched the hint `email_send` as a substring, which is what kept this row ambiguous."
       }
     ]
   }

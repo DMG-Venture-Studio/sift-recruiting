@@ -65,8 +65,8 @@ the point, and a synonym table is a maintenance surface with no owner (#146's ow
 - **What to sweep** — titles and boards come from each profile's own `search_plan.posted_demand`,
   or — for a profile carrying `search_plan.lanes` (#153) — from each `kept` lane's own `titles` and
   `boards` individually, one sweep per lane, never the plan's top-level block once lanes exist. A
-  board read also matches on `search_plan.company_discovery.stack` terms found in the posting body
-  when no title matches — never from this skill's own judgment; a profile with no plan, a stale one,
+  board read also matches on the plan's term-shaped discovery keys (`stack`, `enterprise_system`)
+  found in the posting body when no title matches — never from this skill's own judgment; a profile with no plan, a stale one,
   or one carrying a `proposed` lane refuses by name, pointing at `search-init`.
   `references/what-to-sweep.md`.
 - **The board APIs always beat stale HTML.** A posting found anywhere else gets its company's board

@@ -37,19 +37,23 @@ def _ok(message: str) -> None:
     print(f"ok   {message}")
 
 
-def _derive(profile: dict, *, today: dt.date = dt.date(2026, 9, 11)) -> derive.Derivation:
+def _derive(profile: dict, *, today: dt.date = dt.date(2026, 9, 16)) -> derive.Derivation:
     table, counts = categories.read_table()
     return derive.derive_plan(profile, table, counts, today=today, label="fixture")
 
 
-def test_real_profile_proposes_two_lanes() -> None:
-    """The real profile derives exactly the two lanes its titles actually state (#153's own AC)."""
+def test_real_profile_proposes_its_own_lanes() -> None:
+    """The real profile derives exactly the lanes its titles actually state (#153's own AC).
+
+    Three since the 2026-09-16 re-elicitation added the AI titles and renamed the sales cluster;
+    this list is the profile's own, so it moves whenever the committed profile's titles do.
+    """
     profile = json.loads((ROOT / "profiles" / "matt-fili.json").read_text(encoding="utf-8"))
     profile.pop("search_plan", None)  # derive fresh, ignoring whatever is already judged on disk
     lanes = _derive(profile).plan["lanes"]
     ids = sorted(lane["id"] for lane in lanes)
-    if ids != ["data-analytics", "sales-engineering"]:
-        _fail(f"matt-fili.json should propose exactly two lanes, got {ids}")
+    if ids != ["ai", "data-analytics", "sales-engineering-solutions"]:
+        _fail(f"matt-fili.json should propose exactly its own three lanes, got {ids}")
         return
     _ok(f"matt-fili.json proposes exactly {ids}")
     for lane in lanes:
@@ -59,13 +63,16 @@ def test_real_profile_proposes_two_lanes() -> None:
             _fail(f"lane {lane['id']!r} carries no derived_from — nothing to judge against")
         else:
             _ok(f"lane {lane['id']!r} is proposed with derived_from: {lane['derived_from'][0][:40]}...")
-    sales = next(lane for lane in lanes if lane["id"] == "sales-engineering")
-    if sales["titles"] != [
-        "VP Sales Engineering", "VP Solutions Engineering", "Head of Sales Engineering"
-    ]:
-        _fail(f"sales-engineering lane holds the wrong titles: {sales['titles']}")
+    sales = next(lane for lane in lanes if lane["id"] == "sales-engineering-solutions")
+    expected = [
+        "VP Sales Engineering", "VP Solutions Engineering", "Head of Sales Engineering",
+        "VP Solutions Architecture", "Head of Solutions Engineering",
+        "VP Sales Engineering & Solutions",
+    ]
+    if sales["titles"] != expected:
+        _fail(f"sales-engineering-solutions lane holds the wrong titles: {sales['titles']}")
     else:
-        _ok("sales-engineering lane holds exactly its own three titles")
+        _ok("sales-engineering-solutions lane holds exactly its own titles")
 
 
 def test_one_title_is_one_lane() -> None:
@@ -93,7 +100,7 @@ def test_plan_state_refuses_on_a_proposed_lane() -> None:
     else:
         _ok(f"plan_state refuses while lanes are proposed: {state[:60]}...")
     for lane in profile["search_plan"]["lanes"]:
-        lane["status"], lane["judged"], lane["judged_note"] = "kept", "2026-09-11", "fixture judge"
+        lane["status"], lane["judged"], lane["judged_note"] = "kept", "2026-09-16", "fixture judge"
     state = derive.plan_state(profile, "fixture")
     if state is not None:
         _fail(f"plan_state should clear once every lane is judged, got {state!r}")
@@ -108,8 +115,8 @@ def test_a_judged_lane_survives_a_re_derive() -> None:
     profile.pop("search_plan", None)
     profile["search_plan"] = _derive(profile).plan
     kept = profile["search_plan"]["lanes"][0]
-    kept["status"], kept["judged"], kept["judged_note"] = "kept", "2026-09-11", "fixture judge"
-    profile["search_plan"] = _derive(profile, today=dt.date(2026, 9, 12)).plan
+    kept["status"], kept["judged"], kept["judged_note"] = "kept", "2026-09-16", "fixture judge"
+    profile["search_plan"] = _derive(profile, today=dt.date(2026, 9, 17)).plan
     after = next(lane for lane in profile["search_plan"]["lanes"] if lane["id"] == kept["id"])
     if after["status"] != "kept" or after["judged_note"] != "fixture judge":
         _fail(f"a re-derive reset an already-judged, unchanged lane: {after}")
@@ -132,7 +139,7 @@ def test_checked_accepts_a_plan_with_lanes() -> None:
 
 
 def main() -> int:
-    test_real_profile_proposes_two_lanes()
+    test_real_profile_proposes_its_own_lanes()
     test_one_title_is_one_lane()
     test_plan_state_refuses_on_a_proposed_lane()
     test_a_judged_lane_survives_a_re_derive()
