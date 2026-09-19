@@ -64,15 +64,21 @@ ruling on #20) — never through this repository, which reaches no host at all.
 3. **Resolve the domain and hunt the board slug**, exactly as `posted-demand` does, and read it
    through the board's own API, fetched by your own toolset —
    `connectors/boards.declaration.json` states the three endpoint shapes.
-4. **A posting that conforms is not this motion's to format.** If the board already carries an
-   open, matching posting, say so in the target's `evidence` and leave `postings_seen` empty —
-   graduating it into `pool/` is `posted-demand`'s motion. A company with a board and **no**
+4. **Record what the board showed; a posting that conforms is not this motion's to format.**
+   Write **every** posting the board carried into `postings_seen` with the day you first saw it,
+   the same rule `hiring-triggers` follows — a board named with an empty `postings_seen` is a read
+   that recorded nothing, and `tools/check_targets.py` reds it (measured 2026-09-18). What this
+   motion does **not** do is graduate a conforming posting into `pool/`: that is `posted-demand`'s
+   motion, and the row's `pool_id` stays null until it runs. A company with a board and **no**
    matching posting is not a failure; it is the speculative-approach case this motion exists for.
 5. **Write the target** — `targets/<slug>.json`, `origin: "discovery"`, per
    `../hiring-triggers/references/target-contract.md`, with `discovery_key` filled and two
-   discovery defaults: `events: []` and `implied_seats: {}` (nothing rules a seat until a real event
-   lands here), and `decays: null` (nothing expires a discovery target on its own; it goes stale on
-   `retrieved` like everything else, and picks up a real decay only when a real event later does).
+   discovery defaults: `events: []` and an `implied_seats` carrying **all four category keys with
+   empty lists** (nothing rules a seat until a real event lands here — and the four keys stay
+   present because that is what makes the fan-out a lookup; `tools/check_targets.py` reds a bare
+   `{}`, measured 2026-09-18 on this motion's first run), and `decays: null` (nothing expires a
+   discovery target on its own; it goes stale on `retrieved` like everything else, and picks up a
+   real decay only when a real event later does).
 
 ## A company already on file
 

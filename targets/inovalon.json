@@ -1,0 +1,44 @@
+{
+  "id": "inovalon",
+  "company": "Inovalon",
+  "domain": "inovalon.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "segment",
+    "value": [
+      "healthcare data & analytics"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.inovalon.com/",
+        "note": "surface class 4, the company's own site read 2026-09-18: healthcare data and analytics SaaS, life-sciences and payer data products — in segment"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": {
+    "kind": "greenhouse",
+    "slug": "inovalon"
+  },
+  "postings_seen": [
+    {
+      "posting_id": "4200298003",
+      "title": "Don't see the job you're looking for? Join our Talent Community!",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    }
+  ],
+  "buyers": [],
+  "decays": null,
+  "evidence": [],
+  "retrieved": "2026-09-18"
+}

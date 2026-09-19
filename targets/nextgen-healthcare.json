@@ -1,0 +1,34 @@
+{
+  "id": "nextgen-healthcare",
+  "company": "NextGen Healthcare",
+  "domain": "nextgen.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "segment",
+    "value": [
+      "healthcare data & analytics"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.nextgen.com/",
+        "note": "surface class 4, the company's own site read 2026-09-18: ambulatory EHR and practice-management software with a data and interoperability line — health-tech SaaS, in segment"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": "pe_backed",
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [],
+  "retrieved": "2026-09-18"
+}

@@ -112,8 +112,10 @@ and the profile's category says which list to read.
 Every entry comes from the row in `references/source-rules.md` for this event's (source × kind).
 **An `implied_seats` written without a source rule does not count** — that is the whole understanding
 layer being skipped, and what is left is a plausible sentence with no provenance. If the rule has no
-row for that source × kind, the event is marked `unruled` and surfaced; write `implied_seats: {}`
-and say so rather than inventing seats for it.
+row for that source × kind, the event is marked `unruled` and surfaced; write the four keys with
+**empty lists** and say so rather than inventing seats for it. The four keys are always present —
+`tools/check_targets.py` reds a bare `{}`, so "no seats" is four empty lists, never an empty
+object (measured 2026-09-18, `company-discovery`'s first run).
 
 A category with no implied seat under this event kind carries an empty list, and that is
 information — but it is **not** the motion being skipped for that category. Where the row states a

@@ -1,0 +1,50 @@
+{
+  "id": "medeanalytics",
+  "company": "MedeAnalytics",
+  "domain": "medeanalytics.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "segment",
+    "value": [
+      "healthcare data & analytics"
+    ],
+    "evidence": [
+      {
+        "url": "https://medeanalytics.com/",
+        "note": "surface class 4, the company's own site read 2026-09-18: healthcare analytics SaaS for payers and providers — in segment"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": {
+    "kind": "greenhouse",
+    "slug": "medeanalytics"
+  },
+  "postings_seen": [
+    {
+      "posting_id": "8662853002",
+      "title": "Director, Product Management",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8807343002",
+      "title": "Vice President, Payer Growth",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    }
+  ],
+  "buyers": [],
+  "decays": null,
+  "evidence": [],
+  "retrieved": "2026-09-18"
+}

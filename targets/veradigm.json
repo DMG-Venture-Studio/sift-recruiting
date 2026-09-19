@@ -1,0 +1,34 @@
+{
+  "id": "veradigm",
+  "company": "Veradigm",
+  "domain": "veradigm.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "segment",
+    "value": [
+      "healthcare data & analytics"
+    ],
+    "evidence": [
+      {
+        "url": "https://veradigm.com/",
+        "note": "surface class 4, the company's own site read 2026-09-18: healthcare data, EHR and life-sciences data products (the former Allscripts) — in segment"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [],
+  "retrieved": "2026-09-18"
+}
