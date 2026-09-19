@@ -8,7 +8,7 @@
     "stale_after_days": 30
   },
   "skills/company-discovery": {
-    "sha256": "29929398b574320e41099db90359f0b0bc7f0d8ebda4b6af203fb2aa029f2478",
+    "sha256": "f80dd5fab6798d87c6005e553a4662ad5729bf4371cb6e5945a1e73ae537a8fc",
     "verified": "2026-09-19",
     "stale_after_days": 14
   },
@@ -23,7 +23,7 @@
     "stale_after_days": 90
   },
   "skills/hiring-triggers": {
-    "sha256": "edf71096bdcb408d94bc72ae16e9a4dd9a7a292a916729bbf411e62ab85e67d9",
+    "sha256": "6a933018ee8c61329a3578793a115d853cf0a6f4b4d4f39ff6735f307b9df3ec",
     "verified": "2026-09-19",
     "stale_after_days": 14
   },
