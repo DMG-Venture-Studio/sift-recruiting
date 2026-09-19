@@ -10,8 +10,8 @@ ones. Written 2026-09-18, end of session.
 | `sift-recruiting` | this PR's merge; last code `8b7ebae` (bridge) | Fly machine serves `8c00254`; served skill index is one skill behind the tree (`mcp-local-test`) |
 | `dmg-sift` | `029156b` | render parity **4/4** |
 
-Contract **5.2.0** (the served machine still carries 5.1.0 — redeploy pending). Corpus **15 pool /
-17 staged / 9 archive / 7 targets**. Nothing open in either repo.
+Contract **5.2.0**, deployed: served SHA matches `origin/main`, 17 skills on the index. Corpus
+**15 pool / 17 staged / 9 archive / 19 targets** (7 trigger, 12 discovery). Nothing open in either repo.
 
 ## Standing orders (operator, 2026-09-17)
 
@@ -45,12 +45,11 @@ Contract **5.2.0** (the served machine still carries 5.1.0 — redeploy pending)
 
 ## Next act
 
-1. **Redeploy** — a contract and a bindings change are both a redeploy, and the served skill index
-   is also two skills behind (`deploy.md`; served-SHA check under `doppler run`).
-2. **Run `company-discovery` for `matt-fili` on the `segment` key.** The free lookup already
-   returned ten healthcare-data companies new to this practice (Norstella, Veradigm, Inovalon,
-   Health Catalyst, Innovaccer, Integra Connect, Indegene, Medasource, System Soft, Gates
-   Foundation). Confirm each on a surface, hunt its board, write `origin: discovery` targets.
+1. **`posted-demand` over Arcadia's three matching titles** — *Director, Analytics*, *Principal
+   Product Manager, AI Product*, *Staff Applied AI Engineer*, all remote, on Lever `arcadia`.
+   Discovery stops at the evidence; graduating a posting into `pool/` is that motion's job.
+2. **Ask the candidate the systems-of-record question** the playbook now carries, so the
+   `enterprise_system` key can run. This sweep used `segment` only and said so.
 3. **Operator decisions still open**: the three source-rules rows the sourcing run proposes
    (`globenewswire/86` on `interim_in_seat` and `exec_departure`, `globenewswire/11` on `new_ceo`)
    and the `pe_add_on` `ic` cell that disagrees with `categories.md`. Also whether to ask
@@ -58,7 +57,8 @@ Contract **5.2.0** (the served machine still carries 5.1.0 — redeploy pending)
    `enterprise_system` key.
 4. **Re-check the six unconfirmed targets** on the surfaces each record names; Truveta's leadership
    page reading "interim" is the one that unlocks a C-suite seat at a healthcare-data company.
-5. **`so-what` over `ayble-health` and the bench; `coverage` over the 2026-09-15..18 window.**
+5. **`so-what` over `ayble-health` and the bench; `coverage` over the 2026-09-15..18 window** —
+   the ledger now carries hiring-triggers and company-discovery rows in the same window.
 6. **Enrichment is optional and priced**: `apollo_organizations_enrich` is 1 credit per company
    found; confirm the count before any call. The three pool rows with an unsourced rung (Pivotal,
    Tebra, Trella) are the standing candidates.
@@ -66,6 +66,9 @@ Contract **5.2.0** (the served machine still carries 5.1.0 — redeploy pending)
 
 ## Open items, priority order
 
+0. **The Fly token in Doppler is revoked** (`no verified tokens … root banned`). The 2026-09-18
+   deploy ran on the operator's local `fly auth` login instead. Rotate it before any headless
+   deploy needs it.
 1. Clario is closed and still in the pool, reported UNVERIFIABLE: verifier `method`/`body`, archive by hand, file it.
 2. dmg-sift #750 (`verify_pool` archives mid-pass) and #751 (median guard).
 3. `search_plan.company_discovery.stage` on the old vocabulary (`growth`/`hypergrowth`/`established`/`turnaround`
@@ -91,5 +94,6 @@ Contract **5.2.0** (the served machine still carries 5.1.0 — redeploy pending)
 ## Read first
 
 `CLAUDE.md` · `field-reports/2026-09-18-hiring-triggers-run.md` ·
+`field-reports/2026-09-18-company-discovery-run.md` ·
 `field-reports/2026-09-18-company-discovery-generalization-audit.md` · `skills/mcp-local-test/SKILL.md` ·
 `~/.claude/plans/sift-recruiting-live-run-fixes-2026-09-async-elephant.md` · `docs/decisions/2026-09-17-*.md`.

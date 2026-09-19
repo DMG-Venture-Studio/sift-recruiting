@@ -110,7 +110,8 @@ cleaner of the two**, which is the vendor-detection limit above showing up in th
    `{url, note}`, with the note naming the surface class and the date of the item.
 2. **Resolve the domain** — the company's own site, or enrichment once it is named.
 3. **Hunt the board slug** and read it through the ATS API, exactly as `posted-demand` does. Every
-   posting that conforms goes to `pool/` and its id into `postings_seen`.
+   posting the board showed goes into `postings_seen` with its `first_seen`; graduating a
+   conforming one into `pool/` is `posted-demand`'s motion, so `pool_id` stays null here.
 4. **Write the target** with `origin: "discovery"`.
 
 A company with a board and **no** matching posting is not a failure — it is the **speculative

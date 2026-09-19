@@ -1,0 +1,68 @@
+{
+  "id": "clarify-health-solutions",
+  "company": "Clarify Health Solutions",
+  "domain": "clarifyhealth.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "segment",
+    "value": [
+      "healthcare data & analytics"
+    ],
+    "evidence": [
+      {
+        "url": "https://clarifyhealth.com/",
+        "note": "surface class 4, the company's own site read 2026-09-18: healthcare analytics on claims and clinical data — in segment"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": {
+    "kind": "lever",
+    "slug": "clarifyhealth"
+  },
+  "postings_seen": [
+    {
+      "posting_id": "9cf89a1b-496f-4694-9822-cc0797e6bf80",
+      "title": "Director, Financial Planning & Analysis",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "07818698-8183-447e-a758-c58255fb31f8",
+      "title": "Engagement Leader",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "6f421184-0825-4f72-a559-2906c2f17b05",
+      "title": "Senior Physician Liaison",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "c98d2542-038a-4bdd-90cd-34f7aab80d12",
+      "title": "Senior Product Analyst",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    },
+    {
+      "posting_id": "4ffc91f2-542c-4b06-8276-1843276a8f00",
+      "title": "Senior Product Manager",
+      "first_seen": "2026-09-18",
+      "pool_id": null
+    }
+  ],
+  "buyers": [],
+  "decays": null,
+  "evidence": [],
+  "retrieved": "2026-09-18"
+}

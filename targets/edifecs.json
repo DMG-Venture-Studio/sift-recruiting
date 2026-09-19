@@ -1,0 +1,34 @@
+{
+  "id": "edifecs",
+  "company": "Edifecs",
+  "domain": "edifecs.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "segment",
+    "value": [
+      "healthcare data & analytics"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.edifecs.com/",
+        "note": "surface class 4, the company's own site read 2026-09-18: 'market-leading interoperability, payment integrity, and health enablement infrastructure' — health-tech SaaS, in segment"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [],
+  "retrieved": "2026-09-18"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "healthedge",
+  "company": "HealthEdge",
+  "domain": "healthedge.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "segment",
+    "value": [
+      "healthcare data & analytics"
+    ],
+    "evidence": [
+      {
+        "url": "https://healthedge.com/",
+        "note": "surface class 4, the company's own site read 2026-09-18: cloud platform and provider data management sold to health plans — health-tech SaaS, in segment. Note the vertical it serves is payer; the candidate's exclusion is about where he would work, not whom the employer sells to"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": "pe_backed",
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [],
+  "retrieved": "2026-09-18"
+}

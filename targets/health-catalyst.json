@@ -1,0 +1,34 @@
+{
+  "id": "health-catalyst",
+  "company": "Health Catalyst",
+  "domain": "healthcatalyst.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "segment",
+    "value": [
+      "healthcare data & analytics"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.healthcatalyst.com/",
+        "note": "surface class 4, the company's own site read 2026-09-18: 'helps healthcare organizations achieve real, measurable improvement across clinical, financial, and operational outcomes' — a healthcare data platform, in segment"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [],
+  "retrieved": "2026-09-18"
+}
