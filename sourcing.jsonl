@@ -53,3 +53,4 @@
 {"dead_on_verify": 0, "excluded": 9, "motion": "company-discovery", "new_to_pool": 12, "query": "segment:healthcare data & analytics", "returned": 25, "scope": ["matt-fili"], "source": "apollo-organizations-lookup", "sweep": "2026-09-18T21:40Z"}
 {"dead_on_verify": 0, "excluded": 0, "motion": "company-discovery", "new_to_pool": 0, "query": "segment:healthcare data & analytics", "returned": 22, "scope": ["matt-fili"], "source": "lever", "sweep": "2026-09-18T21:40Z"}
 {"dead_on_verify": 0, "excluded": 0, "motion": "company-discovery", "new_to_pool": 0, "query": "segment:healthcare data & analytics", "returned": 3, "scope": ["matt-fili"], "source": "greenhouse", "sweep": "2026-09-18T21:40Z"}
+{"dead_on_verify": 0, "excluded": 16, "motion": "posted-demand", "new_to_pool": 1, "query": "lane:data-analytics", "returned": 17, "scope": ["matt-fili"], "source": "lever", "sweep": "2026-09-21T14:05Z"}
