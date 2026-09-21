@@ -266,9 +266,9 @@
           "functional_focus: '\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day — he did not say it, so it is not here.'",
           "titles: 'Seat names rendered 2026-09-11 from the candidate\\'s 2026-08-28 statement \\'data/analytics/AI leadership, product over data assets, and sales engineering leadership\\' at VP/SVP/first-exec level; not asked as the playbook\\'s question 4 — operator to correct. Widened 2026-09-16 on the operator\\'s ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list.'"
         ],
-        "status": "proposed",
-        "judged": null,
-        "judged_note": null
+        "status": "kept",
+        "judged": "2026-09-21",
+        "judged_note": "A real, distinct market with its own buyer: his own 2026-08-28 words name 'data/analytics/AI leadership, product over data assets', and the seat reports to a CDO, CTO or CEO. Ten titles, the widest lane, and the one the corpus already shows hiring."
       },
       {
         "id": "sales-engineering-solutions",
@@ -288,9 +288,9 @@
           "functional_focus: '\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day — he did not say it, so it is not here.'",
           "titles: 'Seat names rendered 2026-09-11 from the candidate\\'s 2026-08-28 statement \\'data/analytics/AI leadership, product over data assets, and sales engineering leadership\\' at VP/SVP/first-exec level; not asked as the playbook\\'s question 4 — operator to correct. Widened 2026-09-16 on the operator\\'s ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list.'"
         ],
-        "status": "proposed",
-        "judged": null,
-        "judged_note": null
+        "status": "kept",
+        "judged": "2026-09-21",
+        "judged_note": "A real, distinct market, not a variant of the data lane: 'Sales Engineering' is half his stated functional_focus and the seat sits in a revenue organisation under a CRO, so it is a different buyer, a different board and a different sweep."
       },
       {
         "id": "ai",
@@ -307,9 +307,9 @@
           "functional_focus: '\"Sales Engineering, Applied AI\" (stated 2026-09-16, replacing the 26-value list that had been derived by enumerating the corpus rather than by asking). `data_science_ml` was added as the modelling half of \"applied AI\" and clipped by the operator the same day — he did not say it, so it is not here.'",
           "titles: 'Seat names rendered 2026-09-11 from the candidate\\'s 2026-08-28 statement \\'data/analytics/AI leadership, product over data assets, and sales engineering leadership\\' at VP/SVP/first-exec level; not asked as the playbook\\'s question 4 — operator to correct. Widened 2026-09-16 on the operator\\'s ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list.'"
         ],
-        "status": "proposed",
-        "judged": null,
-        "judged_note": null
+        "status": "kept",
+        "judged": "2026-09-21",
+        "judged_note": "Kept on his own statement — 'Applied AI' is the other half of his stated functional_focus and ai_engineering is a declared value, so folding it away would delete a preference he made. The merge case is real and left recorded rather than taken: in healthcare data the head-of-AI seat is often the head-of-data seat, so if this lane reads zero over two windows, merge it into data-analytics rather than widening it."
       }
     ]
   },

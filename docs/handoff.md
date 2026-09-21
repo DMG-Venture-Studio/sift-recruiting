@@ -11,7 +11,7 @@ ones. Written 2026-09-18, end of session.
 | `dmg-sift` | `029156b` | render parity **4/4** |
 
 Contract **5.2.0**, deployed: served SHA matches `origin/main`, 17 skills on the index. Corpus
-**15 pool / 17 staged / 9 archive / 19 targets** (7 trigger, 12 discovery). Nothing open in either repo.
+**16 pool / 17 staged / 9 archive / 19 targets** (7 trigger, 12 discovery). Nothing open in either repo.
 
 ## Standing orders (operator, 2026-09-17)
 
@@ -21,6 +21,17 @@ Contract **5.2.0**, deployed: served SHA matches `origin/main`, 17 skills on the
 - **Keep repo prose short, and dated.** History lives in the cited report.
 
 ## What is true now, one line each
+
+- **The three lanes are judged `kept`** (2026-09-21, with reasons on each): `data-analytics`,
+  `sales-engineering-solutions`, `ai`. `plan_state` is clear, so sweeps, rankings and coverage read
+  this plan again. The `ai` lane's note records the merge case rather than taking it: if it reads
+  zero over two windows, fold it into `data-analytics`.
+- **Arcadia's *Director, Analytics* is in the pool** — the first posting `company-discovery` ever
+  handed to `posted-demand`. It ranks **10 of 16** and misses `first_of_function` (it reports to an
+  existing VP of Analytics) and `functional_focus`. `targets/arcadia.json` carries its `pool_id`.
+- **Still not one row satisfies every stated dimension**, now across 16. Measured 2026-09-21; the
+  same finding as 2026-09-17 across 15. `pool_shape_verdict` fires on `first_of_function`: 3 of 16
+  satisfy, below the 20% floor, and 12 records state no value — a gap in the corpus, not in the order.
 
 - **The live MCP entry is a stdio bridge under `doppler run`** (`skills/mcp-local-test`, PR #186):
   the bearer resolves however Claude Code was launched; `bridge.py probe` is the check. A changed
@@ -45,11 +56,11 @@ Contract **5.2.0**, deployed: served SHA matches `origin/main`, 17 skills on the
 
 ## Next act
 
-1. **`posted-demand` over Arcadia's three matching titles** — *Director, Analytics*, *Principal
-   Product Manager, AI Product*, *Staff Applied AI Engineer*, all remote, on Lever `arcadia`.
-   Discovery stops at the evidence; graduating a posting into `pool/` is that motion's job.
-2. **Ask the candidate the systems-of-record question** the playbook now carries, so the
-   `enterprise_system` key can run. This sweep used `segment` only and said so.
+1. **Ask the candidate the systems-of-record question** the playbook now carries, so the
+   `enterprise_system` key can run. The 2026-09-18 sweep used `segment` only and said so.
+2. **The `sales-engineering-solutions` lane holds ONE row** and the `ai` lane two. That is the
+   lane split doing its job — before it, both were invisible inside an eleven-row blended order.
+   Widen those two lanes' sourcing, or re-ask the titles.
 3. **Operator decisions still open**: the three source-rules rows the sourcing run proposes
    (`globenewswire/86` on `interim_in_seat` and `exec_departure`, `globenewswire/11` on `new_ceo`)
    and the `pe_add_on` `ic` cell that disagrees with `categories.md`. Also whether to ask

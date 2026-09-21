@@ -52,7 +52,7 @@
       "posting_id": "894ccc47-f430-4391-8dc1-063079c602db",
       "title": "Director, Analytics",
       "first_seen": "2026-09-18",
-      "pool_id": null
+      "pool_id": "arcadia--director-analytics"
     },
     {
       "posting_id": "b28494d8-0aa2-44aa-b443-ecc23b465ac5",
@@ -135,6 +135,11 @@
   ],
   "buyers": [],
   "decays": null,
-  "evidence": [],
-  "retrieved": "2026-09-18"
+  "evidence": [
+    {
+      "url": "https://jobs.lever.co/arcadia/894ccc47-f430-4391-8dc1-063079c602db",
+      "note": "Director, Analytics graduated into pool/ on 2026-09-21 by posted-demand, the first posting this motion has ever handed on; pool_id written onto its row and first_seen left untouched"
+    }
+  ],
+  "retrieved": "2026-09-21"
 }
