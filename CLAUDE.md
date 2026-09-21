@@ -8,9 +8,10 @@ It takes a corpus of job postings and one candidate's stated preferences, and re
 **plus a per-dimension verdict on every role** — `satisfied`, `missed`, or `cannot_check` — against
 what that person actually said. The verdicts are the product. An ordering alone cannot distinguish
 "matches what he asked for" from "reads like what he asked for", and on this corpus those disagree
-openly: measured 2026-09-17 across five declared dimensions and fifteen live roles, **not one row
-satisfies every stated dimension**, the #1 row misses two, and the only two rows that miss nothing
-sit at rank 5 and rank 11.
+openly: measured 2026-09-21 across seven declared dimensions and sixteen live roles, **not one row
+satisfies every stated dimension**, the #1 row misses three, and **no row misses nothing** — the
+closest are rank 5 and rank 12, each missing one. Re-measure this line whenever the pool or the
+dimensions move; stale numbers here are easy to miss because the claim they support stays true.
 
 It also keeps the corpus honest as it ages — what is still open, what is going stale, how fast
 roles here actually close.
@@ -130,7 +131,9 @@ Board hosts differ in whether they even 404 a fabricated id — Workday, Greenho
    parity instead. An artifact is under *either* the lock *or* render parity, never both.
 6. **Use `tools/field_spread.py` before declaring a dimension** — it answers "can this field
    separate rows" with no query needed.
-7. **Never hand-edit `search_plan`** — re-derive it through `search-init` (`plan.py derive`).
+7. **Never hand-edit `search_plan`** — re-derive it through `search-init` (`plan.py derive`;
+   `--force` when `categories.md` itself changed). The one exception the judge step sanctions is
+   a lane's own `status`/`judged`/`judged_note`, which is rule 9.
 8. **Null is a result, not a gap.** A field is written only where the record's own text sources it;
    everywhere else it is null. This matters because **a value asserts and an absence does not**: a
    null marks `cannot_check` ("unknown"), while any real value marks satisfied or missed — a claim
@@ -145,6 +148,12 @@ Board hosts differ in whether they even 404 a fabricated id — Workday, Greenho
    a source.
    Nulls are then what enrichment targets — they are the visible, countable work, which a
    plausible-looking wrong value never is.
+9. **A `proposed` lane blocks everything downstream.** Sweeps, rankings and coverage readings
+   all refuse while any lane on a profile is unjudged, and the refusal names `lanes_proposed`.
+   Judging is the **agent's** job, never the operator's: read each lane's own `derived_from`,
+   then write `status` (`kept`/`merged`/`dropped`), `judged` and a one-line `judged_note` onto
+   that lane. Verdicts are per lane and can differ; the gate clears only when none is left
+   `proposed`. A judgment survives a re-derive while that lane's titles are unchanged.
 
 ## Commands
 
@@ -157,7 +166,14 @@ SIFT_GENERATOR=/Users/fili/Dev/dmg-sift uv run --python 3.13 --no-project \
     --with-editable /Users/fili/Dev/dmg-sift python tools/render_scripts.py [--write]
 
 # every suite
-for t in mcp/*_test.py tools/*_test.py; do uv run --python 3.13 --script "$t" | tail -1; done
+# `skills/*/scripts/` is not optional in this glob — derive_test.py sat red for five days
+# behind a loop that left it out. Read the EXIT CODE, not the last line: three suites end
+# with a blank line, so `| tail -1` alone reports a pass and a failure identically.
+for t in mcp/*_test.py tools/*_test.py skills/*/scripts/*_test.py; do
+    out=$(uv run --python 3.13 --script "$t" 2>&1); code=$?
+    printf '%-52s %-4s %s\n' "$t" "$([ $code -eq 0 ] && echo ok || echo FAIL)" \
+        "$(echo "$out" | grep . | tail -1)"
+done
 
 # liveness, staleness, churn, cadence
 uv run --python 3.13 --script skills/recruiting-support/scripts/verify.py \
@@ -166,6 +182,12 @@ uv run --python 3.13 --script skills/recruiting-support/scripts/verify.py \
 # every record against both validators
 uv run --python 3.13 --script skills/recruiting-support/scripts/match.py \
     validate --pool pool/ --contract contract.json
+
+# the live service — `.mcp.json` starts a stdio bridge under doppler, so the bearer resolves
+# however Claude Code was launched. A 401 means the token never reached the process, NEVER that
+# it is stale; run this probe before theorising. skills/mcp-local-test/SKILL.md
+doppler run --project sift-dev --config dev -- uv run --python 3.13 --script \
+    skills/mcp-local-test/scripts/bridge.py probe https://sift-recruiting.fly.dev/mcp
 ```
 
 **Python 3.14 breaks everything here** (`onnxruntime` has no 3.14 wheel). Always
@@ -191,5 +213,15 @@ previous ones. Write it before ending a session.
 Measure before acting. The expensive mistakes in this repo have all come from reasoning about
 behaviour that one command would have settled — including a feature built, reviewed and deleted in
 a single session because nobody asked first whether this repo should own it at all.
+
+**Run the path before trusting the prose.** Four contradictions between a written rule and its
+own checker surfaced on 2026-09-21, every one a rule written for a path nobody had executed:
+a stack-only entry that refused three of four candidate shapes, an `implied_seats: {}` the
+checker rejects, a named board with an empty `postings_seen`, and two test expectations
+frozen against a profile re-elicited five days later. There is no CI here, so running the
+path is the only thing that finds them — **a rule that has never executed is a hypothesis**.
+The first three cost minutes because the run surfaced them; the fourth had sat red for five
+days behind a `for` loop that did not glob its directory, which is why the loop above now
+does.
 
 Do **not** reach for `/loop`, workflows, or subagent fan-out here. The work is sequential.
