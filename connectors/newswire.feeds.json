@@ -22,27 +22,46 @@
       "label": "GlobeNewswire — Mergers and Acquisitions (subject 27)",
       "url": "https://www.globenewswire.com/RssFeed/subjectcode/27-Mergers%20and%20Acquisitions/feedTitle/GlobeNewswire%20-%20Mergers%20and%20Acquisitions",
       "kind": null,
-      "candidate_kinds": ["pe_platform", "pe_add_on", "carve_out"],
+      "candidate_kinds": [
+        "pe_platform",
+        "pe_add_on",
+        "carve_out"
+      ],
       "reason": "the source rules give `globenewswire/27` three rows, and they differ on which company is the entity — the platform, the platform that acquired, or the entity being spun. The release's own text settles it; a feed subject cannot."
     },
     {
       "id": "globenewswire/86",
       "label": "GlobeNewswire — Management Changes (subject 86)",
       "url": "https://www.globenewswire.com/RssFeed/subjectcode/86-Management%20Changes/feedTitle/GlobeNewswire%20-%20Management%20Changes",
-      "kind": "new_ceo"
+      "kind": null,
+      "candidate_kinds": [
+        "new_ceo",
+        "exec_departure",
+        "interim_in_seat"
+      ],
+      "reason": "the source rules place `globenewswire/86` on three rows since 2026-09-22 — an arrival, a departure and an interim are three different implied seats, and a subject feed carries all three. The item's own text settles it."
     },
     {
       "id": "globenewswire/11",
       "label": "GlobeNewswire — Directors and Officers (subject 11)",
       "url": "https://www.globenewswire.com/RssFeed/subjectcode/11-Directors%20and%20Officers/feedTitle/GlobeNewswire%20-%20Directors%20and%20Officers",
-      "kind": "exec_departure"
+      "kind": null,
+      "candidate_kinds": [
+        "new_ceo",
+        "exec_departure"
+      ],
+      "reason": "the source rules place `globenewswire/11` on both the `new_ceo` and `exec_departure` rows since 2026-09-22; the first live item off it was an appointment on a feed declared for departures."
     },
     {
       "id": "globenewswire/29",
       "label": "GlobeNewswire — Partnerships (subject 29)",
       "url": "https://www.globenewswire.com/RssFeed/subjectcode/29-Partnerships/feedTitle/GlobeNewswire%20-%20Partnerships",
       "kind": null,
-      "candidate_kinds": ["erp_or_transformation_program", "expansion", "partnership"],
+      "candidate_kinds": [
+        "erp_or_transformation_program",
+        "expansion",
+        "partnership"
+      ],
       "reason": "the source rules give `globenewswire/29` three rows, and the entity rule differs across them — the company running the program (never the integrator), the company expanding, or the party whose delivery obligation the release describes."
     },
     {
@@ -62,7 +81,11 @@
       "label": "PR Newswire — Acquisitions, Mergers and Takeovers",
       "url": "https://www.prnewswire.com/rss/financial-services-latest-news/acquisitions-mergers-and-takeovers-list.rss",
       "kind": null,
-      "candidate_kinds": ["pe_platform", "pe_add_on", "carve_out"],
+      "candidate_kinds": [
+        "pe_platform",
+        "pe_add_on",
+        "carve_out"
+      ],
       "reason": "same three rows as `globenewswire/27` — the source rules name `prn/m&a` on all three."
     },
     {
@@ -70,7 +93,10 @@
       "label": "PR Newswire — Personnel Announcements",
       "url": "https://www.prnewswire.com/rss/general-business-latest-news/personnel-announcements-list.rss",
       "kind": null,
-      "candidate_kinds": ["new_ceo", "exec_departure"],
+      "candidate_kinds": [
+        "new_ceo",
+        "exec_departure"
+      ],
       "reason": "the source rules name `prn/personnel` on both the `new_ceo` row and the `exec_departure` row. An arrival and a departure are opposite implied seats, so guessing between them from the subject is the failure the entity rule exists to stop."
     }
   ]

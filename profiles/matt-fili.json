@@ -141,6 +141,10 @@
       "pull": "mostly",
       "answer_literal": "\"3 / 4\" (stated 2026-09-16) — comp lag is the push; not running from anything, pulled toward the right seat",
       "asked": "2026-09-16"
+    },
+    "enterprise_system": {
+      "answer_literal": "Databricks",
+      "asked": "2026-09-22"
     }
   },
   "elicited": "2026-09-16",

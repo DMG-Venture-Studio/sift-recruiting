@@ -5,18 +5,20 @@
   "origin": "trigger",
   "events": [
     {
-      "kind": "unruled",
+      "kind": "interim_in_seat",
       "date": "2026-09-15",
       "source": "globenewswire/86",
       "url": "https://www.globenewswire.com/news-release/2026/09/15/3362606/0/en/truveta-ceo-terry-myerson-announces-retirement.html",
-      "summary": "CEO Terry Myerson announced his retirement; co-founders Jay Nanduri (CTO) and Ryan Ahern, MD (CMO) serve as interim co-CEOs while the board searches for the next CEO. A retirement with interim co-CEOs on globenewswire/86: source-rules.md's interim_in_seat row names 'Press' in prose but only edgar/8-k as a source id, so the checker places no row here.",
+      "summary": "CEO Terry Myerson announced his retirement; co-founders Jay Nanduri (CTO) and Ryan Ahern, MD (CMO) serve as interim co-CEOs while the board searches for the next CEO. Ruled `interim_in_seat` 2026-09-22 once `globenewswire/86` was placed on that row; the interim row rather than `exec_departure` because the release states the search.",
       "confirmed_by": null
     }
   ],
   "implied_seats": {
     "ic": [],
     "functional_leader": [],
-    "executive": [],
+    "executive": [
+      "the permanent CEO seat, on a clock — the board is searching"
+    ],
     "over_market_executive": []
   },
   "discovery_key": null,
@@ -282,7 +284,7 @@
     }
   ],
   "buyers": [],
-  "decays": null,
+  "decays": "2027-06-12",
   "evidence": [
     {
       "url": "https://www.globenewswire.com/news-release/2026/09/15/3362606/0/en/truveta-ceo-terry-myerson-announces-retirement.html",
@@ -307,6 +309,10 @@
     {
       "url": "https://www.globenewswire.com/news-release/2026/09/15/3362606/0/en/truveta-ceo-terry-myerson-announces-retirement.html",
       "note": "unruled on 2026-09-18: the interim_in_seat row's source column reads 'Press' in prose and names only edgar/8-k as a source id, so no row applies to a wire feed; the seats the row would imply (the permanent CEO seat, on a clock) are withheld until the table gains the source"
+    },
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/09/15/3362606/0/en/truveta-ceo-terry-myerson-announces-retirement.html",
+      "note": "2026-09-22: confirmation move is the company's own leadership page still reading 'interim' — not yet read; confirmed_by stays null until it is"
     }
   ],
   "retrieved": "2026-09-18"

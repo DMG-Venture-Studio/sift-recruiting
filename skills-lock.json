@@ -23,8 +23,8 @@
     "stale_after_days": 90
   },
   "skills/hiring-triggers": {
-    "sha256": "6a933018ee8c61329a3578793a115d853cf0a6f4b4d4f39ff6735f307b9df3ec",
-    "verified": "2026-09-19",
+    "sha256": "100df1c60dec74e8065f2bcd35cca33695790841e8a8adc104993078851b52c4",
+    "verified": "2026-09-22",
     "stale_after_days": 14
   },
   "skills/mcp-local-test": {
