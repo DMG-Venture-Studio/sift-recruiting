@@ -1,20 +1,20 @@
 # Handoff — sift-recruiting
 
 **This file is overwritten every session.** One path; `git log docs/handoff.md` has the previous
-ones. Written 2026-09-21, end of session.
+ones. Written 2026-09-22, end of session.
 
 ## State
 
 | | |
 |---|---|
-| `sift-recruiting` | `3600f55` on `main`, tree clean |
-| `dmg-sift` | `029156b`, render parity **4/4** |
-| served | contract **5.2.0**, SHA matches `origin/main`, 17 skills on the index |
-| corpus | **16 pool · 17 staged · 9 archive · 19 targets** (12 discovery, 7 trigger) · 56 ledger rows |
+| `sift-recruiting` | `fc03675` on `main`, tree clean |
+| `dmg-sift` | `029156b`, render parity **4/4** (untouched this session) |
+| served | contract **5.2.0**; **the served image is now behind `main`** — every skill and `mcp/server.py` changed, so `served-sha.sh` will report drift until a local `fly deploy` |
+| corpus | **16 pool · 17 staged · 9 archive · 19 targets** (unchanged) |
 
-Six PRs merged this session: #186 the Doppler bridge, #187 the trigger sweep, #188 the audit,
-#189 the discovery-key generalization, #190 discovery's first run, #191 lanes and the graduation.
-Nothing open in either repo.
+Six PRs merged this session: #193 the three operator blockers, #194 the skill-budget gate and
+one-line provenance, #195/#196/#197 every skill rewritten to the budgets, #198 vendor names out of
+the skills. Nothing open in either repo.
 
 ## Standing orders (operator)
 
@@ -22,100 +22,96 @@ Nothing open in either repo.
 - **Practice-scoped choices stay in the practice.** The generator changes only when the machinery
   is wrong for every practice.
 - **Keep repo prose short, and dated.** History lives in the cited report.
+- **2026-09-22: Phase 5 is punted; Phases 6–8 are the focus, shipped as PRs.** A local
+  `fly deploy` on the operator's own login is fine; the Doppler Fly token stays revoked.
 
 ## What is true now, one line each
 
-- **The live MCP entry is a stdio bridge under `doppler run`** (`skills/mcp-local-test`). The bearer
-  resolves however Claude Code was launched; `bridge.py probe` is the check. A changed project entry
-  needs one `/mcp` approval **in the running session** — not a relaunch.
-- **`company-discovery` inverts from a discovery key, not a stack** (contract 5.2.0). Four kinds —
-  `stack`, `enterprise_system`, `segment`, `ownership` — named per category in `categories.md` and
-  derived into `search_plan.company_discovery.keys`. On targets, `discovery_key {kind, value,
-  evidence}` replaced the stack-only field.
-- **All nine binding capabilities resolve, none ambiguous.** `org.search_by_attribute` on the free
-  organization lookup; reveal is one person per call; send is the send verb. Caveat: the `cost`
-  column is per **slot**, so a free capability in a paid slot still reads "variable (credit)" —
-  `spends` is the field to read.
-- **`resolve_bindings` wants every tool's schema or none.** A partial set resolves wrong at the
-  "schema" rung with no warning. Names-only is correct and is what every run here used.
-- **The three lanes are judged `kept`** (2026-09-21, reasons on each). `plan_state` is clear. The
-  `ai` lane's note records the merge case rather than taking it: zero over two windows, fold it into
-  `data-analytics`.
-- **Not one row satisfies every stated dimension**, now across 16. Same finding as 2026-09-17 across
-  15. `pool_shape_verdict` fires on `first_of_function`: 3 of 16 satisfy and 12 state no value — a
-  gap in the corpus, not in the order.
-- **No judgment ledger** (#177); **the corpus stays in this repo, by agreement**; **`company_stage`
-  is an exclusion of `established`** (#178); **seven dimensions declared**; **`contract.json` ships
-  in the image**, so a contract or bindings change is a redeploy.
+- **Every skill is within the §10.1/§10.2 budgets** (body ≤500 words, description ≤300 chars with
+  `Use when` and `Not for`, references ≤1,500 words, `generated_from` one line).
+  `tools/check_skill_budgets.py` reds the next overrun by name; its allowance is empty.
+  The history each body narrated is in `docs/decisions/2026-09-22-<skill>-rulings.md`.
+- **Twelve references were split at their own section boundaries**; each original ends in
+  "Continued in" and each continuation opens by naming its parent. `source-rules.md` keeps only the
+  parsed table (three readers parse it by column); `tool-contract.md`'s changelog is its own file.
+- **Vendor names live on the binding side.** `connectors/apollo.notes.md` (four former skill
+  references, verbatim) is served at `connector://apollo/notes`; `resolve_bindings` returns
+  `notes_to_read` only for a slot that resolved. `tools/check_vendor_names.py` reds any other
+  vendor name in skill prose; the allowed forms are identifiers, the declaration path, the note
+  address, egress hosts and the `sourcing.jsonl` source value.
+- **`relock.py` runs seven checks**: targets, registration order, links, conventions citations,
+  plugin manifest, skill budgets, vendor names. Exit code is the only honest signal — this session
+  pushed a red branch once because a `set -e` subshell did not stop on the gate; the chains now
+  test `$?` explicitly.
+- **The two leadership feeds sit on every leadership row.** Truveta is `interim_in_seat` (decays
+  2027-06-12), Velocity Clinical is `new_ceo` (decays 2027-09-18); both `confirmed_by: null` until
+  their own surfaces are read. `pe_add_on`'s `ic` cell and `interim_in_seat`'s `functional_leader`
+  cell read none, the #51 move.
+- **Databricks is the candidate's `enterprise_system` answer** (profile, asked 2026-09-22); the
+  `enterprise_system` discovery key can run.
+- **`skills-lock.json` records its regime**: hand-written artifacts under the lock, rendered ones
+  under render parity, never both (`docs/decisions/2026-09-22-skill-provenance.md`).
+- Unchanged: no judgment ledger; the corpus stays here; seven dimensions; not one pool row
+  satisfies every stated dimension across 16.
 
-## Blocked on the operator — nothing below moves without these
+## Blocked on the operator
 
-1. **Which systems of record have you run a function on?** Epic, Veeva, a claims platform, a
-   warehouse. Unlocks the `enterprise_system` discovery key, which this session could not run.
-   "None" is a real answer and leaves `segment` doing the work alone.
-2. **Three missing rows in `source-rules.md`.** Add `globenewswire/86` to the `interim_in_seat` and
-   `exec_departure` rows, and `globenewswire/11` to `new_ceo`. Until then Truveta and Velocity
-   Clinical carry `unruled` events and **no implied seats**. Also: `pe_add_on`'s `ic` cell names a
-   seat `categories.md` does not trigger on, and the checker reds it.
-3. **Does `functional_leader` stay in the category list?** Open since 2026-09-17.
-4. **Rotate the Fly token in Doppler** — it is revoked (`no verified tokens … root banned`). The
-   2026-09-18 deploy ran on the local `fly auth` login. A headless deploy fails today.
+1. **`functional_leader` stays alongside `executive`?** Recommendation: **keep** — 13 of 16 pool
+   rows are VP, Head or Director seats, the band that row configures, and the growth-round row
+   implies "first-time VP/Head of that function", which is the build-then-run seat. The profile
+   already carries both; a "keep" needs only the `answer_literal` note updated.
+2. **A vocabulary ruling on the vendor identifiers.** `buyers[].apollo_id`,
+   `apollo_people_search` and friends are the last vendor names in skill prose, allowed by the gate
+   for a stated reason. Renaming them is a contract-plus-records-plus-checker change in one commit
+   (rule 1). Yes, no, or later.
+3. **The plugin split (§10.11).** Recommendation: **do not split now.** The plugin docs forbid a
+   plugin referencing files outside its own directory, so three plugins means moving skills into
+   three trees, which breaks every `../<skill>/references/…` link a served reader follows, and each
+   plugin would start its own copy of the MCP server. Descriptions now route by audience, which was
+   most of the point. Revisit when a second practice adopts the shape, as §11.5 says.
+4. **Redeploy** so the served skills and server match `main` (local `fly deploy`, then
+   `served-sha.sh` under `doppler run`).
 
 ## Next act, in order
 
-1. **Re-read the six unconfirmed targets** on the surfaces each record names. Truveta's leadership
-   page reading "interim" is the one that opens a C-suite seat at a healthcare-data company.
-   The others: AVAVA, FIZE Medical, ImpriMed, Velocity Clinical, Veridian.
-2. **`so-what` over `ayble-health`** — the only confirmed target — **and `coverage` over the
-   window**, which now holds hiring-triggers, company-discovery and posted-demand rows together.
-3. **Widen the two thin lanes.** `sales-engineering-solutions` holds **one** row and `ai` two. That
-   is the lane split working, not failing: both were invisible inside a blended eleven-row order.
-   Either source more for them or re-ask the titles.
-4. **Run `company-discovery` on the `enterprise_system` key** once question 1 is answered.
-5. Then Phase 5's two generator defaults; Phases 6–8.
+1. **Redeploy**, then probe (`skills/mcp-local-test`); read `connector://apollo/notes` through
+   `read_guidance` on the live service once.
+2. **Re-read the six unconfirmed targets** on the surfaces each record names. Truveta's leadership
+   page reading "interim" confirms a C-suite seat at a healthcare-data company.
+3. **`so-what` over `ayble-health`**, and **`coverage` over the window**.
+4. **Widen the two thin lanes** (`sales-engineering-solutions` one row, `ai` two).
+5. **Run `company-discovery` on `enterprise_system: Databricks`.**
+6. Phase 6's remaining item is generator-side (§10.3 the pack); Phase 7 (§10.5–10.10) is
+   generator-side; Phase 8's §11.3 cold-agent trials are not built. Phase 5 stays punted.
 
 ## Open items, lower priority
 
-1. Clario is closed and still in the pool, reported UNVERIFIABLE: verifier `method`/`body`, archive
-   by hand with cited evidence, file it.
-2. dmg-sift #750 (`verify_pool` archives mid-pass) and #751 (median guard).
-3. `search_plan.company_discovery.stage` is on the old vocabulary (`growth`/`hypergrowth`/
-   `established`/`turnaround` rather than `contract.json`'s letters); ask before changing a
-   query-side vocabulary (rule 3).
-4. `tools/check_targets.py` reads `interim_in_seat`'s "Press" as no source; decide whether the table
-   names feeds or the checker learns the word.
-5. Loxo as the pipeline store; plugs in through the bindings on the agent's side.
-6. Three pool rows have an unsourced funding rung (Pivotal, Tebra, Trella). Enrichment is 1 credit
-   per company found; confirm the count before any call.
-7. Stale worktrees and merged branches in `~/Dev/dmg-sift` and here.
+1. Clario is closed and still in the pool, reported UNVERIFIABLE; archive by hand with cited evidence.
+2. dmg-sift #750 and #751.
+3. `search_plan.company_discovery.stage` is on the old vocabulary; ask before changing (rule 3).
+4. Loxo as the pipeline store, through the bindings on the agent's side.
+5. Three pool rows with an unsourced funding rung (Pivotal, Tebra, Trella); enrichment is 1 credit
+   per company found.
+6. Stale worktrees and merged branches in both repos.
 
 ## A pattern worth carrying
 
-Four contradictions between prose and checker surfaced this session, all the same shape: a rule
-written for a path nobody had executed. The stack-only entry, `implied_seats: {}`, a named board
-with empty `postings_seen`, and two stale expectations in `derive_test.py` frozen against a profile
-re-elicited five days later. **Run the path before trusting the prose**; this repo has no CI, so
-nothing else catches them.
+Word budgets cannot be estimated while drafting: every draft this session ran fifteen percent over
+its target and the gate caught each one. Write, measure with the gate, cut, measure again. The
+same applies to shell chains: a gate's exit code has to be tested explicitly, or a red step is
+carried to GitHub with a green message on it.
 
 ## Environment
 
 - Python **3.13** always (`uv run --python 3.13 --script …`); never bare `uv run` in `~/Dev/dmg-sift`.
 - `tools/relock.py` hashes **committed** content — commit, then `--refresh <path>` with paths written out.
-- `plan.py derive --force` is the only way to re-derive a fresh plan (use it when `categories.md`
-  changed); a lane judgment is written onto the lane by hand, which the judge step sanctions.
+- `plan.py derive --force` re-derives a fresh plan; a lane judgment is written onto the lane by hand.
 - Deploy: `env -u FLY_API_TOKEN fly deploy --build-arg GIT_SHA="$(git rev-parse HEAD)" --build-arg
-  GIT_BRANCH=main --app sift-recruiting` — the `-u` is what avoids the revoked Doppler token.
-  Then `doppler run … ./skills/deployment-audit/scripts/served-sha.sh`.
-- EDGAR and the wires are fetched by the session's own client with the operator's contact as
-  User-Agent; the SEC's ceiling is ten requests a second.
+  GIT_BRANCH=main --app sift-recruiting`, then `doppler run … ./skills/deployment-audit/scripts/served-sha.sh`.
 - Do not reach for `/loop`, workflows or subagent fan-out here. The work is sequential.
 
 ## Read first
 
-`CLAUDE.md` · `field-reports/2026-09-18-company-discovery-run.md` ·
-`field-reports/2026-09-18-company-discovery-generalization-audit.md` ·
-`field-reports/2026-09-18-hiring-triggers-run.md` · `skills/mcp-local-test/SKILL.md` ·
+`CLAUDE.md` · `docs/decisions/2026-09-22-skill-provenance.md` · `connectors/apollo.notes.md` ·
+`tools/check_skill_budgets.py` · `tools/check_vendor_names.py` ·
 `~/.claude/plans/sift-recruiting-live-run-fixes-2026-09-async-elephant.md`
-
-The slate as published for the operator, 2026-09-21:
-<https://claude.ai/artifact/CFa4AgAV4vGGdgvhzC5qbq>
