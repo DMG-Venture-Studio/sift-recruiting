@@ -14,7 +14,7 @@
     "stale_after_days": 14
   },
   "skills/coverage": {
-    "sha256": "e8bf9a1ddf3568d0b116688c86d86b8fa584f01a1d479cd2a066e61a83c9c249",
+    "sha256": "79c344a7c76b6d28f16eeebd4cb90f8a9f743f6ec3473a4623bf12ff9baee329",
     "verified": "2026-09-22",
     "stale_after_days": 30
   },
@@ -29,12 +29,12 @@
     "stale_after_days": 14
   },
   "skills/mcp-local-test": {
-    "sha256": "fd68f007baa0fd00d7da430ec894a815b7f69a784983e0f972a9eddcd0374986",
+    "sha256": "70082527f692d9fcdbe204b52fa5afb258cc8092c2f2e21aa4921cb14fd90706",
     "verified": "2026-09-22",
     "stale_after_days": 90
   },
   "skills/posted-demand": {
-    "sha256": "ac8357f6404f261c1116b1f9f942b1924bdd9cf4ff23dd9c7db089efb8df4a48",
+    "sha256": "44900a53195e9587ef51bbcba184952aa745485573b34a88fe42a349cd9e7525",
     "verified": "2026-09-22",
     "stale_after_days": 14
   },
@@ -54,7 +54,7 @@
     "stale_after_days": 180
   },
   "skills/search-init": {
-    "sha256": "28a90765daee11f7aefe7bf40ae4ed1c34d87aed709bd2f1f94851f5e62b451e",
+    "sha256": "4703f687e8ea94c4f3f8cf2f4b52835381fe6961b5dcfd3e249330f96590e7bb",
     "verified": "2026-09-22",
     "stale_after_days": 90
   },
