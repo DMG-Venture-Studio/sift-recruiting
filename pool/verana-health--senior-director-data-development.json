@@ -1,0 +1,74 @@
+{
+  "id": "verana-health--senior-director-data-development",
+  "title": "Senior Director, Data Development",
+  "company": "Verana Health",
+  "mandate": "Verana Health wants a Senior Director to lead the application of machine learning that transforms clinical data into scalable healthcare data products: a team developing and operationalising machine-learning systems over structured and unstructured EHR data, including clinical text and imaging, across urology, ophthalmology and oncology, in support of the Verana Qdata products and real-world insight generation. The seat sets technical strategy and development priorities for the company's machine-learning capabilities, guides the evaluation, fine-tuning, deployment and monitoring of pretrained language models for healthcare use, establishes model-lifecycle, validation, reproducibility and explainability practice, and holds the data products to fit-for-purpose quality across research, commercial and healthcare applications.",
+  "context": "The role reports directly to the Chief Data & Science Officer and oversees a team working with highly heterogeneous clinical datasets derived from EHR systems and imaging workflows, partnering with Product Management, Engineering, Medical and Commercial. The posting frames it as a balance of strategic leadership and hands-on technical engagement, with mentoring of machine-learning scientists and technical leaders. Verana describes itself as a digital health company delivering drug-lifecycle and medical-practice insights from an exclusive real-world data network in ophthalmology, neurology, urology and oncology, and cites a $150 million Series E led by Johnson & Johnson Innovation (JJDC) and Novo Growth, with GV, Casdin Capital, Merck Global Health Innovation Fund and others. Headquarters are in San Francisco with offices in Knoxville and New York; remote employees must reside in one of twenty-one listed states or Washington, D.C., and anyone within fifty miles of a hub works hybrid three days a week. The posting asks for ten or more years applying machine learning to clinical or healthcare datasets, five or more years managing technical teams, and a Master's or doctorate in a quantitative discipline; no visa sponsorship.",
+  "company_type": "vc_backed",
+  "company_stage": "late_stage_private",
+  "company_size": null,
+  "sector": "healthcare",
+  "industry": "healthcare",
+  "vertical": [
+    "rwd_data_analytics",
+    "digital_health"
+  ],
+  "functional_focus": [
+    "data_science_ml",
+    "data_products"
+  ],
+  "first_of_function": null,
+  "seniority": "senior_director",
+  "remote_posture": "remote_friendly",
+  "location": "New York, San Francisco, Knoxville, or Remote (USA) — remote employees must reside in AZ, CA, CO, CT, FL, GA, IL, LA, MA, MN, NC, NJ, NV, NY, OH, PA, SC, TN, TX, VA, WA or Washington, D.C.; within 50 miles of a hub the role is hybrid, 3 days a week in office",
+  "comp_notes": "National base range $209,534 – $261,918 USD, stated on the posting; a geographic premium may apply",
+  "closes": null,
+  "poster": "employer",
+  "source_url": "https://job-boards.greenhouse.io/veranahealth/jobs/8575033002",
+  "verifier": {
+    "endpoint": "https://boards-api.greenhouse.io/v1/boards/veranahealth/jobs",
+    "locator": "8575033002"
+  },
+  "first_seen": "2026-06-25",
+  "retrieved": "2026-09-22",
+  "requirements": [
+    {
+      "name": "graduate_degree_quantitative",
+      "field": "credentials",
+      "requires": [
+        "MS",
+        "MSc",
+        "MA",
+        "PhD",
+        "ScD"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/veranahealth/jobs/8575033002",
+      "note": "Formatted 2026-09-22 from Verana Health's own Greenhouse board, the posting's full content. `first_seen` is the board's own first_published (2026-06-25). `poster: employer` by construction: the board is the employer's."
+    },
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/veranahealth/jobs/8575033002",
+      "note": "company_type vc_backed and company_stage late_stage_private from the posting's own text: 'secured a $150 million Series E led by Johnson & Johnson Innovation – JJDC, Inc. and Novo Growth' — the letter is named. company_size not stated, so null."
+    },
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/veranahealth/jobs/8575033002",
+      "note": "industry healthcare and vertical rwd_data_analytics + digital_health from the posting's own words: 'a digital health company that delivers quality drug lifecycle and medical practice insights from an exclusive real-world data network'. first_of_function null: nothing in the text says the seat is new or first."
+    },
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/veranahealth/jobs/8575033002",
+      "note": "remote_friendly from '#LI-REMOTE' and the stated list of states; the hybrid rule within 50 miles of a hub is in `location`. Comp from the posting's 'National Pay Range $209,534 — $261,918 USD'."
+    },
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/veranahealth/jobs/8575033002",
+      "note": "the credential gate 'Master's or doctorate in a quantitative discipline' is carried in `requirements`; the 10+ years applying ML to clinical datasets and 5+ years managing technical teams are experience bars, stated in `context`, not gates."
+    },
+    {
+      "url": "https://www.databricks.com/blog/how-verana-health-uses-databricks-lakehouse-democratize-data-and-deploy-ai-medical-innovation",
+      "note": "Matched to the plan's data-analytics lane ('Head of Data', 'VP Data Products') on 2026-09-22: same function — leading a data-products and ML team — at senior-director level, which the pool already holds (Veeva's senior director). Found by company-discovery on the enterprise_system: Databricks key (targets/verana-health.json), the first posting that motion has handed on."
+    }
+  ],
+  "narrative": "Senior Director, Data Development. Verana Health wants a Senior Director to lead the application of machine learning that transforms clinical data into scalable healthcare data products: a team developing and operationalising machine-learning systems over structured and unstructured EHR data, including clinical text and imaging, across urology, ophthalmology and oncology, in support of the Verana Qdata products and real-world insight generation. The seat sets technical strategy and development priorities for the company's machine-learning capabilities, guides the evaluation, fine-tuning, deployment and monitoring of pretrained language models for healthcare use, establishes model-lifecycle, validation, reproducibility and explainability practice, and holds the data products to fit-for-purpose quality across research, commercial and healthcare applications. The role reports directly to the Chief Data & Science Officer and oversees a team working with highly heterogeneous clinical datasets derived from EHR systems and imaging workflows, partnering with Product Management, Engineering, Medical and Commercial. The posting frames it as a balance of strategic leadership and hands-on technical engagement, with mentoring of machine-learning scientists and technical leaders. Verana describes itself as a digital health company delivering drug-lifecycle and medical-practice insights from an exclusive real-world data network in ophthalmology, neurology, urology and oncology, and cites a $150 million Series E led by Johnson & Johnson Innovation (JJDC) and Novo Growth, with GV, Casdin Capital, Merck Global Health Innovation Fund and others. Headquarters are in San Francisco with offices in Knoxville and New York; remote employees must reside in one of twenty-one listed states or Washington, D.C., and anyone within fifty miles of a hub works hybrid three days a week. The posting asks for ten or more years applying machine learning to clinical or healthcare datasets, five or more years managing technical teams, and a Master's or doctorate in a quantitative discipline; no visa sponsorship."
+}

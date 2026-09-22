@@ -40,7 +40,7 @@
       "posting_id": "8575033002",
       "title": "Senior Director, Data Development",
       "first_seen": "2026-09-22",
-      "pool_id": null
+      "pool_id": "verana-health--senior-director-data-development"
     },
     {
       "posting_id": "8565304002",
@@ -83,6 +83,10 @@
     {
       "url": "https://veranahealth.com",
       "note": "the free organization lookup (0 credits) resolved the domain on 2026-09-22 (org id 5d09f9a0f651258aece7971b); headcount, stage and type not read, so null"
+    },
+    {
+      "url": "https://job-boards.greenhouse.io/veranahealth/jobs/8575033002",
+      "note": "Senior Director, Data Development graduated into pool/ on 2026-09-22 by posted-demand; pool_id written onto its row, first_seen left untouched"
     }
   ],
   "retrieved": "2026-09-22"
