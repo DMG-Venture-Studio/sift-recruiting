@@ -1,0 +1,39 @@
+{
+  "id": "scan-health-plan",
+  "company": "SCAN Health Plan",
+  "domain": "scanhealthplan.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "enterprise_system",
+    "value": [
+      "Databricks"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.databricks.com/customers/scan-health",
+        "note": "surface class 1, the vendor's own customer story, read 2026-09-22 (undated on the page): 'SCAN Health Plan is one of the nation's largest not-for-profit Medicare Advantage health plans … 3.6% decrease in voluntary disenrollment for members targeted for earlier primary care physician reassignment' — member analytics on the key"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://www.databricks.com/customers/scan-health",
+      "note": "the free organization lookup (0 credits) resolved the domain on 2026-09-22 (org id 6896c4fe17d1e30001f4a05a); a payer, which the candidate's own exclusion covers on the ranking side — written, annotated, not filtered; no board found under scanhealthplan or scan on the three declared ATS APIs"
+    }
+  ],
+  "retrieved": "2026-09-22"
+}

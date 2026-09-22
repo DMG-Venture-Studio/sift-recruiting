@@ -1,0 +1,39 @@
+{
+  "id": "accolade",
+  "company": "Accolade",
+  "domain": "accolade.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "enterprise_system",
+    "value": [
+      "Databricks"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.databricks.com/customers/accolade",
+        "note": "surface class 1, the vendor's own customer story, read 2026-09-22 (undated on the page): 'Accolade is a healthcare technology company … partnered with Databricks to consolidate their data into a unified lakehouse architecture' — care navigation on the key"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://www.databricks.com/customers/accolade",
+      "note": "the free organization lookup for accolade.com returned an entry named 'Accolade Center' (org id 6082ba6b49184e00fe936fc6) on 2026-09-22 — not matched to the healthcare company; identity, current ownership and headcount are research tasks; no board found under accolade or accoladeinc on the three declared ATS APIs"
+    }
+  ],
+  "retrieved": "2026-09-22"
+}

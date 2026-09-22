@@ -1,0 +1,89 @@
+{
+  "id": "verana-health",
+  "company": "Verana Health",
+  "domain": "veranahealth.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "enterprise_system",
+    "value": [
+      "Databricks"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.databricks.com/blog/how-verana-health-uses-databricks-lakehouse-democratize-data-and-deploy-ai-medical-innovation",
+        "note": "surface class 1, the vendor's own blog, dated 2023-08-10, read 2026-09-22: 'How Verana Health Uses the Databricks Lakehouse to Democratize Data and Deploy AI for Medical Innovation' — real-world data on the key; a 2023 fact, not a 2026 one"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": {
+    "kind": "greenhouse",
+    "slug": "veranahealth"
+  },
+  "postings_seen": [
+    {
+      "posting_id": "8759771002",
+      "title": "Director, Ecosystem Partnerships",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8575033002",
+      "title": "Senior Director, Data Development",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8565304002",
+      "title": "Senior Product Manager, Agentic Solutions",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8588793002",
+      "title": "Senior Quantitative Scientist, Commercial-Facing",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8635416002",
+      "title": "Senior Quantitative Scientist, Implementation",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8700261002",
+      "title": "Senior Software Engineer",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8635045002",
+      "title": "Senior/Staff/Principal Backend Engineer, Platform & Data Ingestion",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    }
+  ],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/veranahealth/jobs",
+      "note": "7 postings read 2026-09-22; 'Senior Director, Data Development' (NY/SF/Knoxville/Remote) is squarely the candidate's data-analytics lane and is posted-demand's to graduate; real-world-data company (life-sciences customers), which his industry exclusion may touch on the ranking side"
+    },
+    {
+      "url": "https://veranahealth.com",
+      "note": "the free organization lookup (0 credits) resolved the domain on 2026-09-22 (org id 5d09f9a0f651258aece7971b); headcount, stage and type not read, so null"
+    }
+  ],
+  "retrieved": "2026-09-22"
+}

@@ -1,0 +1,101 @@
+{
+  "id": "abacus-insights",
+  "company": "Abacus Insights",
+  "domain": "abacusinsights.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "enterprise_system",
+    "value": [
+      "Databricks"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.databricks.com/customers/abacus-insights",
+        "note": "surface class 1, the vendor's own customer story, read 2026-09-22 (undated on the page): 'manages healthcare data for over 23 million U.S. health insurance members … 4 months to launch an AI-enabled data management platform' — a healthcare data platform run on the key"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": {
+    "kind": "greenhouse",
+    "slug": "abacusinsights"
+  },
+  "postings_seen": [
+    {
+      "posting_id": "8631560002",
+      "title": "Business Solution Manager",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8782565002",
+      "title": "Client Success Director",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8620740002",
+      "title": "Director, Client Data Engineering",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8770716002",
+      "title": "Growth Analytics Manager, Payment Integrity",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8720565002",
+      "title": "Manager, Client Data Engineering",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8782226002",
+      "title": "Principal Software Architect",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8773589002",
+      "title": "Sales Operations Analyst",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8638922002",
+      "title": "Senior AI Engineer",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    },
+    {
+      "posting_id": "8534692002",
+      "title": "Senior Manager, Engineering (DevOps, Infrastructure, and Release Engineering)",
+      "first_seen": "2026-09-22",
+      "pool_id": null
+    }
+  ],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/abacusinsights/jobs",
+      "note": "9 postings read 2026-09-22; 'Principal Software Architect' (US, updated 2026-09-22) and 'Senior AI Engineer' (US) sit in the candidate's data and ai lanes and are posted-demand's to graduate; the customer base is payers, which the candidate's own exclusion covers on the ranking side"
+    },
+    {
+      "url": "https://www.databricks.com/customers/abacus-insights",
+      "note": "the free organization lookup (0 credits) resolved the domain on 2026-09-22 (org id 5b135818a6da98dce2e88e2b); headcount, stage and type not read, so null"
+    }
+  ],
+  "retrieved": "2026-09-22"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "vizient",
+  "company": "Vizient",
+  "domain": "vizient.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "enterprise_system",
+    "value": [
+      "Databricks"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.databricks.com/customers/vizient",
+        "note": "surface class 1, the vendor's own customer story, read 2026-09-22 (undated on the page): 'drives healthcare performance improvement by unifying and analyzing clinical and operational data on the Databricks Data + AI Platform' — healthcare analytics on the key"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://www.databricks.com/customers/vizient",
+      "note": "the free organization lookup resolved the name to vizient.com on 2026-09-22 (org id 5c58a099a8b40e091977400b; the vizientinc.com form returned nothing); no board found under vizient or vizientinc on the three declared ATS APIs"
+    }
+  ],
+  "retrieved": "2026-09-22"
+}
