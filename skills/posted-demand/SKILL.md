@@ -29,11 +29,8 @@ An `unresolved` row means no reachable tool: say so. Then, in order:
 
 1. **Operator direction wins.** "Source from Loxo" takes the `record-source` slot.
 2. **A plausibly matching attached MCP is offered, never adopted.**
-3. **First rung: the board APIs, fetched by your own toolset.** This repository fetches nothing;
-   `connectors/boards.declaration.json` is the declaration, `references/board-endpoints.md` the
-   quick lookup.
-4. **Second rung: the free people-search the `record-source` slot also names.**
-   `references/apollo-second-rung.md`.
+3. **First rung: the board APIs, fetched by your own toolset**; `connectors/boards.declaration.json` is the declaration, `references/board-endpoints.md` the lookup.
+4. **Second rung: the free people-search the `record-source` slot also names**; its note is the `vendor_notes` address `resolve_bindings` returns.
 5. **Web research is the floor.**
 
 **Provenance is mandatory:** the binding that produced a record is written into
@@ -67,7 +64,7 @@ judgment is the point.
 ## Honesty rules
 
 - Report only postings you actually fetched; never pad a list.
-- If only HTML exists, say so in `evidence`; the verifier is the tiebreaker.
+- If only HTML exists, say so in `evidence`.
 - Every structured field is sourced or null
   (`../recruiting-support/references/company-research-moves.md`).
 

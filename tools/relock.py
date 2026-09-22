@@ -25,8 +25,9 @@ on a served tool defined below `mcp/server.py`'s own reconciler (#112, conventio
 `mcp/server.py` inside `docs/architecture/conventions.md` (#122); and `check_plugin_manifest()`,
 which reds on a skill directory `.claude-plugin/plugin.json` does not name (#68); and
 `check_skill_budgets.main()`, which reds on a skill body, description or reference over the
-2026-09-16 directive's §10.1/§10.2 budgets or a `generated_from` that is not one line. All six are run
-for the same stated reason — there is nowhere else that runs on every change — and all six make
+2026-09-16 directive's §10.1/§10.2 budgets or a `generated_from` that is not one line; and
+`check_vendor_names.main()`, which reds on a vendor name in a skill's prose (§10.4). All seven are run
+for the same stated reason — there is nowhere else that runs on every change — and all seven make
 this command exit 2 on a tree whose skills are all clean. Said here rather than left for someone to
 discover from a failure message about a file this tool's name does not mention.
 
@@ -75,6 +76,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_conventions_citations  # noqa: E402 -- sibling script, path set immediately above
 import check_links  # noqa: E402 -- sibling script, path set immediately above
 import check_skill_budgets  # noqa: E402 -- sibling script, path set immediately above
+import check_vendor_names  # noqa: E402 -- sibling script, path set immediately above
 import check_targets  # noqa: E402 -- sibling script, path set immediately above
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -450,6 +452,10 @@ def main() -> int:
     # §10.1/§10.2 of the 2026-09-16 directive: skill bodies, descriptions and references stay inside
     # the budgets a cold agent pays for, and `generated_from` is one line the ladder can read.
     if check_skill_budgets.main() != 0:
+        failed = True
+
+    # §10.4: skills speak in capabilities; a vendor's name lives on the binding side only.
+    if check_vendor_names.main() != 0:
         failed = True
 
     return 2 if failed else 0

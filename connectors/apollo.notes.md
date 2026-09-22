@@ -1,4 +1,8 @@
-# The Apollo toolset — served by the consuming agent, not by this server
+# Apollo — the connector note
+
+This is the vendor-specific know-how for the connector `connectors/apollo.connector.json` declares. Skills speak in capabilities (`org.enrich_by_domain`, `person.search_by_title_at_domain`, `outreach.sequence_create`) and never name a vendor; this note is read only after `resolve_bindings` names it as a slot's `vendor_notes` (served at `connector://apollo/notes`). Consolidated 2026-09-22 from four skill references, verbatim, with their relative links rewritten to repository-root paths (§10.4 of the 2026-09-16 directive).
+
+## The Apollo toolset — served by the consuming agent, not by this server
 
 **This server does not serve these tools. The consuming agent's own toolset does.** Apollo I/O
 lives on that agent's own machine, as its own toolset part with its own key — the owner's ruling,
@@ -104,4 +108,99 @@ is not in the part; a card cell it would have filled is written as the absence, 
 
 ## Continued in
 
-- `references/apollo-toolset-refusals.md` — the refusals the declaration states, and what this repository can and cannot verify about it
+- the refusals section below — the refusals the declaration states, and what this repository can and cannot verify about it
+
+## The connector's refusals, and what this repository verifies
+
+
+## Refusals this declaration states, restated by citation
+
+Every refusal below is the connector declaration's own, at `connectors/apollo.connector.json` —
+read it there before citing it; this table only points at it:
+
+- **A funding-date, funding-amount or total-funding filter on `apollo_org_lookup`** (not in the
+  consumer's part today) — hidden by schema (no runtime message; the argument is simply gone).
+  Cite: `connectors/apollo.connector.json`'s `apollo_organizations_lookup.arguments`.
+- **`apollo_people_bulk_match` (the batch reveal)** — not declared, so no name reaches it. Cite:
+  `connectors/apollo.connector.json`'s `$not_exposed`.
+- **`run_waterfall_email` / `run_waterfall_phone` on `apollo_people_enrich`** — hidden by schema:
+  Apollo's own tool description refuses to quote a fixed credit cost for either, and this
+  practice's reveal floor requires an estimate stated before the gate. Cite:
+  `connectors/apollo.connector.json`'s `apollo_people_match.arguments` (the declaration's own key
+  for this transform; Tower registers it as `apollo_people_enrich`).
+- **Any of the five `hitl: gate` transforms** (`apollo_sequence_create`, `apollo_sequence_update`,
+  `apollo_sequence_add_contacts`, `apollo_email_send`, `apollo_people_enrich`) — enabled, but held
+  for a human before they act: the consumer's own gate asks the person, never this practice. Cite
+  each transform's own `hitl` field.
+
+## What this repository verifies, and what it cannot
+
+The tools named above are never called from this repository (#95: `mcp/server.py` mounts Apollo by
+no transport, holds no Apollo credential, and reads no Apollo-shaped variable). The live proof that
+the declared surface behaves as declared — the one free people-search, at zero credits — is the
+consuming agent's own to run and re-run; the one measurement on record is
+`field-reports/2026-09-07-fly-headless-apollo-session.md`, Part 5, over Apollo's REST API
+(`api.apollo.io`), the surface this practice's costs and refusals describe. A cost or a refusal
+named above that this practice has not itself re-measured is the declaration's claim, not this
+repository's — say so before restating it as fact.
+
+## Where Apollo fits, and where it does not
+
+**Apollo cannot tell you a raise happened, and asking it to is how this motion quietly returns
+nothing and reads as a thin market.**
+
+- **Detection is the free press and regulator sources** — GlobeNewswire Financing Agreements, PR
+  Newswire's VC and Financing categories, and Form D on EDGAR. Those are where a raise first
+  becomes a public fact.
+- **Organization enrichment is not in the consumer's part today.** Apollo's own surface can fill
+  stage, headcount, funding and canonical domain for a named company (`apollo_enrich`), and can
+  resolve a name to a domain (`apollo_org_lookup`), but Tower does not register either tool yet. A
+  company fact this motion cannot get for free from `apollo_people_search` comes from the target's
+  own events and surfaces, or is left `null` and cited as a research task — never guessed to look
+  enriched.
+- **The funding filters are hidden on purpose.** `latest_funding_date_range`,
+  `latest_funding_amount_range` and `total_funding_range` exist on Apollo's `organizations_lookup`
+  and are hidden in `connectors/apollo.connector.json` with the reason on each: Apollo's funding
+  record is assembled after the fact and lags the wire — a company measured on 2026-09-07 carried a
+  latest round thirteen months stale. **A request for a funding-date filter is refused naming this
+  correction**, whichever endpoint offers it.
+- **`organization_headcount_growth_range` on people-search is the closest live proxy for "who is
+  scaling", and it is a proxy, not a detection.**
+
+Apollo runs from the operator's own session through its connector; nothing here mounts it. The
+served declaration in `connectors/apollo.connector.json` — tags and cost per surface — is how this
+skill knows which surface it is calling and what it costs (#31, ruled 2026-09-07).
+
+## The lookup: who is the right person — ruled 2026-09-09, #131
+
+**The person on a card or in `buyers` is always found through Apollo people search on the
+organization, scoped to the seat — never lifted from a filing or a release.** One free endpoint,
+`counterparty-source` (0 credits), filtered by title at the target's domain:
+
+- an **`ic`** seat searches for the hiring manager or the named function's VP (e.g. VP Engineering);
+- a **`functional_leader`** seat searches for the executive that seat reports to;
+- an **`executive`** seat searches for the CEO or the board.
+
+A trigger event supplies the *why* — the round, the departure, the carve-out — never the *whom*.
+This is the same lookup `skills/candidate-marketing/references/building-the-buyer-list.md` runs for
+a buyer-bearing target's investor side (its own title set is `buyer-classes.md`'s, scoped by buyer
+class rather than by seat category) and `skills/so-what/references/card-shape.md` runs for a card's
+person cell — one mechanism, read here once rather than restated three ways.
+
+## The second rung — Apollo people-search, zero credits
+
+`apollo_people_search` finds employers **currently posting** a swept title even when the sweep has
+no board slug for them yet — a different failure mode than the first rung, which needs a slug to
+start from. Filter on `q_organization_job_titles` (the profile's `search_plan.posted_demand.titles`)
+and `organization_job_posted_at_range` (a recent window — days, not months, since a stale posted-at
+range returns employers who are no longer hiring). It is the same endpoint `counterparty-source`
+uses for "who holds this title at this domain" — here it is asked "which employers are posting this
+title" instead, and it costs nothing either way.
+
+**This rung only ever names an employer — it never itself becomes a pool record.** Every company it
+surfaces goes through the same board-slug hunt and ATS re-verification as any other lead: find the
+employer's own board, call the board API, and only a record that survives that call (or is honestly
+marked HTML-only per the honesty rules) reaches formatting. A `apollo_people_search` hit with no
+discoverable employer board is exactly the `poster: agency` or unidentifiable-employer case
+(`poster-and-agency-diversion.md`) — it is evidence a title is being hired for, not evidence of who
+to pool.

@@ -8,8 +8,8 @@ same file — never assume a default and never carry yesterday's read into today
 |---|---|---|---|
 | `draft` | on | a draft **for you to send by email**, plus a talk track | you |
 | `sequence_draft` | on | a multi-step sequence draft **for you to send** | you |
-| `sequence_create_and_run` | on | proposes the sequence draft above and, **behind the consumer's gate**, creates and runs it (`apollo_sequence_create`, `apollo_sequence_update`, `apollo_sequence_add_contacts`) | the gate, then Apollo |
-| `send_via_email_cc` | on | proposes the email draft above and, **behind the consumer's gate**, sends it as you with you in copy (`apollo_email_send`) | the gate, then Apollo |
+| `sequence_create_and_run` | on | proposes the sequence draft above and, **behind the consumer's gate**, creates and runs it (`apollo_sequence_create`, `apollo_sequence_update`, `apollo_sequence_add_contacts`) | the gate, then the connector |
+| `send_via_email_cc` | on | proposes the email draft above and, **behind the consumer's gate**, sends it as you with you in copy (`apollo_email_send`) | the gate, then the connector |
 
 **Reachable and chosen are both on disk now, and they are still two different facts.**
 `connectors/apollo.connector.json` records what this practice's declared toolset *can* reach — five
@@ -61,7 +61,7 @@ before and measured after · **warmth stated, never inferred**.
 None of this makes it a default: a reveal is the operator's own act, every time.
 
 - **Estimated cost stated before**, from the transform's own `cost` tag — `apollo_people_enrich`'s
-  cost is Apollo's own metering at call time and this declaration states no fixed number, so the
+  cost is the connector's own metering at call time and this declaration states no fixed number, so the
   estimate is the connector's own honest range, never an invented integer.
 - **The consumer's gate says go.** A reveal is never implied by the card being good.
 - **The session's cap is `practice.json`'s `reveal.per_session_cap`.** Count `reveal:` rows written

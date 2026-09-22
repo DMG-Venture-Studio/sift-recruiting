@@ -49,7 +49,7 @@ Declared, gated and capped as of the owner's ruling of 2026-09-09 (#130):
 none of it is optional:
 
 1. **State the estimated cost before**, from the transform's own `cost` tag — `apollo_people_enrich`'s
-   cost is Apollo's own metering at call time; the declaration states no fixed number (Apollo's own
+   cost is the connector's own metering at call time; the declaration states no fixed number (the connector's own
    tool schema refuses to quote one), so the estimate is the connector's own honest range, never an
    invented integer.
 2. **Check the session's cap first.** Count this session's `reveal:` rows against `practice.json`'s
@@ -58,10 +58,10 @@ none of it is optional:
    never this practice's own call to make — Tower's part holds the tool and asks the person.
 4. **Measure the balance after** and write down what the meter did, not what you expected it to do.
 5. **The reveal is written down, and only then may the value appear in a card.** The run report
-   (`report.md`) states, the day it happens and never reconstructed later: the person's Apollo id,
+   (`report.md`) states, the day it happens and never reconstructed later: the person's the connector id,
    the domain, the estimated credit cost per `connectors/apollo.connector.json`, the actual cost
    measured (balance before and after), and when the operator confirmed. It lands in whatever the
    practice keeps its pipeline in; nothing in this repository records acts any more (the judgment
-   ledger was retired 2026-09-17), and Apollo's own credit usage is the second copy.
+   ledger was retired 2026-09-17), and the connector's own credit usage is the second copy.
 
 **No reveal in the report means nothing was revealed** — that absence is the proof.

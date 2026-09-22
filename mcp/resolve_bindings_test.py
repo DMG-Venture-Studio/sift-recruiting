@@ -132,6 +132,24 @@ def test_a_host_with_neither_returns_unresolved_naming_the_slot(srv) -> None:
         _fail(f"table rows for record-enrichment: {rows}")
 
 
+def test_notes_to_read_names_the_vendor_note_only_when_it_resolves(srv) -> None:
+    """§10.4: the vendor's note is named once a slot it provides resolves, and never otherwise."""
+    resolved = srv.resolve_bindings(TOWER)
+    if resolved.get("notes_to_read") == ["connector://apollo/notes"]:
+        _ok("Tower's names resolve, so notes_to_read names connector://apollo/notes once")
+    else:
+        _fail(f"expected ['connector://apollo/notes'], got {resolved.get('notes_to_read')}")
+    if all(s.get("vendor_notes") == "connector://apollo/notes" for s in resolved["slots"].values()):
+        _ok("every slot this vendor provides carries vendor_notes")
+    else:
+        _fail(f"vendor_notes missing on a slot: {[(k, v.get('vendor_notes')) for k, v in resolved['slots'].items()]}")
+    neither = srv.resolve_bindings(NEITHER)
+    if neither.get("notes_to_read") == []:
+        _ok("a host with neither resolves nothing, so notes_to_read is empty")
+    else:
+        _fail(f"expected [] for a host with neither, got {neither.get('notes_to_read')}")
+
+
 def test_ambiguity_is_returned_not_guessed(srv) -> None:
     two = [_tool("vendor_a_organizations_enrich", "enrich an organization", "domain"),
            _tool("vendor_b_organizations_enrich", "enrich an organization", "domain")]
@@ -160,6 +178,7 @@ def main() -> int:
         test_the_real_enrich_resolves_at_the_schema_rung(srv)
         test_a_host_with_neither_returns_unresolved_naming_the_slot(srv)
         test_ambiguity_is_returned_not_guessed(srv)
+        test_notes_to_read_names_the_vendor_note_only_when_it_resolves(srv)
         test_a_bad_tool_list_is_refused_by_name(srv)
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nboth name sets resolve, neither is named, ambiguity is returned")
     return 2 if FAILURES else 0

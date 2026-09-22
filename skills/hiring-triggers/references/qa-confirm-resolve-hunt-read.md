@@ -36,7 +36,7 @@ surface needs no second source. Point `confirmed_by` at the filing's own documen
 
 **From the newsroom URL first — it is free.** HiddenLayer's newsroom gave `hiddenlayer.com` at
 zero cost. `apollo_org_lookup` and `apollo_enrich` are not in the consumer's part today, so when
-the company's own surface does not yield a domain, resolving one is a research task, not an Apollo
+the company's own surface does not yield a domain, resolving one is a research task, not the connector
 call — say so rather than guessing.
 
 ## Hunt the board

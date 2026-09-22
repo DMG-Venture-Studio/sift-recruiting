@@ -58,7 +58,7 @@ async def _run() -> None:
                 _ok(f"{uri}: read_guidance() returned {len(read.data['text'])} char(s)")
 
         # AC-1: a document INSTRUCTIONS points to in prose, never listed by list_guidance() itself.
-        deep_uri = "skill://recruiting-service/references/apollo-toolset.md"
+        deep_uri = "connector://apollo/notes"
         if deep_uri not in srv.INSTRUCTIONS:
             _fail(f"{deep_uri}: expected this address in INSTRUCTIONS' own prose -- has it moved?")
         deep = await client.call_tool("read_guidance", {"uri": deep_uri})

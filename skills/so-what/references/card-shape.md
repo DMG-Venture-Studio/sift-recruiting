@@ -67,7 +67,7 @@ thing about the strongest claim before you deliver.
 
 **Never a name lifted from the target's own events** — a filing's officers or a release's departing
 executive are that event's context, not this cell's source (ruled 2026-09-09, #131). The person here
-always comes from the Apollo lookup `../../hiring-triggers/references/apollo-fit.md` states, scoped
+always comes from the counterparty lookup the connector note states, scoped
 by the profile's category: an `ic` seat searches for the hiring manager or the function's VP, a
 `functional_leader` seat searches for the executive it reports to, an `executive` seat searches for
 the CEO or the board.
@@ -81,7 +81,7 @@ the CEO or the board.
 | `has_email` / `has_direct_phone` | **availability flags. Not values, and not permission.** They say a reveal *could* return something — the reveal itself is `apollo_people_enrich`, gated and capped, below. |
 
 **A domain with no hit is a finding, not a blank.** Say the domain, the titles tried, and the pass —
-a company whose analytics lead is not in Apollo's index still has one.
+a company whose analytics lead is not in the connector's index still has one.
 
 **Where the target already carries `buyers[]`**, that list was filled at 0 credits and is a **dated
 cache**: read it, say when it was taken, and do not re-search for the sake of it.

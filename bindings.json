@@ -8,7 +8,8 @@
     "cost": {
       "kind": "free",
       "basis": "provided_by: consumer — served by the consuming agent's own toolset; evidence field-reports/2026-09-07-fly-headless-apollo-session.md."
-    }
+    },
+    "vendor_notes": "connector://apollo/notes"
   },
   "outreach-channel": {
     "tools": [
@@ -20,7 +21,8 @@
     "notes": "Sequences are created inactive; enrolling contacts and one-off email are each held for a human (connectors/apollo.connector.json). Provided by the consumer, never mounted here.",
     "cost": {
       "kind": "free"
-    }
+    },
+    "vendor_notes": "connector://apollo/notes"
   },
   "record-source": {
     "tools": [
@@ -32,7 +34,8 @@
       "kind": "variable",
       "unit": "credit",
       "basis": "Declarations are free; the Apollo tools carry their own cost tag in connectors/apollo.connector.json. Measured: field-reports/audits/2026-09-07-vendor-credit-cost.md."
-    }
+    },
+    "vendor_notes": "connector://apollo/notes"
   },
   "record-enrichment": {
     "tools": [
@@ -44,6 +47,7 @@
       "kind": "variable",
       "unit": "credit",
       "basis": "Per-tool price is the cost tag in connectors/apollo.connector.json. Measured: field-reports/audits/2026-09-07-vendor-credit-cost.md."
-    }
+    },
+    "vendor_notes": "connector://apollo/notes"
   }
 }

@@ -33,18 +33,18 @@ the report") with its class as the reason. **A class here is never a new event `
 explains why an item was dropped from `growth_round`, and the rows above are still the only place a
 `kind` is assigned.
 
-## The correction: `growth_round` is detected by press and EDGAR, not by Apollo
+## The correction: `growth_round` is detected by press and EDGAR, never by enrichment
 
-The v2 spec's first draft had `growth_round` detected through Apollo people-search on
+The v2 spec's first draft had `growth_round` detected through the connector people-search on
 `latest_funding_date_range` / `latest_funding_amount_range`. **That path does not exist.** Verified
 against the live paid key (2026-09-03): people-search is free and returns the employer set as a side
 effect — the free workhorse holds — **but the funding filters are not on people-search.**
 
-**Amended 2026-09-07, against the same paid key.** The 2026-09-03 line read "not on the Apollo MCP
+**Amended 2026-09-07, against the same paid key.** The 2026-09-03 line read "not on the connector MCP
 surface", and that is too broad: `latest_funding_date_range`, `latest_funding_amount_range` and
 `total_funding_range` are absent from people-search (still true, re-verified) but **present on
 `organizations_lookup`**, the free organization-discovery endpoint. The ruling below does not
-change, and the reason it does not is worth stating: Apollo's funding record is assembled after the
+change, and the reason it does not is worth stating: the connector's funding record is assembled after the
 fact and lags the wire — the company measured that day carried a latest round dated thirteen months
 earlier — so it is enrichment, not detection, whichever endpoint offers the filter. The three
 filters are therefore hidden in `connectors/apollo.connector.json`, with that reason on each,
@@ -56,14 +56,14 @@ So the wire is moved, and this is the shape to build:
   PR Newswire's VC and Financing categories, and Form D on EDGAR. Those are the surfaces on which a
   raise first becomes a public fact.
 - **Confirmation is the company's own newsroom or the Form D**, per the row above.
-- **Apollo enriches after the company is named.** `organizations/enrich` fills stage, headcount,
+- **the connector enriches after the company is named.** `organizations/enrich` fills stage, headcount,
   funding and resolves the domain — once you have a name to hand it. It cannot tell you that a raise
   happened, and asking it to is how a motion quietly returns nothing and reads as a thin market.
   `organization_headcount_growth_range` on people-search is the closest live proxy for "who is
   scaling", and it is a proxy, not a detection.
 
-No motion is lost; one wire moves from Apollo to a feed. Anything in this repository that still
-implies Apollo can *find* a funding event is wrong and should be corrected against this paragraph.
+No motion is lost; one wire moves from the connector to a feed. Anything in this repository that still
+implies the connector can *find* a funding event is wrong and should be corrected against this paragraph.
 
 ## The entity rule, and why every row has one
 

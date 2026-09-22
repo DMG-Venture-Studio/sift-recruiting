@@ -236,7 +236,8 @@ INSTRUCTIONS = (
     "shape, the rate limit, and the attribution rule \u2014 your own contact, your own rate budget, "
     "never a shared one this machine held \u2014 and the skill that explains how to use it: "
     "skill://posted-demand for the boards, skill://hiring-triggers for EDGAR and the wires, "
-    "skill://recruiting-service/references/apollo-toolset.md for Apollo. THEY CLASSIFY NOTHING: "
+    "connector://apollo/notes for the enrichment and outreach connector, read once resolve_bindings "
+    "names it as a slot's vendor_notes. THEY CLASSIFY NOTHING: "
     "every event kind is read off a table in skill://hiring-triggers, and a source that table "
     "gives several rows is 'unclassified' with its candidates and the reason \u2014 read the "
     "reason before you decide.\n\n"
@@ -1396,6 +1397,8 @@ def resolve_bindings(tools: list[dict] = []) -> dict:  # noqa: B006
             continue
         cost = (registry.get(slot) or {}).get("cost") or {}
         slots[slot] = {"status_note": block.get("status_note", ""), "capabilities": {}}
+        if vendor_notes := (registry.get(slot) or {}).get("vendor_notes"):
+            slots[slot]["vendor_notes"] = vendor_notes
         for capability in block.get("capabilities") or []:
             answer = _resolve_capability(capability, tools)
             slots[slot]["capabilities"][capability["id"]] = answer
@@ -1407,12 +1410,19 @@ def resolve_bindings(tools: list[dict] = []) -> dict:  # noqa: B006
                 "spends": answer["spends"], "gated": answer["gated"],
                 "cost": f"{cost.get('kind', 'unstated')}" + (f" ({cost.get('unit')})" if cost.get("unit") else ""),
             })
+    # §10.4: skills speak in capabilities; the vendor's own know-how sits on the binding side and
+    # is named here only for a slot at least one of whose capabilities actually resolved.
+    notes_to_read = sorted({
+        s["vendor_notes"] for s in slots.values()
+        if s.get("vendor_notes") and any(c["resolved_tool"] for c in s["capabilities"].values())
+    })
     return {
         "slots": slots, "table": table, "unresolved": unresolved,
-        "tools_considered": len(tools),
+        "tools_considered": len(tools), "notes_to_read": notes_to_read,
         "note": ("Confirm with the operator before any row whose `spends` is true, stating the "
                  "estimated cost before and the actual cost after; a `gated` row is held for a "
-                 "human by the connector itself. This server calls none of these tools."),
+                 "human by the connector itself. This server calls none of these tools. Read "
+                 "each `notes_to_read` address with read_guidance before calling that connector."),
     }
 
 
@@ -1474,7 +1484,7 @@ def validate_record(record_json: str) -> dict:
 # `_skill_index_entries()` also builds INSTRUCTIONS' own tail from, so the two cannot drift apart.
 # `read_guidance` does take the generic shape: it opens any address this server serves, including
 # one a document points to that `list_guidance` never named (INSTRUCTIONS itself does this — see
-# the Apollo paragraph's `skill://recruiting-service/references/apollo-toolset.md`), by calling
+# the connector paragraph's `connector://apollo/notes`), by calling
 # `mcp.read_resource` itself rather than a second file read, so a tool-only caller reads the exact
 # bytes a resource read would have.
 
@@ -1989,6 +1999,19 @@ def skill_versions() -> dict:
     if missing:
         return {"refused": f"{SKILLS_LOCK} carries no entry for {missing} — run tools/relock.py"}
     return {"contract_version": _contract_version(), "skills": skills}
+
+
+@mcp.resource("connector://{vendor}/notes", mime_type="text/markdown")
+def connector_notes(vendor: str) -> str:
+    """One bound connector's vendor-specific know-how, `connectors/<vendor>.notes.md` — read only
+    after `resolve_bindings` names it as a slot's `vendor_notes` (§10.4 of the 2026-09-16
+    directive: skills speak in capabilities, and the vendor lives on the binding side). Refuses by
+    name when no such note exists.
+    """
+    path = CONNECTORS / f"{vendor}.notes.md"
+    if not re.fullmatch(r"[a-z0-9-]+", vendor) or not path.is_file():
+        raise NotFoundError(f"no connector note for '{vendor}': connectors/{vendor}.notes.md does not exist")
+    return path.read_text(encoding="utf-8")
 
 
 # --- the order a cold client meets this practice (#112) ----------------------------------------

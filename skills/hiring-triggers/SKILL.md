@@ -18,8 +18,7 @@ generated_from: hand-built
 One run turns public events into **targets**: companies with evidence that a seat may exist, with
 or without a posting. Four steps, in order, none optional; the value is in understanding and QA.
 
-**You fetch, and you decide.** This repository reaches no host; build every call from your own
-toolset against the declarations below. A `kind` on a declaration is a claim about the feed, not
+**You fetch, and you decide.** This repository reaches no host; build every call from your own toolset. A `kind` on a declaration is a claim about the feed, not
 the item: read every item against its source-rules row.
 `why:` `docs/decisions/2026-09-22-hiring-triggers-rulings.md`
 
@@ -44,11 +43,11 @@ carry into that candidate's targets (an event outside the list is still captured
 **Say what each feed or query gave you** before reading events:
 down, empty and not asked are three facts, and none is a quiet market.
 
-Two limits: **EDGAR full-text search caps at 100 hits and does not paginate**, so a window is a
+**EDGAR full-text search caps at 100 hits and does not paginate**, so a window is a
 sample, never an enumeration. **EDGAR's `file_date` is the filing date**; open
 the filing and correct the date; it moves `decays`.
 
-Capture classifies nothing; a multi-row source arrives `unclassified` with its `candidate_kinds`.
+Capture classifies nothing; a multi-row source arrives `unclassified` with `candidate_kinds`.
 
 ## Steps 2–4
 
@@ -60,7 +59,7 @@ Capture classifies nothing; a multi-row source arrives `unclassified` with its `
    `references/target-contract.md`; a company on file is updated, never duplicated.
    `references/writing-the-target.md`.
 
-Enrichment fills a company already named; it never detects the event. `references/apollo-fit.md`.
+Enrichment fills a company already named; it never detects the event. Its note is the `vendor_notes` address `resolve_bindings` returns.
 
 ## Honesty rules
 
