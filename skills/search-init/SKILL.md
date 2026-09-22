@@ -1,7 +1,7 @@
 ---
 name: search-init
 description: The entrant — turn an elicited candidate's category into the parameters every sourcing motion reads, then say which motions run for which candidate in which order and what the coverage reading was. Derives `search_plan` from `categories.md`'s table (demand visibility, market thickness, buyer, and one parameter block per motion), refuses by name when a profile is unelicited or has no category, orchestrates a sweep across the bench, and re-plans when coverage says a source is exhausted or the market is thin. Use when a profile has just been elicited, at the start of any sweep, when another motion refuses for want of a plan, or when the operator asks "what should we be running for this person". Not for eliciting (the playbook does that, and this skill starts after it) and not for running a motion — this skill orchestrates and calls nothing.
-generated_from: hand-built 2026-09-08 (#24, recruiting v2 wave 4, cycle 8 — spec §4.1 and §8's lifecycle). Runs last in the wave because it orchestrates the other six (spec §12). The ticket's open question — whether the categories → parameters derivation is prose or earns a rendered script — was ruled `scripts/plan.py` on the owner's bundled-script rule: a five-block table lookup done by hand produces a plausible wrong plan rather than an error.
+generated_from: hand-built
 ---
 
 # `search-init` — the entrant

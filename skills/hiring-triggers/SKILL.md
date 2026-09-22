@@ -10,7 +10,7 @@ capability_slots:
     intent: resolves a named company to a domain and its shape
     cardinality: one
     required: false
-generated_from: hand-built 2026-09-07 (#19, wave 4). Implements spec §0 steps 1-3 and §4.3 of the recruiting v2 spec; the understanding layer is references/source-rules.md and the record is references/target-contract.md.
+generated_from: hand-built
 ---
 
 # Hiring triggers — capture, understand, QA, write

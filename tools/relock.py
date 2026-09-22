@@ -23,8 +23,10 @@ on a served tool defined below `mcp/server.py`'s own reconciler (#112, conventio
 `check_links.main()`, which reds on a relative reference under `skills/` that does not resolve
 (#120); `check_conventions_citations.main()`, which reds on a line-number citation of
 `mcp/server.py` inside `docs/architecture/conventions.md` (#122); and `check_plugin_manifest()`,
-which reds on a skill directory `.claude-plugin/plugin.json` does not name (#68). All five are run
-for the same stated reason — there is nowhere else that runs on every change — and all five make
+which reds on a skill directory `.claude-plugin/plugin.json` does not name (#68); and
+`check_skill_budgets.main()`, which reds on a skill body, description or reference over the
+2026-09-16 directive's §10.1/§10.2 budgets or a `generated_from` that is not one line. All six are run
+for the same stated reason — there is nowhere else that runs on every change — and all six make
 this command exit 2 on a tree whose skills are all clean. Said here rather than left for someone to
 discover from a failure message about a file this tool's name does not mention.
 
@@ -72,6 +74,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_conventions_citations  # noqa: E402 -- sibling script, path set immediately above
 import check_links  # noqa: E402 -- sibling script, path set immediately above
+import check_skill_budgets  # noqa: E402 -- sibling script, path set immediately above
 import check_targets  # noqa: E402 -- sibling script, path set immediately above
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -154,7 +157,12 @@ STANDALONE = {
 # The lock file's own date convention, stated once rather than left for a reader to guess from the
 # code (#91): every `verified` date below is `datetime.now(timezone.utc).date()` — UTC, never the
 # host's local date — so a run on a machine three zones over stamps the same day this one would.
-LOCK_META = {"verified_dates": "UTC"}
+LOCK_META = {
+    "verified_dates": "UTC",
+    "regime": "every path stamped here is hand-written and gated by this lock; rendered artifacts "
+    "(skills/recruiting-support/scripts, gated by tools/render_scripts.py) are never stamped — an "
+    "artifact is under exactly one of the two (docs/decisions/2026-09-22-skill-provenance.md)",
+}
 
 
 def _git(*args: str) -> subprocess.CompletedProcess[bytes]:
@@ -437,6 +445,11 @@ def main() -> int:
 
     # #68: plugin.json ships every skill directory this walk finds, not a hand-typed subset.
     if check_plugin_manifest() != 0:
+        failed = True
+
+    # §10.1/§10.2 of the 2026-09-16 directive: skill bodies, descriptions and references stay inside
+    # the budgets a cold agent pays for, and `generated_from` is one line the ladder can read.
+    if check_skill_budgets.main() != 0:
         failed = True
 
     return 2 if failed else 0

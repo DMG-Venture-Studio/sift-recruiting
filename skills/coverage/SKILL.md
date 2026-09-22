@@ -1,7 +1,7 @@
 ---
 name: coverage
 description: Read the factory's coverage reading over sourcing.jsonl for one candidate's own window and expected thickness, and turn each named reading (HEALTHY, SOURCE_EXHAUSTED, THIN_MARKET, NOTHING_POSTED) into this domain's next move — source exhausted widens to company-discovery and adds boards, thin market raises the weight of hiring-triggers and candidate-marketing, nothing posted says so plainly and proposes the marketing motion. Writes nothing; computes nothing the factory already computes. Use when the operator asks "are we finding enough for <candidate>", after a sweep, or when search-init needs to know whether to keep sourcing or widen. Not for writing sourcing.jsonl rows (posted-demand/hiring-triggers/company-discovery do that) and not for re-planning search parameters (search-init's job, #24).
-generated_from: hand-built 2026-09-07 (#22, recruiting v2 wave 4, cycle 8). The factory's `coverage.py` module (dmg-sift #508) is rendered into this repository as `skills/recruiting-support/scripts/coverage.py`; `scripts/read_coverage.py` imports it in-process for the reading itself (#65 ended the earlier vendored-copy interim) and keeps only its own CLI role.
+generated_from: hand-built
 ---
 
 # Coverage — a factory reading, turned into this domain's move

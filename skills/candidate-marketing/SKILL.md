@@ -10,7 +10,7 @@ capability_slots:
     intent: resolves a sponsor or firm named in a release to its canonical domain, free
     cardinality: one
     required: false
-generated_from: hand-built 2026-09-07 (#21, wave 4). Implements spec §4.5 of the recruiting v2 spec, against the #31 ruling and the live paid Apollo key. The framing rules it inverts are ../role-brief/SKILL.md; the buyer classes are references/buyer-classes.md; the deliverable's shape is references/brief-shape.md.
+generated_from: hand-built
 ---
 
 # Candidate marketing — the demand nobody posted

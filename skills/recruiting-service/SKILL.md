@@ -1,7 +1,7 @@
 ---
 name: recruiting-service
 description: How to drive the sift-recruiting MCP service correctly from outside it — what it accepts, what it returns, what it will silently accept and never use, and what it cannot do at all. Use BEFORE calling any tool this server registers (`references/tool-contract.md` is the live list — count the served protocol's own tools, never a number typed here), and whenever a call "worked" but you are not certain anything downstream will read the result. Not for running a sweep or writing a brief — those are the posted-demand and role-brief skills, on the inside.
-generated_from: hand-built 2026-09-04, from the access audit that found three judgment rows written for a candidate with no profile — a call that succeeded, returned a row, and produced nothing any reader will ever join
+generated_from: hand-built
 ---
 
 # Driving this service from outside

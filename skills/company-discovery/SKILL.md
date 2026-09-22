@@ -6,7 +6,7 @@ capability_slots:
     intent: confirms an attribute-detected company set at zero cost, then lists that company's board
     cardinality: many
     required: true
-generated_from: hand-built 2026-09-07 (#20, wave 4), against the #31 ruling and the live paid Apollo key. Generalized off the stack 2026-09-18 — `field-reports/2026-09-18-company-discovery-generalization-audit.md`, the operator's call: `categories.md` sets `stack: null` for three of four categories, so a stack-only entry switched this motion off for three quarters of the bench.
+generated_from: hand-built
 ---
 
 # Company discovery — the inverted query
