@@ -7,20 +7,6 @@ Spec §4.7 fixes the order and this file fixes the cells. Read it before renderi
 is rewritten here.** What this file adds is the cell table, the three role branches, and the
 reveal's floor.
 
-## Two documents, two readers — the seam that keeps the card honest
-
-| | reader | the one decision | length |
-|---|---|---|---|
-| **the card** | **the operator** — the recruiter holding the bench | *act on this pair, or not* | short enough to read in a minute |
-| **the draft + talk track** | **the counterparty** — the hiring manager or the buyer | *take a call about this person* | the draft is an email; the track is 90 seconds |
-
-They are written in one pass and they are not the same document. The card may say "the title reads
-a level under his last seat"; the draft says it to the person who wrote the title. Collapsing them
-is how a practice sends the operator's private read to the counterparty.
-
-**The longer buyer-facing brief is not this skill's** — it is `candidate-marketing`'s, and a
-buyer-led card hands off to it rather than duplicating it.
-
 ## Shown — the cells, in order
 
 ### 1. The company
@@ -100,100 +86,7 @@ a company whose analytics lead is not in Apollo's index still has one.
 **Where the target already carries `buyers[]`**, that list was filled at 0 credits and is a **dated
 cache**: read it, say when it was taken, and do not re-search for the sake of it.
 
-## Acted upon — the draft and the talk track
+## Continued in
 
-`role-brief`'s six rules, pointed at this reader, **one to one and in its order** — the mapping
-`brief-shape.md` uses, for the same reason: a rule that quietly loses its slot stops being audited.
-
-| `role-brief` rule | pointed at this reader |
-|---|---|
-| **1. Open with the thesis** — the fact no single row shows | **Open on the reader's situation, not the candidate's résumé.** The req they wrote, the round they led, the seat they have not filled. The candidate arrives in sentence two, as the thesis about *them* that answers it. |
-| **2. Every entry ends in a named verdict** | **One claim, one verdict, aimed at this reader.** A judgment (`BUILT THE FUNCTION TWICE, BOTH THROUGH A TRANSACTION`), never a category (`SENIOR LEADER`), never a score. |
-| **3. The uncomfortable part, unburied** | **In the draft, in the same register as the ask.** If the level or the band is wrong, the draft says so — it is the fastest way to a real answer and it is what makes the rest credible. |
-| **4. Every number carries its provenance; the method stated once** | **Provenance holds even though the draft carries no citations.** Every claim must be one you *could* cite; write it, then check each sentence against the profile field or the target evidence. A sentence with neither comes out. The card, not the draft, is where the method is stated once. |
-| **5. Name what was left out, and why** | **Say what this approach is not claiming** — the other seats at this company you are not pitching them for, and the part of the history deliberately left off. An exclusion earns its place when it carries what the surviving claims cannot. |
-| **6. Write for the named reader's next hour** | **The ask is a call.** Not an interview, not a submission, not a search. A reader who cannot approve a budget in the next hour will do nothing at all. |
-
-**And one rule that is not `role-brief`'s** — it is spec §4.5's, inherited through
-`brief-shape.md`'s rule 5, and it is named separately rather than taking a slot in the six:
-**blind unless consent is recorded.** The candidate is described, not named, and the draft **says**
-it is blind — "they have not agreed to be shown to a specific company, and that consent is theirs
-to give" — so the omission cannot read as a shortcoming.
-
-**The talk track is the phone version of the same argument, and it carries one thing the draft
-cannot**: a *do not say* line. Comp the candidate never stated, a name they never consented to, a
-claim the profile cannot support — written down, because the moment to remember them is not
-mid-call.
-
-## The reveal — its floor, and its row
-
-Declared, gated and capped as of the owner's ruling of 2026-09-09 (#130):
-`apollo_people_enrich` is exposed by `../../../connectors/apollo.connector.json`, `hitl: gate`, and
-`practice.json`'s `reveal.per_session_cap` bounds how many a session may take. This is the order and
-none of it is optional:
-
-1. **State the estimated cost before**, from the transform's own `cost` tag — `apollo_people_enrich`'s
-   cost is Apollo's own metering at call time; the declaration states no fixed number (Apollo's own
-   tool schema refuses to quote one), so the estimate is the connector's own honest range, never an
-   invented integer.
-2. **Check the session's cap first.** Count this session's `reveal:` rows against `practice.json`'s
-   `reveal.per_session_cap`; at the cap, refuse by name and say how many were revealed.
-3. **The consumer's gate says go.** A reveal is never implied by the card being good, and it is
-   never this practice's own call to make — Tower's part holds the tool and asks the person.
-4. **Measure the balance after** and write down what the meter did, not what you expected it to do.
-5. **The reveal is written down, and only then may the value appear in a card.** The run report
-   (`report.md`) states, the day it happens and never reconstructed later: the person's Apollo id,
-   the domain, the estimated credit cost per `connectors/apollo.connector.json`, the actual cost
-   measured (balance before and after), and when the operator confirmed. It lands in whatever the
-   practice keeps its pipeline in; nothing in this repository records acts any more (the judgment
-   ledger was retired 2026-09-17), and Apollo's own credit usage is the second copy.
-
-**No reveal in the report means nothing was revealed** — that absence is the proof.
-
-## The self-review pass — over the actual card, out loud, in order
-
-Any "no" is a rewrite, not a caveat.
-
-1. Did the fence run, and is every exclusion named with its reason?
-2. Is the order right — company, role, person, *then* the tier?
-3. Does the *why this company, for this candidate, given this trigger* sentence cite both sides?
-4. Is the uncomfortable fact in the card **and** in the draft, unburied and unsoftened?
-5. Is every cached field dated, and is `warmth` read rather than assumed?
-6. Is there an email or a phone anywhere in the card? If so, does its `reveal:` row exist, with the
-   estimated and actual cost both in the note, and did the operator's gate say go?
-7. Is the candidate named, and if so is the consent recorded in their own words?
-8. Could the operator act on this in a minute, and the counterparty in an hour?
-
-## Error handling
-
-- **Every event on the target is `confirmed_by: null`** — no card. Report it as the research task it
-  is and name the confirmation move the source rule states.
-- **The target is past `decays`** — the **event-backed branches are suppressed** (`implied_seat`,
-  `buyer_led`): the decay is this practice's own stated claim about the event's shelf life, and
-  outliving it makes that claim research. **The `posting` branch survives**, because a live board
-  answers its own freshness. `target-contract.md` states no decay fence at all — that silence is a
-  gap this skill reports rather than resolves, and the scoping here is what it applies meanwhile.
-- **The profile has no `category`** — say so, name `search-init` as what writes it, and render from
-  every branch the target offers. Never infer a category from a title.
-- **The board cannot be reached** — say the branch you could not re-read and quote nothing from the
-  cache as though it were live. A stale title presented as current is worse than no title.
-- **The title pass returns nobody** — widen by seniority, then report the firm, the titles and the
-  domain. Do not draft to "the hiring manager".
-- **A `requirements` gate the profile cannot answer** — write it as a question on the card. Nothing
-  marks a per-record gate, and a gate that reads `cannot_check` means *could not verify*, never
-  *cleared*.
-- **The operator asks to send with no trace, impersonating rather than copied** — refuse: #129
-  superseded the spec's deferred `send_as_operator` with `send_via_email_cc`, and the operator is
-  always in copy, never impersonated. Say so rather than sending silently on their behalf.
-- **`practice.json` has a tier off, or is missing entirely** — refuse by name, citing the file and
-  the tier (`references/the-tier.md`). Never guess a default in either direction.
-
-## There is no worked example in this file yet, and that is deliberate
-
-The rules above were written against, and first exercised on, the four targets and the one elicited
-profile on `main` — the run record is `field-reports/audits/2026-09-08-so-what-run.md`, and it is
-evidence, not a template. The §11 acceptance run needs three fixture profiles the owner elicits;
-**writing a card from a profile nobody elicited would fabricate the elicitation**, which is the
-mistake the elicited-never-inferred rule exists to stop, and a fabricated example teaches every
-later reader the wrong thing. When those profiles exist, the first card written from one becomes
-this file's worked example and every rule above should be re-quoted from it.
+- `references/card-acted-upon.md` — the seam between card and brief, the draft and the talk track, and the reveal's floor and row
+- `references/card-self-review.md` — the self-review pass, error handling, and why there is no worked example

@@ -4,12 +4,12 @@
     "regime": "every path stamped here is hand-written and gated by this lock; rendered artifacts (skills/recruiting-support/scripts, gated by tools/render_scripts.py) are never stamped \u2014 an artifact is under exactly one of the two (docs/decisions/2026-09-22-skill-provenance.md)"
   },
   "skills/candidate-marketing": {
-    "sha256": "a8da4b335def98b593ad46f5742298de8ee82c89c9866ca848acabe03a33bd44",
+    "sha256": "2fa83ec70716f4110de4653572f71fd1ca2f78e52a0832a30f9cb0b5852c3648",
     "verified": "2026-09-22",
     "stale_after_days": 30
   },
   "skills/company-discovery": {
-    "sha256": "87412d19f9fb96b6f1c75d75a5023bafd9552a68e246e16ee64edf8b4829ee75",
+    "sha256": "64499e60fb53873963797f1132133e379ab872709310b57870b4e27d4a3f05de",
     "verified": "2026-09-22",
     "stale_after_days": 14
   },
@@ -24,7 +24,7 @@
     "stale_after_days": 90
   },
   "skills/hiring-triggers": {
-    "sha256": "e325177474e41d7266397d674bf917892b20a48d33d9286e3fee204c2f6f79ea",
+    "sha256": "526882b89f6f9431dcd7bf43b07f833f0cbffe8642bac11f2fdb60b1e6a7ed9e",
     "verified": "2026-09-22",
     "stale_after_days": 14
   },
@@ -59,7 +59,7 @@
     "stale_after_days": 90
   },
   "skills/so-what": {
-    "sha256": "7f5b36edfa7936d46bae0269cc8d192f56949f93fa066323a413f9824f6bb44f",
+    "sha256": "4752f507890271e1e2b2af812139492e5f835193400819818947ae1a55a60a6e",
     "verified": "2026-09-22",
     "stale_after_days": 30
   },
