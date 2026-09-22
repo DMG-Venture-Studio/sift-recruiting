@@ -10,7 +10,7 @@ capability_slots:
     intent: confirms a single posting is still live at its source
     cardinality: one
     required: true
-generated_from: hand-built 2026-08-28 (the #405 worked-example reflection; the field runs' third re-improvised brief, made durable); revised 2026-09-01 by the round-5 promotion for the verifier and closes capture (#425, #431) and bench-derived segments (#432); renamed from sourcing-sweep and rebuilt onto each profile's search_plan by #18 (recruiting v2 wave 4, cycle 8, 2026-09-07 — spec §4.2)
+generated_from: hand-built
 ---
 
 # Posted demand — hunt, verify, format

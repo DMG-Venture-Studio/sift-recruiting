@@ -1,7 +1,7 @@
 ---
 name: mcp-local-test
 description: Connect a local Claude Code session to this practice's served MCP with the bearer resolved by Doppler, and prove the connection before trusting a tool result — the live service on Fly, or the working tree's own server over stdio or HTTP. Use when `sift-recruiting-live` shows failed in `/mcp`, when a served answer looks stale, before and after a deploy, or when someone asks "is the served MCP current". Not for auditing the machine or the volume (`deployment-audit`) and not for what the tools mean (`recruiting-service`).
-generated_from: hand-built 2026-09-18 from the session that found the live server's 401 was an empty bearer, not a stale one — Claude Code had been launched without Doppler, so the config's `${SIFT_RECRUITING_MCP_TOKEN}` expanded to nothing.
+generated_from: hand-built
 ---
 
 # Testing the served MCP from a local session

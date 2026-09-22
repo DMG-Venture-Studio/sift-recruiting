@@ -18,7 +18,7 @@ capability_slots:
     intent: reveals the likely right person's email and phone from an already-found counterparty, behind the consumer's gate and `practice.json`'s per-session cap
     cardinality: many
     required: false
-generated_from: hand-built 2026-09-08 (#23, wave 4). Implements spec §4.7 and §0 step 5 of the recruiting v2 spec, against the #31 ruling and the live paid Apollo key. The card's cells are references/card-shape.md; the fence and the branch table are scripts/pairs.py; the framing rules are ../role-brief/SKILL.md, inverted for a buyer by ../candidate-marketing/references/brief-shape.md, and neither is rewritten here.
+generated_from: hand-built
 ---
 
 # So what — the delivery layer

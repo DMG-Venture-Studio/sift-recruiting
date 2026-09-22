@@ -1,7 +1,7 @@
 ---
 name: deployment-audit
 description: Audit the deployed sift-recruiting service on Fly — what is on the volume, what changed and when, what the machine did, and what the deployment structurally cannot tell you. Also audits a consuming agent's own egress against this practice's connectors/*.json declarations, given that agent's run record and its platform's bound egress policy. Use when someone asks "did an agent really call this", "who wrote these rows", "what is actually in the pool right now", "did the consumer only reach what it declared", or when reconciling a claim about the hosted service — or about a consumer's own egress — against evidence. Read before answering any question about the live deployment from memory.
-generated_from: hand-built 2026-09-04 from a live access audit that refuted one claim, confirmed two, and established that caller attribution is impossible on this deployment
+generated_from: hand-built
 ---
 
 # Auditing the deployed service

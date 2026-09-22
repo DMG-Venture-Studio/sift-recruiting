@@ -1,7 +1,7 @@
 ---
 name: role-brief
 description: Turn the practice's data into a role brief — a short document prepared for one named reader making one decision, opening on a cross-record thesis, ending every entry in a named verdict, sourcing every number, and stating what was left out. Use when the user asks for a brief, a write-up, a one-pager, a shortlist to send a candidate or a hiring manager, or says "turn this ranking into something to hand to someone". Don't use for finding or verifying postings (that is posted-demand), for building a profile or reading a ranking (that is recruiting-support), or for layout, typography and rendering — this skill governs framing, and format is a separate concern.
-generated_from: hand-built 2026-09-01 from one worked example — `assets/Scott_Greenhagen_Role_Brief_2026-09-01.pdf`, the brief the practice's owner judged right — distilled per `field-reports/2026-09-01-role-brief-skill-plan.md`. Every rule below quotes the passage that earned it.
+generated_from: hand-built
 ---
 
 # Role brief — prepared for one reader, making one decision

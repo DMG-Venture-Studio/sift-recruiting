@@ -1,6 +1,7 @@
 ---
 name: recruiting-support
 description: Support a niche-executive recruiting practice — elicit a candidate's real preferences, hunt job descriptions and format them to the pool's input contract, validate and add them, rank a candidate against the pool, float a pair, and record the judgment. Use when the user mentions a candidate search, a resume to place, job descriptions to gather or score, executive placement, outreach to a hiring manager, or asks "which of these roles fit this person".
+generated_from: hand-built
 ---
 
 # Recruiting support — niche-executive matching, in process
