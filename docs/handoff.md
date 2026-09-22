@@ -7,14 +7,14 @@ ones. Written 2026-09-22, end of session.
 
 | | |
 |---|---|
-| `sift-recruiting` | `fc03675` on `main`, tree clean |
+| `sift-recruiting` | `17a19eb` on `main`, tree clean |
 | `dmg-sift` | `029156b`, render parity **4/4** (untouched this session) |
-| served | contract **5.2.0**; **the served image is now behind `main`** — every skill and `mcp/server.py` changed, so `served-sha.sh` will report drift until a local `fly deploy` |
+| served | contract **5.2.0**, SHA **matches `origin/main`** (deployed 2026-09-22 from the local login); `connector://apollo/notes` read live through `read_guidance` |
 | corpus | **16 pool · 17 staged · 9 archive · 19 targets** (unchanged) |
 
-Six PRs merged this session: #193 the three operator blockers, #194 the skill-budget gate and
+Seven PRs merged this session: #193 the three operator blockers, #194 the skill-budget gate and
 one-line provenance, #195/#196/#197 every skill rewritten to the budgets, #198 vendor names out of
-the skills. Nothing open in either repo.
+the skills, #199 the operator's three rulings. Nothing open in either repo.
 
 ## Standing orders (operator)
 
@@ -37,8 +37,8 @@ the skills. Nothing open in either repo.
 - **Vendor names live on the binding side.** `connectors/apollo.notes.md` (four former skill
   references, verbatim) is served at `connector://apollo/notes`; `resolve_bindings` returns
   `notes_to_read` only for a slot that resolved. `tools/check_vendor_names.py` reds any other
-  vendor name in skill prose; the allowed forms are identifiers, the declaration path, the note
-  address, egress hosts and the `sourcing.jsonl` source value.
+  vendor name in skill prose, identifiers included; the allowed forms are the declaration path,
+  the note address, egress hosts, one cited report filename and the retired `mount_apollo()`.
 - **`relock.py` runs seven checks**: targets, registration order, links, conventions citations,
   plugin manifest, skill budgets, vendor names. Exit code is the only honest signal — this session
   pushed a red branch once because a `set -e` subshell did not stop on the gate; the chains now
@@ -49,6 +49,11 @@ the skills. Nothing open in either repo.
   cell read none, the #51 move.
 - **Databricks is the candidate's `enterprise_system` answer** (profile, asked 2026-09-22); the
   `enterprise_system` discovery key can run.
+- **`buyers[].counterparty_id` replaces `apollo_id`**, and skill prose names capabilities, never
+  tool names (`docs/decisions/2026-09-22-counterparty-id-and-capability-names.md`); no target on
+  file carried the field, so no record moved.
+- **`functional_leader` stays beside `executive`** (operator's ruling 2026-09-22, reason on the
+  profile note). **The plugin split is declined** (`docs/decisions/2026-09-22-no-plugin-split.md`).
 - **`skills-lock.json` records its regime**: hand-written artifacts under the lock, rendered ones
   under render parity, never both (`docs/decisions/2026-09-22-skill-provenance.md`).
 - Unchanged: no judgment ledger; the corpus stays here; seven dimensions; not one pool row
@@ -56,32 +61,17 @@ the skills. Nothing open in either repo.
 
 ## Blocked on the operator
 
-1. **`functional_leader` stays alongside `executive`?** Recommendation: **keep** — 13 of 16 pool
-   rows are VP, Head or Director seats, the band that row configures, and the growth-round row
-   implies "first-time VP/Head of that function", which is the build-then-run seat. The profile
-   already carries both; a "keep" needs only the `answer_literal` note updated.
-2. **A vocabulary ruling on the vendor identifiers.** `buyers[].apollo_id`,
-   `apollo_people_search` and friends are the last vendor names in skill prose, allowed by the gate
-   for a stated reason. Renaming them is a contract-plus-records-plus-checker change in one commit
-   (rule 1). Yes, no, or later.
-3. **The plugin split (§10.11).** Recommendation: **do not split now.** The plugin docs forbid a
-   plugin referencing files outside its own directory, so three plugins means moving skills into
-   three trees, which breaks every `../<skill>/references/…` link a served reader follows, and each
-   plugin would start its own copy of the MCP server. Descriptions now route by audience, which was
-   most of the point. Revisit when a second practice adopts the shape, as §11.5 says.
-4. **Redeploy** so the served skills and server match `main` (local `fly deploy`, then
-   `served-sha.sh` under `doppler run`).
+Nothing. The four items of 2026-09-21 and the three recommendations of 2026-09-22 are all ruled
+and landed (#193, #199) or deployed.
 
 ## Next act, in order
 
-1. **Redeploy**, then probe (`skills/mcp-local-test`); read `connector://apollo/notes` through
-   `read_guidance` on the live service once.
-2. **Re-read the six unconfirmed targets** on the surfaces each record names. Truveta's leadership
+1. **Re-read the six unconfirmed targets** on the surfaces each record names. Truveta's leadership
    page reading "interim" confirms a C-suite seat at a healthcare-data company.
-3. **`so-what` over `ayble-health`**, and **`coverage` over the window**.
-4. **Widen the two thin lanes** (`sales-engineering-solutions` one row, `ai` two).
-5. **Run `company-discovery` on `enterprise_system: Databricks`.**
-6. Phase 6's remaining item is generator-side (§10.3 the pack); Phase 7 (§10.5–10.10) is
+2. **`so-what` over `ayble-health`**, and **`coverage` over the window**.
+3. **Widen the two thin lanes** (`sales-engineering-solutions` one row, `ai` two).
+4. **Run `company-discovery` on `enterprise_system: Databricks`.**
+5. Phase 6's remaining item is generator-side (§10.3 the pack); Phase 7 (§10.5–10.10) is
    generator-side; Phase 8's §11.3 cold-agent trials are not built. Phase 5 stays punted.
 
 ## Open items, lower priority
@@ -114,4 +104,5 @@ carried to GitHub with a green message on it.
 
 `CLAUDE.md` · `docs/decisions/2026-09-22-skill-provenance.md` · `connectors/apollo.notes.md` ·
 `tools/check_skill_budgets.py` · `tools/check_vendor_names.py` ·
+`docs/decisions/2026-09-22-counterparty-id-and-capability-names.md` ·
 `~/.claude/plans/sift-recruiting-live-run-fixes-2026-09-async-elephant.md`

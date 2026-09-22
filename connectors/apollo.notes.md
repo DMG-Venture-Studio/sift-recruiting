@@ -106,13 +106,6 @@ is `apollo_email_send`, **held for a human before it acts**, with the operator i
 and gated rather than declared and off, since #129 superseded the spec §9 deferral. `apollo_enrich`
 is not in the part; a card cell it would have filled is written as the absence, not a guess.
 
-## Continued in
-
-- the refusals section below — the refusals the declaration states, and what this repository can and cannot verify about it
-
-## The connector's refusals, and what this repository verifies
-
-
 ## Refusals this declaration states, restated by citation
 
 Every refusal below is the connector declaration's own, at `connectors/apollo.connector.json` —
