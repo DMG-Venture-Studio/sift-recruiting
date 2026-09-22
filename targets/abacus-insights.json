@@ -95,6 +95,10 @@
     {
       "url": "https://www.databricks.com/customers/abacus-insights",
       "note": "the free organization lookup (0 credits) resolved the domain on 2026-09-22 (org id 5b135818a6da98dce2e88e2b); headcount, stage and type not read, so null"
+    },
+    {
+      "url": "https://boards-api.greenhouse.io/v1/boards/abacusinsights/jobs",
+      "note": "posted-demand read both lane-adjacent postings on 2026-09-22 and pooled neither: 'Principal Software Architect' states 'a senior individual-contributor role, not a management track' and 'Senior AI Engineer' is a hands-on tech lead ('senior-most technical voice on projects'); the plan's titles are Head/VP seats, and function-and-level must agree (#146). Both remain evidence the data and AI functions are hiring."
     }
   ],
   "retrieved": "2026-09-22"

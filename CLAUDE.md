@@ -8,9 +8,9 @@ It takes a corpus of job postings and one candidate's stated preferences, and re
 **plus a per-dimension verdict on every role** — `satisfied`, `missed`, or `cannot_check` — against
 what that person actually said. The verdicts are the product. An ordering alone cannot distinguish
 "matches what he asked for" from "reads like what he asked for", and on this corpus those disagree
-openly: measured 2026-09-21 across seven declared dimensions and sixteen live roles, **not one row
+openly: measured 2026-09-22 across seven declared dimensions and seventeen live roles, **not one row
 satisfies every stated dimension**, the #1 row misses three, and **no row misses nothing** — the
-closest are rank 5 and rank 12, each missing one. Re-measure this line whenever the pool or the
+closest are ranks 5, 6 and 13, each missing one. Re-measure this line whenever the pool or the
 dimensions move; stale numbers here are easy to miss because the claim they support stays true.
 
 It also keeps the corpus honest as it ages — what is still open, what is going stale, how fast
