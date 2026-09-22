@@ -7,14 +7,16 @@ ones. Written 2026-09-22, end of session.
 
 | | |
 |---|---|
-| `sift-recruiting` | `17a19eb` on `main`, tree clean |
+| `sift-recruiting` | `ea5cef9` on `main`, tree clean |
 | `dmg-sift` | `029156b`, render parity **4/4** (untouched this session) |
-| served | contract **5.2.0**, SHA **matches `origin/main`** (deployed 2026-09-22 from the local login); `connector://apollo/notes` read live through `read_guidance` |
-| corpus | **16 pool · 17 staged · 9 archive · 19 targets** (unchanged) |
+| served | contract **5.2.0**, deployed 2026-09-22 at `17a19eb` (skills and server unchanged since; only corpus, reports and `CLAUDE.md` moved, none of which is served) |
+| corpus | **17 pool · 17 staged · 9 archive · 27 targets** (8 new discovery targets; Verana graduated) · 61 ledger rows |
 
-Seven PRs merged this session: #193 the three operator blockers, #194 the skill-budget gate and
+Eleven PRs merged this session: #193 the three operator blockers, #194 the skill-budget gate and
 one-line provenance, #195/#196/#197 every skill rewritten to the budgets, #198 vendor names out of
-the skills, #199 the operator's three rulings. Nothing open in either repo.
+the skills, #199 the operator's three rulings, #200 six targets re-read, #201 the ayble-health card
+and the coverage reading, #202 the Databricks discovery run, #203 Verana's posting graduated.
+Nothing open in either repo.
 
 ## Standing orders (operator)
 
@@ -56,21 +58,45 @@ the skills, #199 the operator's three rulings. Nothing open in either repo.
   profile note). **The plugin split is declined** (`docs/decisions/2026-09-22-no-plugin-split.md`).
 - **`skills-lock.json` records its regime**: hand-written artifacts under the lock, rendered ones
   under render parity, never both (`docs/decisions/2026-09-22-skill-provenance.md`).
-- Unchanged: no judgment ledger; the corpus stays here; seven dimensions; not one pool row
-  satisfies every stated dimension across 16.
+- **Velocity Clinical Research is confirmed** (its own leadership page, Starzyk's bio); Truveta,
+  AVAVA, FIZE, ImpriMed and Veridian are still `confirmed_by: null` after a re-read (no Form D for
+  the three raises through 2026-09-22; re-check after 2026-10-03).
+- **The ayble-health card is written** (`field-reports/2026-09-22-so-what-ayble-health.md`): a Head
+  of Data Science is already in seat, no technology executive is in the index, and his own
+  "health system" exclusion may cover a virtual clinic — **one question for the candidate before
+  anything is sent**. 0 credits, nothing revealed or sent.
+- **Coverage**: posted demand is SOURCE_EXHAUSTED on both boards swept; the wires are healthy and
+  drop-heavy (a capture-quality flag, not thickness).
+- **The Databricks key ran**: eight discovery targets (Abacus Insights, Verana Health, Premier,
+  Vizient, Ensemble Health Partners, Accolade, SCAN, Health Samurai), two with boards; the vendor's
+  own directory pages are client-rendered, so web search over its customer-story pages was the
+  surface. **Verana's Senior Director, Data Development is in the pool**; Abacus's two postings are
+  senior IC seats and were not pooled, judgment on the target.
+- **Re-measured across 17**: not one row satisfies every stated dimension; the #1 row misses three;
+  no row misses nothing; the closest are ranks 5, 6 and 13, each missing one (rank 5 is Verana).
+  `CLAUDE.md`'s pool line carries these numbers.
+- Unchanged: no judgment ledger; the corpus stays here; seven dimensions.
 
 ## Blocked on the operator
 
-Nothing. The four items of 2026-09-21 and the three recommendations of 2026-09-22 are all ruled
-and landed (#193, #199) or deployed.
+1. **One question for the candidate**, before the ayble-health draft goes anywhere: is a virtual
+   GI clinic "a health system" to him? His exclusion was recorded from those words; as recorded the
+   vertical would read *missed*. The same question decides whether Verana (sells real-world data to
+   life sciences) is inside his industry exclusion.
+2. Nothing else. Sending the ayble-health draft is the operator's act under the outreach floors.
 
 ## Next act, in order
 
-1. **Re-read the six unconfirmed targets** on the surfaces each record names. Truveta's leadership
-   page reading "interim" confirms a C-suite seat at a healthcare-data company.
-2. **`so-what` over `ayble-health`**, and **`coverage` over the window**.
-3. **Widen the two thin lanes** (`sales-engineering-solutions` one row, `ai` two).
-4. **Run `company-discovery` on `enterprise_system: Databricks`.**
+1. **`so-what` over `verana-health` × `matt-fili`** on the `posting` branch: a live req, re-read
+   today, comp stated ($209,534–$261,918, below his soft floor), a credential gate he may or may
+   not clear (`requirements`, graduate degree). Contact pass at veranahealth.com, 0 credits.
+2. **Board hunts on other hosts** for the six Databricks targets with none (Premier, Vizient,
+   Ensemble Health Partners, Accolade, SCAN, Health Samurai): Workday tenants, iCIMS, own pages.
+3. **Re-read the five unconfirmed targets** after 2026-10-03 (Form D window) and Truveta's
+   leadership page any time.
+4. **Widen the two thin lanes** (`sales-engineering-solutions` one row, `ai` two): the Databricks
+   run found data seats; a `segment` run on the sales-engineering titles or a re-ask of those titles
+   is the move.
 5. Phase 6's remaining item is generator-side (§10.3 the pack); Phase 7 (§10.5–10.10) is
    generator-side; Phase 8's §11.3 cold-agent trials are not built. Phase 5 stays punted.
 
@@ -86,7 +112,9 @@ and landed (#193, #199) or deployed.
 
 ## A pattern worth carrying
 
-Word budgets cannot be estimated while drafting: every draft this session ran fifteen percent over
+Discovery's best surface was not the vendor's directory but web search over its story pages,
+because the directory renders client-side; when a surface returns "Loading…", search the pages
+the directory would have listed and read each one directly. Word budgets cannot be estimated while drafting: every draft this session ran fifteen percent over
 its target and the gate caught each one. Write, measure with the gate, cut, measure again. The
 same applies to shell chains: a gate's exit code has to be tested explicitly, or a red step is
 carried to GitHub with a green message on it.
@@ -105,4 +133,5 @@ carried to GitHub with a green message on it.
 `CLAUDE.md` · `docs/decisions/2026-09-22-skill-provenance.md` · `connectors/apollo.notes.md` ·
 `tools/check_skill_budgets.py` · `tools/check_vendor_names.py` ·
 `docs/decisions/2026-09-22-counterparty-id-and-capability-names.md` ·
+`field-reports/2026-09-22-so-what-ayble-health.md` · `field-reports/2026-09-22-company-discovery-databricks-run.md` ·
 `~/.claude/plans/sift-recruiting-live-run-fixes-2026-09-async-elephant.md`
