@@ -14,28 +14,26 @@ generated_from: hand-built
 Posted demand asks *which company posted this seat*; this asks **which companies carry this
 attribute**, and whether any has a board. The order is fixed: **discovery key →
 ecosystem surfaces → company list → free confirmation → board check → target.** Read
-`references/ecosystem-surfaces.md` before the first sweep on a new key.
+`references/ecosystem-surfaces.md` before the first sweep.
 `why:` `docs/decisions/2026-09-22-company-discovery-rulings.md`
 
 ## Step 0 — the key, and what this motion spends
 
-Call `resolve_bindings(tools=<your own tool list>)` before any call that sources or enriches, show
-the operator its table, and confirm any row that spends.
+Resolve the bindings first (`resolve_bindings(tools=<your own tool list>)`), show the table,
+confirm any spend.
 
-**The key is the attribute this run inverts from.** Four kinds: `stack` (the profile's own, the one
-cell required only for an `ic`), `enterprise_system` (the candidate's own words about the system of
-record they have run), `segment` (the profile's `market` and `sector`), `ownership` (the plan's
-sponsor buyer classes). `search_plan.company_discovery.keys` names which apply; name the kind and value before anything
-else.
+**The key is the attribute this run inverts from.** Four kinds: `stack` (the profile's own, required only for an `ic`), `enterprise_system` (the candidate's own words about the system of
+record they have run), `segment` (`market` and `sector`), `ownership` (the plan's
+sponsor buyer classes). `search_plan.company_discovery.keys` names which apply; name the kind and value first.
 
 **A null `stack` is not a refusal**; refuse only when `keys` is absent or every named kind has no
 value, and point at the playbook.
 
-**This motion spends nothing, and says so before it runs.** Its one vendor call is the free
+**This motion spends nothing and says so first.** Its one vendor call is the free
 organization lookup (`record-source`'s `org.search_by_attribute`), which confirms a company
 already found on a surface and never originates one. Enrichment and reveal are out of scope: stop
-and say so rather than spend. Facts not free are cited public research or `null`. Vendor calls run
-from the operator's own session, never through this repository.
+and say so rather than spend. Facts not free are cited research or `null`; vendor calls run from the operator's own
+session, never this repository.
 
 ## The flow
 
@@ -43,10 +41,9 @@ from the operator's own session, never through this repository.
    class and the item's date.
 2. **Confirm free** with the organization lookup; it tightens confidence and never replaces step
    1's citation.
-3. **Resolve the domain and hunt the board slug**, and read the board's own API from your own toolset (`connectors/boards.declaration.json`).
+3. **Resolve the domain, hunt the board slug**, and read the board's own API from your toolset (`connectors/boards.declaration.json`).
 4. **Record what the board showed.** Write **every** posting into `postings_seen` with the day
-   first seen; `tools/check_targets.py` reds a named board with an empty one. Graduating a posting into
-   `pool/` is `posted-demand`'s job (`pool_id` stays null until then); a board with no matching
+   first seen; `tools/check_targets.py` reds a named board with an empty one. Graduating a posting into `pool/` is `posted-demand`'s job; a board with no matching
    posting is the speculative-approach case, not a failure.
 5. **Write the target** — `targets/<slug>.json`, `origin: "discovery"`, per
    `../hiring-triggers/references/target-contract.md`: `discovery_key` filled, `events: []`,
@@ -58,11 +55,10 @@ field and `origin` stay as first written.
 
 ## Honesty rules
 
-- **`discovery_key.evidence` is the whole claim.** A vendor's own detection alone is a lead, not
-  evidence.
+- **`discovery_key.evidence` is the whole claim**; a vendor's own detection alone is a lead.
 - **Date every surface citation**; a 2019 program name is evidence of 2019.
 - **Structured fields are sourced or null**, never from the shape of the key.
-- **A segment key is the widest and the weakest**; say which key produced each company.
+- **A segment key is the weakest**; say which key produced each company.
 - **No silent skips**: an empty surface, a failed board hunt, an event left to another motion.
 
 ## After a sweep

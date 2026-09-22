@@ -23,9 +23,8 @@ generated_from: hand-built
 
 # So what — the delivery layer
 
-Every other motion produces a record. This one produces **the thing somebody does next**: one card
-per surviving pair, in a fixed order, then exactly as much action as this practice's bindings
-allow.
+Every other motion produces a record; this one produces **the thing somebody does next**: one card
+per surviving pair, in a fixed order, then as much action as this practice's bindings allow.
 
 **The order does not vary.** *Shown* first — the company, the role, the likely right person — then
 *Acted upon*. A card that leads with the outreach has decided who to contact before it has said why
