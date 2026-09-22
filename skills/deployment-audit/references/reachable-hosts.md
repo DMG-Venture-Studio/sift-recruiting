@@ -7,7 +7,7 @@ host at all.** `github.com` was the last one — the working-files clone `reload
 `load_corpus(records)` now, pushed BY VALUE, never fetched. The three board hosts
 (`boards-api.greenhouse.io`, `api.ashbyhq.com`, `api.lever.co`), `efts.sec.gov`,
 `www.globenewswire.com` and `www.prnewswire.com` were already gone by construction since #156, the
-same way Apollo
+same way the connector
 (`api.apollo.io`, `mcp.apollo.io`) already was: no code path from this server reaches any of them,
 by construction rather than by a variable someone could set. `connectors/boards.declaration.json`,
 `connectors/edgar.openapi.json`, `connectors/newswire.feeds.json` and
@@ -22,7 +22,7 @@ here rather than in a message so it can be checked rather than remembered:
 - **Every board, filing and press-wire row should be `self`** — the consumer's own toolset builds
   those calls from this repository's declarations, so its own code makes the request and its own
   box witnesses it.
-- **The Apollo row should be `pin`** — that one resolves through a hosted service at one address,
+- **The connector row should be `pin`** — that one resolves through a hosted service at one address,
   and the consumer is repeating that service's declared host rather than witnessing the request.
 
 So the first record should be mostly `self`. If it arrives mostly `pin`, that is a finding about

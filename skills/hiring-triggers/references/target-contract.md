@@ -91,7 +91,7 @@ Every entry in `events` is one thing that happened, with its evidence:
 | `date` | ISO date | When the event happened — not when you found it. |
 | `source` | string | The surface it came off, in the source-rules table's own words (`globenewswire/financing`, `edgar/8-k`, `prn/personnel`, `posted-demand`). |
 | `url` | string | The item itself. |
-| `summary` | string | One sentence, the event in plain words. Not the headline — headlines say "transformational partnership" and mean nothing. **A person the filing or release names — an officer, a director, a departing executive — is context and belongs here, in prose, never in `buyers`** (ruled 2026-09-09, #131): "CFO Jane Cho resigns" is what the summary says; who to approach about the resulting seat is a separate, Apollo-sourced question, below. |
+| `summary` | string | One sentence, the event in plain words. Not the headline — headlines say "transformational partnership" and mean nothing. **A person the filing or release names — an officer, a director, a departing executive — is context and belongs here, in prose, never in `buyers`** (ruled 2026-09-09, #131): "CFO Jane Cho resigns" is what the summary says; who to approach about the resulting seat is a separate, the connector-sourced question, below. |
 | `confirmed_by` | `{url, note}` \| **null** | The QA step: the same event on a surface the company or a regulator controls — its own newsroom, an EDGAR filing, the sponsor's own release. |
 
 **`confirmed_by: null` is a real and common state, and it is load-bearing.** A target whose event is

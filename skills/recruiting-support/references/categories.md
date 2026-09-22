@@ -58,7 +58,7 @@ they are not the same field and a plan states both.
 captured `unruled` and surfaced, never interpreted.
 
 `company_discovery.headcount` bands are written `"<min>,<max>"` and the edges above are **this
-practice's**, chosen for the size of company each category actually gets hired into. Apollo's
+practice's**, chosen for the size of company each category actually gets hired into. the connector's
 `organization_num_employees_ranges` takes its own band edges, so the discovery motion snaps these to
 whichever bands that filter accepts and says which it used. The 2026-09-03 verify-first run
 confirmed people-search is free and returns the employer set; it did not enumerate the ranges —

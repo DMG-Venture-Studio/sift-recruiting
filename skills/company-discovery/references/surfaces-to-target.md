@@ -21,7 +21,7 @@ the way to reach the *people* at a company once you have one. The filters either
   to the people who would know, once you have companies.
 
 **Do not filter on funding to get stage.** `latest_funding_date_range`,
-`latest_funding_amount_range` and `total_funding_range` are **not on the Apollo MCP surface** — the
+`latest_funding_amount_range` and `total_funding_range` are **not on the connector MCP surface** — the
 same correction that moved `growth_round` detection to press and EDGAR
 (`../../hiring-triggers/references/source-rules.md`). Stage is filled **after** the company is
 named, by `organizations/enrich`, and `organization_headcount_growth_range` is the closest live

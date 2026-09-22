@@ -81,7 +81,7 @@ nobody recorded.
 Count them live (`tools/list`) rather than trusting a number here — it has drifted before. As of
 this file's own last edit the count is 10, unchanged from #156 in total (`load_corpus` replaced
 `reload_inputs` one-for-one, #157), down from 14 before #156: the board, EDGAR and newswire tools
-are declarations now, not served tools — see the Capture section below. Apollo was never among
+are declarations now, not served tools — see the Capture section below. the connector was never among
 them (#95). There are also two non-skill **resources**, `state://contract` and
 `state://skill-versions` — see their own sections below.
 

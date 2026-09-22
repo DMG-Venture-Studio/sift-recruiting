@@ -16,7 +16,7 @@ asks of you about history.
 
 Until #156 this server served two outward tools (`list_board_openings`, `check_posting_still_open`)
 and two capture tools (`edgar_search`, `newswire_fetch`). The owner ruled 2026-09-14: this surface
-owns no egress at all, the same argument #95 already applied to Apollo — the consuming agent owns
+owns no egress at all, the same argument #95 already applied to the connector — the consuming agent owns
 every outbound request, every key and every identity, and this practice's job is the domain
 knowledge (skills) and the input/output contracts (declarations), never the reach itself. All four
 tools are deleted, and everything they used to fetch is now one of three declarations a consuming
@@ -27,7 +27,7 @@ agent's own toolset builds a call from:
 | `list_board_openings`, `check_posting_still_open` | Greenhouse, Ashby, Lever | `connectors/boards.declaration.json` | `skill://posted-demand` |
 | `edgar_search` | `efts.sec.gov` | `connectors/edgar.openapi.json` | `skill://hiring-triggers` |
 | `newswire_fetch` | GlobeNewswire, PR Newswire (nine feeds) | `connectors/newswire.feeds.json` | `skill://hiring-triggers` |
-| (never served) | Apollo | `connectors/apollo.connector.json` | `skill://recruiting-service/references/apollo-toolset.md` |
+| (never served) | the enrichment and outreach connector | `connectors/apollo.connector.json` | `connector://apollo/notes`, once `resolve_bindings` names it |
 
 Every declaration states the same three things the deleted tools used to hold in code: the
 endpoint shape (URL template, response fields, where the rows live), the pace or attribution rule
