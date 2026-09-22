@@ -1,6 +1,6 @@
 # `sourcing.jsonl` — one row per candidate per query
 
-Every query this sweep runs — a board slug hit, the connector `apollo_people_search` call, a web-search
+Every query this sweep runs — a board slug hit, the connector `person.search_by_title_at_domain` call, a web-search
 fallback — appends one line to `sourcing.jsonl` (repository root) with **exactly** these nine keys,
 the shape `agency-domains.md` states and the merged `coverage.py` module reads (the
 field names are the corrected ones — `excluded` and `scope`, not the v2 spec's worked example, which
@@ -17,7 +17,7 @@ illustration, is authoritative):
 |---|---|
 | `sweep` | This sweep's own ISO timestamp — the same value on every row of one sweep. |
 | `motion` | Always `"posted-demand"` for this skill. |
-| `source` | What was actually asked: a board slug's own name (`greenhouse`, `ashby`, `lever`, `workday`) or `apollo-people-search` for the second rung. |
+| `source` | What was actually asked: a board slug's own name (`greenhouse`, `ashby`, `lever`, `workday`) or `people-search` for the second rung. |
 | `query` | What was actually asked or matched — not a summary. A board slug hit is the title string or slug asked; a board read that matched on a term-shaped discovery key instead of a title is `<kind>:<the term>` (`what-to-sweep.md`), so a reader can tell the two apart without a tenth key. |
 | `returned` | How many of the records this source handed back matched **this row's one candidate** — their own titles or key terms (`what-to-sweep.md`'s union rule). Never the read's raw total copied onto every candidate a shared read served. |
 | `new_to_pool` | How many of that candidate's own matches were new to `pool/`. |

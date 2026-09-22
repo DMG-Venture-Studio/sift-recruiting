@@ -15,7 +15,7 @@ reveal's floor.
 |---|---|---|
 | what it is | the target's own `evidence[].note` and the company's surface | Never a sentence about the company that no evidence row supports. |
 | size, stage, sector, type | `company_stage`, `sector`, `company_type` | A **cache as of `retrieved`** — `target-contract.md`'s **Cached** row. Print the date beside it; never present it as current. A null field is written as the absence and is a research task. |
-| funding | the confirmed event, or the company's own surface | A company with no round says so — "no round; a segment of its parent" is a cell, not a blank. **`apollo_enrich` is not in the consumer's part today** and would not fill it on the default tier regardless: that is 1 credit for a cell the target already carries or honestly lacks. |
+| funding | the confirmed event, or the company's own surface | A company with no round says so — "no round; a segment of its parent" is a cell, not a blank. **`org.enrich_by_domain` is not in the consumer's part today** and would not fill it on the default tier regardless: that is 1 credit for a cell the target already carries or honestly lacks. |
 | URL | `domain` | |
 | **warmth** | **`relationships.jsonl`, read at render time** — `target-contract.md`'s **Read, never stored** row | **Never stored, never inferred, never read off a bound tool's output.** An entity with no line reads `cannot_check` — which is *not* `cold`. A `warm` reading always carries the `basis` the person wrote. **Later lines win**, so a re-stated relationship is the current one. |
 | | a buyer row's warmth is looked up by the buyer's `firm` — the entity ↔ company join `../../recruiting-support/references/relationships-contract.md` states — never by parsing the title (#73, #77) | |
@@ -76,9 +76,9 @@ the CEO or the board.
 |---|---|
 | name | **`last_name_obfuscated` verbatim, masking included** — `Christian He***m`. A masked name is not a resolved one, and writing it unmasked-looking is quiet fabrication. |
 | title, seniority | as returned. |
-| `apollo_id` | the durable locator, and the only thing that survives someone changing seats. |
+| `counterparty_id` | the durable locator, and the only thing that survives someone changing seats. |
 | which pass found them | the **title pass** at the domain, or the **seniority widening pass** when the title pass came back thin. Both are the same free endpoint; say which, because a row from the widening pass is a candidate for being the decider and a row from the title pass is closer to being one. |
-| `has_email` / `has_direct_phone` | **availability flags. Not values, and not permission.** They say a reveal *could* return something — the reveal itself is `apollo_people_enrich`, gated and capped, below. |
+| `has_email` / `has_direct_phone` | **availability flags. Not values, and not permission.** They say a reveal *could* return something — the reveal itself is `person.reveal_contact`, gated and capped, below. |
 
 **A domain with no hit is a finding, not a blank.** Say the domain, the titles tried, and the pass —
 a company whose analytics lead is not in the connector's index still has one.

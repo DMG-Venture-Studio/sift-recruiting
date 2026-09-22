@@ -10,7 +10,7 @@ Always `"origin": "trigger"`. That is how a reader knows this record's whole cla
 **No name from the filing or the release goes into `buyers`** (ruled 2026-09-09, #131). A Form D's
 officers or a release's departing CFO are the event's own context — they belong in that event's
 `summary`, in prose. `buyers` is always connector-sourced (the counterparty lookup the connector note states, 0
-credits, scoped to the seat) and `tools/check_targets.py` reds a row with no `apollo_id`.
+credits, scoped to the seat) and `tools/check_targets.py` reds a row with no `counterparty_id`.
 
 ## The two mechanical steps, because both fail silently
 

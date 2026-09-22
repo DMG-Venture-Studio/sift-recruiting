@@ -227,20 +227,20 @@ def main() -> int:
         "buyers[].firm is a manifest-declared cached field (#97, #125)",
         {
             "retrieved": None,
-            "buyers": [{"name": "n", "title": "t", "apollo_id": "a", "firm": "Some Firm", "why": "w"}],
+            "buyers": [{"name": "n", "title": "t", "counterparty_id": "a", "firm": "Some Firm", "why": "w"}],
         },
         "$.buyers[0].firm is a filled cached field and `retrieved` is absent",
     )
-    # #131 — a buyer row with no apollo_id: never a name lifted from the event's own text.
+    # #131 — a buyer row with no counterparty_id: never a name lifted from the event's own text.
     expect_problem(
-        "buyer with no apollo_id is refused (#131)",
-        {"buyers": [{"name": "n", "title": "t", "apollo_id": None, "firm": "f", "why": "w"}]},
-        "buyers[0] has no `apollo_id`",
+        "buyer with no counterparty_id is refused (#131)",
+        {"buyers": [{"name": "n", "title": "t", "counterparty_id": None, "firm": "f", "why": "w"}]},
+        "buyers[0] has no `counterparty_id`",
     )
-    # #131 — the positive case: a buyer row with apollo_id and why checks clean (retrieved is set).
+    # #131 — the positive case: a buyer row with counterparty_id and why checks clean (retrieved is set).
     expect_clean(
-        "buyer with apollo_id and why is clean (#131)",
-        {"buyers": [{"name": "n", "title": "t", "apollo_id": "abc123", "firm": "f", "why": "w"}]},
+        "buyer with counterparty_id and why is clean (#131)",
+        {"buyers": [{"name": "n", "title": "t", "counterparty_id": "abc123", "firm": "f", "why": "w"}]},
     )
     # #101 — the reference-table check: a blank confirmation-move cell is neither a move nor the
     # `none_needed` token. Exercised directly against the parser, not a target fixture — this is a

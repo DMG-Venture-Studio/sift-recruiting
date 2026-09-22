@@ -4,7 +4,7 @@
     "regime": "every path stamped here is hand-written and gated by this lock; rendered artifacts (skills/recruiting-support/scripts, gated by tools/render_scripts.py) are never stamped \u2014 an artifact is under exactly one of the two (docs/decisions/2026-09-22-skill-provenance.md)"
   },
   "skills/candidate-marketing": {
-    "sha256": "bc3030add038288d07d03844b589413fa30b769bb9d460ae0f95843018563d97",
+    "sha256": "3419370529316cb615aa7c35763be1c9f79a61a503a906ab2764b8239b850c11",
     "verified": "2026-09-22",
     "stale_after_days": 30
   },
@@ -14,7 +14,7 @@
     "stale_after_days": 14
   },
   "skills/coverage": {
-    "sha256": "79c344a7c76b6d28f16eeebd4cb90f8a9f743f6ec3473a4623bf12ff9baee329",
+    "sha256": "22ab1407f6de61b973e49f4746c7aca4011fad846491805be9dc27d296bad8ec",
     "verified": "2026-09-22",
     "stale_after_days": 30
   },
@@ -24,7 +24,7 @@
     "stale_after_days": 90
   },
   "skills/hiring-triggers": {
-    "sha256": "c82b38980bf39b1e335943f46bfb3efdd7feeedf16a9e063ace03eb2c200e1c8",
+    "sha256": "2206cefada3048f7bd914cb5370a15642c3f5e68eb6ecc965768e02f9d6d5716",
     "verified": "2026-09-22",
     "stale_after_days": 14
   },
@@ -34,12 +34,12 @@
     "stale_after_days": 90
   },
   "skills/posted-demand": {
-    "sha256": "71322403c4220c75cca2d7f13e789971c8dc27122f3bf4ca82dbd0e392cb11cd",
+    "sha256": "58bf23819002e43f1268617a241caf6fa1fae133c5ecebf8b494730d357b4ec5",
     "verified": "2026-09-22",
     "stale_after_days": 14
   },
   "skills/recruiting-service": {
-    "sha256": "5fcbac87cc302988a568f0050dec9871d8a32615549408763629c093bd79e9d1",
+    "sha256": "4a5a9a08933aa316bcd1b1dfcbd1d36b8715d5f95a28e3d5f8ad0d3296a7705f",
     "verified": "2026-09-22",
     "stale_after_days": 90
   },
@@ -59,13 +59,13 @@
     "stale_after_days": 90
   },
   "skills/so-what": {
-    "sha256": "65fb937e2df8a099273682aa0ec748275cf48825e855b17fb2f2e9d230c9cdc2",
+    "sha256": "0ee988b135d7dc48d9173f53a7503ab528b7fdfdb7d78fc1eb6bd1581bb41d87",
     "verified": "2026-09-22",
     "stale_after_days": 30
   },
   "mcp/state_contract.json": {
-    "sha256": "ca8eb07757b199166faa7d55af9a60d55cc56011f34679bd3d0ca7c230ba3fd5",
-    "verified": "2026-09-19",
+    "sha256": "041b4d1e0876ded65e49511b8a46a2e28227e82484acd32d6937fd8b7513eb3b",
+    "verified": "2026-09-22",
     "stale_after_days": 14
   },
   "field-reports/2026-09-08-v2-acceptance": {

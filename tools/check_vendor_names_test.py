@@ -27,15 +27,14 @@ def _check(condition: bool, message: str) -> None:
 def main() -> int:
     """Prose reds; identifiers, paths, hosts and the ledger value pass; the vendor list is read, not typed."""
     ok_text = (
-        "call `acme_people_search` on `connectors/acme.connector.json`, then `connector://acme/notes`; "
-        "the host is `api.acme.io`; the ledger source is `acme-people-search`; see "
-        "`field-reports/2026-09-07-fly-headless-acme-session.md`; `mount_acme()` is gone.\n"
+        "read `connectors/acme.connector.json`, then `connector://acme/notes`; the host is "
+        "`api.acme.io`; see `field-reports/2026-09-07-fly-headless-acme-session.md`; `mount_acme()` is gone.\n"
     )
     _check(cvn.offending_lines(ok_text, "acme") == [], "every allowed form passes")
     bad = "Acme's index does not hold everyone.\nthe Acme row should be pin\n"
     hits = cvn.offending_lines(bad, "acme")
     _check([n for n, _ in hits] == [1, 2], "prose naming the vendor reds by line")
-    _check(cvn.offending_lines("`acme_id` beside Acme prose", "acme") != [], "an identifier does not launder prose on the same line")
+    _check(cvn.offending_lines("call `acme_people_search` and store `acme_id`", "acme") != [], "a tool or field identifier is a vendor name too")
     _check(cvn.offending_lines("apollo is another vendor", "acme") == [], "another vendor's name is not this vendor's hit")
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -43,7 +42,7 @@ def main() -> int:
         _check(cvn.main(root / "skills", root / "connectors") == 2, "no connector declarations means nothing checked, and that reds")
         (root / "connectors" / "acme.connector.json").write_text("{}")
         _check(cvn.vendors(root / "connectors") == ["acme"], "the vendor list is read off connectors/*.connector.json")
-        (root / "skills" / "s" / "SKILL.md").write_text("use `acme_people_search`\n")
+        (root / "skills" / "s" / "SKILL.md").write_text("read `connector://acme/notes` first\n")
         _check(cvn.main(root / "skills", root / "connectors") == 0, "a tree with only allowed forms is green")
         (root / "skills" / "s" / "references" / "r.md").write_text("Acme knows best\n")
         _check(cvn.main(root / "skills", root / "connectors") == 2, "a reference naming the vendor in prose reds")

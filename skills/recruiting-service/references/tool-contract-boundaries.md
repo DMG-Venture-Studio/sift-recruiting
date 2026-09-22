@@ -44,13 +44,13 @@ or the consuming agent runs the query.
 
 ### Two things the capture declarations state, by construction
 
-- **The reveal is declared and gated, never free.** `apollo_people_enrich` — the only step that
+- **The reveal is declared and gated, never free.** `person.reveal_contact` — the only step that
   spends at the reveal — is declared in `connectors/apollo.connector.json` with `hitl: gate` since
   2026-09-09 (#130), landing with the approval hold: the card states the estimated cost before, the
   consumer's gate asks the person, the actual cost is recorded after in the ledger row, and
   `practice.json`'s per-session cap refuses by name when reached. This server still serves none of
   it; the consumer's own part does.
-- **A funding filter is hidden, not ignored.** `apollo_org_lookup` — not in the consumer's part
+- **A funding filter is hidden, not ignored.** `org.resolve_by_name` — not in the consumer's part
   today — offers three on the vendor's own surface; all three are hidden and the reason is in the
   tool's declared description. Honest limit: this is a SCHEMA-level refusal — the parameter is gone,
   so there is no runtime message naming the correction when someone reaches for it. Detection of a

@@ -43,7 +43,7 @@ is the evidence for why this company, and `so-what` reads it.
   "company_stage": "growth",
   "board": {"kind": "greenhouse", "slug": "acmehealth"},
   "postings_seen": [{"posting_id": "4736521003", "title": "VP Engineering", "first_seen": "2026-09-10", "pool_id": "acme-health-systems--vp-engineering"}],
-  "buyers": [{"name": "…", "title": "Operating Partner, Bain Capital", "apollo_id": "…", "firm": "Bain Capital", "why": "sponsor's portfolio talent lead"}],
+  "buyers": [{"name": "…", "title": "Operating Partner, Bain Capital", "counterparty_id": "…", "firm": "Bain Capital", "why": "sponsor's portfolio talent lead"}],
   "warmth": "cannot_check",
   "decays": "2027-03-02",
   "evidence": [{"url": "https://…", "note": "what this URL supports"}],

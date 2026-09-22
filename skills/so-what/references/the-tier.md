@@ -8,13 +8,12 @@ same file — never assume a default and never carry yesterday's read into today
 |---|---|---|---|
 | `draft` | on | a draft **for you to send by email**, plus a talk track | you |
 | `sequence_draft` | on | a multi-step sequence draft **for you to send** | you |
-| `sequence_create_and_run` | on | proposes the sequence draft above and, **behind the consumer's gate**, creates and runs it (`apollo_sequence_create`, `apollo_sequence_update`, `apollo_sequence_add_contacts`) | the gate, then the connector |
-| `send_via_email_cc` | on | proposes the email draft above and, **behind the consumer's gate**, sends it as you with you in copy (`apollo_email_send`) | the gate, then the connector |
+| `sequence_create_and_run` | on | proposes the sequence draft above and, **behind the consumer's gate**, creates and runs it (`outreach.sequence_create`, `outreach.sequence_add_contacts`) | the gate, then the connector |
+| `send_via_email_cc` | on | proposes the email draft above and, **behind the consumer's gate**, sends it as you with you in copy (`outreach.email_send`) | the gate, then the connector |
 
 **Reachable and chosen are both on disk now, and they are still two different facts.**
 `connectors/apollo.connector.json` records what this practice's declared toolset *can* reach — five
-transforms carry `hitl: gate` and `enabled: true`: `apollo_sequence_create`, `apollo_sequence_update`,
-`apollo_sequence_add_contacts`, `apollo_email_send`, and `apollo_people_enrich` (the reveal,
+transforms carry `hitl: gate` and `enabled: true`: `outreach.sequence_create`, `outreach.sequence_add_contacts`, `outreach.email_send`, and `person.reveal_contact` (the reveal,
 `references/card-shape.md` and step 4 below). `practice.json` records which tiers this *practice* has
 turned on. Both must
 hold before you act above `draft`: a tier `practice.json` has off is refused **by name and by
@@ -57,10 +56,10 @@ before and measured after · **warmth stated, never inferred**.
 
 ## The reveal — its floor, opened by #130
 
-`apollo_people_enrich` is declared, gated, and capped as of the owner's ruling of 2026-09-09 (#130).
+`person.reveal_contact` is declared, gated, and capped as of the owner's ruling of 2026-09-09 (#130).
 None of this makes it a default: a reveal is the operator's own act, every time.
 
-- **Estimated cost stated before**, from the transform's own `cost` tag — `apollo_people_enrich`'s
+- **Estimated cost stated before**, from the transform's own `cost` tag — `person.reveal_contact`'s
   cost is the connector's own metering at call time and this declaration states no fixed number, so the
   estimate is the connector's own honest range, never an invented integer.
 - **The consumer's gate says go.** A reveal is never implied by the card being good.

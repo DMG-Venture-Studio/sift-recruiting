@@ -7,7 +7,7 @@ mechanism the enrichment connector's note (the `vendor_notes` address `resolve_b
 here by `buyer-classes.md`'s title set rather than by seat category.
 
 1. **Resolve the firm's domain.** From the release itself first — it is free and it is the surface
-   the event already cites. `apollo_org_lookup` and `apollo_enrich` are not in the consumer's part
+   the event already cites. `org.resolve_by_name` and `org.enrich_by_domain` are not in the consumer's part
    today, so when the release does not yield a domain, resolving one is a research task, not an
    the connector call — say so rather than guessing.
 2. **Search by title at that domain**, `counterparty-source`, 0 credits. The title set per class is

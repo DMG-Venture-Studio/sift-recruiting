@@ -41,10 +41,10 @@ the four categories; a non-empty `implied_seats[category]` traces to an event ki
 row in `categories.md` lists; every `postings_seen` row carries all four keys, and its `posting_id`
 is the board's own id when `board` names a slug, else a stable URL locator, never the other way
 round (#102); every `buyers` row carries its five keys, a non-empty `why`, and a non-empty
-`apollo_id` — a buyer is always Apollo people search on the organization, never a name lifted from
+`counterparty_id` — a buyer is always the counterparty search on the organization, never a name lifted from
 the event's own text (#131); a non-null `board`
 implies a non-empty `postings_seen`; a non-null cached field — top-level, a posting's `title`, or a
-buyer's `name`/`title`/`apollo_id`/`firm` — implies `retrieved` is present (C11's mechanical half);
+buyer's `name`/`title`/`counterparty_id`/`firm` — implies `retrieved` is present (C11's mechanical half);
 every kind row in `source-rules.md` states a confirmation move or the `none_needed` token (#101);
 and no contact-shaped string appears anywhere in the record (spec §11's floor).
 
@@ -77,7 +77,7 @@ ORIGINS_REQUIRING_EVENTS = {"trigger"}
 LEGAL_SUFFIXES = {"inc", "incorporated", "corp", "corporation", "llc", "ltd", "co", "plc", "llp", "lp"}
 
 POSTING_KEYS = {"posting_id", "title", "first_seen", "pool_id"}
-# The contract declares `buyers` as {name, title, apollo_id, firm, why}. Checked for the same
+# The contract declares `buyers` as {name, title, counterparty_id, firm, why}. Checked for the same
 # reason postings_seen is: candidate-marketing (#21) made it a written surface, and a row missing
 # `why` is a buyer with no stated reason, which is the whole field's value gone silently. `firm`
 # (#73) is what a buyer-led card joins warmth on — a title string cannot be joined mechanically.
@@ -85,7 +85,7 @@ POSTING_KEYS = {"posting_id", "title", "first_seen", "pool_id"}
 # (`CACHED_FIELDS`/`BUYER_CACHED_FIELDS`); both are gone — `load_manifest_fields()` reads the same
 # paths off `mcp/state_contract.json`'s `targets.fields.cached` now (#97), so `firm`'s addition
 # there (#125) is the only place this list needs to change.
-BUYER_KEYS = {"name", "title", "apollo_id", "firm", "why"}
+BUYER_KEYS = {"name", "title", "counterparty_id", "firm", "why"}
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}")
 PHONE_RE = re.compile(r"(?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b")
@@ -496,9 +496,9 @@ def check_target(path: Path, tables: ReferenceTables, manifest: ManifestFields) 
             continue
         if not buyer.get("why"):
             problems.append(f"buyers[{i}] has no `why` — a buyer with no stated reason is not a buyer")
-        if not buyer.get("apollo_id"):
+        if not buyer.get("counterparty_id"):
             problems.append(
-                f"buyers[{i}] has no `apollo_id` — a buyer is always Apollo people search on the "
+                f"buyers[{i}] has no `counterparty_id` — a buyer is always the counterparty search on the "
                 "organization, never a name lifted from the event's own text (#131)"
             )
 

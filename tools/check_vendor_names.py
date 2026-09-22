@@ -10,13 +10,12 @@ binding as `connectors/<vendor>.notes.md`, served at `connector://<vendor>/notes
 `resolve_bindings` as `vendor_notes` only when that vendor resolves. The vendors are read off
 `connectors/*.connector.json` — never a list typed here — and every `skills/**/*.md` is walked.
 
-What stays allowed, each for a stated reason, is `ALLOWED`: the connector's own tool and field
-identifiers (`apollo_people_search`, `buyers[].apollo_id`) are contract vocabulary pending a
-vocabulary ruling (CLAUDE.md rules 1 and 3 — a rename is a records-and-contract change in one
-commit); the declaration path and the note address are the binding side by definition; egress
-hostnames are audit facts; `apollo-people-search` is a `sourcing.jsonl` `source` value; and a
-cited field report keeps its filename. Anything else that matches a vendor name reds by file and
-line. Runs from `tools/relock.py` and standalone:
+What stays allowed, each for a stated reason, is `ALLOWED`: the declaration path and the note
+address are the binding side by definition; egress hostnames are audit facts; a cited field report
+keeps its filename; and `mount_apollo()` is a retired identifier the served contract's changelog
+records verbatim. Identifiers left on 2026-09-22 (`docs/decisions/2026-09-22-counterparty-id-and-capability-names.md`):
+skill prose names capabilities, and the buyers id is `counterparty_id`. Anything else that matches
+a vendor name reds by file and line. Runs from `tools/relock.py` and standalone:
     uv run --python 3.13 --script tools/check_vendor_names.py
 """
 
@@ -30,10 +29,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS_ROOT = ROOT / "skills"
 CONNECTORS = ROOT / "connectors"
 
-# vendor-allow: identifier, path, host and ledger-value forms that legitimately carry the name.
+# vendor-allow: path, address, host, cited-filename and one retired-identifier form.
 ALLOWED = re.compile(
-    r"{v}_[a-z_]+|[a-z_]+_{v}\b|connectors/{v}\.|connector://{v}/|[a-z]+\.{v}\.io|{v}-people-search"
-    r"|fly-headless-{v}-session",
+    r"connectors/{v}\.|connector://{v}/|[a-z]+\.{v}\.io|fly-headless-{v}-session|mount_{v}\(\)",
     re.I,
 )
 
@@ -46,7 +44,8 @@ def vendors(connectors: Path = CONNECTORS) -> list[str]:
 def offending_lines(text: str, vendor: str) -> list[tuple[int, str]]:
     """(line number, line) for every line naming `vendor` outside the allowed forms."""
     allowed = re.compile(ALLOWED.pattern.replace("{v}", re.escape(vendor)), re.I)
-    name = re.compile(rf"\b{re.escape(vendor)}\b", re.I)
+    # not \b: an underscore or hyphen is a word character, and `acme_people_search` names the vendor.
+    name = re.compile(rf"(?<![a-z0-9]){re.escape(vendor)}(?![a-z0-9])", re.I)
     hits = []
     for n, line in enumerate(text.splitlines(), 1):
         stripped = allowed.sub("", line)
