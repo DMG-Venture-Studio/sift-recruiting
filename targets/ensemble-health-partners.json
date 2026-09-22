@@ -1,0 +1,39 @@
+{
+  "id": "ensemble-health-partners",
+  "company": "Ensemble Health Partners",
+  "domain": "ensemblehp.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "enterprise_system",
+    "value": [
+      "Databricks"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.databricks.com/customers/ensemble-health-partners",
+        "note": "surface class 1, the vendor's own customer story, read 2026-09-22 (undated on the page): '800TB+ healthcare financial data managed by Databricks … modernizing the healthcare revenue cycle' — revenue-cycle data on the key"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://www.databricks.com/customers/ensemble-health-partners",
+      "note": "the free organization lookup (0 credits) resolved the domain on 2026-09-22 (org id 5a9cf5f8a6da98d95ff7783d); the greenhouse slug 'ensemble' is a travel company (board name 'Ensemble', tours and air partnerships), not this one — no board found; a research task"
+    }
+  ],
+  "retrieved": "2026-09-22"
+}

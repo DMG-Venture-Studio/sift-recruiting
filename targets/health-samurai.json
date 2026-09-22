@@ -1,0 +1,39 @@
+{
+  "id": "health-samurai",
+  "company": "Health Samurai",
+  "domain": "health-samurai.io",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "enterprise_system",
+    "value": [
+      "Databricks"
+    ],
+    "evidence": [
+      {
+        "url": "https://futurumgroup.com/insights/databricks-and-health-samurai-aim-to-end-healthcares-data-fragmentation-problem/",
+        "note": "surface class 7, an analyst note dated 2026-05-28, read 2026-09-22: 'Databricks and Health Samurai have launched a FHIR-native health data platform on Databricks Lakebase' — a FHIR platform vendor building on the key"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://futurumgroup.com/insights/databricks-and-health-samurai-aim-to-end-healthcares-data-fragmentation-problem/",
+      "note": "the free organization lookup (0 credits) resolved the domain on 2026-09-22 (org id 56e61c88f3e5bb6b7a009a67); likely below the plan's 200-headcount floor, not read, so company_size stays null; no board found under healthsamurai or health-samurai on the three declared ATS APIs"
+    }
+  ],
+  "retrieved": "2026-09-22"
+}

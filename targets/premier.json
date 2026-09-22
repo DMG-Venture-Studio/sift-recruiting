@@ -1,0 +1,39 @@
+{
+  "id": "premier",
+  "company": "Premier Inc.",
+  "domain": "premierinc.com",
+  "origin": "discovery",
+  "events": [],
+  "implied_seats": {
+    "ic": [],
+    "functional_leader": [],
+    "executive": [],
+    "over_market_executive": []
+  },
+  "discovery_key": {
+    "kind": "enterprise_system",
+    "value": [
+      "Databricks"
+    ],
+    "evidence": [
+      {
+        "url": "https://www.databricks.com/customers/premier/ai-bi-genie",
+        "note": "surface class 1, the vendor's own customer story, read 2026-09-22 (undated on the page): 'Premier, a technology-driven healthcare improvement company, serves two-thirds of U.S. healthcare providers' — Genie on the platform for reporting; a healthcare data and analytics company on the key"
+      }
+    ]
+  },
+  "sector": "healthcare",
+  "company_type": null,
+  "company_stage": null,
+  "board": null,
+  "postings_seen": [],
+  "buyers": [],
+  "decays": null,
+  "evidence": [
+    {
+      "url": "https://www.databricks.com/customers/premier/ai-bi-genie",
+      "note": "the free organization lookup (0 credits) resolved the domain on 2026-09-22 (org id 5d0a85fef65125a1c1fc2e58); no board found under the slugs premierinc or premier on the three declared ATS APIs; the board is a research task"
+    }
+  ],
+  "retrieved": "2026-09-22"
+}
