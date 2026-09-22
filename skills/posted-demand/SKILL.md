@@ -1,6 +1,6 @@
 ---
 name: posted-demand
-description: Run a posted-demand sweep for the recruiting pool — find live executive postings for each swept profile's own search plan, verify each against its board's own API, divert agency-placed postings instead of pooling them, and log one coverage row per query. Formerly `sourcing-sweep`, kept here as an alias for one round (spec §9) so field reports and links naming the old skill still resolve. Use when the user asks to hunt roles, refresh the pool, source postings for a candidate, or says "go find JDs". Not for matching or judging — that is recruiting-support's job once records exist.
+description: Hunt postings on employers' boards against each profile's plan, verify each on the board's API, divert agency postings, format survivors to the JD contract. Use when asked to hunt roles, refresh the pool, or find JDs. Not for matching → recruiting-support; not for unposted seats → hiring-triggers.
 capability_slots:
   - name: record-source
     intent: returns open executive postings matching a profile's search plan
@@ -15,107 +15,64 @@ generated_from: hand-built
 
 # Posted demand — hunt, verify, format
 
-One sweep = read each profile's own plan for what to ask, find candidate postings against it,
-verify every one against its board's own API, classify who placed it, format the survivors to the
-JD input contract, and hand them to validation. The 2026-08-28 field runs measured why verification
-is load-bearing: 21% of pooled postings died within one day, and every dead one had looked fine in
-stale HTML.
+One sweep: read each profile's plan, find postings against it, verify every one against its
+board's own API, classify who placed it, format the survivors to the
+JD input contract. Verification is load-bearing: a fifth of pooled postings have died within a
+day while their HTML still looked fine.
+`why:` `docs/decisions/2026-09-22-posted-demand-rulings.md`
 
-## Step 0 — slot resolution, every sweep, in this order
+## Step 0 — resolve the bindings, every sweep
 
-**Before any call that sources or enriches, resolve the bindings.** Call
-`resolve_bindings(tools=<your host's own tool list>)`, show the operator its `table` (slot →
-capability → your tool → confidence → spends → cost), and confirm before any row that spends,
-estimated cost before and actual after. An `unresolved` row means no reachable tool for that
-step — say so; never call a name from a document.
+Call `resolve_bindings(tools=<your own tool list>)` before any call that sources or enriches,
+show the operator its table, and confirm any row that spends with cost stated before and after.
+An `unresolved` row means no reachable tool: say so. Then, in order:
 
+1. **Operator direction wins.** "Source from Loxo" takes the `record-source` slot.
+2. **A plausibly matching attached MCP is offered, never adopted.**
+3. **First rung: the board APIs, fetched by your own toolset.** This repository fetches nothing;
+   `connectors/boards.declaration.json` is the declaration, `references/board-endpoints.md` the
+   quick lookup.
+4. **Second rung: the free people-search the `record-source` slot also names.**
+   `references/apollo-second-rung.md`.
+5. **Web research is the floor.**
 
-1. **Operator direction wins outright.** If the operator has said "source from Loxo" or "use
-   this MCP for postings", that binding takes the `record-source` slot — no second-guessing.
-2. **A plausibly matching operator-attached MCP is offered, never adopted.** If the session has
-   an attached MCP whose tools look like a posting source, name it and ask — silence is not
-   consent.
-3. **First rung: the board APIs, fetched by your own toolset.** As of #156 this repository serves
-   no board tool at all — the same move #95 already made for Apollo. `connectors/boards.declaration.json`
-   is the declaration: the three endpoint shapes, the row fields, the attribution rule, and the
-   403/404 lessons. Build the call with whatever HTTP-capable tool you hold.
-4. **The repo's own server, second rung: `apollo_people_search`.** `bindings.json`'s
-   `record-source` slot also names `apollo_people_search` — the Apollo `people_search` endpoint,
-   proxied under this repository's namespace, free (`cost: free` on its transform in
-   `connectors/apollo.connector.json`). `references/apollo-second-rung.md` says when and how it runs.
-5. **Web research is the floor**, under the honesty rules below.
+**Provenance is mandatory:** the binding that produced a record is written into
+its `source_url`, `verifier` and `evidence`.
 
-**Provenance is mandatory whatever bound:** the binding that produced a record is written into
-that record's `source_url`, `verifier` and `evidence` — a Loxo-sourced JD and a web-scraped JD must never be
-indistinguishable in the pool.
+## Matching a posting to a plan title
 
-## Matching a posting to a plan title (#146)
-
-A posting matches a plan title when a recruiter would say it is **the same function at the same
-level** — function and level must agree; wording never has to. Tower's first real sweep for
-matt-fili pooled "VP, Data Platform" and "Head of Engineering, Data Platform" against the plan
-title "VP Data & Analytics" — none equal by letter, all three the same seat a recruiter would call
-"data leadership" at "VP". **Say how it matched, on the record** (which plan title, function and
-level, in your own words) — a posting pooled on this judgment with nothing said about it is
-indistinguishable later from one matched by letter. No normalizing matcher script: the judgment is
-the point, and a synonym table is a maintenance surface with no owner (#146's own fork).
+A posting matches when a recruiter would call it **the same function at the same level** —
+function and level must agree, wording need not. **Say how it matched, on the record**: which
+plan title, function and level, in your own words. No normalizing matcher script exists: the
+judgment is the point.
 
 ## The rest of the sweep, in order
 
-- **What to sweep** — titles and boards come from each profile's own `search_plan.posted_demand`,
-  or — for a profile carrying `search_plan.lanes` (#153) — from each `kept` lane's own `titles` and
-  `boards` individually, one sweep per lane, never the plan's top-level block once lanes exist. A
-  board read also matches on the plan's term-shaped discovery keys (`stack`, `enterprise_system`)
-  found in the posting body when no title matches — never from this skill's own judgment; a profile with no plan, a stale one,
-  or one carrying a `proposed` lane refuses by name, pointing at `search-init`.
-  `references/what-to-sweep.md`.
-- **The board APIs always beat stale HTML.** A posting found anywhere else gets its company's board
-  slug hunted and re-verified through the API before it enters a sweep's results. The full shape to
-  build from — endpoint, row fields, the 403/404 lessons — is `connectors/boards.declaration.json`
-  (#156: this repository fetches none of them itself any more); the table below is the same three
-  endpoints for a quick lookup, plus the one ATS the declaration does not cover:
-
-  | Board | Endpoint |
-  |---|---|
-  | Greenhouse | `https://boards-api.greenhouse.io/v1/boards/<slug>/jobs` — never `?content=true`, since one board's full descriptions ran to 1.6M characters (#145); fetch one posting's own text (`/<slug>/jobs/<id>`) as a separate call once it is the one you are formatting. |
-  | Ashby | `https://api.ashbyhq.com/posting-api/job-board/<slug>` |
-  | Lever | `https://api.lever.co/v0/postings/<slug>?mode=json` |
-  | Workday | the tenant's CXS endpoint: `https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/jobs` (POST, JSON body) — not in the declaration; build it from this row. |
-
-- **Every survivor gets `poster` before it can enter `pool/`**, and `poster: agency` never enters
-  the pool — it is diverted to an `agency_posting` event on the employer's target, or dropped with a
-  one-line reason. `references/poster-and-agency-diversion.md`.
-- **`sourcing.jsonl` gets one row per candidate per query**, exactly nine keys, through the
-  rendered `skills/recruiting-support/scripts/coverage.py record` verb (#65: it is rendered here
-  now) — a query that serves N candidates writes N rows, one `record` call per candidate, each
-  stating that candidate's own counts, never a shared row every served candidate is credited from
-  (#105). `references/sourcing-jsonl.md`.
+- **What to sweep** — titles and boards from each profile's `search_plan.posted_demand`, or, once
+  a plan carries `lanes`, from each `kept` lane's own, one sweep per lane. A board read also
+  matches on the plan's term-shaped discovery keys (`stack`, `enterprise_system`) in the posting
+  body when no title matches. No plan, a stale one, or a `proposed` lane refuses by name, pointing
+  at `search-init`. `references/what-to-sweep.md`.
+- **The board API always beats stale HTML.** A posting found anywhere else gets its board slug
+  hunted and re-verified through the API first.
+- **Every survivor gets `poster` before `pool/`**, and `poster: agency` never enters the pool: it
+  becomes an `agency_posting` event on the employer's target, or is dropped with a one-line
+  reason. `references/poster-and-agency-diversion.md`.
+- **`sourcing.jsonl` gets one row per candidate per query**, nine keys, through the rendered
+  `coverage.py record` verb. `references/sourcing-jsonl.md`.
 - **Format the survivors** to the JD input contract — four fields only this sweep can fill
-  (`narrative`, `verifier`, `closes`, `evidence`) — and read every file against the contract before
-  it touches `pool/`. `references/formatting-the-survivors.md`.
+  (`narrative`, `verifier`, `closes`, `evidence`) — and read each against the contract before
+  `pool/`. `references/formatting-the-survivors.md`.
 
 ## Honesty rules
 
-- **Only report postings you actually fetched.** A short honest list beats a padded one — never
-  fill a quota with unverified links.
-- **Board API beats stale HTML**, always. If only HTML exists, say so in the record's evidence
-  and expect the verifier to be the tiebreaker.
-- **Every structured field is sourced or null** — the JD input contract's rule; the sweep never
-  invents `company_stage` from vibes (see `../recruiting-support/references/company-research-moves.md`).
+- Report only postings you actually fetched; never pad a list.
+- If only HTML exists, say so in `evidence`; the verifier is the tiebreaker.
+- Every structured field is sourced or null
+  (`../recruiting-support/references/company-research-moves.md`).
 
 ## After the sweep
 
-Report: which profiles' plans this sweep read, how many queries ran across both rungs, how many
-candidates found, how many survived verification, how many conformed, how many carry a `verifier`
-and how many state a `closes`, how `poster` broke down (including every agency diversion and
-whether it became a target event or was dropped), and which bindings served each slot. Then
-recruiting-support takes over for matching and judgment.
-
-## Read next
-
-- **`references/apollo-second-rung.md`** — read at step 0.4, before calling `apollo_people_search`.
-- **`references/what-to-sweep.md`** — read before the first query, every sweep.
-- **`references/poster-and-agency-diversion.md`** — read before any posting is classified.
-- **`references/sourcing-jsonl.md`** — read before the first row is appended.
-- **`references/formatting-the-survivors.md`** — read before any record touches `pool/`.
-- **`references/agency-domains.md`** — the live domain classifications; consulted, not memorized.
+Report: plans read, queries per rung, found, survivors, conformers, how many carry a `verifier`
+and a `closes`, the `poster` breakdown with every agency diversion's fate, and which binding
+served each slot. Then `recruiting-support` takes over.

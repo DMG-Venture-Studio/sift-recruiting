@@ -70,7 +70,7 @@ HEADERS = {
 }
 
 # The three list endpoints connectors/boards.declaration.json declares. Workday is the fourth ATS,
-# declared in skills/posted-demand/SKILL.md's board table and NOT in the connector file; it is
+# declared in skills/posted-demand/references/board-endpoints.md's table and NOT in the connector file; it is
 # reached per-posting rather than per-board, so it is handled separately below.
 LIST_ENDPOINT = {
     "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs",

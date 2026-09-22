@@ -40,15 +40,11 @@ PROVENANCE = re.compile(r"^(hand-built|rendered@[0-9a-f]{7,40})$")
 NOT_YET_REWRITTEN: dict[str, str] = {
     "skills/candidate-marketing": "2026-09-22 awaiting rewrite",
     "skills/company-discovery": "2026-09-22 awaiting rewrite",
-    "skills/coverage": "2026-09-22 awaiting rewrite",
     "skills/deployment-audit": "2026-09-22 awaiting rewrite",
     "skills/hiring-triggers": "2026-09-22 awaiting rewrite",
-    "skills/mcp-local-test": "2026-09-22 awaiting rewrite",
-    "skills/posted-demand": "2026-09-22 awaiting rewrite",
     "skills/recruiting-service": "2026-09-22 awaiting rewrite",
     "skills/recruiting-support": "2026-09-22 awaiting rewrite",
     "skills/role-brief": "2026-09-22 awaiting rewrite",
-    "skills/search-init": "2026-09-22 awaiting rewrite",
     "skills/so-what": "2026-09-22 awaiting rewrite",
 }
 
