@@ -53,6 +53,14 @@
     {
       "url": "https://www.prnewswire.com/news-releases/veridian-healthcare-completes-acquisition-of-scarscience-brand-from-mitchell-vance-laboratories-302883382.html",
       "note": "ic left empty on 2026-09-18: the pe_add_on row in source-rules.md names 'data and systems integration' for ic, but categories.md does not trigger ic on pe_add_on and the category table is the one home (#51)"
+    },
+    {
+      "url": "https://www.veridianhealthcare.com/",
+      "note": "2026-09-22: site re-read; no copy of the ScarScience acquisition (8,591 chars of text)"
+    },
+    {
+      "url": "https://healthedgepartners.com/news",
+      "note": "2026-09-22: the sponsor's news page carries no copy of the add-on; it does carry 'HealthEdge Completes Recapitalization of Veridian Healthcare' (2023-07-31), which confirms the PE ownership the release states, not the event"
     }
   ],
   "retrieved": "2026-09-18"

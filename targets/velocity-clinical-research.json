@@ -10,13 +10,16 @@
       "source": "globenewswire/11",
       "url": "https://www.globenewswire.com/news-release/2026/09/18/3364661/0/en/velocity-clinical-research-appoints-justin-starzyk-as-chief-executive-officer.html",
       "summary": "Justin Starzyk appointed Chief Executive Officer; Paul Evans, PhD, continues as Chair of the Board; sponsor GHO Capital speaks in the release. Ruled `new_ceo` 2026-09-22 once `globenewswire/11` was placed on that row.",
-      "confirmed_by": null
+      "confirmed_by": {
+        "url": "https://velocityclinical.com/leadership",
+        "note": "the company's own leadership page names Justin Starzyk as Chief Executive Officer with a bio the wire does not carry (joined in 2026; previously President of United Urology Group, a ~300-physician MSO; nearly a decade at DaVita in operating roles) — a company-controlled surface and an independent statement, both halves, read 2026-09-22"
+      }
     }
   ],
   "implied_seats": {
     "ic": [],
     "functional_leader": [
-      "the new CEO's own function first"
+      "the new CEO's own function first: operations — Starzyk is a multisite services operator (President of an MSO; DaVita operating roles), so the operations and site-network leadership seats move first"
     ],
     "executive": [
       "C-suite restaffing across year one"
@@ -51,6 +54,10 @@
     {
       "url": "https://www.globenewswire.com/news-release/2026/09/18/3364661/0/en/velocity-clinical-research-appoints-justin-starzyk-as-chief-executive-officer.html",
       "note": "2026-09-22: which function is 'the new CEO's own' is not stated in the release — read Starzyk's background before naming a seat off it; confirmation is the company's newsroom"
+    },
+    {
+      "url": "https://velocityclinical.com/leadership",
+      "note": "2026-09-22: leadership page re-read; Starzyk is listed as CEO with a bio (United Urology Group president; DaVita; Abbott R&D), which is what names his function for the implied seat"
     }
   ],
   "retrieved": "2026-09-18"
