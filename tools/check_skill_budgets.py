@@ -38,14 +38,10 @@ PROVENANCE = re.compile(r"^(hand-built|rendered@[0-9a-f]{7,40})$")
 # budget-allow: skills not yet rewritten to the §10.1/§10.2 budgets. Remove an entry when its
 # skill is rewritten; never add one. The check reds an entry whose skill is already within budget.
 NOT_YET_REWRITTEN: dict[str, str] = {
-    "skills/candidate-marketing": "2026-09-22 awaiting rewrite",
-    "skills/company-discovery": "2026-09-22 awaiting rewrite",
     "skills/deployment-audit": "2026-09-22 awaiting rewrite",
-    "skills/hiring-triggers": "2026-09-22 awaiting rewrite",
     "skills/recruiting-service": "2026-09-22 awaiting rewrite",
     "skills/recruiting-support": "2026-09-22 awaiting rewrite",
     "skills/role-brief": "2026-09-22 awaiting rewrite",
-    "skills/so-what": "2026-09-22 awaiting rewrite",
 }
 
 

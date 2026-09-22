@@ -1,6 +1,6 @@
 ---
 name: hiring-triggers
-description: Turn a press item or an SEC filing into a company worth approaching — capture the event, apply its source rule, confirm it on a surface the company or a regulator controls, hunt the ATS board, and write a target with implied seats for all four categories. Use when the user asks what is happening in the market, wants companies to approach without a posting, mentions a funding round, a CEO change, a carve-out or a PE deal, or asks which companies to approach this week. Not for postings that already exist — that is posted-demand's job.
+description: Turn a press item or an SEC filing into a target with implied seats: capture, apply the source rule, confirm on a controlled surface, hunt the board. Use when asked what is moving in the market, or about a raise, a CEO change, a carve-out or a PE deal. Not for posted seats → posted-demand.
 capability_slots:
   - name: record-source
     intent: returns press and regulator events, and one company's open postings
@@ -16,118 +16,59 @@ generated_from: hand-built
 # Hiring triggers — capture, understand, QA, write
 
 One run turns public events into **targets**: companies with evidence that a seat may exist, with
-or without a posting. Four steps, in order, none optional. The whole value is in step 2 and step 3
-— capture is mechanical and anybody can do it, and a target written without the understanding and
-the QA is a plausible sentence about a company that is not hiring.
+or without a posting. Four steps, in order, none optional; the value is in understanding and QA.
 
-**The division of labor.** Since #156 this repository fetches nothing at all — you do, from your
-own toolset, against the declarations below — and **you decide**. Items you pull from
-`connectors/newswire.feeds.json`'s feeds or `connectors/edgar.openapi.json`'s queries carry a
-`kind` on the declaration, and **that kind is a claim about the feed, not about the item**.
-Measured on 2026-09-07: all 19 items on `globenewswire/financing` came back `growth_round`, and
-among them were two Nasdaq inducement-grant notices, a distribution agreement and a mining company
-paying its annual BLM claim fees. None of those is a raise. Reading the item against its row is
-your job and it is the reason this skill exists.
+**You fetch, and you decide.** This repository reaches no host; build every call from your own
+toolset against the declarations below. A `kind` on a declaration is a claim about the feed, not
+the item: read every item against its source-rules row.
+`why:` `docs/decisions/2026-09-22-hiring-triggers-rulings.md`
 
-## Step 0 — read the plan, every sweep
+## Step 0 — the plan and the bindings
 
-**Before any call that sources or enriches, resolve the bindings.** Call
-`resolve_bindings(tools=<your host's own tool list>)`, show the operator its `table` (slot →
-capability → your tool → confidence → spends → cost), and confirm before any row that spends,
-estimated cost before and actual after. An `unresolved` row means no reachable tool for that
-step — say so; never call a name from a document.
+Call `resolve_bindings(tools=<your own tool list>)` before any call that sources or enriches, show
+the operator its table, and confirm any row that spends with cost stated before and after.
 
+Read each swept profile's `search_plan.hiring_triggers` first: **`kinds`** narrows which events
+carry into that candidate's targets (an event outside the list is still captured and counted);
+**`sectors`** scopes Step 3's confirmation. No `search_plan` refuses by name, pointing at
+`search-init`; never invent kinds or sectors. Say which kinds and sectors each run used (`references/report.md`).
 
-Each swept profile's own `search_plan.hiring_triggers` block
-(`../recruiting-support/references/candidate-profile-contract.md`) is what narrows this run for
-**that** candidate — read it before Step 1, the way `posted-demand` reads
-`search_plan.posted_demand` before its own first query (`../posted-demand/references/what-to-sweep.md`).
+## Step 1 — capture
 
-- **`kinds`** narrows which events Step 1 keeps for that candidate: an event outside the list is
-  still captured and counted, never silently dropped, but does not carry into that candidate's
-  targets.
-- **`sectors`** scopes step 3's confirmation to the named industries.
-- **A profile with no `search_plan` refuses this sweep by name** — say exactly what is missing and
-  point the operator at `search-init` (#24); do not invent kinds or sectors from the profile's
-  category or this skill's own judgment.
-- **An unscoped sweep (no candidate named) runs every kind** and says so — `scope: []` on the
-  sourcing row is that statement (`references/report.md`).
-- **Say which kinds and sectors the run used**, per candidate, in the report's first line
-  (`references/report.md`, "What was read").
+- **`connectors/newswire.feeds.json`** — every feed listed; merge same-headline items across
+  feeds, so one release read twice is one event.
+- **`connectors/edgar.openapi.json`** — its `x-sift-queries`, `form_d` and `officer_change`; one
+  request per `text_test` phrase, hits unioned.
+- **`connectors/boards.declaration.json`** — one company's ATS API, for its open postings.
 
-## Step 1 — Capture
+**Say what each feed or query gave you** before reading events:
+down, empty and not asked are three facts, and none is a quiet market.
 
-Three declared sources, fetched by your own toolset (#156 — this repository holds none of these
-reaches itself), and the `source` string each declaration emits is the one in the source-rules
-table's own first column, so an event lands on a row without anyone re-deriving the map. Step 0's
-`kinds` narrows what a scoped run keeps; an unscoped run captures everything this table can
-classify.
+Two limits: **EDGAR full-text search caps at 100 hits and does not paginate**, so a window is a
+sample, never an enumeration. **EDGAR's `file_date` is the filing date**; open
+the filing and correct the date; it moves `decays`.
 
-| Declaration | Build a call against | Emits |
-|---|---|---|
-| `connectors/newswire.feeds.json` | every feed listed (all nine unless you have a reason to narrow) | one item per feed entry — merge same-headline items across feeds yourself, the way the deleted `newswire_fetch` used to (`_merge_key`: case- and punctuation-insensitive headline match), so one release read from two feeds is one event, not two |
-| `connectors/edgar.openapi.json` | its two declared `x-sift-queries`: `form_d` (raises) and `officer_change` (8-K Item 5.02) | one event per hit; `officer_change`'s `text_test` phrases are ANDed per EDGAR's own query syntax — run one request per phrase and union the hits, per kind, exactly as the declaration's `$comment` states |
-| `connectors/boards.declaration.json` | one company's own ATS API, by board and slug | that board's open postings |
+Capture classifies nothing; a multi-row source arrives `unclassified` with its `candidate_kinds`.
 
-**Say what a feed or query gave you before you read the events.** A wire that was down, a wire
-with nothing on it, and a wire nobody asked are three different facts, and all three differ from a
-quiet market — name which you got, the way the deleted `newswire_fetch` used to in `refused_feeds`
-and `empty_feeds`.
+## Steps 2–4
 
-Two limits worth knowing, because neither announces itself:
-
-- **EDGAR full-text search returns at most 100 hits per call and does not paginate.** Form D
-  volume is above 100 a day, so any multi-day window is a **sample, not an enumeration** — never
-  report "no Form D for X" from it. Absence of a hit is absence of evidence.
-- **EDGAR's `_source.file_date` is the *filing* date.** The contract wants the date the event
-  happened, and the two differ — Netcapital's two 8-Ks were filed days after the resignations they
-  reported. **Open the filing and correct the date**, since it moves `decays`, what a reader acts
-  on. EDGAR full-text search carries no document body; the filing itself is one fetch away.
-
-Nothing in capture classifies. A source the table gives several rows arrives `unclassified`,
-carrying `candidate_kinds` and the reason, waiting for you.
-
-## The rest of the run, in order
-
-2. **Understand: apply the source rule.** `references/source-rules.md` is the authority; read the
-   row for this event's source × kind before writing anything. The entity rule is the one that
-   silently ruins a target — read its three live failure cases before your first run.
-   `references/understanding-the-event.md`.
-3. **QA: confirm, resolve, hunt, read** — three moves, in order, none optional, all free.
+2. **Understand** — `references/source-rules.md` is the authority; read the row for this source ×
+   kind before writing anything, and the entity rule (`references/source-rules-reading.md`). `references/understanding-the-event.md`.
+3. **QA: confirm, resolve, hunt, read** — in order, all free.
    `references/qa-confirm-resolve-hunt-read.md`.
-4. **Write the target** — one JSON file per company in `targets/`, shaped by
-   `references/target-contract.md`, always `"origin": "trigger"`, and a company that already has a
-   target is updated, never duplicated. `references/writing-the-target.md`.
+4. **Write the target** — one file per company in `targets/`, `origin: "trigger"`, per
+   `references/target-contract.md`; a company on file is updated, never duplicated.
+   `references/writing-the-target.md`.
 
-**Where Apollo fits, and where it does not.** Detection is press and regulators; Apollo only
-enriches a company already named and finds the seat's person, never the event. `references/apollo-fit.md`.
+Enrichment fills a company already named; it never detects the event. `references/apollo-fit.md`.
 
 ## Honesty rules
 
-These decide whether a run counts; the first two are spec §11's does-NOT-count list, enforced here.
-
-- **Never show a target whose `confirmed_by` is null** — enforced by `so-what`'s fence
-  (`../so-what/scripts/pairs.py`, #78). Write it, keep it, work it as a research task, never a card.
-- **Never write an `implied_seats` entry you cannot trace to a cell in `source-rules.md`.**
-- **Never invent an entity.** If the release names two candidates and does not settle which is
-  obligated, the event is `unruled`, not a coin flip.
-- **Never infer a decay, a date, or a structured field.** Sourced or null. A field the source does
-  not support is `null`, and if it matters to a candidate's stated preferences, that is a research
-  task, not a guess.
-- **Never drop an item silently.** Dropped, `unruled` and `unclassified` are three different facts
-  and every one of them is named in the report.
-- **Never spend a credit without saying so first**, and never reveal: no contact reaches a target file.
-- **Never write a `buyers` name from a filing or a release** — `tools/check_targets.py` refuses a
-  `buyers` row with no `apollo_id` (#131); the person is always the Apollo lookup, never the event's own text.
-- **Say what you did not check.** A board you could not hunt, a newsroom you could not reach, a
-  window you sampled rather than enumerated.
-
-## Read next
-
-- **`references/source-rules.md`** — read at step 2, before classifying a single event.
-- **`references/target-contract.md`** — read at step 4, before saving any target.
-- **`references/understanding-the-event.md`**, **`references/qa-confirm-resolve-hunt-read.md`**,
-  **`references/writing-the-target.md`** — read each in order, as its step comes up.
-- **`references/apollo-fit.md`** — read before any enrichment call.
-- **`references/report.md`** — what to say after the run, before handing off to
-  `../so-what/SKILL.md` and `../coverage/SKILL.md`.
+- **Never show a target whose `confirmed_by` is null**; `so-what`'s fence enforces it.
+- **Never write an `implied_seats` entry that does not trace to a cell in `source-rules.md`.**
+- **Never invent an entity.** Two candidates and no settled obligation is `unruled`.
+- **Never infer a decay, a date or a structured field.** Sourced or null.
+- **Never drop an item silently.** Dropped, `unruled` and `unclassified` are each named in the report.
+- **Never spend a credit without saying so first**, and never reveal a contact into a target.
+- **Never write a `buyers` name from a release**; the checker refuses a row with no `apollo_id`.
+- **Say what you did not check** — a board, a newsroom, a window sampled rather than enumerated.
