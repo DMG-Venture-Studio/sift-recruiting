@@ -49,6 +49,14 @@
     {
       "url": "https://www.prnewswire.com/news-releases/fize-medical-announces-first-close-of-20m-series-b-financing-co-led-by-asahi-kasei-medical-and-rapha-capital-302881840.html",
       "note": "company_stage series_b_c: the release names the letter (Series B)"
+    },
+    {
+      "url": "https://fizemedical.com/news/",
+      "note": "2026-09-22: newsroom re-read; 2,565 chars of text and no Series B item; the page may render its items client-side, which this read cannot see"
+    },
+    {
+      "url": "https://efts.sec.gov/LATEST/search-index?forms=D",
+      "note": "2026-09-22: EDGAR full-text search for the company name, Form D, 2026-06-01 to 2026-09-22: 0 hits. A sample, not an enumeration, and a Form D is due within 15 days of first sale — absence of evidence; re-check after 2026-10-03"
     }
   ],
   "retrieved": "2026-09-18"

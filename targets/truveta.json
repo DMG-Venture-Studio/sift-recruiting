@@ -313,6 +313,10 @@
     {
       "url": "https://www.globenewswire.com/news-release/2026/09/15/3362606/0/en/truveta-ceo-terry-myerson-announces-retirement.html",
       "note": "2026-09-22: confirmation move is the company's own leadership page still reading 'interim' — not yet read; confirmed_by stays null until it is"
+    },
+    {
+      "url": "https://www.truveta.com/leadership/",
+      "note": "2026-09-22: leadership page re-read; still lists Terry Myerson as Chief Executive Officer & co-founder and does not read 'interim' anywhere (15,427 chars of text). Not confirmed; the seat may already be settled or the page unmaintained. Re-check."
     }
   ],
   "retrieved": "2026-09-18"

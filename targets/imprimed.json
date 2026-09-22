@@ -49,6 +49,14 @@
     {
       "url": "https://www.prnewswire.com/news-releases/naver-d2sf-invests-in-ai-driven-precision-medicine-company-imprimed-302883103.html",
       "note": "company_stage series_a: the release names the letter (Series A2 bridge, an extension of the A)"
+    },
+    {
+      "url": "https://www.imprimedicine.com/press",
+      "note": "2026-09-22: press page re-read; 5,854 chars of text and no copy of the round; the page may render its items client-side, which this read cannot see"
+    },
+    {
+      "url": "https://efts.sec.gov/LATEST/search-index?forms=D",
+      "note": "2026-09-22: EDGAR full-text search for the company name, Form D, 2026-06-01 to 2026-09-22: 0 hits. A sample, not an enumeration, and a Form D is due within 15 days of first sale — absence of evidence; re-check after 2026-10-03"
     }
   ],
   "retrieved": "2026-09-18"

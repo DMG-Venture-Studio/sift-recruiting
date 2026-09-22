@@ -98,6 +98,14 @@
     {
       "url": "https://www.globenewswire.com/news-release/2026/09/17/3364350/0/en/avava-announces-45-million-financing-led-by-catalio-capital-management-to-accelerate-next-phase-of-growth.html",
       "note": "company_stage null: the release names no round letter (a round with no letter is not a rung); company_type vc_backed from 'led by Catalio Capital Management'"
+    },
+    {
+      "url": "https://avavaskin.com/about/news-events/",
+      "note": "2026-09-22: news page re-read; 2,543 chars of text and no financing item; the page may render its items client-side, which this read cannot see"
+    },
+    {
+      "url": "https://efts.sec.gov/LATEST/search-index?forms=D",
+      "note": "2026-09-22: EDGAR full-text search for the company name, Form D, 2026-06-01 to 2026-09-22: 0 hits. A sample, not an enumeration, and a Form D is due within 15 days of first sale — absence of evidence; re-check after 2026-10-03"
     }
   ],
   "retrieved": "2026-09-18"
