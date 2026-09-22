@@ -54,7 +54,7 @@ writes is the defect shape this repository keeps closing.
 
 ## How the search is actually run
 
-Both passes are the same free endpoint — `counterparty-source` / `apollo_people_search`, **0 credits**,
+Both passes are the same free endpoint — `counterparty-source` / `person.search_by_title_at_domain`, **0 credits**,
 `connectors/apollo.connector.json`.
 
 - **The title pass**: `q_organization_domains_list: ["<the domain>"]` plus `person_titles` from the row

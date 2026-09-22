@@ -20,5 +20,5 @@ ruling keeps its own date)
 - **A profile with no plan refuses by name (#24)**; `scope: []` marks an unscoped run.
 - **The fence enforces `confirmed_by: null` (#78)** in `skills/so-what/scripts/pairs.py`; the
   first two honesty rules are spec §11's does-not-count list.
-- **A `buyers` row needs an `apollo_id` (#131)** — the person is always the lookup, never the
+- **A `buyers` row needs an `counterparty_id` (#131)** — the person is always the lookup, never the
   release's own text.

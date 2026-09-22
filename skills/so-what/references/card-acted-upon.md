@@ -44,11 +44,11 @@ mid-call.
 ## The reveal — its floor, and its row
 
 Declared, gated and capped as of the owner's ruling of 2026-09-09 (#130):
-`apollo_people_enrich` is exposed by `../../../connectors/apollo.connector.json`, `hitl: gate`, and
+`person.reveal_contact` is exposed by `../../../connectors/apollo.connector.json`, `hitl: gate`, and
 `practice.json`'s `reveal.per_session_cap` bounds how many a session may take. This is the order and
 none of it is optional:
 
-1. **State the estimated cost before**, from the transform's own `cost` tag — `apollo_people_enrich`'s
+1. **State the estimated cost before**, from the transform's own `cost` tag — `person.reveal_contact`'s
    cost is the connector's own metering at call time; the declaration states no fixed number (the connector's own
    tool schema refuses to quote one), so the estimate is the connector's own honest range, never an
    invented integer.

@@ -109,8 +109,9 @@
     "engagement_shape": "full-time employee and fractional/advisory both open (stated 2026-08-28)",
     "functional_focus": "sales engineering leadership folded into preferences (stated 2026-08-28)",
     "category": {
-      "answer_literal": "\"Build, then run\" (stated 2026-09-16) — founding/first exec: build it hands-on, then own it. `executive` fits ownership of the function; whether `functional_leader` stays is the operator's one-line call at rerun and is not guessed here (field-reports/2026-09-16-live-run-directive.md §5, category note). Replaces the 2026-09-11 derivation, which was rendered from 2026-08-28 statements and never asked as such.",
-      "asked": "2026-09-16"
+      "answer_literal": "\"Build, then run\" (stated 2026-09-16) — founding/first exec: build it hands-on, then own it. `executive` fits ownership of the function; `functional_leader` stays beside it (operator's ruling 2026-09-22: 13 of 16 pool rows are VP/Head/Director seats, the band that row configures, and the growth-round rule implies the first-time VP/Head seat, which is the build-then-run seat). Replaces the 2026-09-11 derivation, which was rendered from 2026-08-28 statements and never asked as such.",
+      "asked": "2026-09-16",
+      "ruled": "2026-09-22"
     },
     "titles": {
       "answer_literal": "Seat names rendered 2026-09-11 from the candidate's 2026-08-28 statement 'data/analytics/AI leadership, product over data assets, and sales engineering leadership' at VP/SVP/first-exec level; not asked as the playbook's question 4 — operator to correct. Widened 2026-09-16 on the operator's ruling: \"more the merrier, no penalties for including more possibilities\". Titles drive the SWEEP, not the marks — a title nobody posts costs one empty board query, while a title left out is a seat never seen. Breadth is free here and expensive in `preferences`, which is the opposite trade and the reason the two lists are not the same list."

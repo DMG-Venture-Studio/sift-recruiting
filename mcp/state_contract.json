@@ -178,7 +178,7 @@
           "discovery_key",
           "buyers[].name",
           "buyers[].title",
-          "buyers[].apollo_id",
+          "buyers[].counterparty_id",
           "buyers[].firm"
         ],
         "read_never_stored": [
@@ -186,7 +186,7 @@
         ],
         "why": {
           "owned": "Not re-fetchable. Each press-wire feed (connectors/newswire.feeds.json) carries a rolling window of ~20 items, so three days after a release the event that created this target is gone from the capture surface entirely \u2014 if it is not written here it is not anywhere. A confirmation, a corrected event date and a dated reading of `source-rules.md` are judgments made once. `first_seen` is the day a predicted seat appeared.",
-          "cached": "Re-fetchable, so they are a snapshot as of `retrieved` and are never presented as current. **Nothing `vendor_enrich` fills accretes here without its own date**: Apollo's funding record lags the wire by months (`source-rules.md`), and a stale copy reads as current, which is worse than no copy. A `board: null` is the hunt having run and failed \u2014 itself a recorded fact. `discovery_key` replaced the `stack`-only field on 2026-09-18: the attribute a record was found by, of which a stack is one kind (`skills/company-discovery/SKILL.md`). **`buyers[].name`, `.title`, `.apollo_id` and `.firm` are the same kind of cache**: delete them and the same `counterparty-source` title pass at the same domain returns them again at 0 credits \u2014 people change seats, so writing them refreshes `retrieved` and nothing after that presents them as current. `buyers[].why` is the one buyer field that does not belong here \u2014 see Owned.",
+          "cached": "Re-fetchable, so they are a snapshot as of `retrieved` and are never presented as current. **Nothing `vendor_enrich` fills accretes here without its own date**: Apollo's funding record lags the wire by months (`source-rules.md`), and a stale copy reads as current, which is worse than no copy. A `board: null` is the hunt having run and failed \u2014 itself a recorded fact. `discovery_key` replaced the `stack`-only field on 2026-09-18: the attribute a record was found by, of which a stack is one kind (`skills/company-discovery/SKILL.md`). **`buyers[].name`, `.title`, `.counterparty_id` and `.firm` are the same kind of cache**: delete them and the same `counterparty-source` title pass at the same domain returns them again at 0 credits \u2014 people change seats, so writing them refreshes `retrieved` and nothing after that presents them as current. `buyers[].why` is the one buyer field that does not belong here \u2014 see Owned.",
           "read_never_stored": "The standing example the rule generalizes from: a fact a live surface can answer at render time is read at render time."
         },
         "rule": "A store owns what cannot be re-fetched; everything else is a dated convenience nobody may trust stale \u2014 convention C11, `docs/architecture/conventions.md`, chair's ruling 2026-09-07. The three rows above are C11's application to a target and were this practice's #19 sweep; they lived in `target-contract.md` until #62 moved them here."

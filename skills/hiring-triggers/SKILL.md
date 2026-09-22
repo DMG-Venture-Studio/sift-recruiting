@@ -69,5 +69,5 @@ Enrichment fills a company already named; it never detects the event. Its note i
 - **Never infer a decay, a date or a structured field.** Sourced or null.
 - **Never drop an item silently.** Dropped, `unruled` and `unclassified` are each named in the report.
 - **Never spend a credit without saying so first**, and never reveal a contact into a target.
-- **Never write a `buyers` name from a release**; the checker refuses a row with no `apollo_id`.
+- **Never write a `buyers` name from a release**; the checker refuses a row with no `counterparty_id`.
 - **Say what you did not check** — a board, a newsroom, a window sampled rather than enumerated.
