@@ -12,6 +12,7 @@ openly: measured 2026-09-22 across seven declared dimensions and seventeen live 
 satisfies every stated dimension**, the #1 row misses three, and **no row misses nothing** — the
 closest are ranks 5, 6 and 13, each missing one. Re-measure this line whenever the pool or the
 dimensions move; stale numbers here are easy to miss because the claim they support stays true.
+(That pool was `matt-fili`'s search, cleared 2026-09-30 as an old search; the numbers stand for it.)
 
 It also keeps the corpus honest as it ages — what is still open, what is going stale, how fast
 roles here actually close.
@@ -60,8 +61,15 @@ the decision and switches nothing.
 
 ### The words used here
 
-- **record** — one JSON file, one posting. `pool/` live · `staged/` not yet admitted · `archive/`
-  closed, with the evidence that closed it. Records move forward only and are never deleted.
+- **record** — one JSON file, one posting. `pool/<candidate>/` live · `staged/<candidate>/` not
+  yet admitted · `archive/` closed, with the evidence that closed it. Records move forward only;
+  the one removal is the operator clearing a candidate's whole search, recorded in its manifest.
+- **search** — one candidate's pool folder plus `pool/<candidate>.search.json`, the date it was
+  last run. **A pool is one candidate's dated search, not the market** (operator's ruling
+  2026-09-30, after a new agent ranked another candidate's roles and reported them as matches):
+  rank a candidate only against their own folder, and a search over 14 days old, or never run,
+  is re-run before anything is ranked or presented. "Breadth of rows is free" is about rows
+  *within* one candidate's search, never about borrowing another's. `pool/README.md`.
 - **profile** — the candidate side, each preference keeping the person's own words beside the
   structured value.
 - **contract.json** — which fields become marks, with what vocabulary. Declaring a field is what
@@ -181,11 +189,11 @@ done
 
 # liveness, staleness, churn, cadence
 uv run --python 3.13 --script skills/recruiting-support/scripts/verify.py \
-    verify --pool pool/ --archive archive/
+    verify --pool pool/<candidate>/ --archive archive/
 
 # every record against both validators
 uv run --python 3.13 --script skills/recruiting-support/scripts/match.py \
-    validate --pool pool/ --contract contract.json
+    validate --pool pool/<candidate>/ --contract contract.json
 
 # the live service — `.mcp.json` starts a stdio bridge under doppler, so the bearer resolves
 # however Claude Code was launched. A 401 means the token never reached the process, NEVER that

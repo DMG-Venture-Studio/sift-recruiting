@@ -64,6 +64,8 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parent.parent
 TARGETS = ROOT / "targets"
 POOL = ROOT / "pool"
+PROFILES = ROOT / "profiles"
+SEARCH_SUFFIX = ".search.json"
 SOURCE_RULES = ROOT / "skills" / "hiring-triggers" / "references" / "source-rules.md"
 CATEGORIES_DOC = ROOT / "skills" / "recruiting-support" / "references" / "categories.md"
 STATE_CONTRACT = ROOT / "mcp" / "state_contract.json"
@@ -283,7 +285,7 @@ def load_manifest_fields() -> ManifestFields:
 
 def load_pool_manifest_fields() -> ManifestFields:
     """`mcp/state_contract.json`'s `pool` block's field lists (#123)."""
-    return _build_manifest_fields(_manifest_block_fields("pool/"))
+    return _build_manifest_fields(_manifest_block_fields("pool/<candidate>/"))
 
 
 def slugify(company: str) -> str:
@@ -566,9 +568,57 @@ def check_pool_record(path: Path, manifest: ManifestFields) -> list[str]:
     return problems
 
 
+def check_pool_layout(pool: Path, profiles: Path) -> list[tuple[str, str]]:
+    """The per-candidate layout (operator's ruling, 2026-09-30): roles in `pool/<candidate>/`, one
+    dated `pool/<candidate>.search.json` beside each folder, and one for every profile on the bench
+    so a candidate never searched says so rather than borrowing someone else's roles.
+
+    Returns `(path, problem)` pairs; the role records themselves are `check_pool_record`'s.
+    """
+    problems: list[tuple[str, str]] = []
+    if not pool.is_dir():
+        return problems
+    rel = lambda path: str(path.relative_to(ROOT))  # noqa: E731
+    manifests = {}
+    for path in sorted(pool.glob("*.json")):
+        if not path.name.endswith(SEARCH_SUFFIX):
+            problems.append((rel(path), f"a role in {pool.name}/ itself \N{EM DASH} roles live in "
+                             f"{pool.name}/<candidate>/, one folder per candidate's search (2026-09-30)"))
+            continue
+        cid = path.name[: -len(SEARCH_SUFFIX)]
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            problems.append((rel(path), f"not readable JSON: {exc}"))
+            continue
+        manifests[cid] = manifest
+        if not isinstance(manifest, dict) or manifest.get("candidate") != cid:
+            problems.append((rel(path), f"`candidate` must be {cid!r}, the file's own name"))
+            continue
+        searched = manifest.get("searched")
+        if searched is not None and _iso_date_or_none(searched) is None:
+            problems.append((rel(path), f"`searched` is neither null (never searched) nor an ISO date: {searched!r}"))
+        motions = manifest.get("motions")
+        if not isinstance(motions, dict) or any(_iso_date_or_none(v) is None for v in motions.values()):
+            problems.append((rel(path), "`motions` must map each motion to the ISO date it last ran ({} if none)"))
+        if not (profiles / f"{cid}.json").exists():
+            problems.append((rel(path), f"no profiles/{cid}.json \N{EM DASH} a search belongs to a candidate on the bench"))
+    for folder in sorted(p for p in pool.iterdir() if p.is_dir() and not p.name.startswith((".", "_"))):
+        if folder.name not in manifests:
+            problems.append((rel(folder) + "/", f"no {pool.name}/{folder.name}{SEARCH_SUFFIX} \N{EM DASH} "
+                             "a pool folder without its dated search reads as current"))
+    for profile in sorted(profiles.glob("*.json")) if profiles.is_dir() else []:
+        if profile.stem not in manifests:
+            problems.append((f"{pool.name}/{profile.stem}{SEARCH_SUFFIX}",
+                             f"missing \N{EM DASH} profiles/{profile.name} has no dated search; write one with "
+                             '"searched": null until a search runs'))
+    return problems
+
+
 def main() -> int:
     """Verify source-rules.md's confirmation-move column, every target in targets/, and every
-    pool record in pool/ (#123, #147) — the pool walk runs after the targets walk, same posture.
+    pool record in pool/<candidate>/ (#123, #147; the layout is `check_pool_layout`'s) — the pool
+    walk runs after the targets walk, same posture.
 
     Exits 2 naming the offending row or file/field — the table check runs whether or not any
     target is currently on disk, because a blank confirmation cell (#101) is a defect in the
@@ -611,7 +661,11 @@ def main() -> int:
             else:
                 print(f"{rel}: clean")
 
-    pool_records = sorted(POOL.glob("*.json"))
+    for rel, problem in check_pool_layout(POOL, PROFILES):
+        failed = True
+        print(f"{rel}: {problem}")
+
+    pool_records = sorted(POOL.glob("*/*.json"))
     # Same posture as the targets walk above (#147): an empty pool is a legitimate, explicit
     # green, not a silent one.
     if not pool_records:

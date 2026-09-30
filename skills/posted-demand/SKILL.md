@@ -50,8 +50,7 @@ judgment is the point.
   matches on the plan's term-shaped discovery keys (`stack`, `enterprise_system`) in the posting
   body when no title matches. No plan, a stale one, or a `proposed` lane refuses by name, pointing
   at `search-init`. `references/what-to-sweep.md`.
-- **The board API always beats stale HTML.** A posting found anywhere else gets its board slug
-  hunted and re-verified through the API first.
+- **The board API always beats stale HTML**: hunt the slug, re-verify through the API.
 - **Every survivor gets `poster` before `pool/`**, and `poster: agency` never enters the pool: it
   becomes an `agency_posting` event on the employer's target, or is dropped with a one-line
   reason. `references/poster-and-agency-diversion.md`.
@@ -59,7 +58,8 @@ judgment is the point.
   `coverage.py record` verb. `references/sourcing-jsonl.md`.
 - **Format the survivors** to the JD input contract — four fields only this sweep can fill
   (`narrative`, `verifier`, `closes`, `evidence`) — and read each against the contract before
-  `pool/`. `references/formatting-the-survivors.md`.
+  `pool/<candidate>/`. `references/formatting-the-survivors.md`.
+- **Then date the search**: `searched` and this motion in `pool/<candidate>.search.json`.
 
 ## Honesty rules
 

@@ -20,10 +20,13 @@ printf '%-52s %s\n' "tools/relock.py" "$([ $code -eq 0 ] && echo ok || echo "FAI
 [ $code -eq 0 ] || fail=1
 
 if echo "$changed" | grep -qE '^(pool|staged)/'; then
-    uv run --python 3.13 --script skills/recruiting-support/scripts/match.py \
-        validate --pool pool/ --contract contract.json >/dev/null 2>&1; code=$?
-    printf '%-52s %s\n' "match.py validate" "$([ $code -eq 0 ] && echo ok || echo "FAIL ($code)")"
-    [ $code -eq 0 ] || fail=1
+    for dir in pool/*/ staged/*/; do   # one folder per candidate's search (2026-09-30)
+        [ -d "$dir" ] && ls "$dir"*.json >/dev/null 2>&1 || continue
+        uv run --python 3.13 --script skills/recruiting-support/scripts/match.py \
+            validate --pool "$dir" --contract contract.json >/dev/null 2>&1; code=$?
+        printf '%-52s %s\n' "match.py validate $dir" "$([ $code -eq 0 ] && echo ok || echo "FAIL ($code)")"
+        [ $code -eq 0 ] || fail=1
+    done
 fi
 
 corpus='^(pool|staged|archive|profiles|targets|field-reports|docs|\.parallel)/|^(sourcing|relationships)\.jsonl$'
