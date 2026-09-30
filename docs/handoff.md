@@ -1,22 +1,28 @@
 # Handoff — sift-recruiting
 
 **This file is overwritten every session.** One path; `git log docs/handoff.md` has the previous
-ones. Written 2026-09-22, end of session.
+ones. Written 2026-09-30, end of session (a throughput session over the 2026-09-22 state).
 
 ## State
 
 | | |
 |---|---|
-| `sift-recruiting` | `ea5cef9` on `main`, tree clean |
+| `sift-recruiting` | `e8713bd` on `main`, tree clean; one worktree (`sift-recruiting-main`) plus the original checkout, detached at main |
 | `dmg-sift` | `029156b`, render parity **4/4** (untouched this session) |
-| served | contract **5.2.0**, deployed 2026-09-22 at `17a19eb` (skills and server unchanged since; only corpus, reports and `CLAUDE.md` moved, none of which is served) |
+| served | contract **5.2.0**, deployed 2026-09-22 at `17a19eb`. **Not redeployed since #205**, which changed served text (`resolve_bindings`' description, one `INSTRUCTIONS` line) and three served skills — redeploy on the operator's login is the first act |
 | corpus | **17 pool · 17 staged · 9 archive · 27 targets** (8 new discovery targets; Verana graduated) · 61 ledger rows |
 
-Eleven PRs merged this session: #193 the three operator blockers, #194 the skill-budget gate and
-one-line provenance, #195/#196/#197 every skill rewritten to the budgets, #198 vendor names out of
-the skills, #199 the operator's three rulings, #200 six targets re-read, #201 the ayble-health card
-and the coverage reading, #202 the Databricks discovery run, #203 Verana's posting graduated.
-Nothing open in either repo.
+2026-09-30, two PRs: **#204 lane throughput** — the 30–45 minute runs were lane sessions, ~88%
+serial model round-trips, no parallel tool call in ~3,000 turns; batching rule, `tools/gate.sh`,
+a PostToolUse hook running `check_targets` on target writes, `caffeinate -i` on launch lines
+(`docs/decisions/2026-09-30-lane-throughput.md`). **#205 capture declarations** — Workday
+declared (boards 1.1.0), Form D asked per industry group (EDGAR 1.1.0; complete lists, not a
+sample), `board_hunt` on targets, `resolve_bindings` once per session
+(`docs/decisions/2026-09-30-capture-declarations.md`). **The fetches are now one call each** from
+the operator-side skill `~/.claude/skills/sift-capture` (hunt, boards with diff and body match,
+formd, wires) — outside this repo, which still reaches no host.
+
+The 2026-09-22 session merged #193–#203; its detail is in `git log docs/handoff.md`.
 
 ## Standing orders (operator)
 
@@ -90,8 +96,11 @@ Nothing open in either repo.
 1. **`so-what` over `verana-health` × `matt-fili`** on the `posting` branch: a live req, re-read
    today, comp stated ($209,534–$261,918, below his soft floor), a credential gate he may or may
    not clear (`requirements`, graduate degree). Contact pass at veranahealth.com, 0 credits.
-2. **Board hunts on other hosts** for the six Databricks targets with none (Premier, Vizient,
-   Ensemble Health Partners, Accolade, SCAN, Health Samurai): Workday tenants, iCIMS, own pages.
+2. **Board hunts for the six Databricks targets with none** — half found: Premier
+   (`premierinc.wd1…/External_Professional`), Ensemble (`ensemblehp.wd5…/EnsembleHealthPartnersCareers`)
+   and SCAN (`scanhealthplan.wd108…/scancareers`) are on Workday, now declared. Run
+   `sift-capture boards --terms databricks` over them, write `board` + `postings_seen` + `board_hunt`;
+   `sift-capture hunt` the other three (Vizient, Accolade, Health Samurai) and record what it finds.
 3. **Re-read the five unconfirmed targets** after 2026-10-03 (Form D window) and Truveta's
    leadership page any time.
 4. **Widen the two thin lanes** (`sales-engineering-solutions` one row, `ai` two): the Databricks
@@ -108,7 +117,7 @@ Nothing open in either repo.
 4. Loxo as the pipeline store, through the bindings on the agent's side.
 5. Three pool rows with an unsourced funding rung (Pivotal, Tebra, Trella); enrichment is 1 credit
    per company found.
-6. Stale worktrees and merged branches in both repos.
+6. Merged branches on origin in both repos (worktrees cleared 2026-09-30).
 
 ## A pattern worth carrying
 
@@ -126,7 +135,9 @@ carried to GitHub with a green message on it.
 - `plan.py derive --force` re-derives a fresh plan; a lane judgment is written onto the lane by hand.
 - Deploy: `env -u FLY_API_TOKEN fly deploy --build-arg GIT_SHA="$(git rev-parse HEAD)" --build-arg
   GIT_BRANCH=main --app sift-recruiting`, then `doppler run … ./skills/deployment-audit/scripts/served-sha.sh`.
-- Do not reach for `/loop`, workflows or subagent fan-out here. The work is sequential.
+- Do not reach for `/loop`, workflows or subagent fan-out here. The work is sequential — one agent;
+  independent reads still go out in one message (`CLAUDE.md`, Working posture).
+- Gate: `tools/gate.sh` once before a PR. Fetches: `~/.claude/skills/sift-capture` with `SIFT_UA` set.
 
 ## Read first
 
