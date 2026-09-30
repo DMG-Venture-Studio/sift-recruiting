@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "$run_record_schema": "connectors/run-record.schema.json declares the run record a consuming agent hands `skills/deployment-audit/scripts/egress-audit.py`, which is now a second reader of this file: it reads `boards`' endpoint hosts to build the declared set, and this `version` value to check a row's own `declaration_version` against it (#161).",
   "$comment": "The employer-ATS board declaration (#156). Until #156 this repository served `list_board_openings` and `check_posting_still_open` as read-only tools over these three hosts; the owner's ruling of 2026-09-14 applied the #95 move (mount_apollo() deleted, connectors/apollo.connector.json kept as a declaration) to every remaining reach, boards included. Nobody fetches these hosts from this repository any more. This file is what a consuming agent's own toolset builds its own fetch from: the three endpoint shapes, the row a sweep needs, how a slug is actually found, the bounded-reply discipline the deleted tools had learned the hard way, and the 403 lesson. Read alongside skill://posted-demand, which is where the sweep method — not the wire format — now lives.",
   "$not_an_mcp_connector": "Unlike connectors/apollo.connector.json, this is not a `sift.config.models.Connector` — there is no MCP server in front of these three hosts to proxy, OAuth or transform. Each is a plain, keyless REST endpoint any HTTP-capable tool can call directly. The shape below is this practice's own, documenting exactly enough to build the call: the URL template, where the job rows live in the response, and which fields on each job object become the row `skill://posted-demand` asks for.",
@@ -69,6 +69,30 @@
         "content_html": "description (fallback when descriptionPlain is absent)",
         "content_plain": "descriptionPlain"
       }
+    },
+    "workday": {
+      "list_endpoint": "https://{tenant}.wd{n}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs",
+      "method": "POST",
+      "request_body": {
+        "appliedFacets": {},
+        "limit": 20,
+        "offset": 0,
+        "searchText": "<a title or key term; empty lists every posting>"
+      },
+      "slug": "`{tenant}.wd{n}.myworkdayjobs.com/{site}` — all three parts read off the employer's own apply link (`https://premierinc.wd1.myworkdayjobs.com/external_professional` is tenant `premierinc`, `wd1`, site `external_professional`); the slug rule above applies unchanged",
+      "content_endpoint": "https://{tenant}.wd{n}.myworkdayjobs.com/wday/cxs/{tenant}/{site}{externalPath}",
+      "content_endpoint_note": "GET; `externalPath` is the listing row's own. The list rows carry no description text.",
+      "paging": "`limit` caps at 20; page with `offset` until it reaches `total`. The `total` comes back on every page.",
+      "jobs_array_path": "$.jobPostings[]",
+      "fields": {
+        "id": "the requisition id at the end of externalPath (e.g. `JR3479` in `/job/Long-Beach-Office-3800/Vice-President--Claims-and-Provider-Operations_JR3479`); bulletFields[0] carries it too",
+        "title": "title",
+        "location": "locationsText",
+        "date": "null — `postedOn` is relative text (\"Posted 12 Days Ago\"), not a date; the content endpoint's `jobPostingInfo.startDate` is the stated date",
+        "url": "https://{tenant}.wd{n}.myworkdayjobs.com/{site}{externalPath}",
+        "content_html": "jobPostingInfo.jobDescription — present only from content_endpoint"
+      },
+      "measured": "2026-09-30: five tenants (Premier, Ensemble Health Partners, SCAN, Veradigm, NextGen) answered 15 searchText queries in 1.1s with `Content-Type: application/json` and a named User-Agent. A listing's requisition id is stable, so the same liveness_check rule holds: OPEN while the id appears in a fresh list call."
     }
   },
   "liveness_check": {

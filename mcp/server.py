@@ -217,7 +217,8 @@ INSTRUCTIONS = (
     "every claim you are about to make: a ranking is 'closest of the N on file', never 'best in "
     "the market' — and it lists the ids you handed it, so you have a handle to call search_plan, "
     "match_roles or match_bench by name rather than guessing one.\n\n"
-    "BEFORE ANY SOURCING OR ENRICHMENT CALL, call resolve_bindings(tools=<your own tool list>): it "
+    "BEFORE ANY SOURCING OR ENRICHMENT CALL, call resolve_bindings(tools=<your own tool list>) \u2014 "
+    "once per session, each tool's name, description and property names only: it "
     "says which of YOUR tools serves each capability this practice needs (enrich an org by "
     "domain, find who holds a title at a company, list an org's postings, reach out), which of "
     "them spend, and which are held for a human — by schema fields first, then name hints, then "
@@ -1375,7 +1376,8 @@ def _resolve_capability(capability: dict, tools: Sequence[dict]) -> dict:
 def resolve_bindings(tools: list[dict] = []) -> dict:  # noqa: B006
     """Which of YOUR tools serves each capability this practice's bindings declare — pure compute
     over the tool list you pass (`[{name, description, input_schema}]`); nothing is called and
-    nothing is held. Per slot, per capability: the resolved tool with its confidence rung (schema
+    nothing is held. Property names suffice; call once
+    per session. Per slot, per capability: the resolved tool with its confidence rung (schema
     fields, then a name hint, then description words), whether it spends and whether it is held
     for a human, or `unresolved` with the reason. Read `table` to the operator before any call
     that spends. Full contract: skill://recruiting-service/references/tool-contract.md.

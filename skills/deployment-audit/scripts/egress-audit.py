@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -170,6 +171,23 @@ def _witness_marks(host: str, rows: list[dict]) -> list[str]:
     return sorted({row["witness"] for row in rows if row["host"].lower() == host})
 
 
+def _covers(declared: str, host: str) -> bool:
+    """Whether one declared host names `host` — exactly, or as a per-tenant template.
+
+    Workday serves every employer from its own `<tenant>.wd<N>.myworkdayjobs.com`, so its
+    declaration can only name the shape: each `{placeholder}` stands for one DNS label's worth of
+    characters, never a dot, so a template cannot swallow a different domain.
+    """
+    if "{" not in declared:
+        return declared == host
+    pattern = "".join(
+        "[a-z0-9-]+" if part.startswith("{") else re.escape(part)
+        for part in re.split(r"(\{[^}]*\})", declared)
+        if part
+    )
+    return re.fullmatch(pattern, host) is not None
+
+
 def build_report(record: dict, declared_by_host: dict[str, list[str]]) -> dict:
     """The four groups, each split by witness, plus AC-3's statement and AC-4's blind-spot count."""
     rows = record["rows"]
@@ -181,10 +199,16 @@ def build_report(record: dict, declared_by_host: dict[str, list[str]]) -> dict:
     reached_hosts = {r["host"].lower() for r in reached_rows}
     refused_hosts = {r["host"].lower() for r in refused_rows}
 
-    declared_and_reached = sorted(reached_hosts & declared_hosts)
-    declared_and_never_reached = sorted(declared_hosts - reached_hosts)
-    undeclared_reached = sorted(reached_hosts - declared_hosts)  # AC-3's own condition, informational
-    undeclared_in_bound_policy = sorted(bound_hosts - declared_hosts)  # AC-1, the hard failure
+    def declared(host: str) -> bool:
+        return any(_covers(d, host) for d in declared_hosts)
+
+    def named_by_none(hosts: set[str]) -> list[str]:
+        return sorted(d for d in declared_hosts if not any(_covers(d, h) for h in hosts))
+
+    declared_and_reached = sorted(h for h in reached_hosts if declared(h))
+    declared_and_never_reached = named_by_none(reached_hosts)
+    undeclared_reached = sorted(h for h in reached_hosts if not declared(h))  # AC-3's own condition, informational
+    undeclared_in_bound_policy = sorted(h for h in bound_hosts if not declared(h))  # AC-1, the hard failure
 
     return {
         "declared_and_reached": [
@@ -196,9 +220,9 @@ def build_report(record: dict, declared_by_host: dict[str, list[str]]) -> dict:
         ],
         "bound_policy": {
             "read_at": record["bound_policy"]["read_at"],
-            "bound_and_declared": sorted(bound_hosts & declared_hosts),
+            "bound_and_declared": sorted(h for h in bound_hosts if declared(h)),
             "bound_not_declared": undeclared_in_bound_policy,
-            "declared_not_bound": sorted(declared_hosts - bound_hosts),
+            "declared_not_bound": named_by_none(bound_hosts),
         },
         "every_reached_host_declared": not undeclared_reached,
         "undeclared_reached": undeclared_reached,

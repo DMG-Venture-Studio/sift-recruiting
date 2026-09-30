@@ -62,16 +62,18 @@ def _refusal(record: dict) -> str:
 
 
 def test_derives_declared_set_from_connectors_at_run_time() -> None:
-    """The seven hosts #161 names, across the four files that declare them — never typed here."""
+    """#161's seven hosts plus Workday's per-tenant template (2026-09-30), across the four files that
+    declare them — never typed here."""
     declared_by_host, file_versions = egress_audit.load_declared(CONNECTORS_DIR)
     expected = {
         "boards-api.greenhouse.io", "api.ashbyhq.com", "api.lever.co",
         "efts.sec.gov", "www.globenewswire.com", "www.prnewswire.com", "mcp.apollo.io",
+        "{tenant}.wd{n}.myworkdayjobs.com",
     }
     if set(declared_by_host) != expected:
-        _fail(f"declared set drifted from #161's seven hosts: got {sorted(declared_by_host)}")
+        _fail(f"declared set drifted from the eight declared hosts: got {sorted(declared_by_host)}")
         return
-    _ok("connectors/*.json derive exactly the seven declared hosts #161 names")
+    _ok("connectors/*.json derive exactly the eight declared hosts")
 
     if "github.com" in declared_by_host:
         _fail(
@@ -82,12 +84,12 @@ def test_derives_declared_set_from_connectors_at_run_time() -> None:
     else:
         _ok("a placeholder URL inside prose (not under an endpoint-shaped key) is not read as a declared host")
 
-    for relpath in (
-        "connectors/boards.declaration.json", "connectors/edgar.openapi.json",
-        "connectors/newswire.feeds.json", "connectors/apollo.connector.json",
+    for relpath, version in (
+        ("connectors/boards.declaration.json", "1.1.0"), ("connectors/edgar.openapi.json", "1.1.0"),
+        ("connectors/newswire.feeds.json", "1.0.0"), ("connectors/apollo.connector.json", "1.0.0"),
     ):
-        if file_versions.get(relpath) != "1.0.0":
-            _fail(f"{relpath}'s own `version` should be readable and equal to '1.0.0', got {file_versions.get(relpath)!r}")
+        if file_versions.get(relpath) != version:
+            _fail(f"{relpath}'s own `version` should be readable and equal to {version!r}, got {file_versions.get(relpath)!r}")
             return
     _ok("all four declarations carry a readable `version`")
 
@@ -201,6 +203,37 @@ def test_row_with_invalid_witness_value_refuses() -> None:
         _ok("a row with an invalid witness value refuses, naming what it got")
 
 
+def test_per_tenant_template_covers_one_label_only() -> None:
+    """Workday's `{tenant}.wd{n}.myworkdayjobs.com` declares every tenant, and nothing past a dot."""
+    template = "{tenant}.wd{n}.myworkdayjobs.com"
+    cases = {
+        "premierinc.wd1.myworkdayjobs.com": True,
+        "scanhealthplan.wd108.myworkdayjobs.com": True,
+        "evil.example.com.wd1.myworkdayjobs.com": False,
+        "premierinc.wd1.myworkdayjobs.com.evil.com": False,
+        "myworkdayjobs.com": False,
+    }
+    wrong = {h: want for h, want in cases.items() if egress_audit._covers(template, h) != want}
+    if wrong:
+        _fail(f"the per-tenant template matched wrongly: {wrong}")
+        return
+    report = egress_audit.build_report(
+        {
+            "rows": [{
+                "host": "premierinc.wd1.myworkdayjobs.com", "declaration": "connectors/boards.declaration.json",
+                "declaration_version": "1.1.0", "outcome": "200",
+                "refused_by_containment": False, "witness": "self",
+            }],
+            "bound_policy": {"hosts": ["premierinc.wd1.myworkdayjobs.com"], "read_at": "2026-09-30T00:00:00Z"},
+        },
+        {template: ["connectors/boards.declaration.json"], "efts.sec.gov": ["connectors/edgar.openapi.json"]},
+    )
+    if report["undeclared_reached"] or report["fail"] or template in report["declared_and_never_reached"]:
+        _fail(f"a reached Workday tenant should read as declared, got: {report}")
+    else:
+        _ok("a per-tenant template covers each tenant and no host past its own labels")
+
+
 def test_stale_declaration_version_refuses_naming_both_versions() -> None:
     """Without this, a stale charter reads as a mystery host mismatch — the owner's ruling names
     exactly this failure mode."""
@@ -212,7 +245,7 @@ def test_stale_declaration_version_refuses_naming_both_versions() -> None:
         }],
         "bound_policy": {"hosts": [], "read_at": "2026-09-14T00:00:00Z"},
     })
-    if "0.9.0" not in message or "1.0.0" not in message or "edgar.openapi.json" not in message:
+    if "0.9.0" not in message or "1.1.0" not in message or "edgar.openapi.json" not in message:
         _fail(f"a stale declaration_version should name the file, the stale version and the current one, got: {message!r}")
     else:
         _ok("a stale declaration_version refuses, naming the file and both versions")
@@ -241,6 +274,7 @@ def main() -> int:
     test_record_missing_bound_policy_refuses()
     test_row_without_witness_mark_refuses()
     test_row_with_invalid_witness_value_refuses()
+    test_per_tenant_template_covers_one_label_only()
     test_stale_declaration_version_refuses_naming_both_versions()
     test_null_declaration_with_a_version_refuses()
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nall egress-audit fixtures behaved as named")
