@@ -40,7 +40,7 @@
       "posting_id": "8575033002",
       "title": "Senior Director, Data Development",
       "first_seen": "2026-09-22",
-      "pool_id": "verana-health--senior-director-data-development"
+      "pool_id": null
     },
     {
       "posting_id": "8565304002",
@@ -87,6 +87,10 @@
     {
       "url": "https://job-boards.greenhouse.io/veranahealth/jobs/8575033002",
       "note": "Senior Director, Data Development graduated into pool/ on 2026-09-22 by posted-demand; pool_id written onto its row, first_seen left untouched"
+    },
+    {
+      "url": "pool/matt-fili.search.json",
+      "note": "verana-health--senior-director-data-development graduated into matt-fili's pool and was cleared with that whole search on 2026-09-30 (operator's ruling: a pool is one candidate's dated search); pool_id nulled so nothing points at a record not on disk. Recover it from f40c30b; the next search that re-admits the posting writes pool_id again."
     }
   ],
   "retrieved": "2026-09-22"

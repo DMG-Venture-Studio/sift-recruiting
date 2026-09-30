@@ -52,7 +52,7 @@
       "posting_id": "894ccc47-f430-4391-8dc1-063079c602db",
       "title": "Director, Analytics",
       "first_seen": "2026-09-18",
-      "pool_id": "arcadia--director-analytics"
+      "pool_id": null
     },
     {
       "posting_id": "b28494d8-0aa2-44aa-b443-ecc23b465ac5",
@@ -139,6 +139,10 @@
     {
       "url": "https://jobs.lever.co/arcadia/894ccc47-f430-4391-8dc1-063079c602db",
       "note": "Director, Analytics graduated into pool/ on 2026-09-21 by posted-demand, the first posting this motion has ever handed on; pool_id written onto its row and first_seen left untouched"
+    },
+    {
+      "url": "pool/matt-fili.search.json",
+      "note": "arcadia--director-analytics graduated into matt-fili's pool and was cleared with that whole search on 2026-09-30 (operator's ruling: a pool is one candidate's dated search); pool_id nulled so nothing points at a record not on disk. Recover it from f40c30b; the next search that re-admits the posting writes pool_id again."
     }
   ],
   "retrieved": "2026-09-21"

@@ -10,7 +10,7 @@ ones. Written 2026-09-30, end of session (a throughput session over the 2026-09-
 | `sift-recruiting` | `e8713bd` on `main`, tree clean; one worktree (`sift-recruiting-main`) plus the original checkout, detached at main |
 | `dmg-sift` | `029156b`, render parity **4/4** (untouched this session) |
 | served | contract **5.2.0**, deployed 2026-09-22 at `17a19eb`. **Not redeployed since #205**, which changed served text (`resolve_bindings`' description, one `INSTRUCTIONS` line) and three served skills — redeploy on the operator's login is the first act |
-| corpus | **17 pool · 17 staged · 9 archive · 27 targets** (8 new discovery targets; Verana graduated) · 61 ledger rows |
+| corpus | **0 pool · 0 staged · 9 archive · 27 targets** · 61 sourcing rows. Pools are per candidate since #207: `matt-fili`'s search (17 + 17) cleared by the operator 2026-09-30, recoverable from `f40c30b`; `charan-mann` never searched |
 
 2026-09-30, two PRs: **#204 lane throughput** — the 30–45 minute runs were lane sessions, ~88%
 serial model round-trips, no parallel tool call in ~3,000 turns; batching rule, `tools/gate.sh`,
@@ -21,6 +21,13 @@ sample), `board_hunt` on targets, `resolve_bindings` once per session
 (`docs/decisions/2026-09-30-capture-declarations.md`). **The fetches are now one call each** from
 the operator-side skill `~/.claude/skills/sift-capture` (hunt, boards with diff and body match,
 formd, wires) — outside this repo, which still reaches no host.
+
+**#207 a pool is one candidate's dated search** (operator's ruling): roles in `pool/<candidate>/`,
+`pool/<candidate>.search.json` beside it; `pool_stats(searches=...)` leads with SEARCH FIRST on a
+missing, null or >14-day search; `check_pool_layout` enforces it. A cold-agent trial asked for
+charan-mann's matches: before, it ranked matt-fili's 17 roles; after, it refused and pointed at
+elicitation → search-init → the three motions. The two targets whose `pool_id` named a cleared
+record (Verana, Arcadia) are nulled with an evidence note.
 
 The 2026-09-22 session merged #193–#203; its detail is in `git log docs/handoff.md`.
 
@@ -93,6 +100,8 @@ The 2026-09-22 session merged #193–#203; its detail is in `git log docs/handof
 
 ## Next act, in order
 
+0. **A new search for `matt-fili`** into `pool/matt-fili/` — the pool is empty by ruling, so every
+   act below that reads the pool starts here; `charan-mann` needs elicitation before any search.
 1. **`so-what` over `verana-health` × `matt-fili`** on the `posting` branch: a live req, re-read
    today, comp stated ($209,534–$261,918, below his soft floor), a credential gate he may or may
    not clear (`requirements`, graduate degree). Contact pass at veranahealth.com, 0 credits.
