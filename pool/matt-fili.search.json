@@ -1,0 +1,59 @@
+{
+  "candidate": "matt-fili",
+  "searched": "2026-09-22",
+  "motions": {
+    "company-discovery": "2026-09-22",
+    "hiring-triggers": "2026-09-18",
+    "posted-demand": "2026-09-22"
+  },
+  "records": 0,
+  "cleared": {
+    "date": "2026-09-30",
+    "by": "operator (matt-fili), 2026-09-30",
+    "reason": "an old search presented as current: a new agent ranked these roles and reported matches. Cleared so the next run searches fresh.",
+    "pool": 17,
+    "staged": 17,
+    "recover": "every record is at f40c30b: git show f40c30b:pool/<id>.json (or staged/<id>.json)",
+    "ids": {
+      "pool": [
+        "adonis--director-data-science-ml",
+        "arcadia--director-analytics",
+        "concertai--vp-imaging-workflow-products",
+        "cvs-omnicare--cido",
+        "gravie--vp-data",
+        "highmark--vp-reserving-forecasting-trend-analytics",
+        "iqvia--head-of-product-media-os",
+        "komodo-health--group-vp-sales",
+        "pivotal-health--head-of-data-engineering",
+        "planned-parenthood-federation-of-america--svp-development-data-operations-and-technology",
+        "psg--svp-gm-artemetrx",
+        "rayzebio--vp-data-analytics-ai-technology",
+        "strive-health--vp-data-platform",
+        "tebra--head-of-ai-engineering",
+        "trella-health--vp-data-strategy",
+        "veeva--senior-director-data-cloud-solution-consulting",
+        "verana-health--senior-director-data-development"
+      ],
+      "staged": [
+        "cotiviti--vp-engineering",
+        "guidewell--vp-ai-factory",
+        "healthverity--svp-product",
+        "ingram-content--vp-application-services",
+        "innovaccer--head-of-product-population-health",
+        "kipu-health--vp-sales-engineering-solution-architecture",
+        "medidata--svp-product",
+        "medidata--vp-professional-services-data",
+        "norstella--vp-strategic-accounts-rwd",
+        "premise-health--vp-business-applications",
+        "revance--head-of-enterprise-applications",
+        "sca-health--vp-data-ai",
+        "surescripts--vp-product-innovation-pa",
+        "swoop--vp-data-myhealthteam",
+        "unitedhealth--vp-ai-ml-engineering-medicare",
+        "unitedhealth--vp-people-analytics-data-strategy",
+        "unitedhealth--vp-product-clinical-analytics"
+      ]
+    }
+  },
+  "rule": "This is one candidate's search, dated. Older than 14 days is an old search: run a new one into pool/matt-fili/ before ranking or presenting anything."
+}

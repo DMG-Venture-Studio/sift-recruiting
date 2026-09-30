@@ -104,16 +104,24 @@ def _run_main_over_pool(records: list[dict]) -> tuple[int, str]:
     again once the run completes.
     """
     directory = Path(tempfile.mkdtemp(dir=ROOT))
+    profiles = directory / "_profiles"
+    profiles.mkdir()
+    if records:
+        # One candidate's folder, its dated search and its profile — the 2026-09-30 layout.
+        (directory / "cand").mkdir()
+        (directory / "cand.search.json").write_text(json.dumps(
+            {"candidate": "cand", "searched": "2026-09-30", "motions": {}, "records": len(records)}), encoding="utf-8")
+        (profiles / "cand.json").write_text("{}", encoding="utf-8")
     for record in records:
-        (directory / f"{record['id']}.json").write_text(json.dumps(record), encoding="utf-8")
-    original_pool = ct.POOL
-    ct.POOL = directory
+        (directory / "cand" / f"{record['id']}.json").write_text(json.dumps(record), encoding="utf-8")
+    original_pool, original_profiles = ct.POOL, ct.PROFILES
+    ct.POOL, ct.PROFILES = directory, profiles
     buffer = io.StringIO()
     try:
         with contextlib.redirect_stdout(buffer):
             exit_code = ct.main()
     finally:
-        ct.POOL = original_pool
+        ct.POOL, ct.PROFILES = original_pool, original_profiles
         shutil.rmtree(directory)
     return exit_code, buffer.getvalue()
 
@@ -144,6 +152,44 @@ def expect_clean(name: str, patch: dict, checker=_check) -> None:
         print(f"FAIL {name}: expected clean, got {problems}")
     else:
         print(f"ok   {name}")
+
+
+def check_pool_layout_fixtures() -> int:
+    """The 2026-09-30 layout: a role loose in pool/, a folder with no dated search, a profile with
+    no search, and a manifest naming someone else each red by name; the conforming shape passes."""
+    failures = 0
+    directory = Path(tempfile.mkdtemp(dir=ROOT))
+    profiles = directory / "_profiles"
+    profiles.mkdir()
+    try:
+        (profiles / "ana.json").write_text("{}", encoding="utf-8")
+        (profiles / "ben.json").write_text("{}", encoding="utf-8")
+        (directory / "ana").mkdir()
+        (directory / "ana.search.json").write_text(json.dumps(
+            {"candidate": "ana", "searched": None, "motions": {}, "records": 0}), encoding="utf-8")
+        if ct.check_pool_layout(directory, profiles) != [
+            (f"{directory.relative_to(ROOT)}/ben.search.json",
+             "missing \N{EM DASH} profiles/ben.json has no dated search; write one with \"searched\": null until a search runs"),
+        ]:
+            failures += 1
+            print(f"FAIL a profile with no search is the only problem: {ct.check_pool_layout(directory, profiles)}")
+        else:
+            print("ok   a never-searched candidate passes with searched: null; a profile with no manifest reds")
+        (directory / "loose--role.json").write_text("{}", encoding="utf-8")
+        (directory / "cara").mkdir()
+        (directory / "ben.search.json").write_text(json.dumps(
+            {"candidate": "ana", "searched": "last week", "motions": {}, "records": 0}), encoding="utf-8")
+        text = " | ".join(p for _, p in ct.check_pool_layout(directory, profiles))
+        for needle in ("a role in", "`candidate` must be 'ben'", "no " + directory.name + "/cara.search.json"):
+            if needle not in text:
+                failures += 1
+                print(f"FAIL layout should name {needle!r}, got: {text}")
+                break
+        else:
+            print("ok   a loose role, a folder with no dated search and a manifest for someone else each red by name")
+    finally:
+        shutil.rmtree(directory)
+    return failures
 
 
 def main() -> int:
@@ -278,6 +324,8 @@ def main() -> int:
         "$.planted is a top-level key mcp/state_contract.json's pool.fields does not declare",
         checker=_check_pool,
     )
+
+    FAILURES += check_pool_layout_fixtures()
 
     # #147 — main() itself walks pool/ with check_pool_record: a planted record missing an owned
     # field is caught by the module's own walk, exit 2, naming the file and field — not merely by

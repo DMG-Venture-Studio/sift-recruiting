@@ -49,7 +49,7 @@ the row lands first. `practice.json`'s `reveal.per_session_cap` refuses further 
 
 ## The run, in order
 
-1. **The fence** — `scripts/pairs.py pairs` (`--pool pool/` to include postings) before writing a
+1. **The fence** — `scripts/pairs.py pairs` (`--pool pool/<candidate>/` to include postings) before writing a
    word. `references/the-fence.md`.
 2. **Shown: render the card** — `references/card-shape.md` for every cell and the three role
    branches; `references/rendering-the-card.md`; then `references/card-self-review.md`.

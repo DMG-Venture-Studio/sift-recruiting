@@ -75,9 +75,20 @@
   "expected_from_agent": [
     {
       "block": "pool",
-      "label": "the JD corpus this practice ranks against \u2014 written by the agent, tracked in git",
-      "path": "pool/",
+      "label": "one candidate\u2019s dated search: the JD records found for that candidate, written by the agent, tracked in git",
+      "path": "pool/<candidate>/",
       "is_dir": true,
+      "search_manifest": {
+        "path": "pool/<candidate>.search.json",
+        "fields": {
+          "candidate": "the folder's own name; a profile on the bench",
+          "searched": "ISO date of the last completed search, or null (never searched)",
+          "motions": "{motion: ISO date it last ran}",
+          "records": "roles in the folder when the search finished",
+          "cleared": "optional: date, reason and the commit to recover from, when the operator clears a search"
+        },
+        "rule": "Ruled by the operator 2026-09-30: a pool is one candidate's search, not the market. Read the manifest before the roles; `searched` older than 14 days, or null, means run a new search before ranking or presenting. Rank a candidate only against their own folder \u2014 roles found for someone else's titles are not matches. The manifest sits beside the folder because the rendered scripts read every *.json inside one as a role. Every profile on the bench has one (tools/check_targets.py's check_pool_layout)."
+      },
       "schema": {
         "document": "skills/recruiting-support/references/jd-input-contract.md",
         "checker": "the served `validate_record` tool \u2014 and it says what it did not check",

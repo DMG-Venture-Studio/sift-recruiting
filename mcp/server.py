@@ -63,7 +63,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Sequence
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from fastmcp import FastMCP
@@ -217,6 +217,11 @@ INSTRUCTIONS = (
     "every claim you are about to make: a ranking is 'closest of the N on file', never 'best in "
     "the market' — and it lists the ids you handed it, so you have a handle to call search_plan, "
     "match_roles or match_bench by name rather than guessing one.\n\n"
+    "A POOL IS ONE CANDIDATE'S SEARCH, DATED \u2014 NOT THE MARKET. Roles live in pool/<candidate>/, "
+    "and pool/<candidate>.search.json says when that candidate was last searched. Roles on file "
+    "for someone else are not matches for this candidate, and a search older than 14 days is an "
+    "old search: run a new one before you rank or present anything. Hand the manifests to "
+    "pool_stats(searches=...) and it leads with SEARCH FIRST when one is missing or stale.\n\n"
     "BEFORE ANY SOURCING OR ENRICHMENT CALL, call resolve_bindings(tools=<your own tool list>) \u2014 "
     "once per session, each tool's name, description and property names only: it "
     "says which of YOUR tools serves each capability this practice needs (enrich an org by "
@@ -1111,10 +1116,47 @@ def _thin_lane_hint(pool_count: int, bench_records: Sequence[dict]) -> str | Non
     return None
 
 
+SEARCH_STALE_DAYS = 14
+
+
+def _search_acts(bench_ids: Sequence[str], searches: Sequence[dict], today: date | None = None) -> list[str]:
+    """One "search first" line per bench candidate whose own search is missing, never run, or
+    older than `SEARCH_STALE_DAYS` \N{EM DASH} placed ahead of every ranking act (2026-09-30).
+
+    A pool is one candidate's search, dated, not a market: a cold agent that found another
+    person's roles on file ranked them and reported matches. The manifest is
+    `pool/<candidate>.search.json`; its `searched` date is the only freshness claim read here.
+    """
+    today = today or date.today()
+    by_id = {str(m.get("candidate")): m for m in searches if isinstance(m, dict)}
+    acts = []
+    for cid in bench_ids:
+        manifest = by_id.get(cid)
+        searched = manifest.get("searched") if manifest else None
+        try:
+            age = (today - date.fromisoformat(str(searched)[:10])).days if searched else None
+        except ValueError:
+            age = None
+        if manifest is None:
+            why = f"no pool/{cid}.search.json was handed to pool_stats"
+        elif age is None:
+            why = f"pool/{cid}.search.json records no search"
+        elif age > SEARCH_STALE_DAYS:
+            why = f"its last search was {searched} ({age} days ago, over {SEARCH_STALE_DAYS})"
+        else:
+            continue
+        acts.append(
+            f"SEARCH FIRST for {cid!r}: {why}. Run a new search (posted-demand, hiring-triggers, "
+            f"company-discovery) into pool/{cid}/ before ranking or presenting anything; rank "
+            f"{cid!r} only against pool/{cid}/, never another candidate's pool."
+        )
+    return acts
+
+
 def _next_acts(
     pool_count: int, bench_count: int, pool_bad: int, bench_bad: int,
     pool_ids: Sequence[str] = (), bench_ids: Sequence[str] = (),
-    bench_records: Sequence[dict] = (),
+    bench_records: Sequence[dict] = (), searches: Sequence[dict] = (),
 ) -> list[str]:
     """The first acts this practice's state allows, in order — `pool_stats`' `next` block.
 
@@ -1140,7 +1182,7 @@ def _next_acts(
     instructions are read once at connect, and this is returned at the moment an agent has just
     learned there is nothing on file and is about to go looking for a way to fix that.
     """
-    acts: list[str] = []
+    acts: list[str] = _search_acts(bench_ids, searches)
     if pool_bad or bench_bad:
         acts.append(
             f"{pool_bad} record(s) handed to pool_stats as pool_records and {bench_bad} as "
@@ -1219,9 +1261,11 @@ def pool_stats(
     pool_records: list[dict] = [],  # noqa: B006
     bench_records: list[dict] = [],  # noqa: B006
     practice: dict = {},  # noqa: B006
+    searches: list[dict] = [],  # noqa: B006
 ) -> dict:
     """What you are holding and what to do about it: counts, `practice`, and `next` — the first
-    call on an empty practice, the ranking denominator on a filled one.
+    call on an empty practice, the ranking denominator on a filled one. Pass each candidate's
+    `pool/<id>.search.json` as `searches`: a missing or stale one leads `next` with SEARCH FIRST.
 
     Takes every input by value now (#157): hand it the records you are about to load_corpus() and
     your practice.json. A left-out argument reads as "none of this yet". Never refuses. Full field
@@ -1264,7 +1308,7 @@ def pool_stats(
         "next": _next_acts(
             len(pool["records"]), len(bench["records"]),
             pool["malformed"], bench["malformed"],
-            pool["ids"], bench["ids"], bench["records"],
+            pool["ids"], bench["ids"], bench["records"], searches,
         ),
     }
 

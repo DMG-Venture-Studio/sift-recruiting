@@ -6,8 +6,8 @@ generated_from: hand-built
 
 # Recruiting support — niche-executive matching, in process
 
-This practice places senior, niche executives: a pool of hundreds of roles, where a candidate's
-preferences carry as much weight as their history. Embeddings live in a script you run, not
+This practice places senior, niche executives, where a candidate's preferences carry as much
+weight as their history. Embeddings live in a script you run, not
 behind a service.
 
 **The division of labor is the whole design.** You do everything that takes judgment — reading a
@@ -22,10 +22,10 @@ are generated, never edited by hand (`references/verb-index.md`).
 | The user wants | Do |
 |---|---|
 | To place a candidate | Read the résumé yourself, then **elicit** — `references/elicitation-playbook.md`, every time. Shape per `references/candidate-profile-contract.md`. |
-| Job descriptions added | Format each to `references/jd-input-contract.md`, one file per role; check it by reading it (`references/what-nothing-checks.md`); place it in `pool/`. |
-| "Which roles fit this candidate?" | `scripts/match.py rank --query profiles/<id>.json --pool pool/ --contract contract.json` (`--json` for a consumer). Read it by `references/reading-a-ranking.md`. |
-| A role opened — who to float? | The same verb with `--query pool/<role>.json --pool profiles/`. Marks are computed record-against-query, so a role's query-relative remote override cannot fire this way; read remote posture off the record. |
-| The pool checked for life | `scripts/verify.py verify --pool pool/ --archive archive/`: each record's own `verifier` first, the URL after, never closed on a fetch failure; stale past 60 days, closing within 14. |
+| Job descriptions added | Format each to `references/jd-input-contract.md`, one file per role; check it by reading it (`references/what-nothing-checks.md`); place it in `pool/<candidate>/`. |
+| "Which roles fit this candidate?" | `pool/<id>.search.json` first: over 14 days, or null, means search first. Then `scripts/match.py rank --query profiles/<id>.json --pool pool/<id>/ --contract contract.json` (`--json` for a consumer); read it by `references/reading-a-ranking.md`. |
+| A role opened — who to float? | The same verb with `--query pool/<candidate>/<role>.json --pool profiles/`. A role's query-relative remote override cannot fire this way; read remote posture off the record. |
+| The pool checked for life | `scripts/verify.py verify --pool pool/<id>/ --archive archive/`: each record's own `verifier` first, the URL after, never closed on a fetch failure; stale past 60 days, closing within 14. |
 | Which embedding setup | `scripts/calibrate.py --bakeoff` over the real pool; write the winner to `embedding.json`, commit the table, re-render. |
 | "Can I trust this ranking?" | `scripts/calibrate.py --ablate <domain terms>` — you choose the terms; `references/comparison-floor.md`. |
 | A company vetted | `references/company-research-moves.md`; the contract has fields for what you find. |

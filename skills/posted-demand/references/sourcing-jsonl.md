@@ -20,7 +20,7 @@ illustration, is authoritative):
 | `source` | What was actually asked: a board slug's own name (`greenhouse`, `ashby`, `lever`, `workday`) or `people-search` for the second rung. |
 | `query` | What was actually asked or matched — not a summary. A board slug hit is the title string or slug asked; a board read that matched on a term-shaped discovery key instead of a title is `<kind>:<the term>` (`what-to-sweep.md`), so a reader can tell the two apart without a tenth key. |
 | `returned` | How many of the records this source handed back matched **this row's one candidate** — their own titles or key terms (`what-to-sweep.md`'s union rule). Never the read's raw total copied onto every candidate a shared read served. |
-| `new_to_pool` | How many of that candidate's own matches were new to `pool/`. |
+| `new_to_pool` | How many of that candidate's own matches were new to `pool/<candidate>/`. |
 | `dead_on_verify` | How many of that candidate's own matches were already closed when the ATS API was asked. |
 | `excluded` | How many of that candidate's own matches this sweep's own rules kept out — the agency diversions, both the ones written as `agency_posting` events and the ones dropped with a report line. |
 | `scope` | **The one candidate id this row belongs to**, as a one-element array — `coverage.py`'s validated parser requires the JSON type (`_parse_scope`), so a single candidate is still written `["cio-candidate"]`, never a bare string. For a profile carrying `search_plan.lanes` (#153), the one element is `"<candidate>/<lane id>"` instead of the bare candidate id — a sweep run for that lane's own titles and boards, never the whole plan's. |

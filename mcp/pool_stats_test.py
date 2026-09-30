@@ -54,7 +54,37 @@ def check_thin_pool_hint() -> None:
         _fail(f"a pool that meets expected_thickness still produced a hint: {met!r}")
 
 
+def check_search_first() -> None:
+    """A missing, empty or stale search manifest leads `next` with SEARCH FIRST (2026-09-30); a
+    fresh one says nothing."""
+    from datetime import date
+    today = date(2026, 9, 30)
+    bench = ["matt-fili", "charan-mann", "fresh"]
+    searches = [
+        {"candidate": "matt-fili", "searched": "2026-09-22"},   # 8 days: fresh
+        {"candidate": "charan-mann", "searched": None},         # never searched
+        {"candidate": "fresh", "searched": "2026-09-01"},       # 29 days: stale
+    ]
+    acts = srv._search_acts(bench, searches, today)
+    named = [a.split("'")[1] for a in acts]
+    if named != ["charan-mann", "fresh"]:
+        _fail(f"SEARCH FIRST should name charan-mann (never) and fresh (stale), got {named}")
+    else:
+        _ok("a never-run or stale search leads with SEARCH FIRST; a fresh one is silent")
+    if not srv._search_acts(["nobody"], [], today)[0].startswith("SEARCH FIRST for 'nobody': no pool/nobody.search.json"):
+        _fail("a candidate with no manifest at all should be told there is none")
+    else:
+        _ok("no manifest at all is its own reason")
+    out = srv.pool_stats.fn(pool_records=[{"id": "a--b"}], bench_records=[{"id": "charan-mann"}]) \
+        if hasattr(srv.pool_stats, "fn") else srv.pool_stats(pool_records=[{"id": "a--b"}], bench_records=[{"id": "charan-mann"}])
+    if not out["next"][0].startswith("SEARCH FIRST for 'charan-mann'"):
+        _fail(f"pool_stats with a pool on file and no manifest must lead with SEARCH FIRST, got {out['next'][0]!r}")
+    else:
+        _ok("pool_stats leads with SEARCH FIRST ahead of 'enough to rank' when the search is missing")
+
+
 def main() -> int:
+    check_search_first()
     """Every `pool_stats` thin-pool-hint behaviour #148 promises, checked against fixtures."""
     check_thin_pool_hint()
     print(f"\n{FAILURES} failure(s)" if FAILURES else "\nall pool_stats checks passed")
