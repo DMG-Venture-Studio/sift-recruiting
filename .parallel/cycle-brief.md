@@ -248,6 +248,18 @@ Ruled by the owner on 2026-09-09. The plan comment dated 2026-09-09 on #123 is t
   commit `skills-lock.json` — never stamp and commit in one step, and never run `--refresh` before the
   content commit.
 - Read the brief + your lane section + your ticket. Do not re-explore the repo.
+- **Batch independent reads (2026-09-30, `docs/decisions/2026-09-30-lane-throughput.md`).** The issue,
+  its comments, every file the plan names, `git status`/`git log` — one message, many tool calls.
+  23 lanes made ~3,000 tool turns and none were parallel; that seriality was about a fifth of lane
+  wall-clock. `mcp/server.py`: grep the symbol map once, then read ranges — never page it.
+- **Decide at the nod, not mid-lane.** Long thinking turns (2k+ tokens) were 7% of turns and
+  27–46% of model time, mostly before a one-line Bash. If a design choice is still open after the
+  plan comment, it belongs in the nod question.
+- **Tests: your suite while iterating, `tools/gate.sh` once before the PR.** Lanes ran suites
+  15–21 times each.
+- **A review subagent never blocks the lane.** Where your section says review: full, launch the
+  reviewers in the background and rebase/draft the PR body while they run (Cycles 8–10 lanes spent
+  13–53 minutes waiting on them).
 - One design nod before code: post your "In one example" + approach, ask, proceed on a yes.
   A few quick questions are fine; a silent guess on design is not.
 - No side quests: findings go in the PR body as one-liners, never as new tickets, review-log

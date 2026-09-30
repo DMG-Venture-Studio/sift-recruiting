@@ -158,6 +158,10 @@ Board hosts differ in whether they even 404 a fabricated id — Workday, Greenho
 ## Commands
 
 ```bash
+# the whole gate before a PR, sized to the diff: relock always, `match.py validate` when pool/ or
+# staged/ moved, every suite (eight at a time, ~15s) unless the diff is corpus-only. Exit code only.
+tools/gate.sh            # --all forces the suites
+
 # the gate — targets, registration order, links, citations, manifest
 uv run --script tools/relock.py
 
@@ -224,4 +228,16 @@ The first three cost minutes because the run surfaced them; the fourth had sat r
 days behind a `for` loop that did not glob its directory, which is why the loop above now
 does.
 
-Do **not** reach for `/loop`, workflows, or subagent fan-out here. The work is sequential.
+Do **not** reach for `/loop`, workflows, or subagent fan-out here. The work is sequential — one
+agent, one context, decisions in order. **That is about agents, not tool calls:** reads that do not
+depend on each other go out in one message (the issue and its comments, every file the plan names,
+`git status` and `git log` together). Measured 2026-09-30 across 23 lane sessions: about 3,000
+tool-using turns and none parallel, while the same model batched when served headless; collapsing
+the independent reads is about a fifth of lane wall-clock (`docs/decisions/2026-09-30-lane-throughput.md`).
+
+**`mcp/server.py` is 2,200 lines — navigate it, do not page it.** One lane read it 51 times and
+carried 400k+ tokens of context into every later turn. Take the symbol map once
+(`grep -n '^def \|^@\|^[A-Z_]* = ' mcp/server.py`), then read the one range you need.
+
+While iterating, run the one suite your change touches; `tools/gate.sh` runs the rest once, before
+the PR.
