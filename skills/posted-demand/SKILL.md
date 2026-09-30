@@ -21,7 +21,7 @@ JD input contract. Verification is load-bearing: a fifth of pooled postings have
 day while their HTML still looked fine.
 `why:` `docs/decisions/2026-09-22-posted-demand-rulings.md`
 
-## Step 0 — resolve the bindings, every sweep
+## Step 0 — resolve the bindings
 
 Call `resolve_bindings(tools=<your own tool list>)` before any call that sources or enriches,
 show the operator its table, and confirm any row that spends with cost stated before and after.

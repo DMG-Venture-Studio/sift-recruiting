@@ -46,13 +46,13 @@ is authoritative: `patientiq.io/careers` links to `apply.workable.com/patientiq`
 in one fetch. Endpoints and slugs: `../../posted-demand/SKILL.md`'s board table — do not restate them
 here, and re-verify against it, because board content rots in days.
 
-`board.kind` takes the ATS kinds `target-contract.md` declares, and nothing else. **Of those, only
-the three `connectors/boards.declaration.json` covers (greenhouse, ashby, lever) can actually be
-read or re-verified**, by fetching them yourself — ask the declaration, and expect a `board.kind`
-the contract allows but the declaration does not cover (e.g. Workday) to be as unverifiable in
-practice as no board at all. Say which you got.
+`board.kind` takes the ATS kinds `target-contract.md` declares, and nothing else. **All four —
+greenhouse, ashby, lever and workday — are in `connectors/boards.declaration.json` and can be read
+and re-verified** by fetching them yourself; Workday was added 2026-09-30, when its CXS listing
+answered on five tenants and three of six "no board" Databricks targets turned out to be on it.
+Say which you got, and write the hunt onto the target's `board_hunt` either way.
 
-**A company on any other ATS gets `board: null`** — PatientIQ is on Workable, so its postings will
+**A company on any other ATS gets `board: null`** and a `board_hunt` naming what it found — PatientIQ is on Workable, so its postings will
 never be verifiable through an API this repository trusts, and that is worth recording rather than
 leaving blank. So is a hunt that simply failed: Medici Brands and Netcapital both 404 on every slug
 tried.

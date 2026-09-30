@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "x-sift-run-record-schema": "connectors/run-record.schema.json declares the run record a consuming agent hands `skills/deployment-audit/scripts/egress-audit.py`, which is now a second reader of this file: it reads `servers[].url` to build the declared set, and the top-level `version` above (distinct from `info.version`, which dates this OpenAPI document's own content) to check a row's own `declaration_version` against it (#161).",
   "info": {
     "title": "SEC EDGAR full-text search",
@@ -28,7 +28,15 @@
       "forms": "D",
       "kind": "growth_round",
       "rule": "the source rules' first row names `edgar/form-d` on the `growth_round` kind, and names a Form D as one of that kind's two confirmation moves.",
-      "text_test": null
+      "text_test": [
+        "\"Other Health Care\"",
+        "\"Biotechnology\"",
+        "\"Pharmaceuticals\"",
+        "\"Health Insurance\"",
+        "\"Hospitals and Physicians\"",
+        "\"Other Technology\""
+      ],
+      "$text_test_reason": "Form D's own industry-group names, one request each. Unfiltered, a four-day window (2026-09-15..18) held 1,153 filings against a 100-hit cap that does not paginate, so the run read a sample dominated by pooled funds and real estate; per group the same window was 20, 9, 3, 1, 0 and 72 \u2014 each under the cap, so each is the complete list. `Other Technology` is where a health-data software company files. A phrase that returns exactly 100 is a sample again: halve the window and say so. The groups are not a preference and narrow no candidate \u2014 every filing they return is still read against source-rules.md, and the excluded groups (pooled investment funds, real estate, banking, energy) are named as not asked in the run report."
     },
     "officer_change": {
       "source": "edgar/8-k",

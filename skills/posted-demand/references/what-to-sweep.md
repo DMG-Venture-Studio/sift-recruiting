@@ -1,10 +1,10 @@
 # What to sweep — read from each profile's `search_plan`
 
 **A board slug is never guessed.** It comes from the employer's own careers page: the apply link
-on it names the ATS host (Greenhouse, Ashby, Lever — `SKILL.md`'s board table and
-`connectors/boards.declaration.json` have the three endpoint shapes) and the slug is the path
+on it names the ATS host (Greenhouse, Ashby, Lever, Workday — `SKILL.md`'s board table and
+`connectors/boards.declaration.json` have the four endpoint shapes) and the slug is the path
 segment after it, e.g. `job-boards.greenhouse.io/strivehealth` names board `greenhouse`, slug
-`strivehealth`. A 404 from any of the three is far more often a guessed slug than the board being
+`strivehealth`. A 404 from any of them is far more often a guessed slug than the board being
 down — re-hunt the careers page and name this file, rather than retrying the same slug.
 
 Titles and boards are no longer a hand-kept section in this file — they come from each profile's
@@ -42,7 +42,8 @@ derived by `search-init` from the candidate's category and elicited preferences:
 - **A board read also matches on the plan's term-shaped discovery keys**, not titles alone: a
   posting whose title matches none of `posted_demand.titles` still counts if its body names one of
   the terms behind a `stack` or `enterprise_system` key (case-insensitive substring; an absent term
-  matches nothing extra). BetterHelp's *Full Stack Software Engineer* named "Laravel (PHP)" in its
+  matches nothing extra; match it in your own script, not one fetch per posting —
+  `board-endpoints.md`). BetterHelp's *Full Stack Software Engineer* named "Laravel (PHP)" in its
   body and nothing in its title — a title-only sweep misses it. **A `segment` or `ownership` key
   does not feed this match**, ruled 2026-09-18 with the key's generalization: those name a market or
   an owner, not words a posting body says, and matching on them would pass every posting at a

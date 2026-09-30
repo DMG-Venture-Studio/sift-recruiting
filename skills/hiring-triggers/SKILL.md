@@ -43,8 +43,7 @@ carry into that candidate's targets (an event outside the list is still captured
 **Say what each feed or query gave you** before reading events:
 down, empty and not asked are three facts, and none is a quiet market.
 
-**EDGAR full-text search caps at 100 hits and does not paginate**, so a window is a
-sample, never an enumeration. **EDGAR's `file_date` is the filing date**; open
+**EDGAR full-text search caps at 100 hits and does not paginate**: under 100 is complete, 100 a sample. **EDGAR's `file_date` is the filing date**; open
 the filing and correct the date; it moves `decays`.
 
 Capture classifies nothing; a multi-row source arrives `unclassified` with `candidate_kinds`.

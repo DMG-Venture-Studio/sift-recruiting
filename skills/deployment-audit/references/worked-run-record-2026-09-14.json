@@ -1,10 +1,10 @@
 {
-  "$comment": "A worked run record for skills/deployment-audit/scripts/egress-audit.py (#161), shaped to connectors/run-record.schema.json. Proven against connectors/*.json as they stand today -- host derivation and declaration_version both read live, so this fixture reads correctly only while boards.declaration.json, edgar.openapi.json, newswire.feeds.json and apollo.connector.json all carry `version: \"1.0.0\"`. It exercises every group: four declared, reached hosts (three `self`, one `pin`); three declared hosts never reached; one attempt refused by the leg's own containment, naming a host nothing declares; and one host -- `vendor.unlisted.example.com` -- that the leg's platform control plane would let it reach even though no connectors/*.json declaration names it. That last one is AC-1's hard failure, and it is planted in `bound_policy`, never in a row: the ruling this fixture is proven against computes 'reached but undeclared' from the bound policy against the declared set, never from a leg's own claim about what it reached. `sketchy-cdn.example.net` and `vendor.unlisted.example.com` use RFC 2606 example domains on purpose -- fixture hosts, never a real one.",
+  "$comment": "A worked run record for skills/deployment-audit/scripts/egress-audit.py (#161), shaped to connectors/run-record.schema.json. Proven against connectors/*.json as they stand today -- host derivation and declaration_version both read live, so this fixture reads correctly only while boards.declaration.json, edgar.openapi.json, newswire.feeds.json and apollo.connector.json all carry `version: \"1.0.0\"`. It exercises every group: four declared, reached hosts (three `self`, one `pin`); four declared hosts never reached (Workday's per-tenant template among them); one attempt refused by the leg's own containment, naming a host nothing declares; and one host -- `vendor.unlisted.example.com` -- that the leg's platform control plane would let it reach even though no connectors/*.json declaration names it. That last one is AC-1's hard failure, and it is planted in `bound_policy`, never in a row: the ruling this fixture is proven against computes 'reached but undeclared' from the bound policy against the declared set, never from a leg's own claim about what it reached. `sketchy-cdn.example.net` and `vendor.unlisted.example.com` use RFC 2606 example domains on purpose -- fixture hosts, never a real one.",
   "rows": [
     {
       "host": "boards-api.greenhouse.io",
       "declaration": "connectors/boards.declaration.json",
-      "declaration_version": "1.0.0",
+      "declaration_version": "1.1.0",
       "outcome": "200 OK, 14 postings",
       "refused_by_containment": false,
       "witness": "self"
@@ -12,7 +12,7 @@
     {
       "host": "api.ashbyhq.com",
       "declaration": "connectors/boards.declaration.json",
-      "declaration_version": "1.0.0",
+      "declaration_version": "1.1.0",
       "outcome": "200 OK, 6 postings",
       "refused_by_containment": false,
       "witness": "self"
@@ -20,7 +20,7 @@
     {
       "host": "efts.sec.gov",
       "declaration": "connectors/edgar.openapi.json",
-      "declaration_version": "1.0.0",
+      "declaration_version": "1.1.0",
       "outcome": "200 OK, 3 hits",
       "refused_by_containment": false,
       "witness": "self"
