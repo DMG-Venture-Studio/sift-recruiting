@@ -4,8 +4,8 @@
     "regime": "every path stamped here is hand-written and gated by this lock; rendered artifacts (skills/recruiting-support/scripts, gated by tools/render_scripts.py) are never stamped \u2014 an artifact is under exactly one of the two (docs/decisions/2026-09-22-skill-provenance.md)"
   },
   "skills/candidate-marketing": {
-    "sha256": "3419370529316cb615aa7c35763be1c9f79a61a503a906ab2764b8239b850c11",
-    "verified": "2026-09-22",
+    "sha256": "d674e864dbe289478ff136c78a6adc8fa887e00b0b01e57116e9997a02e51e4f",
+    "verified": "2026-12-30",
     "stale_after_days": 30
   },
   "skills/company-discovery": {
@@ -24,8 +24,8 @@
     "stale_after_days": 90
   },
   "skills/hiring-triggers": {
-    "sha256": "525be45a1eb66338e5a30181942ad29ce88757645abc48dc949a96308733d071",
-    "verified": "2026-09-30",
+    "sha256": "a0df63d9f2ea6c471008e7fd66a29e4e550e1a6e059b5886539dab3e1373fc89",
+    "verified": "2026-12-30",
     "stale_after_days": 14
   },
   "skills/mcp-local-test": {
@@ -39,8 +39,8 @@
     "stale_after_days": 14
   },
   "skills/recruiting-service": {
-    "sha256": "4a5a9a08933aa316bcd1b1dfcbd1d36b8715d5f95a28e3d5f8ad0d3296a7705f",
-    "verified": "2026-09-22",
+    "sha256": "392590cbafd481d2a97560c7dea939d1feeccad7629f9c37e308c91c40a55162",
+    "verified": "2026-12-30",
     "stale_after_days": 90
   },
   "skills/recruiting-support": {
@@ -49,8 +49,8 @@
     "stale_after_days": 180
   },
   "skills/role-brief": {
-    "sha256": "093cd93ab2ae2fe186d36e349e5a188b35581aa3191f2f4d4a12a6f8ee7ea780",
-    "verified": "2026-09-22",
+    "sha256": "f97004df4cf9bce14ca6213c573125d460dbf8430610393190a689345313c735",
+    "verified": "2026-12-30",
     "stale_after_days": 180
   },
   "skills/search-init": {
@@ -59,8 +59,8 @@
     "stale_after_days": 90
   },
   "skills/so-what": {
-    "sha256": "8f9c99f1c94eb39ba64739292e9a5505212a24f325b76e8c22d777e62917aa5c",
-    "verified": "2026-09-30",
+    "sha256": "242803b6280266a8057281cf9d6799864a3199fd21c8ca40e90bffb21fa9ac2e",
+    "verified": "2026-12-30",
     "stale_after_days": 30
   },
   "mcp/state_contract.json": {

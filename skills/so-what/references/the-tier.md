@@ -8,8 +8,11 @@ same file — never assume a default and never carry yesterday's read into today
 |---|---|---|---|
 | `draft` | on | a draft **for you to send by email**, plus a talk track | you |
 | `sequence_draft` | on | a multi-step sequence draft **for you to send** | you |
-| `sequence_create_and_run` | on | proposes the sequence draft above and, **behind the consumer's gate**, creates and runs it (`outreach.sequence_create`, `outreach.sequence_add_contacts`) | the gate, then the connector |
-| `send_via_email_cc` | on | proposes the email draft above and, **behind the consumer's gate**, sends it as you with you in copy (`outreach.email_send`) | the gate, then the connector |
+| `sequence_create_and_run` | off | proposes the sequence draft above and, **behind the consumer's gate**, creates and runs it (`outreach.sequence_create`, `outreach.sequence_add_contacts`) | the gate, then the connector |
+| `send_via_email_cc` | off | proposes the email draft above and, **behind the consumer's gate**, sends it as you with you in copy (`outreach.email_send`) | the gate, then the connector |
+
+**The two sending tiers are opt-in.** They ship off; turn one on by setting its `tiers.<name>` to
+`true` in `practice.json`. `draft` and `sequence_draft` need no outreach connector.
 
 **Reachable and chosen are both on disk now, and they are still two different facts.**
 `connectors/apollo.connector.json` records what this practice's declared toolset *can* reach — five

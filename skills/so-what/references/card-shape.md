@@ -65,6 +65,10 @@ thing about the strongest claim before you deliver.
 
 ### 4. The likely right person — at 0 credits, and only ever at 0 credits
 
+**No tool fills `counterparty-source`? The card still ships.** Write the title that would decide and
+"person not looked up — no counterparty lookup connected", and address the draft to that title.
+Never guess a name, and never lift one from the event.
+
 **Never a name lifted from the target's own events** — a filing's officers or a release's departing
 executive are that event's context, not this cell's source (ruled 2026-09-09, #131). The person here
 always comes from the counterparty lookup the connector note states, scoped
