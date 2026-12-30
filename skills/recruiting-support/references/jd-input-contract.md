@@ -71,8 +71,8 @@ Two families of fields, and the split is the design:
 | `sector` | string \| null | **Superseded by `industry` + `vertical` (2026-09-16); kept readable for one cycle, then removed.** It marked satisfied on 17 of 17 pool records — every sweep pulled healthcare — so it carried no information. |
 | `industry` | enum \| null | The broad market: `healthcare`, `life_sciences`, `health_insurance`, `fintech`, `insurance`, `industrial`, `energy`, `retail_consumer`, `media`, `public_sector`, `technology`, `professional_services`, `other`. `docs/decisions/2026-09-16-industry-vocabulary.md`. |
 | `vertical` | list of enum \| null | The sub-segment within that market, up to 3, stated for the **company** and not the seat: `payer`, `provider`, `pharma_biotech`, `medtech_devices`, `pharmacy_pbm`, `health_tech_saas`, `rwd_data_analytics`, `clinical_research_cro`, `digital_health`, `care_delivery_value_based`, `health_services_consulting`, `serves_healthcare` (a company *outside* healthcare whose customers are in it — the honest replacement for the retired `healthcare_adjacent`, which was being used for health-tech companies that are squarely inside it). `docs/decisions/2026-09-16-vertical-vocabulary.md`. |
-| `functional_focus` | string \| null | The functional territory, e.g. `enterprise_systems`, `data_platform`, `commercial_technology`. |
-| `seniority` | `c_suite` \| `evp_svp` \| `vp` \| null | As the role reports, not as the title flatters. |
+| `functional_focus` | list \| null | Up to three values from `contract.json`'s vocabulary, most central first, e.g. `channel_partner_marketing`, `data_platform_engineering`. |
+| `seniority` | `c_suite` \| `evp_svp` \| `vp` \| `head_of` \| `senior_director` \| `director` \| `senior_manager` \| `manager` \| null | As the role reports, not as the title flatters. |
 | `remote_posture` | `remote_friendly` \| `hybrid` \| `onsite` \| null | |
 | `location` | string \| null | City/region if stated. |
 | `comp_notes` | string \| null | Whatever the source states — never inferred. |

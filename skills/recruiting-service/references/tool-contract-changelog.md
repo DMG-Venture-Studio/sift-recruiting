@@ -2,7 +2,9 @@
 
 Continues `references/tool-contract.md`: what each `contract.json` version changed for a caller, oldest last. Kept verbatim; the current version is whatever `state://contract` reports.
 
-`contract.json` carries this practice's `version` — **`5.2.0` as of 2026-09-18** (minor: one tool
+`contract.json` carries this practice's `version` — **`5.3.0` as of 2026-12-30** (minor:
+vocabulary only, for marketing and partner roles; `docs/decisions/2026-12-30-marketing-roles-vocabulary.md`.
+Every existing value means what it meant). `5.2.0` was 2026-09-18 (minor: one tool
 added, `resolve_bindings` — pure compute over the tool list YOU pass, saying which of your tools
 serves each capability this practice's bindings declare, by schema fields, then name hints, then
 descriptions, never guessing between two; directive §9. Every existing field means what it
