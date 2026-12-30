@@ -1,5 +1,5 @@
 {
-  "version": "5.2.0",
+  "version": "5.3.0",
   "refusal": {
     "requirement": "Every refusal is a value on the reply under `refused`, never an exception, and names what was missing or wrong in the caller's own terms -- the file, the JSON path, the line, the id, or the field -- and where the next step is.",
     "enforced_by": "mcp/refusal_naming_test.py"
@@ -52,6 +52,8 @@
       "kind": "ordinal_within",
       "weight": "want",
       "levels": [
+        "manager",
+        "senior_manager",
         "director",
         "senior_director",
         "head_of",
@@ -262,17 +264,21 @@
         "actuarial_finance_analytics",
         "ai_engineering",
         "analytics_bi",
+        "brand_product_marketing",
+        "channel_partner_marketing",
         "clinical_informatics",
         "data_platform_engineering",
         "data_products",
         "data_science_ml",
         "enterprise_it_applications",
         "general_management",
+        "partner_management",
         "people_analytics",
         "product_management",
         "professional_services_consulting",
         "sales_engineering_solutions",
-        "sales_leadership"
+        "sales_leadership",
+        "shopper_trade_marketing"
       ]
     },
     "industry": {
@@ -281,12 +287,23 @@
         "healthcare",
         "life_sciences",
         "health_insurance",
+        "fintech",
+        "insurance",
+        "industrial",
+        "energy",
+        "retail_consumer",
+        "media",
+        "public_sector",
+        "technology",
+        "professional_services",
         "other"
       ]
     },
     "seniority": {
       "required": false,
       "vocabulary": [
+        "manager",
+        "senior_manager",
         "director",
         "senior_director",
         "head_of",
