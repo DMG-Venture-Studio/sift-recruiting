@@ -1,6 +1,6 @@
 ---
 name: hiring-triggers
-description: Turn a press item or an SEC filing into a target with implied seats: capture, apply the source rule, confirm on a controlled surface, hunt the board. Use when asked what is moving in the market, or about a raise, a CEO change, a carve-out or a PE deal. Not for posted seats → posted-demand.
+description: Turn a press item or an SEC filing into a target with implied seats — capture, apply the source rule, confirm on a controlled surface, hunt the board. Use when asked what is moving in the market, or about a raise, a CEO change, a carve-out or a PE deal. Not for posted seats → posted-demand.
 capability_slots:
   - name: record-source
     intent: returns press and regulator events, and one company's open postings

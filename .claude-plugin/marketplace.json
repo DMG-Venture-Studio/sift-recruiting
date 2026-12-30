@@ -1,0 +1,13 @@
+{
+  "name": "sift-recruiting",
+  "owner": {
+    "name": "DMG Venture Studio"
+  },
+  "plugins": [
+    {
+      "name": "sift-recruiting-support-edition",
+      "source": "./",
+      "description": "Niche-executive recruiting support: find roles and likely-to-hire companies, and match them against a candidate profile."
+    }
+  ]
+}

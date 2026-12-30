@@ -67,6 +67,10 @@ def main() -> int:
         _check(any("routing clause" in p and "Not for" in p for p in csb.budget_problems(no_route)),
                "a description without a Not-for clause is named")
 
+        bad_yaml = _skill(root, "bad-yaml", description="Run it: now. " + GOOD_DESCRIPTION)
+        _check(any("YAML" in p for p in csb.budget_problems(bad_yaml)),
+               "an unquoted description holding a colon and a space is named")
+
         long_ref = _skill(root, "long-ref", reference_words=csb.REFERENCE_WORDS + 1)
         _check(any("references/long.md" in p for p in csb.budget_problems(long_ref)),
                "a reference over the word budget is named by file")
@@ -79,7 +83,7 @@ def main() -> int:
         _check(csb.provenance_problem(rendered) is None, "rendered@<sha> is accepted")
 
         _check(csb.main(root, {}) == 2, "the walk reds with the over-budget fixtures present")
-        allow = {f"skills/{n}": "fixture" for n in ("long-body", "long-desc", "no-route", "long-ref", "prose", "absent")}
+        allow = {f"skills/{n}": "fixture" for n in ("long-body", "long-desc", "no-route", "bad-yaml", "long-ref", "prose", "absent")}
         _check(csb.main(root, allow) == 2, "an allowed skill with a bad provenance still reds")
         for name in ("prose", "absent"):
             (root / name / "SKILL.md").write_text(

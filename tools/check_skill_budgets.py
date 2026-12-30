@@ -71,6 +71,8 @@ def budget_problems(skill_dir: Path) -> list[str]:
         problems.append(f"description is {chars} chars, over {DESCRIPTION_CHARS}")
     if missing := [clause for clause in ROUTING_CLAUSES if clause not in description]:
         problems.append(f"description lacks the routing clause(s) {missing}")
+    if description[:1] not in ("'", '"') and (": " in description or " #" in description):
+        problems.append("description is unquoted and holds `: ` or ` #`, which YAML does not read as plain text")
     for ref in sorted((skill_dir / "references").glob("*.md")):
         if (words := word_count(ref.read_text(encoding="utf-8"))) > REFERENCE_WORDS:
             problems.append(f"references/{ref.name} is {words} words, over {REFERENCE_WORDS}")

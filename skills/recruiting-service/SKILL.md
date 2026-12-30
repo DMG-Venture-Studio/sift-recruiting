@@ -1,6 +1,6 @@
 ---
 name: recruiting-service
-description: How to drive the served MCP correctly from outside: what each tool takes, returns, refuses and silently accepts. Use when about to call any served tool, or when a call worked and nothing read the result. Not for running a sweep → posted-demand; not for writing a brief → role-brief.
+description: How to drive the served MCP correctly from outside — what each tool takes, returns, refuses and silently accepts. Use when about to call any served tool, or when a call worked and nothing read the result. Not for running a sweep → posted-demand; not for writing a brief → role-brief.
 generated_from: hand-built
 ---
 

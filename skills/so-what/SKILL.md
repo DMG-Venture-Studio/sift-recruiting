@@ -5,13 +5,13 @@ capability_slots:
   - name: counterparty-source
     intent: answers who holds a decision title at one named company's domain, at zero credits
     cardinality: many
-    required: true
+    required: false
   - name: record-source
     intent: re-reads the employer's own board so a card quotes the posting as it is today, not the cached title
     cardinality: many
     required: false
   - name: outreach-channel
-    intent: creates a sequence from an approved draft and, behind the consumer's gate, runs or sends it — the `sequence_create_and_run` and `send_via_email_cc` tiers, both on by default per `practice.json`
+    intent: creates a sequence from an approved draft and, behind the consumer's gate, runs or sends it — the `sequence_create_and_run` and `send_via_email_cc` tiers, both off until turned on in `practice.json`
     cardinality: many
     required: false
   - name: record-enrichment

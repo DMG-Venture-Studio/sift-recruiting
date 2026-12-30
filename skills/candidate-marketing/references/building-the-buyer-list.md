@@ -6,6 +6,9 @@ the person (ruled 2026-09-09, #131); the person always comes from the lookup bel
 mechanism the enrichment connector's note (the `vendor_notes` address `resolve_bindings` returns) states for a card's person cell, scoped
 here by `buyer-classes.md`'s title set rather than by seat category.
 
+**No tool fills `counterparty-source`?** Report the firm and the deciding titles as a research task and
+write no `buyers` row: a row needs a `counterparty_id`, and only the lookup supplies one.
+
 1. **Resolve the firm's domain.** From the release itself first — it is free and it is the surface
    the event already cites. `org.resolve_by_name` and `org.enrich_by_domain` are not in the consumer's part
    today, so when the release does not yield a domain, resolving one is a research task, not an

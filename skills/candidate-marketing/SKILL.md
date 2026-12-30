@@ -1,11 +1,11 @@
 ---
 name: candidate-marketing
-description: Run the supply-led motion: build the buyer list free, stash it on the target, write a blind brief for one buyer. Use when a package is above any posting, nobody posts the seat, or coverage reads NOTHING_POSTED. Not for existing seats → posted-demand; not for a candidate brief → role-brief.
+description: Run the supply-led motion — build the buyer list free, stash it on the target, write a blind brief for one buyer. Use when a package is above any posting, nobody posts the seat, or coverage reads NOTHING_POSTED. Not for existing seats → posted-demand; not for a candidate brief → role-brief.
 capability_slots:
   - name: counterparty-source
     intent: answers who holds a decision title at one named firm's domain, at zero credits
     cardinality: many
-    required: true
+    required: false
   - name: record-enrichment
     intent: resolves a sponsor or firm named in a release to its canonical domain, free
     cardinality: one

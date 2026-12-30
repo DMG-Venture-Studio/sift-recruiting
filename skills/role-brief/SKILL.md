@@ -1,6 +1,6 @@
 ---
 name: role-brief
-description: Turn the practice's data into a brief for one named reader making one decision: a cross-record thesis, a verdict per entry, every number sourced, exclusions named. Use when asked for a brief or a shortlist to hand to someone. Not for finding postings → posted-demand; not for layout or rendering.
+description: Turn the practice's data into a brief for one named reader making one decision — a cross-record thesis, a verdict per entry, every number sourced, exclusions named. Use when asked for a brief or a shortlist to hand to someone. Not for finding postings → posted-demand; not for layout or rendering.
 generated_from: hand-built
 ---
 
